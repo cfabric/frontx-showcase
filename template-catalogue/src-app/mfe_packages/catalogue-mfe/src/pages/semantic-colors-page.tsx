@@ -82,7 +82,9 @@ function ColorRow({ token, value }: { token: string; value?: string }) {
           style={{
             fontSize: 'var(--text-meta-size)',
             color: 'var(--muted-foreground)',
-            overflowWrap: 'anywhere',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
           }}
         >
           var(--{token}) · {value}
@@ -104,7 +106,7 @@ export function SemanticColorsPage() {
         ref={anchorRef}
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, max(16rem, 40%)), 1fr))',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           gap: 'var(--space-4)',
         }}
       >
