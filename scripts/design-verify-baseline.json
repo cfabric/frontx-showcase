@@ -2720,7 +2720,7 @@
           "id": "card-content-overflow",
           "detail": "content overflows the card's left edge by 45px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "reason": "Kit defect: at a phone width the kit DataGrid's pager runs past the start of its card, fixed in gears-frontx#691 (GAPS kit-defects row \"DataGrid pager overflow\", gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692)); the entry is removed after a ui-kit release that fixes it"
+          "reason": "Kit defect: at a phone width the kit DataGrid's pager runs past the start of its card, fix proposed in gears-frontx#691 (GAPS kit-defects row \"DataGrid pager overflow\", gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692)); the entry is removed after a ui-kit release that fixes it"
         },
         {
           "id": "card-content-overflow",
