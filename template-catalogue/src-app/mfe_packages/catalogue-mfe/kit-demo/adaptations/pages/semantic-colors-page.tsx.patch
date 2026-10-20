@@ -1,6 +1,6 @@
 Adaptation of pages/semantic-colors-page.tsx
 Kind: substantive
-Reason: token values are read on an element of the page; the page's H1 names it, so its single block has no second title; the note no longer points at the demo's own theme toggle, which the site does not have
+Reason: token values are read on an element of the page; the page's H1 names it, so its single block has no second title; the note no longer points at the demo's own theme toggle, which the site does not have; the rows take one column where two 16rem columns do not fit (two equal columns otherwise, as in the demo), and the value line wraps instead of being cut with an ellipsis, so the hex value stays readable on a phone
 --- a/pages/semantic-colors-page.tsx
 +++ b/pages/semantic-colors-page.tsx
 @@ -1,4 +1,5 @@
@@ -9,7 +9,18 @@ Reason: token values are read on an element of the page; the page's H1 names it,
  import { useTokenValues } from './token-utils';
  
  /*
-@@ -94,17 +95,15 @@
+@@ -81,9 +82,7 @@
+           style={{
+             fontSize: 'var(--text-meta-size)',
+             color: 'var(--muted-foreground)',
+-            overflow: 'hidden',
+-            textOverflow: 'ellipsis',
+-            whiteSpace: 'nowrap',
++            overflowWrap: 'anywhere',
+           }}
+         >
+           var(--{token}) · {value}
+@@ -94,20 +93,18 @@
  }
  
  export function SemanticColorsPage() {
@@ -31,4 +42,8 @@ Reason: token values are read on an element of the page; the page's H1 names it,
 +        ref={anchorRef}
          style={{
            display: 'grid',
-           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
++          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, max(16rem, 40%)), 1fr))',
+           gap: 'var(--space-4)',
+         }}
+       >

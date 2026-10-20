@@ -1,4 +1,4 @@
-/* A link with icons around its text, at the start of its line: the icons centred on the text, 8px apart. Layout only. */
+/* A link with icons around its text, at the start of its line: the icons centred on the text, 8px apart. The link's box is at least 24px tall (the WCAG 2.2 minimum target size) and gives the extra back through its margins, so the 16px meta line takes the same room as before. Layout only. */
 
 .line {
   display: flex;
@@ -8,6 +8,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: var(--space-6);
+  margin-block: calc(var(--space-1) * -1);
 }
 
 .link > svg {

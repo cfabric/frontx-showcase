@@ -42,7 +42,7 @@ export function PageHeader({ trail, back, title, aside, lead }: PageHeaderProps)
           <Breadcrumb aria-label={trail.label}>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink render={trail.rootRender}>{trail.root}</BreadcrumbLink>
+                <BreadcrumbLink render={trail.rootRender} className={styles.crumbLink}>{trail.root}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

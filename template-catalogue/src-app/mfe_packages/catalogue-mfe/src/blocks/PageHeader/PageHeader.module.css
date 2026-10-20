@@ -13,6 +13,14 @@
   padding-bottom: var(--space-3);
 }
 
+/* The trail's root link: a box at least 24px tall (the WCAG 2.2 minimum target size) around its 20px line, the extra given back through its margins, so the trail keeps its height. */
+.crumbLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  margin-block: calc(var(--space-1) * -0.5);
+}
+
 .back {
   display: flex;
   margin-bottom: var(--space-6);
