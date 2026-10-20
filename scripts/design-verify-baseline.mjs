@@ -12,16 +12,19 @@ const KIT_EXAMPLES = 'kit-defects row for the kit examples the catalogue shows, 
 // @cpt-end:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-match-rule
 
 /**
- * The reasons a finding may be carried for: rule id, route and target patterns, and the reason, or a function of the route that gives it. The first rule that matches names the reason. CSS Module classes keep their source name (`_codeBlock_<hash>`), which the targets match on.
- * @type {Array<{ id: RegExp, route: RegExp, target: RegExp, reason: string | ((route: string) => string) }>}
+ * The reasons a finding may be carried for: rule id, route and target patterns, an optional detail pattern (the edge a card finding names), and the reason, or a function of the route that gives it. The first rule that matches names the reason. CSS Module classes keep their source name (`_codeBlock_<hash>`), which the targets match on. The catch-all rules for the catalogue's kit examples name the component pages their GAPS rows list, so a finding on another page is refused until someone looks at it.
+ * @type {Array<{ id: RegExp, route: RegExp, target: RegExp, detail?: RegExp, reason: string | ((route: string) => string) }>}
  */
 // @cpt-begin:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-match-rule
 export const REASONS = [
-  { id: /^card-content-overflow$/, route: /./, target: /\b_codeBlock_/, reason: `${G34}: the kit candidate CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow` },
-  { id: /^card-content-overflow$/, route: /screen=(templates;route=|libs|blocks;route=(file-explorer|package-list))/, target: /\b_card_/, reason: `${G34}: the kit Card holds a kit candidate CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow` },
+  { id: /^card-missing-padding$/, route: /screen=catalogue;route=components\/code-block$/, target: /\b_codeBlock_/, reason: `${G34}: the kit CodeBlock paints an added or removed diff line's tint across the block's full width, its text inset; the checker reads the painted line as content at the block's edge` },
+  { id: /^card-content-overflow$/, route: /./, target: /\b_codeBlock_/, reason: `${G34}: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow` },
+  { id: /^card-content-overflow$/, route: /screen=(templates;route=|libs|blocks;route=(file-explorer|package-list)|catalogue;route=components\/code-block$)/, target: /\b_card_/, reason: `${G34}: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow` },
+  { id: /^card-content-overflow$/, route: /screen=catalogue;route=components\/data-grid$/, target: /\b_card_/, detail: /\bright edge\b/, reason: `${G34}: a wide table scrolls inside the kit DataGrid's table container (overflow: auto); the checker counts the scroll region as the card's overflow` },
   { id: /^card-content-overflow$/, route: /./, target: /\b_wrapper_/, reason: `${G34}: a wide table scrolls inside its kit DataTable wrapper (overflow: auto)` },
-  { id: /^card-missing-padding$/, route: /./, target: /\b_codeBlock_/, reason: `${G34}: the kit candidate CodeBlock scrolls its code horizontally (overflow-x: auto); the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region's padding reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)` },
-  { id: /^card-missing-padding$/, route: /screen=libs/, target: /\b_card_/, reason: `${G34}: the kit Card holds a kit candidate CodeBlock whose code scrolls horizontally; the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)` },
+  { id: /^card-missing-padding$/, route: /./, target: /\b_codeBlock_/, reason: `${G34}: the kit CodeBlock scrolls its code horizontally (overflow-x: auto); the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region's padding reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)` },
+  { id: /^card-missing-padding$/, route: /screen=libs/, target: /\b_card_/, reason: `${G34}: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)` },
+  { id: /^card-missing-padding$/, route: /screen=catalogue;route=components\/sidebar$/, target: /\b_variantPanel_/, reason: `${G34}: the kit's sidebar example lays a contained Sidebar and its inset edge to edge in a panel Card (the panel variant has no padding, by design); the checker reads the painted panes as content at the card's edge` },
   { id: /^clipped-text$/, route: /screen=libs;route=/, target: /\b_itemDescription_/, reason: 'Kit defect: the kit ItemDescription always clamps to two lines (overflow: hidden) and does not break a long identifier, so at a phone width beside a classic scrollbar it clips one (GAPS kit-defects row "ItemDescription clamp"; a configurable clamp is to be proposed upstream in gears-frontx)' },
   { id: /^card-missing-padding$/, route: /screen=catalogue$/, target: /^section\._card_/, reason: `${G34}: the catalogue ListCard runs its header band and divided link rows edge to edge by design (GAPS kit gap: no list card with flush rows)` },
   { id: /^card-missing-padding$/, route: /screen=(home|blocks;route=kit-showcase)$/, target: /\b_card_/, reason: `${G34}: the KitShowcase tile is a kit Card with no padding of its own whose sample and link row pad themselves; the checker reads the kit Separator spanning the card as ink at its edge (the design draws the same tile)` },
@@ -32,8 +35,9 @@ export const REASONS = [
   { id: /^axe\/color-contrast$/, route: /screen=catalogue;route=components\/badge/, target: /\b_badge_/, reason: 'Kit defect: the kit Badge category tone falls under 4.5:1 in the dark theme (GAPS kit-defects row "Badge tones", upstream draft)' },
   { id: /^axe\/color-contrast$/, route: /screen=catalogue;route=components\/input-group/, target: /\b_group_/, reason: 'Kit defect: the kit InputGroup addon text falls under 4.5:1 in the dark theme (GAPS kit-defects row, upstream draft)' },
   { id: /^axe\/color-contrast$/, route: /screen=mfe-theme/, target: /data-token="destructive"/, reason: 'Kit defect: the kit dark theme pairs --destructive-foreground (white) with --destructive #fb7185 under 4.5:1 (GAPS kit-defects row "destructive Button/Bubble", upstream draft)' },
-  { id: /^card-(missing-padding|content-overflow)$/, route: /screen=catalogue;route=components\//, target: /./, reason: (route) => `${G34}: a part of the kit's own ${route.split('/').pop()} example that the checker takes for a card` },
-  { id: /^axe\//, route: /screen=catalogue;route=components\//, target: /./, reason: (route) => `Kit example defect: the kit's own ${route.split('/').pop()} example (${KIT_EXAMPLES})` },
+  { id: /^axe\/landmark-unique$/, route: /screen=catalogue;route=components\/data-grid$/, target: /\b_dataGridPagination_/, reason: `Kit example defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name "Pagination", repeated by every grid on the page (${KIT_EXAMPLES})` },
+  { id: /^card-(missing-padding|content-overflow)$/, route: /screen=catalogue;route=components\/(aspect-ratio|bubble|calendar|carousel|chart|command|context-menu|data-table|progress|resizable|scroll-area|sidebar|table|tabs)$/, target: /./, reason: (route) => `${G34}: a part of the kit's own ${route.split('/').pop()} example that the checker takes for a card` },
+  { id: /^axe\//, route: /screen=catalogue;route=components\/(avatar|breadcrumb|bubble|calendar|carousel|dropdown-menu|field|message-scroller|navigation-menu|pagination|progress|resizable|sidebar|switch|table|textarea)$/, target: /./, reason: (route) => `Kit example defect: the kit's own ${route.split('/').pop()} example (${KIT_EXAMPLES})` },
 ];
 // @cpt-end:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-match-rule
 
@@ -44,7 +48,7 @@ export const REASONS = [
 /**
  * The reason a finding is carried for, or undefined when no rule knows it.
  * @param {State} state
- * @param {{ id?: string, target?: string }} finding
+ * @param {{ id?: string, target?: string, detail?: string }} finding
  * @returns {string | undefined}
  */
 // @cpt-algo:cpt-site-algo-dev-run-verify-ui-baseline:p3
@@ -52,7 +56,8 @@ export function reasonFor(state, finding) {
   // @cpt-begin:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-match-rule
   const id = finding.id ?? '';
   const target = finding.target ?? '';
-  const rule = REASONS.find((candidate) => candidate.id.test(id) && candidate.route.test(state.route) && candidate.target.test(target));
+  const detail = finding.detail ?? '';
+  const rule = REASONS.find((candidate) => candidate.id.test(id) && candidate.route.test(state.route) && candidate.target.test(target) && (!candidate.detail || candidate.detail.test(detail)));
   if (!rule) return undefined;
   return typeof rule.reason === 'function' ? rule.reason(state.route) : rule.reason;
   // @cpt-end:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-match-rule

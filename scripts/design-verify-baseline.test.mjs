@@ -15,6 +15,12 @@ describe('reasonFor', () => {
     expect(reasonFor(state('/?screen=home', []), { id: 'axe/color-contrast', target: 'p._lead_abcde_3' })).toBeUndefined();
     expect(reasonFor(state('/?screen=home', []), { id: 'card-content-overflow', target: 'div._card_136no_6._sizeDefault_136no_82' })).toBeUndefined();
   });
+
+  it('carries a catalogue example finding only on the component pages its rules name, and a card overflow only on the edge its rule names', () => {
+    expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'axe/landmark-unique', target: 'div,nav' })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 800px" })).toMatch(/^G34 false finding: .*DataGrid/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toBeUndefined();
+  });
 });
 
 describe('buildBaseline', () => {
