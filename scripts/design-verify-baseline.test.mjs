@@ -6,8 +6,9 @@ const state = (route, findings, theme = 'light', width = 1440) => ({ route, them
 describe('reasonFor', () => {
   it('names the checker false finding (G34) or the kit defect behind a known finding', () => {
     expect(reasonFor(state('/?screen=libs', []), { id: 'card-content-overflow', target: 'div._codeBlock_115nl_8._sizeDefault_115nl_76' })).toMatch(/^G34 false finding: .*CodeBlock/);
-    expect(reasonFor(state('/?screen=inbox-contacts', []), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Kit defect: .*DataTable/);
-    expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/TabsTrigger/);
+    expect(reasonFor(state('/?screen=inbox-contacts', []), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'small-control-text', target: 'button._orderLabel_o0d7f_1' })).toMatch(/^Design decision, .*DataGrid/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/^Deferred to the contrast audit, .*TabsTrigger/);
     expect(reasonFor(state('/?screen=catalogue;route=components/field', []), { id: 'axe/label', target: 'div,#base-ui-_r_9_' })).toMatch(/^Kit example defect: .*field example/);
   });
 
@@ -19,7 +20,8 @@ describe('reasonFor', () => {
   it('carries a catalogue example finding only on the component pages its rules name, and a card overflow only on the edge its rule names', () => {
     expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'axe/landmark-unique', target: 'div,nav' })).toBeUndefined();
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 800px" })).toMatch(/^G34 false finding: .*DataGrid/);
-    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toMatch(/^Kit defect: .*pager.*gears-frontx#692/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's top edge by 5px" })).toBeUndefined();
   });
 });
 

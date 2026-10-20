@@ -5,7 +5,7 @@
   "themeKey": "frontx:studio:theme",
   "summary": {
     "states": 186,
-    "findings": 726
+    "findings": 735
   },
   "states": [
     {
@@ -507,13 +507,13 @@
       "findings": [
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 4196px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 4415px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
         },
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 4221px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 4440px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
         }
@@ -526,13 +526,13 @@
       "findings": [
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 4873px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 5092px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
         },
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 4894px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 5113px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
         }
@@ -967,7 +967,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -980,7 +980,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -993,7 +993,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1006,7 +1006,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1019,7 +1019,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 5 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1032,7 +1032,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 5 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1081,7 +1081,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1130,7 +1130,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1143,7 +1143,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1156,7 +1156,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1175,7 +1175,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1194,7 +1194,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1207,7 +1207,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1220,7 +1220,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1239,7 +1239,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1264,7 +1264,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1295,7 +1295,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 3 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1332,7 +1332,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 3 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1531,7 +1531,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 5 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1664,7 +1664,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 5 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1683,7 +1683,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1702,7 +1702,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1787,7 +1787,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1878,7 +1878,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1903,7 +1903,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1922,7 +1922,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -1941,7 +1941,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1972,7 +1972,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -1991,7 +1991,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2016,7 +2016,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2029,7 +2029,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2042,7 +2042,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2073,7 +2073,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2122,7 +2122,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2135,7 +2135,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2148,7 +2148,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2197,7 +2197,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2246,7 +2246,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2271,7 +2271,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2296,7 +2296,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2477,7 +2477,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2658,7 +2658,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2674,16 +2674,40 @@
           "reason": "G34 false finding: a wide table scrolls inside the kit DataGrid's table container (overflow: auto); the checker counts the scroll region as the card's overflow"
         },
         {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
           "detail": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination (impact: moderate, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_7mc4q_16._pager_kdhkx_6[role=\"navigation\"]",
-          "reason": "Kit example defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
+          "reason": "Kit defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page; the fix waits for an API agreement in gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692) (GAPS kit-defects row \"DataGrid pager landmark\"); the entry is removed after a ui-kit release that fixes it"
         }
       ]
     },
@@ -2694,21 +2718,51 @@
       "findings": [
         {
           "id": "card-content-overflow",
+          "detail": "content overflows the card's left edge by 45px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "Kit defect: at a phone width the kit DataGrid's pager runs past the start of its card, fixed in gears-frontx#691 (GAPS kit-defects row \"DataGrid pager overflow\", gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692)); the entry is removed after a ui-kit release that fixes it"
+        },
+        {
+          "id": "card-content-overflow",
           "detail": "content overflows the card's right edge by 800px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: a wide table scrolls inside the kit DataGrid's table container (overflow: auto); the checker counts the scroll region as the card's overflow"
         },
         {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "button._orderLabel_o0d7f_1",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
           "detail": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination (impact: moderate, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_7mc4q_16._pager_kdhkx_6[role=\"navigation\"]",
-          "reason": "Kit example defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
+          "reason": "Kit defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page; the fix waits for an API agreement in gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692) (GAPS kit-defects row \"DataGrid pager landmark\"); the entry is removed after a ui-kit release that fixes it"
         }
       ]
     },
@@ -2721,7 +2775,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2764,7 +2818,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "card-missing-padding",
@@ -2789,7 +2843,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2802,7 +2856,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2815,7 +2869,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2828,7 +2882,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2841,7 +2895,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2854,7 +2908,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2867,7 +2921,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2880,7 +2934,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2893,7 +2947,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2906,7 +2960,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2925,7 +2979,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2944,7 +2998,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2957,7 +3011,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2970,7 +3024,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -2989,7 +3043,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -3014,7 +3068,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -3033,7 +3087,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3046,7 +3100,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3059,7 +3113,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3072,7 +3126,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3085,7 +3139,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3098,7 +3152,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3111,7 +3165,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 2 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3124,7 +3178,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 2 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3137,7 +3191,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3150,7 +3204,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3163,7 +3217,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3176,7 +3230,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3189,7 +3243,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3202,7 +3256,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3215,7 +3269,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3228,7 +3282,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3241,7 +3295,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3254,7 +3308,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3267,7 +3321,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3280,7 +3334,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3293,7 +3347,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3306,7 +3360,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3319,7 +3373,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3332,7 +3386,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3345,7 +3399,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3364,7 +3418,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3383,7 +3437,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3396,7 +3450,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3409,7 +3463,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3428,7 +3482,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3447,7 +3501,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 4 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3460,7 +3514,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 4 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3473,7 +3527,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3492,7 +3546,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-unique",
@@ -3511,7 +3565,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3524,7 +3578,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3537,7 +3591,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -3554,7 +3608,7 @@
       "findings": [
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's left edge by 112px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's left edge by 111px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: a part of the kit's own progress example that the checker takes for a card"
         },
@@ -3562,7 +3616,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -3581,25 +3635,25 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3612,25 +3666,25 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._shortcut_85xg9_244",
-          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row, upstream draft)"
+          "reason": "Kit defect: the kit Questionnaire draws its shortcut hint at 10px (GAPS kit-defects row \"Questionnaire shortcut keys\")"
         },
         {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3643,7 +3697,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3656,7 +3710,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3687,7 +3741,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3718,7 +3772,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/scrollable-region-focusable",
@@ -3761,7 +3815,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3798,7 +3852,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3823,7 +3877,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3842,7 +3896,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3855,7 +3909,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3868,7 +3922,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3881,7 +3935,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -3894,7 +3948,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4225,7 +4279,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-main-is-top-level",
@@ -4388,7 +4442,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/landmark-main-is-top-level",
@@ -4419,7 +4473,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4432,7 +4486,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4445,7 +4499,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4458,7 +4512,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4471,7 +4525,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4484,7 +4538,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4497,7 +4551,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4510,7 +4564,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4529,7 +4583,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4548,7 +4602,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4561,7 +4615,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/empty-table-header",
@@ -4586,7 +4640,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/empty-table-header",
@@ -4629,7 +4683,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 14 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4666,7 +4720,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 14 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4679,7 +4733,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4692,7 +4746,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4705,7 +4759,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -4724,7 +4778,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         },
         {
           "id": "axe/label",
@@ -4743,7 +4797,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4756,7 +4810,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4805,7 +4859,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4854,7 +4908,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4867,7 +4921,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4880,7 +4934,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4893,7 +4947,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4906,7 +4960,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4919,7 +4973,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -4932,7 +4986,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -5130,43 +5184,43 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "control-height-mismatch",
@@ -5227,43 +5281,43 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._sortButtonInner_c72nh_85",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         }
       ]
     },
@@ -5276,31 +5330,31 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         }
       ]
     },
@@ -5319,31 +5373,31 @@
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "small-control-text",
           "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
           "target": "span._headerLabel_j8206_26",
-          "reason": "Kit defect: the kit DataTable sort header draws its label at 10px (GAPS kit-defects row \"DataTable sort header text\", upstream draft)"
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         }
       ]
     },
@@ -5356,7 +5410,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 2 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_g_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -5369,7 +5423,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_g_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
@@ -5394,7 +5448,7 @@
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_6_",
-          "reason": "Kit defect: the kit paints an inactive TabsTrigger in 60% of the foreground, 4.08 to 4.38:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\", upstream draft)"
+          "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
         }
       ]
     },
