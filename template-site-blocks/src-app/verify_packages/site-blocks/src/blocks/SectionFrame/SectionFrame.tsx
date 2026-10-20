@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './SectionFrame.module.css';
 
@@ -31,7 +31,7 @@ export function SectionFrame({ id, label, title, lead, note, action, children }:
     lead || note || action ? (
       <div className={styles.aside}>
         {note ? (
-          <Text variant="meta" tone="muted" className={styles.note}>
+          <Text typography="meta" tone="muted" className={styles.note}>
             {note}
           </Text>
         ) : null}
@@ -52,11 +52,11 @@ export function SectionFrame({ id, label, title, lead, note, action, children }:
         <header className={styles.header}>
           <div className={styles.heading}>
             {label ? (
-              <Text variant="meta" className={styles.label}>
+              <Text typography="meta" className={styles.label}>
                 {label}
               </Text>
             ) : null}
-            <Heading id={id} size="display" className={styles.title}>
+            <Heading id={id} typography="display" className={styles.title}>
               {title}
             </Heading>
           </div>

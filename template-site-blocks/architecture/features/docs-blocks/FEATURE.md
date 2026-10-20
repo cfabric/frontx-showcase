@@ -140,7 +140,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 **Steps**:
 1. [x] - `p1` - Hold the open state, closed at start, and pick the chevron that shows it - `inst-hold-state`
 2. [x] - `p1` - Render the card with the summary inside the kit Collapsible trigger, which reports the state as `aria-expanded` - `inst-summary`
-3. [x] - `p1` - **IF** open, render the lead, the task in a wrapped kit candidates code block with its copy button, and the plain-text link the caller passes - `inst-open`
+3. [x] - `p1` - **IF** open, render the lead, the task in a wrapped kit code block with its copy button, and the plain-text link the caller passes - `inst-open`
 
 ### Browse a Template's Key Files
 
@@ -261,7 +261,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render the items as a list, three to a row, one column under 900px - `inst-list`
-2. [x] - `p1` - Render each item as a kit-candidates `Card` rendered as the item's link element, so the whole card is one link - `inst-card-link`
+2. [x] - `p1` - Render each item as a kit `Card` rendered as the item's link element, so the whole card is one link - `inst-card-link`
 3. [x] - `p1` - Put the figure in a decorative slot beside the copy, hidden from assistive technology - `inst-figure-slot`
 4. [x] - `p1` - Render the copy: the eyebrow when given, the title as an `h2` through `CardTitle`, the sentence through `CardDescription`, and a decorative arrow - `inst-copy`
 
@@ -287,7 +287,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 **Output**: Two whole-card links joined by a sign
 
 **Steps**:
-1. [x] - `p1` - Render the two items as a list of kit-candidates `Card`s rendered as their link elements, each a decorative figure slot beside an `h3` title closed by a decorative arrow and the sentence; one column under 640px - `inst-cards`
+1. [x] - `p1` - Render the two items as a list of kit `Card`s rendered as their link elements, each a decorative figure slot beside an `h3` title closed by a decorative arrow and the sentence; one column under 640px - `inst-cards`
 2. [x] - `p1` - Render a decorative "+" outside the list, centred between the two cards - `inst-join`
 
 ### Template Row
@@ -299,7 +299,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 **Output**: One full-width whole-card link
 
 **Steps**:
-1. [x] - `p1` - Render a kit-candidates `Card` rendered as the link element, a decorative figure slot beside an `h2` title and the sentence, and a decorative arrow at the far end - `inst-card-link`
+1. [x] - `p1` - Render a kit `Card` rendered as the link element, a decorative figure slot beside an `h2` title and the sentence, and a decorative arrow at the far end - `inst-card-link`
 
 ### Card Tiles
 
@@ -311,7 +311,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render the items as a list in a grid that fits as many 16rem columns as the width allows - `inst-grid`
-2. [x] - `p1` - Render each item as a kit-candidates `Card` rendered as its link element, with the eyebrow when given, an `h3` title in `CardHeader` and the sentence in `CardContent` - `inst-tile`
+2. [x] - `p1` - Render each item as a kit `Card` rendered as its link element, with the eyebrow when given, an `h3` title in `CardHeader` and the sentence in `CardContent` - `inst-tile`
 
 ### Panels
 
@@ -336,7 +336,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render an `aside` named by its heading, holding a kit `Card` on the brand's tint - `inst-region`
-2. [x] - `p1` - Render the title as an `h2` through the kit-candidates `Heading` (`display`), the sentence through `Text` (muted) and the action in `CardFooter` - `inst-copy`
+2. [x] - `p1` - Render the title as an `h2` through the kit `Heading` (`display`), the sentence through `Text` (muted) and the action in `CardFooter` - `inst-copy`
 
 ### CTA Rule
 
@@ -371,7 +371,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render an `aside` named by its heading, holding a kit `Card` whose title is an `h2` through `CardTitle` - `inst-region`
-2. [x] - `p1` - Render the pairs as a kit-candidates `DescriptionList`, one `DescriptionItem` per pair - `inst-pairs`
+2. [x] - `p1` - Render the pairs as a kit `DescriptionList`, one `DescriptionListItem` per pair - `inst-pairs`
 3. [x] - `p1` - **IF** actions are given, render them in `CardFooter`, one per line - `inst-actions`
 
 ### Package List
@@ -384,7 +384,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render each package's heading row: the package name (`Text` label as `code`) and an `h2` title through `CardTitle`, beside a decorative figure slot **IF** the package has a figure; without one no slot or space is kept - `inst-heading`
-2. [x] - `p1` - **IF** the package has an install command, render it as a kit-candidates `CodeBlock` with a header title and a copy button carrying the given labels - `inst-install`
+2. [x] - `p1` - **IF** the package has an install command, render it as a kit `CodeBlock` with a header title and a copy button carrying the given labels - `inst-install`
 3. [x] - `p1` - **IF** the package has actions, render them in `CardFooter` as a wrapping row - `inst-actions`
 
 ### Guide Step
@@ -397,7 +397,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 
 **Steps**:
 1. [x] - `p1` - Render the heading row: the number in a kit Badge hidden from assistive technology, apart from the title (an `h2` on the kit's `heading-1` role with the id, a jump target); the lead under it - `inst-heading`
-2. [x] - `p1` - **IF** the step has code, render it in a kit candidates code block titled by the code's title, with the copy button, its long lines wrapped instead of scrolled, so a narrow screen shows the whole command - `inst-code`
+2. [x] - `p1` - **IF** the step has code, render it in a kit code block titled by the code's title, with the copy button, its long lines wrapped instead of scrolled, so a narrow screen shows the whole command - `inst-code`
 3. [x] - `p1` - **IF** the step has files, render a kit ItemGroup with one outlined Item per file (icon, name, text, path), each a list item - `inst-files`
 4. [x] - `p1` - Place the result drawing the caller passes; **IF** the step has an expected result, render it as a muted line with a check icon and the label visually hidden before the text - `inst-result`
 5. [x] - `p1` - **IF** the note is a sentence render it as muted text, **ELSE** render a small kit Card with the note's title as an `h3` and its sentences - `inst-note`
@@ -640,7 +640,7 @@ The system **MUST** export `ActionRow` taking its actions as children and render
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-dod-docs-blocks-facts`
 
-The system **MUST** export `Facts` taking `title`, `facts` and optional `actions` and render a complementary region named by its `h2` with the pairs on real `dl`, `dt` and `dd` elements through the kit-candidates description list.
+The system **MUST** export `Facts` taking `title`, `facts` and optional `actions` and render a complementary region named by its `h2` with the pairs on real `dl`, `dt` and `dd` elements through the kit description list.
 
 **Implements**:
 - `cpt-template-site-blocks-algo-docs-blocks-facts`
@@ -653,7 +653,7 @@ The system **MUST** export `Facts` taking `title`, `facts` and optional `actions
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-dod-docs-blocks-package-list`
 
-The system **MUST** export `PackageList` taking `packages` (optional figure, name, title, text, install, actions) and the copy labels, and render package cards with an `h2` title, the name as `code`, a decorative figure slot only where a package has a figure, and the install command as a kit-candidates code block with a copy button only where a package has one.
+The system **MUST** export `PackageList` taking `packages` (optional figure, name, title, text, install, actions) and the copy labels, and render package cards with an `h2` title, the name as `code`, a decorative figure slot only where a package has a figure, and the install command as a kit code block with a copy button only where a package has one.
 
 **Implements**:
 - `cpt-template-site-blocks-algo-docs-blocks-package-list`
@@ -666,7 +666,7 @@ The system **MUST** export `PackageList` taking `packages` (optional figure, nam
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-dod-docs-blocks-guide-step`
 
-The system **MUST** render a numbered guide step from kit parts and kit candidates only, with the number marker apart from the title and outside the heading's accessible name, the command with Copy, the files as a list, the result drawing slot, the expected result with a hidden label, a plain or titled note and a row of links, all from content props.
+The system **MUST** render a numbered guide step from kit parts only, with the number marker apart from the title and outside the heading's accessible name, the command with Copy, the files as a list, the result drawing slot, the expected result with a hidden label, a plain or titled note and a row of links, all from content props.
 
 **Implements**:
 - `cpt-template-site-blocks-algo-docs-blocks-guide-step`

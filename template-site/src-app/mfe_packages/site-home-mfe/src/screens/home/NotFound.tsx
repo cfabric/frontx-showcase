@@ -1,6 +1,6 @@
 import { Link } from '@gears-frontx/routing-tanstack';
 import { PageNotFound } from '@site-shared/content/PageStates';
-import { Link as TextLink } from '@gears-frontx/kit-candidates';
+import { Link as TextLink } from '@gears-frontx/ui-kit';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridge } from '../../shared/ScreenFrame';
 

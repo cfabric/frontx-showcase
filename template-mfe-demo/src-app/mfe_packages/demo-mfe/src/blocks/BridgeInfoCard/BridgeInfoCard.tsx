@@ -1,6 +1,5 @@
 import { createElement } from 'react';
-import { CardContent, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@gears-frontx/kit-candidates';
+import { CardContent, CardHeader, Card, CardTitle, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm } from '@gears-frontx/ui-kit';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-screen-entries-screen-blocks:p2
 // @cpt-algo:cpt-template-mfe-demo-algo-screen-entries-screen-blocks:p2
@@ -28,10 +27,10 @@ export function BridgeInfoCard({ title, rows }: BridgeInfoCardProps) {
       <CardContent>
         <DescriptionList size="sm">
           {rows.map((row) => (
-            <DescriptionItem key={row.label}>
-              <DescriptionTerm>{row.label}</DescriptionTerm>
-              <DescriptionDetails variant="mono">{row.value}</DescriptionDetails>
-            </DescriptionItem>
+            <DescriptionListItem key={row.label}>
+              <DescriptionListTerm>{row.label}</DescriptionListTerm>
+              <DescriptionListDetails typography="mono">{row.value}</DescriptionListDetails>
+            </DescriptionListItem>
           ))}
         </DescriptionList>
       </CardContent>

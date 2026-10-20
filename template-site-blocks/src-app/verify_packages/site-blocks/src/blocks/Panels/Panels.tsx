@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { CardContent, CardDescription, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, Text } from '@gears-frontx/kit-candidates';
+import { CardContent, CardDescription, CardFooter, CardHeader, Card, CardTitle, Text } from '@gears-frontx/ui-kit';
 import styles from './Panels.module.css';
 
 export interface Panel {
@@ -30,7 +29,7 @@ export function Panels({ items }: PanelsProps) {
           <Card className={styles.card}>
             <CardHeader>
               {item.label ? (
-                <Text variant="label" tone="muted" render={createElement('code')}>
+                <Text typography="label" tone="muted" render={createElement('code')}>
                   {item.label}
                 </Text>
               ) : null}

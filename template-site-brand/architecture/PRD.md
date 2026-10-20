@@ -455,7 +455,7 @@ A drawing **MUST** be hidden from assistive technology unless it is given a name
 | Dependency | Description | Criticality |
 |------------|-------------|-------------|
 | template-shell (applied in the project) with the document-entry convention | Loads the document entry; adopts document styles into screens | p1 |
-| `@gears-frontx/ui-kit` `0.4.0` | The tokens and palettes the brand overrides and reads | p1 |
+| `@gears-frontx/ui-kit` `0.4.3` | The tokens and palettes the brand overrides and reads | p1 |
 | `@fontsource-variable/inter` `5.3.0` | The variable Inter font files | p2 |
 | `recharts` `3.10.1`, React `19.2.4` | The chart art's primitives; the art components' runtime | p2 |
 | The project's site config | Head colours the check compares | p2 |

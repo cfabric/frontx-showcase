@@ -2,7 +2,7 @@
 #
 # The root system, slug site and ids cpt-site-*, describes this repository: the site-level intent, the repository tooling in scripts/, the shell layout and the shell files the site has changed. Its documents live in architecture/.
 #
-# Every template of this repository (a top-level directory with a frontx-template.json manifest: template-site, template-catalogue, template-inbox, template-mfe-demo, template-calendar-demo, template-site-meta, template-site-brand, template-kit-candidates, template-site-blocks) has its own system over <template>/architecture, with slug template-<name> and ids cpt-template-<name>-*. Registration is by hand, because auto-discovered child systems would take the parent's prefix. Each template's tree is self-contained: its own PRD, DESIGN, DECOMPOSITION, FEATUREs and ADRs, citing another tree, the root one included, by a link to its document and never by its ids, so the template validates unchanged wherever it moves (cpt-site-adr-template-territory-traceability, architecture/ADR/0001-template-territory-traceability.md).
+# Every template of this repository (a top-level directory with a frontx-template.json manifest: template-site, template-catalogue, template-inbox, template-mfe-demo, template-calendar-demo, template-site-meta, template-site-brand, template-site-blocks) has its own system over <template>/architecture, with slug template-<name> and ids cpt-template-<name>-*. Registration is by hand, because auto-discovered child systems would take the parent's prefix. Each template's tree is self-contained: its own PRD, DESIGN, DECOMPOSITION, FEATUREs and ADRs, citing another tree, the root one included, by a link to its document and never by its ids, so the template validates unchanged wherever it moves (cpt-site-adr-template-territory-traceability, architecture/ADR/0001-template-territory-traceability.md).
 #
 # Every kind of every system is traceability = "FULL" and required = true: each system has its PRD, DESIGN, ADRs, DECOMPOSITION and FEATUREs.
 #
@@ -406,48 +406,6 @@ required = true
 
 [[systems.codebase]]
 path = "template-site-brand/src-app/"
-extensions = [".ts", ".tsx", ".mjs"]
-
-# template-kit-candidates: ids cpt-template-kit-candidates-*.
-[[systems]]
-name = "template-kit-candidates"
-slug = "template-kit-candidates"
-kit = "sdlc"
-artifacts_dir = "template-kit-candidates/architecture"
-
-[[systems.autodetect]]
-kit = "sdlc"
-system_root = "{project_root}"
-artifacts_root = "template-kit-candidates/architecture"
-
-[systems.autodetect.artifacts]
-[systems.autodetect.artifacts.PRD]
-pattern = "PRD.md"
-traceability = "FULL"
-required = true
-
-[systems.autodetect.artifacts.DESIGN]
-pattern = "DESIGN.md"
-traceability = "FULL"
-required = true
-
-[systems.autodetect.artifacts.DECOMPOSITION]
-pattern = "DECOMPOSITION.md"
-traceability = "FULL"
-required = true
-
-[systems.autodetect.artifacts.ADR]
-pattern = "ADR/**/*.md"
-traceability = "FULL"
-required = true
-
-[systems.autodetect.artifacts.FEATURE]
-pattern = "features/*/FEATURE.md"
-traceability = "FULL"
-required = true
-
-[[systems.codebase]]
-path = "template-kit-candidates/src-app/"
 extensions = [".ts", ".tsx", ".mjs"]
 
 # template-site-blocks: ids cpt-template-site-blocks-*.

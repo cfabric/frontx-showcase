@@ -18,7 +18,7 @@ As the `picker` slot of `CatalogueFrame` when `NARROW_QUERY` matches.
 
 ## Parts and roles
 
-The caption is kit-candidate `Text` in the `label` role (12px, the kit's control text floor) rendered as a `label`; the select is the kit's `NativeSelect`.
+The caption is kit `Text` in the `label` role (12px, the kit's control text floor) rendered as a `label`; the select is the kit's `NativeSelect`.
 
 ## Reproduces
 

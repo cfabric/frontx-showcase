@@ -26,7 +26,7 @@ Each route tree has the page at `/` and a not-found page for any other path (`sr
 | `src/shared/` | Lifecycle base, kit token anchoring, bridge hooks, translations hook, route-tree helpers |
 | `src/test-support/` | Test helpers |
 
-Screens import no stylesheet: they compose the blocks, `@gears-frontx/ui-kit` components and the kit candidates. Every screen entry extends `KitThemedLifecycle`, so each shadow root carries the kit's tokens; the screens that receive the theme scope them to it through `ScreenFrame`. The federation build attributes the package's whole CSS to every expose (`bundleAllCSS`), because the entries share blocks whose stylesheets would otherwise sit in shared chunks the host never injects.
+Screens import no stylesheet: they compose the blocks, `@gears-frontx/ui-kit` components. Every screen entry extends `KitThemedLifecycle`, so each shadow root carries the kit's tokens; the screens that receive the theme scope them to it through `ScreenFrame`. The federation build attributes the package's whole CSS to every expose (`bundleAllCSS`), because the entries share blocks whose stylesheets would otherwise sit in shared chunks the host never injects.
 
 ## Run alone
 

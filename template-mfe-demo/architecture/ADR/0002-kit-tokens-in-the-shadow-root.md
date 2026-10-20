@@ -27,7 +27,7 @@ date: 2026-10-13
 
 ## Context and Problem Statement
 
-Every screen of the demo renders inside a Shadow DOM, and every screen and widget is built from the FrontX UI kit, the kit candidates and the package's blocks. The kit declares its design tokens on the document's `:root`, which matches nothing inside a shadow tree, so a kit component there paints from unresolved token references unless the tokens reach its shadow root. The shell declares its own palette under the same token names on its document, and a shadow host inherits those values. The widgets render inside the nested widgets screen's shadow tree, and the `widgets` domain shares no theme property with them. How do the kit's tokens reach every screen and widget, in the scope that matches the shell's theme?
+Every screen of the demo renders inside a Shadow DOM, and every screen and widget is built from the FrontX UI kit and the package's blocks. The kit declares its design tokens on the document's `:root`, which matches nothing inside a shadow tree, so a kit component there paints from unresolved token references unless the tokens reach its shadow root. The shell declares its own palette under the same token names on its document, and a shadow host inherits those values. The widgets render inside the nested widgets screen's shadow tree, and the `widgets` domain shares no theme property with them. How do the kit's tokens reach every screen and widget, in the scope that matches the shell's theme?
 
 ## Decision Drivers
 

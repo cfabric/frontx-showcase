@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from '@gears-frontx/kit-candidates';
+import { Link } from '@gears-frontx/ui-kit';
 import styles from './HeaderBar.module.css';
 
 export interface HeaderBarProps {
@@ -7,7 +7,7 @@ export interface HeaderBarProps {
   brand: ReactNode;
   /** The main navigation, pushed to the end of the row. */
   nav: ReactNode;
-  /** A plain link after the navigation (the source repository), drawn with the kit candidate `Link`; not shown on narrow screens. */
+  /** A plain link after the navigation (the source repository), drawn with the kit `Link`; not shown on narrow screens. */
   link: { href: string; label: string };
   /** Controls after the link (the language select, shown only while the site ships more than one language). */
   controls?: ReactNode;

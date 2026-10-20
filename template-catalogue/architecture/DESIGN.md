@@ -37,7 +37,7 @@ template-catalogue contributes one screen MFE package, `catalogue-mfe` (`src-app
 
 The package has two halves. The demo files (the kit demo's example files, foundation pages and their shared helper) are produced by a generator inside the package from the kit demo at the commit the pinned kit release was published from, and stored; the screen never edits them and the build never runs the generator (`cpt-template-catalogue-adr-generated-from-kit-demo`). The screen around them is the package's own code: a page registry derived from the stored example files, the route tree and the layout (section bar, navigation panel, page select), the pages (index, component, foundation, not found) composed from the package's own blocks, the frame that brings the host's theme, language and the kit's tokens into the shadow root, and the cross-screen navigation: the catalogue's own `show_component` action, through which another screen opens a component's page.
 
-The package is self-contained. It references no file outside its own directory, and it knows no other screen of the application: it reads no list of registered screens and links to no other screen; the only contract it offers other screens is its own `show_component` action. The kit candidates (the components proposed for the kit and not yet released) come by name, as the workspace package `@gears-frontx/kit-candidates` that template-kit-candidates delivers, pinned to its exact version. The rest of the site, its root design and the other templates, are described in their own trees: the site's [DESIGN](../../architecture/DESIGN.md) for how the templates are composed into the application, and its [ADR directory](../../architecture/ADR/) for the decisions the site owns.
+The package is self-contained. It references no file outside its own directory, and it knows no other screen of the application: it reads no list of registered screens and links to no other screen; the only contract it offers other screens is its own `show_component` action. The rest of the site, its root design and the other templates, are described in their own trees: the site's [DESIGN](../../architecture/DESIGN.md) for how the templates are composed into the application, and its [ADR directory](../../architecture/ADR/) for the decisions the site owns.
 
 ### 1.2 Architecture Drivers
 
@@ -107,7 +107,7 @@ flowchart TB
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | Layout, pages, blocks, the kit's components and the generated demo files | React 19, `@gears-frontx/ui-kit`, `@gears-frontx/kit-candidates`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
+| Presentation | Layout, pages, blocks, the kit's components and the generated demo files | React 19, `@gears-frontx/ui-kit`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
 | Application | Lifecycle, route tree, page registry, search, translations, cross-screen navigation | `@gears-frontx/react` (lifecycle base, extension router, actions), `@gears-frontx/routing-tanstack`, `@gears-frontx/routing` |
 | Domain | Catalogue entries, families, the kit version | TypeScript modules of the package |
 | Infrastructure | Module Federation remote, the example-source build plugin, the generator | Vite with Module Federation and the shell's GTS build plugin; Node built-ins for the generator |
@@ -186,7 +186,7 @@ The generated examples import their shared helper as `../shared`, so the helper 
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-constraint-styling-and-pins`
 
-The screen's own code uses the kit's components first, the kit candidates for the parts the kit lacks (headings, text roles, links, the code block), and its own blocks for how the parts are laid out: a block's CSS Module declares layout on the kit's tokens, and every other declaration a block keeps is a row of the package's exemptions ledger naming the kit gap it waits for. The compositions (the layout and the pages) import no stylesheet; there is no Tailwind; the generated demo files keep their inline styles and are exempt by path. The package pins the kit, the kit candidates, the routing packages, the shell's packages and the libraries the kit's examples use (`lucide-react`, `react-day-picker`, `recharts`) to exact versions.
+The screen's own code uses the kit's components first (headings, text roles, links and the code block among them) and its own blocks for how the parts are laid out: a block's CSS Module declares layout on the kit's tokens, and every other declaration a block keeps is a row of the package's exemptions ledger naming the kit gap it waits for. The compositions (the layout and the pages) import no stylesheet; there is no Tailwind; the generated demo files keep their inline styles and are exempt by path. The package pins the kit, the routing packages, the shell's packages and the libraries the kit's examples use (`lucide-react`, `react-day-picker`, `recharts`) to exact versions.
 
 ## 3. Technical Architecture
 
@@ -347,7 +347,7 @@ Each route renders one kind of page with its own content and failure states.
 
 ##### Responsibility boundaries
 
-Does not change a generated file; renders the generated example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component, a kit candidate or a block.
+Does not change a generated file; renders the generated example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component, a kit or a block.
 
 ##### Related components (by ID)
 
@@ -361,7 +361,7 @@ Does not change a generated file; renders the generated example or foundation pa
 
 ##### Why this component exists
 
-The layout and the pages are compositions: they decide what is on a page, not how a part is laid out. The arrangements the reference showcase draws (the section bar, the navigation panel, the page header, the family list cards, the preview stage, the guide columns) are the screen's blocks, each built from the kit's components, the kit candidates and the kit's tokens.
+The layout and the pages are compositions: they decide what is on a page, not how a part is laid out. The arrangements the reference showcase draws (the section bar, the navigation panel, the page header, the family list cards, the preview stage, the guide columns) are the screen's blocks, each built from the kit's components and the kit's tokens.
 
 ##### Responsibility scope
 
@@ -443,10 +443,9 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 | `@gears-frontx/routing` | `resolveNavigationHistory` (tests only) | The navigation history the route-tree tests render with |
 | `@gears-frontx/routing-tanstack` | route tree, `Link`, `useNavigate`, `useParams`, `useRouterState` | Routes and links inside the screen |
 | `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version | The pages' UI, the tokens and the installed version |
-| `@gears-frontx/kit-candidates` (template-kit-candidates) | `Heading`, `Text`, `Link`, the `CodeBlock` family | The headings, text roles, links and code blocks the kit does not ship yet; on the kit's release the import specifier changes to `@gears-frontx/ui-kit` |
 
 **Dependency Rules**:
-- The package imports no file of another template; it carries its own copy of a shared approach and declares the same action type. A package another template delivers is a dependency by name and exact version (the shell's packages, the kit candidates).
+- The package imports no file of another template; it carries its own copy of a shared approach and declares the same action type. A package another template delivers is a dependency by name and exact version (the shell's packages).
 - Nothing imports `@tanstack/*` routing directly; route hooks come from routing-tanstack.
 - No circular dependencies between the package's modules.
 

@@ -1,8 +1,7 @@
 import { Suspense, useEffect, useState, type ComponentType } from 'react';
 import { ArrowLeftIcon, ArrowUpRightIcon, SearchIcon } from 'lucide-react';
 import { Link, useParams } from '@gears-frontx/routing-tanstack';
-import { Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Input, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@gears-frontx/ui-kit';
 import { CodeSample } from '../../blocks/CodeSample';
 import { ComponentGuide, GuideColumn } from '../../blocks/ComponentGuide';
 import { FoundationStage } from '../../blocks/FoundationStage';
@@ -68,7 +67,7 @@ export function CatalogueIndex() {
       {/* @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-render-index-header */}
       {/* @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-render-families */}
       {families.length === 0 ? (
-        <Text variant="meta" tone="muted">
+        <Text typography="meta" tone="muted">
           {t('no_results')}
         </Text>
       ) : (
@@ -120,7 +119,7 @@ function ExampleSource({ entry, source }: { entry: ComponentEntry; source: Sourc
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-render-code
   if (source.status === 'failed')
     return (
-      <Text variant="meta" tone="muted" role="alert">
+      <Text typography="meta" tone="muted" role="alert">
         {t('source_failed')}
       </Text>
     );
@@ -197,7 +196,7 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
         title={t(entry.labelKey)}
         aside={
           entry.family ? (
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {t(`family.${entry.family}`)}
             </Text>
           ) : undefined

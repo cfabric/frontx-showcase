@@ -179,7 +179,7 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 **Steps**:
 1. [x] - `p3` - **IF** it is a test file or under a `test-support` folder **RETURN** test - `inst-if-test`
-2. [x] - `p3` - **IF** it is under the kit candidates package's sources **RETURN** kit candidate; under the brand package's sources **RETURN** brand; **IF** it is the blocks' layout tokens file or their document entry **RETURN** layout tokens - `inst-if-own-rules`
+2. [x] - `p3` - **IF** it is under the brand package's sources **RETURN** brand; **IF** it is the blocks' layout tokens file or their document entry **RETURN** layout tokens - `inst-if-own-rules`
 3. [x] - `p3` - **IF** it is under a blocks folder (template-site-blocks, the inbox's shared blocks, template-mfe-demo's and template-catalogue's) **RETURN** block with that folder's ledger; **IF** it is a screen frame outside a blocks folder (the inbox's lifecycle frame, the calendar's screen frame) **RETURN** frame, which has no ledger - `inst-if-block`
 4. [x] - `p3` - **IF** it is under the shell's `layout/` or `mfe/` folder or is `globals.css` **RETURN** shell chrome with the chrome ledger in `layout/` - `inst-if-chrome`
 5. [x] - `p3` - **ELSE RETURN** composition - `inst-else-composition`
@@ -312,7 +312,7 @@ The system **MUST** fail on a Tailwind import, directive, `@apply`, config or pa
 
 - [x] `p3` - **ID**: `cpt-site-dod-repository-policies-layers`
 
-The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `className` in a composition (the kit theme anchored by the theme helper and the shell's document entries aside), on a stylesheet outside a block, a kit candidate, the brand and the shell chrome, on a declaration in a block, screen frame or shell chrome stylesheet that is not layout on tokens and has no exemptions ledger row, on a non-custom-property declaration in the blocks' layout tokens file, on a ledger row whose file, selector or property is gone or which names no kit gap or defect, and on a hex colour literal outside `brand.json`, its generated files and the brand art palettes.
+The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `className` in a composition (the kit theme anchored by the theme helper and the shell's document entries aside), on a stylesheet outside a block, the brand and the shell chrome, on a declaration in a block, screen frame or shell chrome stylesheet that is not layout on tokens and has no exemptions ledger row, on a non-custom-property declaration in the blocks' layout tokens file, on a ledger row whose file, selector or property is gone or which names no kit gap or defect, and on a hex colour literal outside `brand.json`, its generated files and the brand art palettes.
 
 **Implements**:
 - `cpt-site-flow-repository-policies-run-policy`

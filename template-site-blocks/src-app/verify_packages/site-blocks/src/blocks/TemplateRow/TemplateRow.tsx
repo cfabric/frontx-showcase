@@ -1,7 +1,6 @@
 import { createElement, type ReactElement, type ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { CardDescription } from '@gears-frontx/ui-kit';
-import { Card, CardTitle } from '@gears-frontx/kit-candidates';
+import { CardDescription, Card, CardTitle } from '@gears-frontx/ui-kit';
 import styles from './TemplateRow.module.css';
 
 export interface TemplateRowItem {

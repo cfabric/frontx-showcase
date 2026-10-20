@@ -7,8 +7,8 @@ import {
   DataTableSortButton,
   dataTableColumnHelper,
   dataTableSelectionColumn,
+  VisuallyHidden,
 } from '@gears-frontx/ui-kit';
-import { VisuallyHidden } from '@gears-frontx/kit-candidates';
 import type { Contact } from '@inbox-shared/api/types';
 import { emailDomain, labelOf, longRelativeTime, orDash } from '@inbox-shared/ui/format';
 import type { Translate } from '@inbox-shared/i18n/translate';

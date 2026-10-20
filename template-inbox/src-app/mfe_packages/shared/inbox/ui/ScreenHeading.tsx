@@ -40,7 +40,7 @@ const rendersVisibleBox = (element: Element): boolean =>
 
 export type ScreenHeadingProps = {
   children?: ReactNode;
-  /** The type the heading takes: a kit title's class when it renders a kit candidate's title (`render`), the heading role's when it renders the kit candidate `Heading`. */
+  /** The type the heading takes: a kit title's class when it renders a kit title (`render`), the heading role's when it renders the kit `Heading`. */
   className?: string;
 };
 
@@ -52,8 +52,8 @@ export type ScreenHeadingProps = {
  * makes it focusable from script without adding it to the tab order.
  *
  * It draws nothing of its own: a pane header passes it as the element of the
- * kit candidate `Heading` (`render={<ScreenHeading />}`), an empty state or an
- * alert as the element of the kit candidate `EmptyTitle` or `AlertTitle`, and
+ * kit `Heading` (`render={<ScreenHeading />}`), an empty state or an
+ * alert as the element of the kit `EmptyTitle` or `AlertTitle`, and
  * the type comes with the class those components give it.
  */
 export function ScreenHeading({ children, className }: ScreenHeadingProps) {

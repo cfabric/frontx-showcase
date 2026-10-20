@@ -34,7 +34,7 @@
 
 ### 1.1 Overview
 
-The contacts screen is the package `inbox-contacts-mfe`: the directory of every contact with five filters and their counts, a search, a sortable and paged table, and each person's page with their details, tickets and latest activity at an address of its own. It is the target the other screens link to: its manifest declares the `show_contact` action and its lifecycle registers the handler when the screen mounts, so a chain from chat lands on a person's page. The screen draws only through kit components, kit candidates and the shared blocks (`shared/inbox/blocks/`: `NavColumn` for the filters, `PagePane` for the directory and a person's page, `ColumnsLayout`, `ContactSummary`, `RecordList`, `ChipRow`, `CellActions`, `DataTableIdentityCell`, `PaneState`, `PresenceAvatar`) and imports no stylesheet of its own ([Screen Frame](../screen-frame/FEATURE.md), Blocks).
+The contacts screen is the package `inbox-contacts-mfe`: the directory of every contact with five filters and their counts, a search, a sortable and paged table, and each person's page with their details, tickets and latest activity at an address of its own. It is the target the other screens link to: its manifest declares the `show_contact` action and its lifecycle registers the handler when the screen mounts, so a chain from chat lands on a person's page. The screen draws only through kit components and the shared blocks (`shared/inbox/blocks/`: `NavColumn` for the filters, `PagePane` for the directory and a person's page, `ColumnsLayout`, `ContactSummary`, `RecordList`, `ChipRow`, `CellActions`, `DataTableIdentityCell`, `PaneState`, `PresenceAvatar`) and imports no stylesheet of its own ([Screen Frame](../screen-frame/FEATURE.md), Blocks).
 
 ### 1.2 Purpose
 

@@ -31,7 +31,6 @@
                 "template-site",
                 "template-site-meta",
                 "template-site-brand",
-                "template-kit-candidates",
                 "template-site-blocks",
                 "template-catalogue",
                 "template-inbox",
@@ -110,10 +109,6 @@
           "/template-site-brand": {
             "title": "Site brand template",
             "description": "The site brand template: brand token values over the UI kit from one record, the typeface, a document entry and a brand check."
-          },
-          "/template-kit-candidates": {
-            "title": "Kit candidates template",
-            "description": "The kit candidates template: typography, link, code block and description list components proposed to the UI kit, in its own API."
           },
           "/template-site-blocks": {
             "title": "Site blocks template",

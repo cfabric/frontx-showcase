@@ -1,7 +1,6 @@
 import { createElement, useMemo, type ReactElement } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Badge, Card, CardContent, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle, Link, Text } from '@gears-frontx/kit-candidates';
+import { Badge, Card, CardContent, CardFooter, CardHeader, CardTitle, Link, Text } from '@gears-frontx/ui-kit';
 import { FileExplorer, type FileExplorerLabels } from '@gears-frontx/site-blocks/FileExplorer';
 import { keyFileContent, type Explorer, type Href } from './outline';
 

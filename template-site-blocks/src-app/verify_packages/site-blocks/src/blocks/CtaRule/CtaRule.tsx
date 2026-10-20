@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Heading, Text } from '@gears-frontx/ui-kit';
 import styles from './CtaRule.module.css';
 
 export interface CtaRuleProps {
@@ -23,7 +22,7 @@ export function CtaRule({ title, text, action }: CtaRuleProps) {
       {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-cta-rule:p1:inst-row */}
       <div className={styles.row}>
         <div className={styles.copy}>
-          <Heading size="display" id={headingId}>
+          <Heading typography="display" id={headingId}>
             {title}
           </Heading>
           <Text tone="muted">{text}</Text>

@@ -147,8 +147,8 @@ describe('ContactsLifecycle', () => {
     const { screen } = mountAt('r-1');
 
     expect(await screen.findByText(t('qualification'))).toBeTruthy();
-    // The directory stays mounted behind the page, hidden, its title as plain text: the person's name is the one h1.
-    expect(screen.getByText(t('all_contacts'), { selector: 'span' })).toBeTruthy();
+    // The directory stays mounted behind the page, hidden, its title as plain text (a span, as is the navigation row of the same name): the person's name is the one h1.
+    expect(screen.getAllByText(t('all_contacts'), { selector: 'span' })).toHaveLength(2);
     expect(screen.getAllByRole('heading', { level: 1, hidden: true }).map((heading: HTMLElement) => heading.textContent)).toEqual(['Grace Park']);
   });
 

@@ -1,6 +1,6 @@
 import { createElement, type ReactElement, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Heading, Link, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Link, Text } from '@gears-frontx/ui-kit';
 
 import { SectionFrame } from '../SectionFrame/SectionFrame';
 import styles from './Features.module.css';
@@ -42,7 +42,7 @@ export function Features({ id, title, items }: FeaturesProps) {
               {/* @cpt-end:cpt-template-site-blocks-algo-section-blocks-features:p1:inst-figure */}
               {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-features:p1:inst-copy */}
               <div className={styles.copy}>
-                <Heading size="heading-1" render={createElement('h3')}>
+                <Heading typography="heading-1" render={createElement('h3')}>
                   {item.title}
                 </Heading>
                 <Text tone="muted" className={styles.text}>

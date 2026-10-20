@@ -9,8 +9,8 @@ import {
   ItemMedia,
   ItemTitle,
   MessageScrollerProvider,
+  Heading,
 } from '@gears-frontx/ui-kit';
-import { Heading } from '@gears-frontx/kit-candidates';
 import type { Translate } from '@inbox-shared/i18n/translate';
 import {
   ThreadPane,
@@ -101,7 +101,7 @@ export function MailReadingPane({
         leading={<IdentityAvatar name={mail.correspondentName} size="default" />}
         heading={
           // Where the list and the reading pane take turns, the list's heading is hidden with it, so the subject is the screen's h1.
-          <Heading size="heading-2" render={onBack ? <ScreenHeading /> : <span />}>
+          <Heading typography="heading-2" render={onBack ? <ScreenHeading /> : <span />}>
             {mail.subject}
           </Heading>
         }

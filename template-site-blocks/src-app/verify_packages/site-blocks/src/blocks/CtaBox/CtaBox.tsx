@@ -1,6 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { CardContent, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, Heading, Text } from '@gears-frontx/kit-candidates';
+import { CardContent, CardFooter, CardHeader, Card, Heading, Text } from '@gears-frontx/ui-kit';
 import styles from './CtaBox.module.css';
 
 export interface CtaBoxProps {
@@ -22,7 +21,7 @@ export function CtaBox({ title, text, action }: CtaBoxProps) {
         {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-cta-box:p1:inst-region */}
         {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-cta-box:p1:inst-copy */}
         <CardHeader>
-          <Heading size="display" id={headingId}>
+          <Heading typography="display" id={headingId}>
             {title}
           </Heading>
         </CardHeader>

@@ -21,8 +21,8 @@ The landing page's closing band: the night colour across the full width, the tit
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h2`) on the display role at the brand's closing size.
-- Button: the link element with the kit's `buttonVariants({ size: 'lg' })` (the brand blue, the kit's default variant; not the kit `Button` rendered as the link, which announces it as a button). Text links: kit candidate `Link` (`inherit`) with an arrow icon.
+- Title: kit `Heading` (`h2`) on the display role at the brand's closing size.
+- Button: the link element with the kit's `buttonVariants({ size: 'lg' })` (the brand blue, the kit's default variant; not the kit `Button` rendered as the link, which announces it as a button). Text links: kit `Link` (`inherit`) with an arrow icon.
 
 ## Layout
 

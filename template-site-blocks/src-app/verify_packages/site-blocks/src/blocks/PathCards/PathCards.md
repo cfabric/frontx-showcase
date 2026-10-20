@@ -21,10 +21,10 @@ The main paths through a section: three whole-card links side by side, each a fi
 
 | Role | Part |
 |------|------|
-| Card that navigates | kit-candidates `Card` with `render={link}` |
-| Title | kit-candidates `CardTitle` rendered as `h2` |
+| Card that navigates | kit `Card` with `render={link}` |
+| Title | kit `CardTitle` rendered as `h2` |
 | Sentence | kit `CardDescription` |
-| Eyebrow | kit-candidates `Text` (`label`, muted) |
+| Eyebrow | kit `Text` (`label`, muted) |
 | Figure | brand art in a decorative slot (144x132; 104x104 under 640px) |
 
 ## Layout
@@ -37,4 +37,4 @@ The designer site's docs overview paths (`.docs-paths`): 1304 wide, cards 419x24
 
 ## States
 
-Hover and keyboard focus come from the kit-candidates `Card` rendered as a link.
+Hover and keyboard focus come from the kit `Card` rendered as a link.

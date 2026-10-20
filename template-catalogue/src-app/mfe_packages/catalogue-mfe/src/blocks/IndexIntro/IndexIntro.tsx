@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 import styles from './IndexIntro.module.css';
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props

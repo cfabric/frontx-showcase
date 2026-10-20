@@ -16,14 +16,13 @@ The site is itself a FrontX application: template-shell, template-mfe and templa
 | `template-calendar-demo/` | The "Calendar: coming soon" screen, a placeholder until a calendar kit is released. |
 | `template-site-meta/` | The page metadata pipeline as one tooling package (`src-app/verify_packages/site-meta/`): the generator of the head, the discovery files, the web manifest and the plain-text twins, its check, and the head-sync runtime. |
 | `template-site-brand/` | The site's brand as one package (`src-app/verify_packages/site-brand/`): the brand values over the kit's tokens from one source (`brand.json`), the typeface, the brand assets, the generated theme variables and the brand check (`brand:check`), delivered to the document through the shell's document-entry convention. |
-| `template-kit-candidates/` | The primitives the kit lacks, as one package (`src-app/verify_packages/kit-candidates/`) in the kit's own layout and APIs, proposed to `@gears-frontx/ui-kit` and deleted when the kit releases them. |
-| `template-site-blocks/` | The site's blocks as one package (`src-app/verify_packages/site-blocks/`): section-level compositions of kit components, kit candidates, brand art and the layout tokens, with layout-only styles and content-only props, plus a showcase screen (`/?screen=blocks`, kept out of the search index) that renders each block's fixture on its own route. |
+| `template-site-blocks/` | The site's blocks as one package (`src-app/verify_packages/site-blocks/`): section-level compositions of kit components, brand art and the layout tokens, with layout-only styles and content-only props, plus a showcase screen (`/?screen=blocks`, kept out of the search index) that renders each block's fixture on its own route. |
 | `scripts/` | Repository guards, the composition step (`site:assemble`), the generated site data (`site:data`), the shell change list (`shell:changes`) and the Node server of the built site (`npm start`). |
 | `deploy/` | The deploy stack of the container image built by `Dockerfile`: the image's server config, its smoke check, the compose file with the edge proxy and the signed deploy webhook (section "Deploy"). |
 | `assets/` | The SVG source of the share image and `rasters.json`, the record that pins `site/public/og-image.png` to it (`seo:check` reads it). |
 | `architecture/` | PRD and DESIGN of this repository. |
 
-Screen code is committed only inside its template. `site/src-app/mfe_packages/` is produced by `npm run site:assemble` and is ignored by git, as template-shell's own `.gitignore` declares; so are the site copies of `site-meta`, `site-brand`, `kit-candidates` and `site-blocks` under `site/src-app/verify_packages/`, through the root `.gitignore`.
+Screen code is committed only inside its template. `site/src-app/mfe_packages/` is produced by `npm run site:assemble` and is ignored by git, as template-shell's own `.gitignore` declares; so are the site copies of `site-meta`, `site-brand` and `site-blocks` under `site/src-app/verify_packages/`, through the root `.gitignore`.
 
 ## Requirements
 

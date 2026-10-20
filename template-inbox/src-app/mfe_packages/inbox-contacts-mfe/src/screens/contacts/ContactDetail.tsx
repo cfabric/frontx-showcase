@@ -25,8 +25,10 @@ import {
   ItemTitle,
   StatusDot,
   Textarea,
+  DescriptionList,
+  Heading,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { DescriptionList, Heading, Text } from '@gears-frontx/kit-candidates';
 import type { Contact, Conversation, TicketPriority } from '@inbox-shared/api/types';
 import { absoluteDate, labelOf, longRelativeTime } from '@inbox-shared/ui/format';
 import type { Translate } from '@inbox-shared/i18n/translate';
@@ -108,14 +110,14 @@ export function ContactDetail({ contact, conversations, conversationStartedAt, o
           </>
         }
         heading={
-          <Heading size="heading-2" render={<ScreenHeading />}>
+          <Heading typography="heading-2" render={<ScreenHeading />}>
             {contact.name}
           </Heading>
         }
         after={
           <>
             {typeBadge}
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {labelOf(contact.presence, t)}
             </Text>
           </>
@@ -187,7 +189,7 @@ export function ContactDetail({ contact, conversations, conversationStartedAt, o
                 </CardHeader>
                 <CardContent>
                   {contact.tags.length === 0 ? (
-                    <Text variant="meta" tone="muted" render={<span />}>
+                    <Text typography="meta" tone="muted" render={<span />}>
                       {t('no_tags')}
                     </Text>
                   ) : (
@@ -231,7 +233,7 @@ export function ContactDetail({ contact, conversations, conversationStartedAt, o
                 </CardHeader>
                 <CardContent>
                   {contact.tickets.length === 0 ? (
-                    <Text variant="meta" tone="muted" render={<span />}>
+                    <Text typography="meta" tone="muted" render={<span />}>
                       {t('no_tickets')}
                     </Text>
                   ) : (
@@ -258,7 +260,7 @@ export function ContactDetail({ contact, conversations, conversationStartedAt, o
                 </CardHeader>
                 <CardContent>
                   {conversations.length === 0 ? (
-                    <Text variant="meta" tone="muted" render={<span />}>
+                    <Text typography="meta" tone="muted" render={<span />}>
                       {t('no_conversations')}
                     </Text>
                   ) : (

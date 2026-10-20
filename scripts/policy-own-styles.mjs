@@ -214,7 +214,7 @@ export function checkLayers(relativePath, text, context) {
   // @cpt-end:cpt-site-algo-repository-policies-check-layers:p3:inst-classify
   // @cpt-begin:cpt-site-algo-repository-policies-check-layers:p3:inst-if-composition
   if (kind === 'composition') {
-    if (ext === '.css') errors.push(`${relativePath}: a stylesheet outside a block, a kit candidate, the brand or the shell chrome; a composition carries no CSS`);
+    if (ext === '.css') errors.push(`${relativePath}: a stylesheet outside a block, the brand or the shell chrome; a composition carries no CSS`);
     else if (/^\.[cm]?[jt]sx?$/.test(ext)) errors.push(...checkComposition(relativePath, text));
   }
   // @cpt-end:cpt-site-algo-repository-policies-check-layers:p3:inst-if-composition

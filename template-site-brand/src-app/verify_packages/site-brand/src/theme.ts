@@ -75,7 +75,7 @@ export const brandDarkVariables: Readonly<Record<string, string>> = {
   '--primary-hover': '#2668c5',
   '--primary-foreground': '#ffffff',
   '--primary-ring': '#6ba5f0',
-  '--secondary': '#0f172a',
+  '--secondary': '#1e293b',
   '--secondary-foreground': '#ffffff',
   '--muted': '#0f172a',
   '--muted-foreground': '#94a3b8',

@@ -21,7 +21,7 @@ The calendar demo screen of the FrontX site, in development: one placeholder pag
 | `src/shared/` | Screen frame (theme scope and direction, also on the shadow host), translations hook, kit token anchoring |
 | `src/test-support/` | A jsdom stand-in for scrolling and the route-tree path reader |
 
-The pages are `@gears-frontx/ui-kit` components and kit candidates (`EmptyTitle` rendered as the `h1`, `Link` over the router link) and import no stylesheet; the screen frame's CSS Module lays the page out on the kit's tokens. The routing packages are externalized with the other shared dependencies so `<ExtensionRouter>` and the route tree use one router.
+The pages are `@gears-frontx/ui-kit` components (`EmptyTitle` rendered as the `h1`, `Link` over the router link) and import no stylesheet; the screen frame's CSS Module lays the page out on the kit's tokens. The routing packages are externalized with the other shared dependencies so `<ExtensionRouter>` and the route tree use one router.
 
 ## Run alone
 

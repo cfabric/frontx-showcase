@@ -37,7 +37,6 @@ export const FRAME_PATHS = [
 // @cpt-end:cpt-site-algo-repository-policies-classify-file:p3:inst-if-block
 
 // @cpt-begin:cpt-site-algo-repository-policies-classify-file:p3:inst-if-own-rules
-const KIT_CANDIDATES_ROOT = 'template-kit-candidates/src-app/verify_packages/kit-candidates/src/';
 const BRAND_ROOT = 'template-site-brand/src-app/verify_packages/site-brand/src/';
 /** The blocks' layout tokens (the page column, section rhythms, heading row) and the document entry that imports them. */
 export const LAYOUT_TOKENS_FILE = 'template-site-blocks/src-app/verify_packages/site-blocks/src/layout.css';
@@ -69,7 +68,7 @@ const TEST_FILE = /(?:^|\/)(?:[^/]+\.test\.[cm]?[jt]sx?|test-support\/.+)$/;
 /**
  * The class of a repository-relative file under the styling rules, and for a block or chrome file its ledger and its key in that ledger.
  * @param {string} relativePath - `/` separators
- * @returns {{ kind: 'kit-candidate' | 'brand' | 'layout-tokens' | 'block' | 'frame' | 'chrome' | 'test' | 'composition', ledger?: string | null, key?: string | null }}
+ * @returns {{ kind: 'brand' | 'layout-tokens' | 'block' | 'frame' | 'chrome' | 'test' | 'composition', ledger?: string | null, key?: string | null }}
  */
 // @cpt-algo:cpt-site-algo-repository-policies-classify-file:p3
 export function classifyFile(relativePath) {
@@ -77,7 +76,6 @@ export function classifyFile(relativePath) {
   if (TEST_FILE.test(relativePath)) return { kind: 'test' };
   // @cpt-end:cpt-site-algo-repository-policies-classify-file:p3:inst-if-test
   // @cpt-begin:cpt-site-algo-repository-policies-classify-file:p3:inst-if-own-rules
-  if (relativePath.startsWith(KIT_CANDIDATES_ROOT)) return { kind: 'kit-candidate' };
   if (relativePath.startsWith(BRAND_ROOT)) return { kind: 'brand' };
   if (LAYOUT_TOKEN_FILES.includes(relativePath)) return { kind: 'layout-tokens' };
   // @cpt-end:cpt-site-algo-repository-policies-classify-file:p3:inst-if-own-rules
@@ -296,7 +294,7 @@ export const KIT_LAYOUT_HOOKS = ['--card-spacing'];
 // @cpt-end:cpt-site-algo-repository-policies-check-ruled-stylesheet:p3:inst-for-each-declaration
 
 /**
- * Whether a declaration is layout on tokens: an allow-listed layout property whose value passes the value rule. A custom property counts as a layout property only when it is a layout custom property: one of the blocks' layout tokens, a property a block or chrome stylesheet reads (a block-local value or a frame block's arrangement hook), or a kit layout hook; one that sets a hook only the kit, a kit candidate or the brand reads (a button's colours, the type ramp's `--text-*`) is not layout.
+ * Whether a declaration is layout on tokens: an allow-listed layout property whose value passes the value rule. A custom property counts as a layout property only when it is a layout custom property: one of the blocks' layout tokens, a property a block or chrome stylesheet reads (a block-local value or a frame block's arrangement hook), or a kit layout hook; one that sets a hook only the kit or the brand reads (a button's colours, the type ramp's `--text-*`) is not layout.
  * @param {string} property
  * @param {string} value
  * @param {Set<string>} [layoutCustom] - custom property names that are layout here

@@ -37,7 +37,7 @@
 
 ### 1.1 Purpose
 
-template-site-blocks delivers the blocks of the FrontX site: the section-level compositions its pages are built from, such as a landing-page band, the frame of an inner page, a row of path cards or a guide step. Every block is built only from UI kit components, kit candidates, brand art and tokens; its stylesheet lays out and nothing else; its props carry content and behaviour, never a variant or a layout switch. A page is then configuration over blocks and carries no CSS.
+template-site-blocks delivers the blocks of the FrontX site: the section-level compositions its pages are built from, such as a landing-page band, the frame of an inner page, a row of path cards or a guide step. Every block is built only from UI kit components, brand art and tokens; its stylesheet lays out and nothing else; its props carry content and behaviour, never a variant or a layout switch. A page is then configuration over blocks and carries no CSS.
 
 The template also ships a showcase screen that renders every block with sample content on its own route, kept out of the search index, as the place where a block is reviewed and measured against the design.
 
@@ -45,11 +45,11 @@ The template also ships a showcase screen that renders every block with sample c
 
 The site's pages were composed from a library of about fifty site components with their own type scale, colours and spacing, many of them configured by variant props into several arrangements. The library copied what the kit and the brand already define, drifted from the design, and let a page change its look through a prop instead of through a reviewed block.
 
-The FrontX approach separates three layers: the kit and its candidates for generic parts, the brand for values, and blocks for the arrangements a site draws. Blocks are the tier the kit's own product rules leave to applications (the kit holds no composition above one component). They need one home that every page template of the site can depend on by name, with the rules held by tests.
+The FrontX approach separates three layers: the kit for generic parts, the brand for values, and blocks for the arrangements a site draws. Blocks are the tier the kit's own product rules leave to applications (the kit holds no composition above one component). They need one home that every page template of the site can depend on by name, with the rules held by tests.
 
 ### 1.3 Goals (Business Outcomes)
 
-- Every arrangement a page of the site draws is one block, built from kit parts, candidates, brand art and tokens, so pages carry no CSS.
+- Every arrangement a page of the site draws is one block, built from kit parts, brand art and tokens, so pages carry no CSS.
 - A block's stylesheet declares layout only; every other declaration names the kit gap or defect it waits for.
 - Each block has a card, a fixture, a test with an accessibility check, and a measured comparison against its design target at 1440 and 390 pixels.
 - Every block can be opened on its own route of the showcase screen.
@@ -58,9 +58,8 @@ The FrontX approach separates three layers: the kit and its candidates for gener
 
 | Term | Definition |
 |------|------------|
-| Block | A React component of this package that draws one section-level arrangement of the site from kit parts, candidates, brand art and tokens |
+| Block | A React component of this package that draws one section-level arrangement of the site from kit parts, brand art and tokens |
 | Kit | `@gears-frontx/ui-kit`, the FrontX UI kit |
-| Kit candidate | A component of `@gears-frontx/kit-candidates`, delivered by template-kit-candidates until the kit releases it |
 | Brand | `@gears-frontx/site-brand`: the site's token values on top of the kit, its typeface and its art, delivered by template-site-brand |
 | Layout token | A custom property of this package's layout stylesheet: the page column, the header column and height, section and page rhythms, the section heading row, rail and lead columns |
 | Arrangement | One way the design places content in a section; a different arrangement is a different block |
@@ -114,7 +113,7 @@ The FrontX approach separates three layers: the kit and its candidates for gener
 
 ### 4.2 Out of Scope
 
-- Generic parts the kit lacks: they are kit candidates, proposed to the kit.
+- Generic parts the kit lacks: they are proposed to the kit.
 - Brand values and brand art: they belong to template-site-brand.
 - Page content and the outline model that maps entries to blocks: they belong to the page templates.
 - The site header and footer: they are shell chrome.
@@ -124,11 +123,11 @@ The FrontX approach separates three layers: the kit and its candidates for gener
 
 ### 5.1 Blocks
 
-#### Built from the kit, candidates, brand art and tokens
+#### Built from the kit, brand art and tokens
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-fr-kit-built`
 
-Every block **MUST** render only kit components, kit candidates, brand art components and plain structural elements, and **MUST** take every colour, type value, radius and shadow from a kit part, a candidate, brand art or a token.
+Every block **MUST** render only kit components, brand art components and plain structural elements, and **MUST** take every colour, type value, radius and shadow from a kit part, brand art or a token.
 
 **Rationale**: The kit and the brand already define the parts and the values; a block that draws its own copies drifts from both.
 
@@ -268,13 +267,13 @@ Every block **MUST** be measured on its showcase route against its design target
 
 ### 7.2 External Integration Contracts
 
-#### UI kit, kit candidates and brand
+#### UI kit and brand
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-contract-kit-and-brand`
 
-**Direction**: required from `@gears-frontx/ui-kit`, `@gears-frontx/kit-candidates` and `@gears-frontx/site-brand`
+**Direction**: required from `@gears-frontx/ui-kit` and `@gears-frontx/site-brand`
 
-**Protocol/Format**: kit and candidate components, the kit's token names, the brand's token names and art components
+**Protocol/Format**: kit components, the kit's token names, the brand's token names and art components
 
 **Compatibility**: pinned to exact versions; the block tests render through the installed packages and fail when a part changes shape.
 
@@ -287,7 +286,7 @@ Every block **MUST** be measured on its showcase route against its design target
 **Actor**: `cpt-template-site-blocks-actor-template-author`
 
 **Preconditions**:
-- The project has template-shell, template-site-brand, template-kit-candidates and this template applied, and the screen package depends on `@gears-frontx/site-blocks`.
+- The project has template-shell, template-site-brand and this template applied, and the screen package depends on `@gears-frontx/site-blocks`.
 
 **Main Flow**:
 1. The author picks the block of each section from the block cards.
@@ -333,8 +332,7 @@ Every block **MUST** be measured on its showcase route against its design target
 |------------|-------------|-------------|
 | template-shell (applied in the project) with the document-entry convention | Workspace roots, document entry, screen domain | p1 |
 | template-mfe (applied in the project) | The screen package shape the showcase follows | p1 |
-| `@gears-frontx/ui-kit` `0.4.0` | Kit components and tokens | p1 |
-| `@gears-frontx/kit-candidates` `0.1.0-alpha.0` | Heading, Text, Link, VisuallyHidden, the card and title parts with `render`, code and description parts | p1 |
+| `@gears-frontx/ui-kit` `0.4.3` | Kit components and tokens, among them Heading, Text, Link, VisuallyHidden, the card and title parts with `render`, code and description parts | p1 |
 | `@gears-frontx/site-brand` `0.1.0-alpha.0` | Brand tokens and art | p1 |
 | `lucide-react` `1.33.0` | Icons in blocks and fixtures | p3 |
 

@@ -1,5 +1,4 @@
-import { Card, CardContent } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, Text } from '@gears-frontx/ui-kit';
 import { ScreenFrame } from './ScreenFrame';
 
 export const showcase = { title: 'Screen frame', group: 'demo-mfe', summary: 'The root of a demo screen: the theme scope and the column its sections sit in.' } as const;

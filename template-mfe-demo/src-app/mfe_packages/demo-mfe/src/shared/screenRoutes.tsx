@@ -5,8 +5,7 @@
  */
 import { createContext, createElement, useContext, type ComponentType, type ReactNode } from 'react';
 import type { ChildMfeBridge } from '@gears-frontx/react';
-import { Empty, EmptyDescription, EmptyHeader } from '@gears-frontx/ui-kit';
-import { EmptyTitle } from '@gears-frontx/kit-candidates';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@gears-frontx/ui-kit';
 import { createRootRoute, createRoute, Outlet, type AnyRoute } from '@gears-frontx/routing-tanstack';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-screen-entries-entries:p1

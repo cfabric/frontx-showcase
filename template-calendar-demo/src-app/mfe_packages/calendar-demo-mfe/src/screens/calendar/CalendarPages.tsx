@@ -1,7 +1,6 @@
 import { createElement } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@gears-frontx/ui-kit';
-import { EmptyTitle, Link } from '@gears-frontx/kit-candidates';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Link } from '@gears-frontx/ui-kit';
 import { Link as RouterLink } from '@gears-frontx/routing-tanstack';
 import { useBridge } from '../../shared/ScreenFrame';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';

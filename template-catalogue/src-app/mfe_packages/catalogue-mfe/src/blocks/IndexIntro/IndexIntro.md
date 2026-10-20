@@ -15,7 +15,7 @@ Once, under the index's `PageHeader`.
 
 ## Parts and roles
 
-The sentence is kit-candidate `Text` in the muted tone.
+The sentence is kit `Text` in the muted tone.
 
 ## Reproduces
 

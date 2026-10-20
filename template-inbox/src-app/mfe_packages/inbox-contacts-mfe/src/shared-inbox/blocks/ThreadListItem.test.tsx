@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ItemGroup } from '@gears-frontx/ui-kit';
-import { VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { ItemGroup, VisuallyHidden } from '@gears-frontx/ui-kit';
 import {
   ThreadListItem,
   ThreadListItemPin,

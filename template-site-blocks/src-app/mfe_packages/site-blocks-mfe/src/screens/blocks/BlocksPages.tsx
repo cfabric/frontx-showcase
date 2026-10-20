@@ -1,6 +1,5 @@
 import { createElement } from 'react';
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@gears-frontx/ui-kit';
-import { Heading, Link, VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle, Heading, Link, VisuallyHidden } from '@gears-frontx/ui-kit';
 import { DocsFrame } from '@gears-frontx/site-blocks/DocsFrame';
 import { SectionHeading } from '@gears-frontx/site-blocks/SectionHeading';
 import { showcaseEntries, type ShowcaseEntry, type ShowcaseGroup } from '@gears-frontx/site-blocks/showcase';

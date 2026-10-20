@@ -104,9 +104,9 @@ function ScreenLink({ to, bridge, children, onClick, onKeyDown, ...rest }: Scree
   // @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
   return (
     <a
-      role="link"
       {...rest}
-      // A block or kit part that renders the link as its own element passes its props through, an unset tab index among them; the link stays in the tab order unless the part sets one.
+      // A block or kit part that renders the link as its own element passes its props through, an unset role and tab index among them; the link keeps its role and stays in the tab order unless the part sets one.
+      role={rest.role ?? 'link'}
       tabIndex={rest.tabIndex ?? 0}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(event);

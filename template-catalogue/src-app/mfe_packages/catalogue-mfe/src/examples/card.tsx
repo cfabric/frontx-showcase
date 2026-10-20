@@ -148,6 +148,22 @@ export default function CardExample() {
           </CardContent>
         </Card>
       </Section>
+
+      <Section title="Link card">
+        <Card
+          style={{ maxWidth: 420 }}
+          render={(props) => (
+            <a href="#setup" {...props} onClick={(event) => { event.preventDefault(); props.onClick?.(event); }}>
+              {props.children}
+            </a>
+          )}
+        >
+          <CardHeader>
+            <CardTitle render={(props) => <h3 {...props}>{props.children}</h3>}>Setup guide</CardTitle>
+            <CardDescription>From install to the first screen.</CardDescription>
+          </CardHeader>
+        </Card>
+      </Section>
     </>
   );
 }

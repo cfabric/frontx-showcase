@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Outlet, useRouterState } from '@gears-frontx/routing-tanstack';
-import { Empty, EmptyDescription, EmptyHeader } from '@gears-frontx/ui-kit';
-import { EmptyTitle } from '@gears-frontx/kit-candidates';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@gears-frontx/ui-kit';
 import { PaneState } from '../blocks/PaneState';
 import { useInboxT } from '../lifecycle/screenContext';
 import { ScreenErrorBoundary } from '../lifecycle/ScreenErrorBoundary';

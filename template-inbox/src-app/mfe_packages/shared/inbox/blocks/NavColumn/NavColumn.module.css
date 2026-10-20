@@ -72,11 +72,6 @@
   padding: var(--space-2);
 }
 
-/* The list item around each row lays nothing out: the row stays the ItemGroup's flex child. */
-.listItem {
-  display: contents;
-}
-
 /*
  * The row target (36px tall, 0 10px padding) sits between the kit's sm and
  * xs Item steps, so the box is set directly. Two classes outrank the kit's

@@ -502,7 +502,7 @@ The system **MUST** provide the pieces every screen draws, built from kit compon
 
 - [x] `p2` - **ID**: `cpt-template-inbox-dod-screen-frame-blocks`
 
-The system **MUST** draw every pane, column, list, thread, composer and card arrangement of the screens through the blocks in `shared/inbox/blocks/`: each block is built only from kit components, kit candidates (`@gears-frontx/kit-candidates`) and kit tokens, takes content and behaviour props only, keeps a layout-only stylesheet whose every other declaration is a row of `shared/inbox/blocks/styles-exemptions.json` naming the kit gap or kit defect it waits for, and has a card (`<Block>.md`) and a test with an accessibility check; screen components import no stylesheet.
+The system **MUST** draw every pane, column, list, thread, composer and card arrangement of the screens through the blocks in `shared/inbox/blocks/`: each block is built only from kit components and kit tokens, takes content and behaviour props only, keeps a layout-only stylesheet whose every other declaration is a row of `shared/inbox/blocks/styles-exemptions.json` naming the kit gap or kit defect it waits for, and has a card (`<Block>.md`) and a test with an accessibility check; screen components import no stylesheet.
 
 **Implements**:
 - `cpt-template-inbox-algo-screen-frame-side-column`

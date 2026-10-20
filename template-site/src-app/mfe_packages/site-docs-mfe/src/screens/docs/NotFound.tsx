@@ -2,7 +2,7 @@ import { Link } from '@gears-frontx/routing-tanstack';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridge } from '../../shared/ScreenFrame';
 import { PageNotFound } from '@site-shared/content/PageStates';
-import { Link as TextLink } from '@gears-frontx/kit-candidates';
+import { Link as TextLink } from '@gears-frontx/ui-kit';
 
 // Hoisted to module level: a new map per render would reload the translations on every render.
 const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () => Promise<{ default: Record<string, string> }>>;

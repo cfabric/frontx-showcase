@@ -10,8 +10,8 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
 import type { TopAgent } from '@inbox-shared/api/dashboardTypes';
 import type { Translate } from '@inbox-shared/i18n/translate';
 import { IdentityAvatar } from '@inbox-shared/ui/IdentityAvatar';
@@ -38,7 +38,7 @@ export function TopAgentsCard({ agents, t }: TopAgentsCardProps) {
           {agents.map((agent, index) => (
             <Item key={agent.id} size="xs" role="listitem">
               <ItemMedia>
-                <Text variant="meta" tone="muted" render={<span />}>
+                <Text typography="meta" tone="muted" render={<span />}>
                   {index + 1}
                 </Text>
               </ItemMedia>

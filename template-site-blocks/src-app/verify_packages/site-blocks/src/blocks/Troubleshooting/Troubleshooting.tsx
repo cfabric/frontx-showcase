@@ -1,5 +1,4 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './Troubleshooting.module.css';
 
@@ -26,7 +25,7 @@ export function Troubleshooting({ id, title, items }: TroubleshootingProps) {
   return (
     <section className={styles.section} aria-labelledby={id}>
       {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-troubleshooting:p1:inst-heading */}
-      <Heading id={id} size="display" tabIndex={-1} className={styles.title}>
+      <Heading id={id} typography="display" tabIndex={-1} className={styles.title}>
         {title}
       </Heading>
       {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-troubleshooting:p1:inst-heading */}

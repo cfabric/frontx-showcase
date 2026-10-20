@@ -25,9 +25,9 @@ The folder also exports the layout pieces a sample is built with, so a sample re
 
 ## Kit parts
 
-- Frame: `SectionFrame`. Group title: kit candidate `Heading` (`h3`, `heading-1`), right above its tiles.
-- Tile: kit candidate `Card` with no padding; the sample slot, a kit `Separator`, and a kit candidate `Link` (`inherit`) whose pseudo-element covers the tile.
-- Caption: kit candidate `Text` (meta, muted).
+- Frame: `SectionFrame`. Group title: kit `Heading` (`h3`, `heading-1`), right above its tiles.
+- Tile: kit `Card` with no padding; the sample slot, a kit `Separator`, and a kit `Link` (`inherit`) whose pseudo-element covers the tile.
+- Caption: kit `Text` (meta, muted).
 
 ## Layout
 

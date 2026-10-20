@@ -31,7 +31,7 @@
   gap: var(--space-6);
 }
 
-/* The source link: the kit candidate Link in the navigation's ink and size; the selectors carry the actions class so they outrank the Link's own variant rules whatever the stylesheet order. */
+/* The source link: the kit Link in the navigation's ink and size; the selectors carry the actions class so they outrank the Link's own variant rules whatever the stylesheet order. */
 .actions .link {
   display: flex;
   color: var(--site-nav-foreground, var(--foreground));

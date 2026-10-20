@@ -100,7 +100,7 @@ User-facing interactions that start with an actor (human or external system) and
 5. [x] - `p1` - The route tree renders the placeholder page at `/` and the not-found page for every other path - `inst-route-tree`
 6. [x] - `p1` - **IF** the page's strings are still loading, the page renders nothing - `inst-wait-strings`
 7. [x] - `p1` - The placeholder page renders the kit's `Empty` with a calendar-clock icon hidden from assistive technology, its title rendered as the one `h1` with the page title, and the description naming the UI kit catalogue - `inst-render-placeholder`
-8. [x] - `p1` - The not-found page renders the kit's `Empty` with its title rendered as the one `h1`, a description and the kit candidate link over the router link back to `/` - `inst-render-not-found`
+8. [x] - `p1` - The not-found page renders the kit's `Empty` with its title rendered as the one `h1`, a description and the kit link over the router link back to `/` - `inst-render-not-found`
 
 ### Follow the Shell's Theme and Language
 
@@ -251,7 +251,7 @@ The system **MUST** expose one lifecycle module that the package manifest's sing
 
 - [x] `p1` - **ID**: `cpt-template-calendar-demo-dod-calendar-placeholder-content`
 
-The system **MUST** render, at `/`, one placeholder page from the kit's `Empty` family with a decorative icon hidden from assistive technology and one `h1` equal to the declared title, and for every other path a not-found page with one `h1` and a link back to `/`; both pages **MUST** take their text from the screen's string sets with the latest-load rule and render nothing until the text is loaded, and **MUST** import no stylesheet: they are kit components and kit candidates, laid out by the screen frame's CSS Module on the kit's semantic tokens.
+The system **MUST** render, at `/`, one placeholder page from the kit's `Empty` family with a decorative icon hidden from assistive technology and one `h1` equal to the declared title, and for every other path a not-found page with one `h1` and a link back to `/`; both pages **MUST** take their text from the screen's string sets with the latest-load rule and render nothing until the text is loaded, and **MUST** import no stylesheet: they are kit components, laid out by the screen frame's CSS Module on the kit's semantic tokens.
 
 **Implements**:
 - `cpt-template-calendar-demo-flow-calendar-placeholder-open-screen`

@@ -1,0 +1,14 @@
+Adaptation of examples/alert.tsx
+Kind: mechanical
+Reason: the title's heading element given through `render` becomes a function so jsx-a11y sees its content; the rendered DOM is the same
+--- a/examples/alert.tsx
++++ b/examples/alert.tsx
+@@ -43,7 +43,7 @@
+ 
+       <Section title="Title as a heading">
+         <Alert>
+-          <AlertTitle render={<h3 />}>Sync paused</AlertTitle>
++          <AlertTitle render={(props) => <h3 {...props}>{props.children}</h3>}>Sync paused</AlertTitle>
+           <AlertDescription>Changes are saved locally until the connection returns.</AlertDescription>
+         </Alert>
+       </Section>

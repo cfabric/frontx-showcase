@@ -36,7 +36,7 @@
 
 ### 1.1 Overview
 
-The three screens that each show one mechanic of the microfrontend runtime: isolation with the shell's shared theme and language and three cross-screen actions chains, data loading with optimistic edits and rollback, and the shell's theme as shared state with the palette the page is drawn in. Each is built from the package's blocks, kit components and kit candidates inside Shadow DOM, and all three follow the shell's language with their own translations and a right-to-left direction.
+The three screens that each show one mechanic of the microfrontend runtime: isolation with the shell's shared theme and language and three cross-screen actions chains, data loading with optimistic edits and rollback, and the shell's theme as shared state with the palette the page is drawn in. Each is built from the package's blocks, kit components inside Shadow DOM, and all three follow the shell's language with their own translations and a right-to-left direction.
 
 ### 1.2 Purpose
 

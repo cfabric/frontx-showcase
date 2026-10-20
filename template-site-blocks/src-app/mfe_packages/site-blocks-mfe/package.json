@@ -19,10 +19,9 @@
     "@gears-frontx/react": "0.2.0-alpha.10",
     "@gears-frontx/routing": "0.3.0",
     "@gears-frontx/routing-tanstack": "0.3.0",
-    "@gears-frontx/ui-kit": "0.4.0",
+    "@gears-frontx/ui-kit": "0.4.3",
     "@tanstack/react-query": "5.101.4",
     "lucide-react": "1.33.0",
-    "@gears-frontx/kit-candidates": "0.1.0-alpha.0",
     "@gears-frontx/site-blocks": "0.1.0-alpha.0"
   },
   "devDependencies": {

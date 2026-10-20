@@ -26,8 +26,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Heading,
 } from '@gears-frontx/ui-kit';
-import { Heading } from '@gears-frontx/kit-candidates';
 import type { Contact, Conversation } from '@inbox-shared/api/types';
 import {
   ListPane,
@@ -172,7 +172,7 @@ export function ConversationList({
       }
       heading={
         // Hidden while the open thread takes its place on a narrow screen; the thread's subject is the screen's one h1 then.
-        <Heading size="heading-2" render={hidden ? <span /> : <ScreenHeading />}>
+        <Heading typography="heading-2" render={hidden ? <span /> : <ScreenHeading />}>
           {channelLabel}
         </Heading>
       }

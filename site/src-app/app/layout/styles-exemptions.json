@@ -89,14 +89,14 @@
       "file": "ui/BrandLockup.module.css",
       "selector": ".frame .lockup",
       "property": "text-decoration-line",
-      "waitsFor": "Kit candidate gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
+      "waitsFor": "Kit gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
       "gap": "none"
     },
     {
       "file": "ui/BrandLockup.module.css",
       "selector": ".frame .lockup:hover",
       "property": "text-decoration-line",
-      "waitsFor": "Kit candidate gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
+      "waitsFor": "Kit gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
       "gap": "none"
     },
     {
@@ -159,28 +159,28 @@
       "file": "ui/FooterFrame.module.css",
       "selector": ".links .link",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
+      "waitsFor": "Kit gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
       "gap": "none"
     },
     {
       "file": "ui/FooterFrame.module.css",
       "selector": ".links .link:hover",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
+      "waitsFor": "Kit gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
       "gap": "none"
     },
     {
       "file": "ui/FooterFrame.module.css",
       "selector": ".ink .links .link",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
+      "waitsFor": "Kit gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
       "gap": "none"
     },
     {
       "file": "ui/FooterFrame.module.css",
       "selector": ".ink .links .link:hover",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
+      "waitsFor": "Kit gap: Link has no footer-ink variant (the muted variant is a shade darker than the footer link colour)",
       "gap": "none"
     },
     {
@@ -215,35 +215,35 @@
       "file": "ui/HeaderBar.module.css",
       "selector": ".actions .link",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no navigation-ink variant; the header link takes the kit body size",
+      "waitsFor": "Kit gap: Link has no navigation-ink variant; the header link takes the kit body size",
       "gap": "none"
     },
     {
       "file": "ui/HeaderBar.module.css",
       "selector": ".actions .link",
       "property": "font-size",
-      "waitsFor": "Kit candidate gap: Link has no navigation-ink variant; the header link takes the kit body size",
+      "waitsFor": "Kit gap: Link has no navigation-ink variant; the header link takes the kit body size",
       "gap": "none"
     },
     {
       "file": "ui/HeaderBar.module.css",
       "selector": ".actions .link",
       "property": "line-height",
-      "waitsFor": "Kit candidate gap: Link has no navigation-ink variant; the header link takes the kit body size",
+      "waitsFor": "Kit gap: Link has no navigation-ink variant; the header link takes the kit body size",
       "gap": "none"
     },
     {
       "file": "ui/HeaderBar.module.css",
       "selector": ".actions .link",
       "property": "white-space",
-      "waitsFor": "Kit candidate gap: Link has no navigation-ink variant; the header link takes the kit body size",
+      "waitsFor": "Kit gap: Link has no navigation-ink variant; the header link takes the kit body size",
       "gap": "none"
     },
     {
       "file": "ui/HeaderBar.module.css",
       "selector": ".actions .link:hover",
       "property": "color",
-      "waitsFor": "Kit candidate gap: Link has no navigation-ink variant; the header link takes the kit body size",
+      "waitsFor": "Kit gap: Link has no navigation-ink variant; the header link takes the kit body size",
       "gap": "none"
     },
     {
@@ -509,49 +509,49 @@
       "file": "ui/SkipLink.module.css",
       "selector": ".link",
       "property": "background-color",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link",
       "property": "color",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link",
       "property": "font-size",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link",
       "property": "line-height",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link",
       "property": "text-decoration",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link:focus",
       "property": "outline",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {
       "file": "ui/SkipLink.module.css",
       "selector": ".link:focus",
       "property": "outline-offset",
-      "waitsFor": "Kit gap: no SkipLink (kit candidate P7, a later ui-kit pull request); off screen until focused, then over the sticky header in the page ink",
+      "waitsFor": "Kit gap: no SkipLink (proposed for a later ui-kit pull request, P7); off screen until focused, then over the sticky header in the page ink",
       "gap": "none"
     },
     {

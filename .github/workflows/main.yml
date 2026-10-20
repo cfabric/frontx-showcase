@@ -222,8 +222,5 @@ jobs:
     - name: Coverage of template-site-brand
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site-brand --min-coverage 63 --min-granularity 0.56
 
-    - name: Coverage of template-kit-candidates
-      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-kit-candidates --min-coverage 46 --min-granularity 0.96
-
     - name: Coverage of template-site-blocks
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site-blocks --min-coverage 56 --min-granularity 0.65

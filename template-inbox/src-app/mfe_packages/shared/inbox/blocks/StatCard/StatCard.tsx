@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle, ItemMedia } from '@gears-frontx/ui-kit';
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm, Text } from '@gears-frontx/kit-candidates';
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle, ItemMedia, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm, Text } from '@gears-frontx/ui-kit';
 import styles from './StatCard.module.css';
 
 /** A name and its figure. */
@@ -12,15 +11,15 @@ export type StatFigure = { icon: ReactElement; value: string; label: string };
 /** One row of a donut's legend; `color` is the series colour the chart config resolves. */
 export type StatLegendRow = { id: string; label: string; count: string; percent: string; color?: string };
 
-/** Name and figure pairs on the kit candidate DescriptionList, each figure at the end of its row. */
+/** Name and figure pairs on the kit DescriptionList, each figure at the end of its row. */
 function StatPairs({ pairs }: { pairs: StatPair[] }) {
   return (
     <DescriptionList orientation="horizontal" size="sm" className={styles.pairs}>
       {pairs.map((pair) => (
-        <DescriptionItem key={pair.label}>
-          <DescriptionTerm>{pair.label}</DescriptionTerm>
-          <DescriptionDetails>{pair.value}</DescriptionDetails>
-        </DescriptionItem>
+        <DescriptionListItem key={pair.label}>
+          <DescriptionListTerm>{pair.label}</DescriptionListTerm>
+          <DescriptionListDetails>{pair.value}</DescriptionListDetails>
+        </DescriptionListItem>
       ))}
     </DescriptionList>
   );
@@ -47,7 +46,7 @@ export function StatKpiCard({ value, delta, label, chart, footer }: StatKpiCardP
             <span className={styles.kpiValue}>{value}</span>
             {delta}
           </div>
-          <Text variant="meta" tone="muted" render={<span />}>
+          <Text typography="meta" tone="muted" render={<span />}>
             {label}
           </Text>
         </div>
@@ -136,7 +135,7 @@ export function StatSummaryCard({ title, figures, chart, action }: StatSummaryCa
                 {figure.icon}
               </ItemMedia>
               <span className={styles.summaryValue}>{figure.value}</span>
-              <Text variant="meta" tone="muted" render={<span />}>
+              <Text typography="meta" tone="muted" render={<span />}>
                 {figure.label}
               </Text>
             </div>
@@ -170,7 +169,7 @@ export function StatTrendCard({ title, action, value, description, chart }: Stat
       </CardHeader>
       <CardContent className={styles.figureContent}>
         <span className={styles.heroValue}>{value}</span>
-        <Text variant="meta" tone="muted">
+        <Text typography="meta" tone="muted">
           {description}
         </Text>
         <div className={styles.chartTall}>{chart}</div>
@@ -197,7 +196,7 @@ export function StatBreakdownCard({ title, value, description, chart }: StatBrea
       </CardHeader>
       <CardContent className={styles.figureContent}>
         <span className={styles.heroValue}>{value}</span>
-        <Text variant="meta" tone="muted">
+        <Text typography="meta" tone="muted">
           {description}
         </Text>
         <div className={styles.chartBreakdown}>{chart}</div>
@@ -227,13 +226,13 @@ export function StatDonutCard({ title, chart, legend }: StatDonutCardProps) {
             <li className={styles.legendRow} key={row.id}>
               {/* The series colour is data from the chart config: the legend sits outside the chart container whose `--color-<id>` variables would name it. */}
               <span className={styles.legendDot} style={{ background: row.color }} aria-hidden="true" />
-              <Text variant="meta" render={<span />} className={styles.legendLabel}>
+              <Text typography="meta" render={<span />} className={styles.legendLabel}>
                 {row.label}
               </Text>
-              <Text variant="meta" render={<span />} className={styles.legendCount}>
+              <Text typography="meta" render={<span />} className={styles.legendCount}>
                 {row.count}
               </Text>
-              <Text variant="meta" tone="muted" render={<span />} className={styles.legendPercent}>
+              <Text typography="meta" tone="muted" render={<span />} className={styles.legendPercent}>
                 {row.percent}
               </Text>
             </li>

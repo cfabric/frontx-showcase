@@ -30,6 +30,8 @@ import {
   Toggle,
   useMessageScroller,
   useMessageScrollerScrollable,
+  Heading,
+  Link,
 } from '@gears-frontx/ui-kit';
 import type {
   AgentIdentity,
@@ -39,7 +41,6 @@ import type {
   MessageLink,
   Presence,
 } from '@inbox-shared/api/types';
-import { Heading, Link } from '@gears-frontx/kit-candidates';
 import {
   ThreadPane,
   ThreadPaneHeader,
@@ -323,7 +324,7 @@ export function ConversationThread({
         }
         heading={
           // Where the list and the thread take turns, the list's heading is hidden with it, so the thread's subject is the screen's h1.
-          <Heading size="heading-2" render={onBack ? <ScreenHeading /> : <span />}>
+          <Heading typography="heading-2" render={onBack ? <ScreenHeading /> : <span />}>
             {conversation.subject}
           </Heading>
         }

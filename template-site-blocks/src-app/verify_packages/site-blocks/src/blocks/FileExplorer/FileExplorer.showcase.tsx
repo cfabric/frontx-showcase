@@ -1,5 +1,4 @@
-import { Card, CardContent, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle, Link, Text } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, CardHeader, CardTitle, Link, Text } from '@gears-frontx/ui-kit';
 import { createElement } from 'react';
 
 import { FileExplorer, type ExplorerFile } from './FileExplorer';

@@ -35,6 +35,28 @@ export default function ItemExample() {
         </Item>
       </Section>
 
+      <Section title="Line clamp">
+        <ItemGroup>
+          {([undefined, 3, 'none'] as const).map((lineClamp) => (
+            <Item key={String(lineClamp)} variant="outline">
+              <ItemMedia variant="icon">
+                <DemoIcon />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{lineClamp === undefined ? 'Default (2 lines)' : `lineClamp={${JSON.stringify(lineClamp)}}`}</ItemTitle>
+                <ItemDescription lineClamp={lineClamp}>
+                  Settings set through the environment override the configuration file, and the
+                  configuration file overrides the built-in defaults. A value that names an unknown
+                  key is rejected at startup with the key in the message, so a typo never falls back
+                  silently. Long identifiers such as FRONTX_SHARED_PROPERTY_LANGUAGE_OVERRIDE wrap
+                  inside the description instead of being cut at its edge.
+                </ItemDescription>
+              </ItemContent>
+            </Item>
+          ))}
+        </ItemGroup>
+      </Section>
+
       <Section title="Variant">
         <ItemGroup>
           <Item variant="default">Default variant</Item>
@@ -159,6 +181,68 @@ export default function ItemExample() {
             <ItemDescription>Open this file</ItemDescription>
           </ItemContent>
         </Item>
+      </Section>
+
+      <Section title="Selection">
+        <ItemGroup>
+          <Item variant="outline" size="sm" render={<button type="button" aria-pressed="true" />}>
+            <ItemContent>
+              <ItemTitle>Pressed row (aria-pressed)</ItemTitle>
+              <ItemDescription>Selection inside a list: the secondary pair</ItemDescription>
+            </ItemContent>
+          </Item>
+          <Item
+            variant="outline"
+            size="sm"
+            render={(props) => (
+              <a href="#current-page" aria-current="page" {...props} onClick={(event) => { event.preventDefault(); props.onClick?.(event); }}>
+                {props.children}
+              </a>
+            )}
+          >
+            <ItemContent>
+              <ItemTitle>Current page (aria-current="page")</ItemTitle>
+              <ItemDescription>The current place in a navigation: the accent pair</ItemDescription>
+            </ItemContent>
+          </Item>
+          <Item variant="outline" size="sm" render={<button type="button" aria-pressed="false" />}>
+            <ItemContent>
+              <ItemTitle>Unselected row</ItemTitle>
+            </ItemContent>
+          </Item>
+        </ItemGroup>
+      </Section>
+
+      <Section title="Icon chip">
+        <ItemGroup>
+          <Item variant="outline">
+            <ItemMedia variant="chip">
+              <DemoIcon />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Square chip</ItemTitle>
+            </ItemContent>
+          </Item>
+          <Item variant="outline">
+            <ItemMedia variant="chip-round">
+              <DemoIcon />
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>Round chip</ItemTitle>
+            </ItemContent>
+          </Item>
+        </ItemGroup>
+      </Section>
+
+      <Section title="Long title">
+        <div style={{ maxWidth: '15rem' }}>
+          <Item variant="outline">
+            <ItemContent>
+              <ItemTitle>A very long item title that ends with an ellipsis at its column</ItemTitle>
+              <ItemDescription>Short description</ItemDescription>
+            </ItemContent>
+          </Item>
+        </div>
       </Section>
 
       <Section title="Dropdown">

@@ -1,5 +1,5 @@
 import { Layers, Terminal } from 'lucide-react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 
 import { SectionHeading } from '../SectionHeading/SectionHeading';
 import { DocsFrameWithRail } from './DocsFrameWithRail';

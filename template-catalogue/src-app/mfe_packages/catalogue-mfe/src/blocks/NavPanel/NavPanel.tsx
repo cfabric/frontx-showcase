@@ -1,6 +1,6 @@
 import { createElement, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 import { BlockAnchor, type AnchorRender } from '../anchor';
 import styles from './NavPanel.module.css';
 
@@ -48,7 +48,7 @@ export function NavPanelGroup({ id, title, children }: NavPanelGroupProps) {
     <div role="group" className={styles.group} aria-labelledby={id}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
       <div className={styles.groupLabel}>
-        <Text variant="micro" tone="muted" render={createElement('h2', { id })}>
+        <Text typography="micro" tone="muted" render={createElement('h2', { id })}>
           {title}
         </Text>
       </div>
@@ -117,13 +117,13 @@ export function NavPanelFoot({ label, version, note }: NavPanelFootProps) {
   return (
     <div className={styles.foot}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-      <Text variant="meta" tone="muted" render={<span />}>
+      <Text typography="meta" tone="muted" render={<span />}>
         {label}
       </Text>
-      <Text variant="mono" tone="muted" render={<code />}>
+      <Text typography="mono" tone="muted" render={<code />}>
         {version}
       </Text>
-      <Text variant="meta" tone="muted" render={<small />}>
+      <Text typography="meta" tone="muted" render={<small />}>
         {note}
       </Text>
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}

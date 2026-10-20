@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './SectionHeading.module.css';
 
@@ -26,11 +26,11 @@ export function SectionHeading({ id, title, lead, label }: SectionHeadingProps) 
   // @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-section-heading:p1:inst-render
   return (
     <header className={label ? `${styles.header} ${styles.labelled}` : styles.header}>
-      <Heading id={id} size={size} tabIndex={-1} className={styles.title}>
+      <Heading id={id} typography={size} tabIndex={-1} className={styles.title}>
         {title}
       </Heading>
       {label ? (
-        <Text variant="meta" tone="muted" render={createElement('span')}>
+        <Text typography="meta" tone="muted" render={createElement('span')}>
           {label}
         </Text>
       ) : null}

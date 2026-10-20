@@ -130,7 +130,7 @@ describe('TemplatesPage', () => {
 
   it('states the manifest-true requirement of template-mfe-demo', async () => {
     renderTemplatesAt('/template-mfe-demo');
-    expect(await screen.findByText(en['requires.shell-and-kit-candidates-without-mfe'])).toBeTruthy();
+    expect(await screen.findByText(en['requires.shell-without-mfe'])).toBeTruthy();
   });
 
   it("renders the screen's not-found page for an unknown template", async () => {

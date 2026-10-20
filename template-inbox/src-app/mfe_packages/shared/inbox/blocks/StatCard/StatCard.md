@@ -3,8 +3,8 @@
 The dashboard's stat cards: kit `Card`s around a figure, its breakdown and a chart. One component per arrangement the dashboard draws, so a card names its arrangement and passes content only.
 
 - **Parts**:
-  - `StatKpiCard`: the figure with its delta `Badge`, a muted label (kit candidate `Text`), a sparkline hidden from assistive technology, and one more figure in a ruled `CardFooter`. Props `value`, `delta`, `label`, `chart`, `footer{label, value}`.
-  - `StatHeroCard`: a titled card led by a 40px figure and its delta, the breakdown as a kit candidate `DescriptionList` (horizontal, sm, figures at the row end) and a chart. Props `title`, `value`, `delta`, `stats[{label, value}]`, `chart`.
+  - `StatKpiCard`: the figure with its delta `Badge`, a muted label (kit `Text`), a sparkline hidden from assistive technology, and one more figure in a ruled `CardFooter`. Props `value`, `delta`, `label`, `chart`, `footer{label, value}`.
+  - `StatHeroCard`: a titled card led by a 40px figure and its delta, the breakdown as a kit `DescriptionList` (horizontal, sm, figures at the row end) and a chart. Props `title`, `value`, `delta`, `stats[{label, value}]`, `chart`.
   - `StatChartCard`: a titled card that is one 16rem chart. Props `title`, `chart`.
   - `StatSummaryCard`: three figures across (kit `ItemMedia` icon, the figure, a muted label), a 3rem trend and one action spanning the footer. Props `title`, `figures[{icon, value, label}]`, `chart`, `action`.
   - `StatTrendCard`: a header control (`CardAction`), a 40px figure, a muted line and a 17rem chart. Props `title`, `action`, `value`, `description`, `chart`.

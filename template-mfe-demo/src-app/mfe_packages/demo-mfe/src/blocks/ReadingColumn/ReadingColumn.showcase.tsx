@@ -1,5 +1,4 @@
-import { Card, CardContent } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, Text } from '@gears-frontx/ui-kit';
 import { ReadingColumn } from './ReadingColumn';
 
 export const showcase = { title: 'Reading column', group: 'demo-mfe', summary: 'A column of cards held to a reading width.' } as const;

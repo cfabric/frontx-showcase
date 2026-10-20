@@ -39,7 +39,6 @@ site/public/generated-mfe-manifests.json
 site/src-app/mfe_packages/*
 site/src-app/verify_packages/site-meta
 site/src-app/verify_packages/site-brand
-site/src-app/verify_packages/kit-candidates
 site/src-app/verify_packages/site-blocks
 site/.frontx/ai/@gears-frontx/frontx-template-catalogue
 site/.frontx/ai/@gears-frontx/frontx-template-site
@@ -48,5 +47,4 @@ site/.frontx/ai/@gears-frontx/frontx-template-mfe-demo
 site/.frontx/ai/@gears-frontx/frontx-template-calendar-demo
 site/.frontx/ai/@gears-frontx/frontx-template-site-meta
 site/.frontx/ai/@gears-frontx/frontx-template-site-brand
-site/.frontx/ai/@gears-frontx/frontx-template-kit-candidates
 site/.frontx/ai/@gears-frontx/frontx-template-site-blocks

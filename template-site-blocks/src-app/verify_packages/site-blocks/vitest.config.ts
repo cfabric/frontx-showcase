@@ -13,7 +13,7 @@ export default defineConfig({
     server: {
       deps: {
         // The kit's emitted chunks import their own stylesheets; inlined, those imports go through Vite's CSS pipeline instead of Node's loader, which has no `.css` handler.
-        inline: ['@gears-frontx/ui-kit', '@gears-frontx/kit-candidates', '@gears-frontx/site-brand'],
+        inline: ['@gears-frontx/ui-kit', '@gears-frontx/site-brand'],
       },
     },
   },

@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PanelLeftIcon } from 'lucide-react';
-import { Button, Input } from '@gears-frontx/ui-kit';
-import { Heading } from '@gears-frontx/kit-candidates';
+import { Button, Input, Heading } from '@gears-frontx/ui-kit';
 import {
   ListPane,
   ListPaneBody,
@@ -27,7 +26,7 @@ describe('ListPane', () => {
         label="Conversations"
         hidden={false}
         leading={<Button variant="ghost" icon={<PanelLeftIcon />} aria-label="Toggle channels" />}
-        heading={<Heading size="heading-2" render={createElement('h1')}>General</Heading>}
+        heading={<Heading typography="heading-2" render={createElement('h1')}>General</Heading>}
         count={3}
       >
         <ListPaneSearch>

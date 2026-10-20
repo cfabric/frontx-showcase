@@ -4,8 +4,8 @@ import {
   MessageScroller,
   MessageScrollerContent,
   MessageScrollerViewport,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
 import styles from './ThreadPane.module.css';
 
 export type ThreadPaneProps = {
@@ -69,11 +69,11 @@ export function ThreadPaneHeader({ leading, heading, subtitle, detail, actions }
       {leading}
       <div className={styles.titles}>
         {heading}
-        <Text variant="meta" tone="muted" render={<span />} className={styles.line}>
+        <Text typography="meta" tone="muted" render={<span />} className={styles.line}>
           {subtitle}
         </Text>
         {detail === undefined ? null : (
-          <Text variant="meta" tone="muted" render={<span />} className={styles.line}>
+          <Text typography="meta" tone="muted" render={<span />} className={styles.line}>
             {detail}
           </Text>
         )}

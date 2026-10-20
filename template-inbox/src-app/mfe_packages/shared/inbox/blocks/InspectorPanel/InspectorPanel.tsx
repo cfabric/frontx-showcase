@@ -1,6 +1,5 @@
 import { createElement, useId, type ReactNode } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Tabs, TabsContent, TabsList, TabsTrigger, VisuallyHidden } from '@gears-frontx/ui-kit';
 import styles from './InspectorPanel.module.css';
 
 export type InspectorPanelTab = {

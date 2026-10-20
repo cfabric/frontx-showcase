@@ -1,5 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { Link, Text, VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Link, Text, VisuallyHidden } from '@gears-frontx/ui-kit';
 import styles from './FooterFrame.module.css';
 
 export interface FooterFrameProps {
@@ -31,12 +31,12 @@ export interface FooterLinksProps {
   children: ReactNode;
 }
 
-/** The footer's navigation list, on the kit candidate `Text` meta role. Fills the kit gap "footer link list". */
+/** The footer's navigation list, on the kit `Text` meta role. Fills the kit gap "footer link list". */
 export function FooterLinks({ label, children }: FooterLinksProps) {
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-footer
   return (
     <nav aria-label={label}>
-      <Text variant="meta" className={styles.links} render={<ul />}>
+      <Text typography="meta" className={styles.links} render={<ul />}>
         {children}
       </Text>
     </nav>
@@ -54,7 +54,7 @@ export interface FooterLinkProps {
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-/** One link of the footer list: the kit candidate `Link`, its read-out detail in `VisuallyHidden`. */
+/** One link of the footer list: the kit `Link`, its read-out detail in `VisuallyHidden`. */
 export function FooterLink({ href, children, detail, external = false, onClick }: FooterLinkProps) {
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-footer
   return (

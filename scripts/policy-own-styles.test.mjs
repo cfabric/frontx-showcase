@@ -114,7 +114,7 @@ describe('runPolicyOwnStyles', () => {
         `${blocks}/styles-exemptions.json: row 2 (src/blocks/Card/Card.module.css .gone) names a selector its file no longer has`,
         'template-demo/src-app/mfe_packages/demo-mfe/src/Screen.tsx:1: imports a stylesheet (./Screen.module.css); a composition carries no CSS, its arrangement belongs to a block',
         'template-demo/src-app/mfe_packages/demo-mfe/src/Screen.tsx:2: passes a style prop; a composition carries no CSS',
-        'template-demo/src-app/mfe_packages/demo-mfe/src/Screen.module.css: a stylesheet outside a block, a kit candidate, the brand or the shell chrome; a composition carries no CSS',
+        'template-demo/src-app/mfe_packages/demo-mfe/src/Screen.module.css: a stylesheet outside a block, the brand or the shell chrome; a composition carries no CSS',
       ].sort()
     );
   });

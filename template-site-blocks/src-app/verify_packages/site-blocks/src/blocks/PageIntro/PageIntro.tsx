@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './PageIntro.module.css';
 
@@ -32,7 +32,7 @@ export function PageIntro({ title, lead, back, meta }: PageIntroProps) {
   return (
     <header className={styles.intro}>
       {back ? <div className={styles.back}>{back}</div> : null}
-      <Heading size="display" render={createElement('h1')} className={styles.title}>
+      <Heading typography="display" render={createElement('h1')} className={styles.title}>
         {title}
       </Heading>
       {/* A lead followed by facts reads as part of the title block and takes the page's text colour. */}
@@ -44,7 +44,7 @@ export function PageIntro({ title, lead, back, meta }: PageIntroProps) {
           {facts.map((item) => (
             <li key={item.text} className={styles.fact}>
               <span className={styles.icon}>{item.icon}</span>
-              <Text variant="meta" tone="muted" render={createElement('span')}>
+              <Text typography="meta" tone="muted" render={createElement('span')}>
                 {item.text}
               </Text>
             </li>

@@ -276,12 +276,12 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Input**: A block's content and behaviour props from a composition: texts, items, slots, links, handlers and the current state.
 
-**Output**: The block's part of the page, laid out by the block and drawn by the kit's components and the kit candidates.
+**Output**: The block's part of the page, laid out by the block and drawn by the kit's components.
 
 **Steps**:
 1. [x] - `p1` - Take content and behaviour props only (texts, items, slots, links, handlers, the current state), with no variant, tone, layout or size switch - `inst-take-content-props`
 2. [x] - `p1` - Lay the block's slots out with its layout stylesheet on the kit's tokens, leaving out a slot the composition does not fill - `inst-lay-out-slots`
-3. [x] - `p1` - Draw headings, text and links with the kit candidates in the kit's type roles, each heading on the element the page's outline needs - `inst-draw-text`
+3. [x] - `p1` - Draw headings, text and links with the kit's `Heading`, `Text` and `Link` in the kit's type roles, each heading on the element the page's outline needs - `inst-draw-text`
 4. [x] - `p1` - Draw controls, surfaces, the trail and the placeholder with the kit's components - `inst-draw-kit-parts`
 5. [x] - `p1` - Draw a link on the router's link the composition passes, with the block's props merged over its own, or on a plain anchor - `inst-draw-link`
 6. [x] - `p1` - Mark the current page or section the composition names on the link assistive technology reads - `inst-mark-state`
@@ -368,7 +368,7 @@ The system **MUST** route the index, a component pattern and a foundation patter
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-pages`
 
-The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract") and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components, the kit candidates and the package's blocks, with no stylesheet of their own.
+The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract") and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components and the package's blocks, with no stylesheet of their own.
 
 **Implements**:
 - `cpt-template-catalogue-flow-catalogue-screen-browse-index`
@@ -387,7 +387,7 @@ The system **MUST** render the index (families with counts, search), the compone
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-blocks`
 
-The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components, the kit candidates and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
+The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-draw-block`

@@ -39,7 +39,7 @@
 
 ### 1.1 Overview
 
-The home, templates, docs and libraries pages exist once, as typed outlines: JSON lists of pages, each an ordered list of typed entries whose texts are keys of the screen's English strings (`t:<key>`) or literals, with `{name}` placeholders filled from the screen's data. Each entry type is named after the block of `@gears-frontx/site-blocks` it renders (`path-cards`, `step`, `file-explorer`, `hero`), or after the kit part or kit candidate it renders directly (`paragraph`, `checklist`, `details`); an entry carries content only, so an arrangement that differs is an entry type of its own. The content model checks an outline against its types, resolves texts, lists the string keys an outline uses, finds a page and its side panel headings, gives the twin path of a page and of an agent task, wraps long shell commands, and renders a page from blocks, kit candidates and kit parts in the frame the page's shape asks for: the landing frame of a page that opens with a hero, the template detail frame of a page with a key-files explorer, the docs frame with the "On this page" rail and its twin link, or the docs frame with the twin link in its footer line. It also binds a file-explorer entry to the FileExplorer block, decoding the Base64 content the generated outline carries. The renderer carries no styling of its own.
+The home, templates, docs and libraries pages exist once, as typed outlines: JSON lists of pages, each an ordered list of typed entries whose texts are keys of the screen's English strings (`t:<key>`) or literals, with `{name}` placeholders filled from the screen's data. Each entry type is named after the block of `@gears-frontx/site-blocks` it renders (`path-cards`, `step`, `file-explorer`, `hero`), or after the kit part it renders directly (`paragraph`, `checklist`, `details`); an entry carries content only, so an arrangement that differs is an entry type of its own. The content model checks an outline against its types, resolves texts, lists the string keys an outline uses, finds a page and its side panel headings, gives the twin path of a page and of an agent task, wraps long shell commands, and renders a page from blocks and kit parts in the frame the page's shape asks for: the landing frame of a page that opens with a hero, the template detail frame of a page with a key-files explorer, the docs frame with the "On this page" rail and its twin link, or the docs frame with the twin link in its footer line. It also binds a file-explorer entry to the FileExplorer block, decoding the Base64 content the generated outline carries. The renderer carries no styling of its own.
 
 ### 1.2 Purpose
 
@@ -62,7 +62,7 @@ One source per content page lets the screen and its plain-text twin agree, and l
 
 - **PRD**: [PRD.md](../../PRD.md)
 - **Design**: [DESIGN.md](../../DESIGN.md), component "Content model", sequences "Render a content page" and "Change a content page", ADR [0001](../../ADR/0001-outline-content-model.md)
-- **Dependencies**: `cpt-template-site-feature-site-links` (links render with the site link); the blocks of template-site-blocks, the kit candidates of template-kit-candidates and the brand art of template-site-brand, through their named packages
+- **Dependencies**: `cpt-template-site-feature-site-links` (links render with the site link); the blocks of template-site-blocks and the brand art of template-site-brand, through their named packages
 
 ## 2. Actor Flows (CDSL)
 
@@ -277,7 +277,7 @@ The system **MUST** prune every outline by the build's publishing choices before
 
 - [x] `p1` - **ID**: `cpt-template-site-dod-content-model-page-renderer`
 
-The system **MUST** render an outline page from the blocks of template-site-blocks, kit candidates and kit components only, each entry rendering the block it is named after or the kit part it names, in the frame the page's shape asks for, with numbered steps, the facts beside the body and the side panel of the page's headings, with no styling of its own; and **MUST** wrap a step's long shell commands so that the copied text stays the same commands.
+The system **MUST** render an outline page from the blocks of template-site-blocks and kit components only, each entry rendering the block it is named after or the kit part it names, in the frame the page's shape asks for, with numbered steps, the facts beside the body and the side panel of the page's headings, with no styling of its own; and **MUST** wrap a step's long shell commands so that the copied text stays the same commands.
 
 **Implements**:
 - `cpt-template-site-flow-content-model-read-content-page`

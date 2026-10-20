@@ -1,8 +1,7 @@
 import React, { createElement, useRef } from 'react';
 import type { ChildMfeBridge } from '@gears-frontx/react';
 import { FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
-import { CardContent, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@gears-frontx/kit-candidates';
+import { CardContent, CardHeader, Card, CardTitle, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm } from '@gears-frontx/ui-kit';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridgeProperty } from '../../shared/useBridgeProperty';
 import { useHostDirection } from '../../shared/useHostDirection';
@@ -113,10 +112,10 @@ export const CurrentThemeScreen: React.FC<CurrentThemeScreenProps> = ({ bridge }
           </CardHeader>
           <CardContent>
             <DescriptionList>
-              <DescriptionItem>
-                <DescriptionTerm>{t('current_theme_label')}:</DescriptionTerm>
-                <DescriptionDetails variant="mono">{theme}</DescriptionDetails>
-              </DescriptionItem>
+              <DescriptionListItem>
+                <DescriptionListTerm>{t('current_theme_label')}:</DescriptionListTerm>
+                <DescriptionListDetails typography="mono">{theme}</DescriptionListDetails>
+              </DescriptionListItem>
             </DescriptionList>
           </CardContent>
         </Card>

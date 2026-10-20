@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Alert, AlertDescription, Empty, EmptyActions, EmptyDescription, EmptyHeader, Spinner } from '@gears-frontx/ui-kit';
-import { EmptyTitle } from '@gears-frontx/kit-candidates';
+import { Alert, AlertDescription, Empty, EmptyActions, EmptyDescription, EmptyHeader, Spinner, EmptyTitle } from '@gears-frontx/ui-kit';
 
 // @cpt-dod:cpt-template-site-dod-screen-frame-page-states:p1
 /** A page while its strings or data load: the kit's spinner, named for assistive technology. */

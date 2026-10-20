@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { PinIcon, StarIcon } from 'lucide-react';
-import { Badge, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Badge, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle, Text } from '@gears-frontx/ui-kit';
 import { cx } from '../../ui/cx';
 import styles from './ThreadListItem.module.css';
 
@@ -54,7 +53,7 @@ export function ThreadListItem({
           <ItemTitle className={cx(styles.title, styles.text)}>{title}</ItemTitle>
           <span className={styles.marks}>
             {titleMarks}
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {time}
             </Text>
           </span>

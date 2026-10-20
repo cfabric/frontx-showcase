@@ -23,7 +23,7 @@ A change told as one workbench: a rule across the page column, the section frame
 
 ## Kit parts
 
-- Rule: kit `Separator`. Frame: `SectionFrame`. Link: kit candidate `Link` with an arrow icon.
+- Rule: kit `Separator`. Frame: `SectionFrame`. Link: kit `Link` with an arrow icon.
 - The workbench is a drawing with text, so it is brand art (decision D4), not kit parts.
 
 ## Layout

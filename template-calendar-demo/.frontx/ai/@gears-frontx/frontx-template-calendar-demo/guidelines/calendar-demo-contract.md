@@ -20,7 +20,7 @@ What the calendar demo screen package guarantees and how to change it without br
 
 ## Styling
 
-- `@gears-frontx/ui-kit` components first, then the kit candidates (`@gears-frontx/kit-candidates`) for what the kit does not ship yet (a heading-capable `EmptyTitle`, `Link`). The pages import no stylesheet; only the screen frame's CSS Module lays the screen out on the kit's tokens. No Tailwind utility classes, no `@apply`.
+- `@gears-frontx/ui-kit` components, among them `EmptyTitle` rendered as the page heading and `Link`. The pages import no stylesheet; only the screen frame's CSS Module lays the screen out on the kit's tokens. No Tailwind utility classes, no `@apply`.
 
 ## Build
 

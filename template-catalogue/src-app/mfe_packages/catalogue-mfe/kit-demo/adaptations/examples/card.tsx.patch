@@ -1,0 +1,22 @@
+Adaptation of examples/card.tsx
+Kind: mechanical
+Reason: the link card's anchor and its title's heading element given through `render` become functions so jsx-a11y sees their content (same DOM, the click is still prevented)
+--- a/examples/card.tsx
++++ b/examples/card.tsx
+@@ -152,10 +152,14 @@
+       <Section title="Link card">
+         <Card
+           style={{ maxWidth: 420 }}
+-          render={<a href="#setup" onClick={(event) => event.preventDefault()} />}
++          render={(props) => (
++            <a href="#setup" {...props} onClick={(event) => { event.preventDefault(); props.onClick?.(event); }}>
++              {props.children}
++            </a>
++          )}
+         >
+           <CardHeader>
+-            <CardTitle render={<h3 />}>Setup guide</CardTitle>
++            <CardTitle render={(props) => <h3 {...props}>{props.children}</h3>}>Setup guide</CardTitle>
+             <CardDescription>From install to the first screen.</CardDescription>
+           </CardHeader>
+         </Card>

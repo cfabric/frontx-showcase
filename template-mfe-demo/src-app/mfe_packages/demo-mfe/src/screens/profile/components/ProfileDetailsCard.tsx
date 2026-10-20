@@ -15,16 +15,14 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
-} from '@gears-frontx/ui-kit';
-import {
   Card,
   CardTitle,
-  DescriptionDetails,
-  DescriptionItem,
+  DescriptionListDetails,
+  DescriptionListItem,
   DescriptionList,
-  DescriptionTerm,
+  DescriptionListTerm,
   Text,
-} from '@gears-frontx/kit-candidates';
+} from '@gears-frontx/ui-kit';
 import type { ApiUser } from '../../../api/types';
 import { ActionRow } from '../../../blocks/ActionRow';
 
@@ -230,28 +228,28 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
   } else {
     body = (
       <DescriptionList size="sm">
-        <DescriptionItem>
-          <DescriptionTerm>{t('role_label')}</DescriptionTerm>
-          <DescriptionDetails>{user.role}</DescriptionDetails>
-        </DescriptionItem>
+        <DescriptionListItem>
+          <DescriptionListTerm>{t('role_label')}</DescriptionListTerm>
+          <DescriptionListDetails>{user.role}</DescriptionListDetails>
+        </DescriptionListItem>
         {initialValues.department !== '' && (
-          <DescriptionItem>
-            <DescriptionTerm>{t('department_label')}</DescriptionTerm>
-            <DescriptionDetails>{initialValues.department}</DescriptionDetails>
-          </DescriptionItem>
+          <DescriptionListItem>
+            <DescriptionListTerm>{t('department_label')}</DescriptionListTerm>
+            <DescriptionListDetails>{initialValues.department}</DescriptionListDetails>
+          </DescriptionListItem>
         )}
-        <DescriptionItem>
-          <DescriptionTerm>{t('id_label')}</DescriptionTerm>
-          <DescriptionDetails variant="mono">{user.id}</DescriptionDetails>
-        </DescriptionItem>
-        <DescriptionItem>
-          <DescriptionTerm>{t('created_label')}</DescriptionTerm>
-          <DescriptionDetails>{new Date(user.createdAt).toLocaleString()}</DescriptionDetails>
-        </DescriptionItem>
-        <DescriptionItem>
-          <DescriptionTerm>{t('last_updated_label')}</DescriptionTerm>
-          <DescriptionDetails>{new Date(user.updatedAt).toLocaleString()}</DescriptionDetails>
-        </DescriptionItem>
+        <DescriptionListItem>
+          <DescriptionListTerm>{t('id_label')}</DescriptionListTerm>
+          <DescriptionListDetails typography="mono">{user.id}</DescriptionListDetails>
+        </DescriptionListItem>
+        <DescriptionListItem>
+          <DescriptionListTerm>{t('created_label')}</DescriptionListTerm>
+          <DescriptionListDetails>{new Date(user.createdAt).toLocaleString()}</DescriptionListDetails>
+        </DescriptionListItem>
+        <DescriptionListItem>
+          <DescriptionListTerm>{t('last_updated_label')}</DescriptionListTerm>
+          <DescriptionListDetails>{new Date(user.updatedAt).toLocaleString()}</DescriptionListDetails>
+        </DescriptionListItem>
       </DescriptionList>
     );
   }
@@ -265,7 +263,7 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = ({
       <CardHeader>
         <CardTitle render={createElement('h2')}>{displayName}</CardTitle>
         <CardDescription>
-          <Text variant="mono" tone="muted" render={createElement('span')}>
+          <Text typography="mono" tone="muted" render={createElement('span')}>
             {user.email}
           </Text>
         </CardDescription>

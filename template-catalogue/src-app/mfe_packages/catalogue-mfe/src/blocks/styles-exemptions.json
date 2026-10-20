@@ -1,5 +1,5 @@
 {
-  "$comment": "Declarations the catalogue's blocks keep that are not layout on tokens, each waiting for a kit component, a kit-candidate option or a kit fix. src/blocks/blocks-policy.test.ts fails on a block declaration missing here and on a row whose declaration is gone.",
+  "$comment": "Declarations the catalogue's blocks keep that are not layout on tokens, each waiting for a kit component, a kit option or a kit fix. src/blocks/blocks-policy.test.ts fails on a block declaration missing here and on a row whose declaration is gone.",
   "exemptions": [
     {
       "block": "SectionTabs",
@@ -83,7 +83,7 @@
       "selector": ".groupLabel",
       "property": "text-transform",
       "waitsFor": "A kit navigation list row: an icon and a label linking a page, a hover fill, an accent fill on the open section and the current ink on the open page (the kit SidebarMenuButton needs the whole Sidebar provider and its fixed layout)",
-      "reason": "Upper-cased group labels, as the reference sets them; the kit-candidate Text roles have no overline"
+      "reason": "Upper-cased group labels, as the reference sets them; the kit Text roles have no overline"
     },
     {
       "block": "NavPanel",
@@ -278,14 +278,14 @@
       "block": "CodeSample",
       "selector": ".sample pre",
       "property": "max-height",
-      "waitsFor": "A height limit on the kit-candidate CodeBlock (ui-kit PR B): a long file scrolls inside the frame",
+      "waitsFor": "A height limit on the kit CodeBlock: a long file scrolls inside the frame",
       "reason": "Reaches the CodeBlock's own pre element, the only element that may scroll"
     },
     {
       "block": "CodeSample",
       "selector": ".sample pre",
       "property": "overflow-y",
-      "waitsFor": "A height limit on the kit-candidate CodeBlock (ui-kit PR B): a long file scrolls inside the frame",
+      "waitsFor": "A height limit on the kit CodeBlock: a long file scrolls inside the frame",
       "reason": "Reaches the CodeBlock's own pre element, the only element that may scroll"
     },
     {

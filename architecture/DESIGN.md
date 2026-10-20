@@ -45,7 +45,7 @@ Local folder and working name: `frontx-site` (the root package name and the npm 
 
 | Source | Location | State |
 |---|---|---|
-| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) and the ui-kit demo | npm registry releases, published from `constructorfabric/gears-frontx` `main` (the Release/0.3.0 merge, PR #666); the demo commit and each demo file's SHA-256 are recorded in `template-catalogue/src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json` | `00f71b2380ccbe7d12a68d0f021bb69112a25bda` |
+| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) and the ui-kit demo | npm registry releases, published from `constructorfabric/gears-frontx` `main` (api, routing, routing-tanstack and cli from the Release/0.3.0 merge, PR #666; ui-kit `0.4.3` and its demo from a later commit); the demo commit and each demo file's SHA-256 are recorded in `template-catalogue/src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json` | `00f71b2380ccbe7d12a68d0f021bb69112a25bda` (ui-kit and the demo: `9eac75d18be2ca289764ce7dc71330afd124fbe3`) |
 | gears-frontx mfes `0.3.2` and gts-plugin `0.3.3` | npm registry releases, published from `constructorfabric/gears-frontx` `main` | `ec2a1dbf8e65f4701d55c3fb8b4989dc81366ed0` |
 | gears-frontx-templates (official templates) | `constructorfabric/gears-frontx-templates`, `main` | `8510e80` |
 | Inbox app (draft PR #13) | draft PR #13 of `constructorfabric/gears-frontx-templates`, head branch `feat/template-inbox` on a contributor fork | `3c468efe` |
@@ -63,7 +63,7 @@ The repository holds four kinds of content, and each kind has exactly one home:
 | Kind | Home | Ownership |
 |---|---|---|
 | The official FrontX site (a FrontX application) | `site/` | Assembled: template-shell, template-mfe and template-design-guardrails applied by the FrontX CLI from gears-frontx-templates (recorded in `site/.frontx/provenance.json`), plus this repository's own templates composed by `site:assemble` |
-| The templates the site is built from | `template-site/` (home, templates, docs, libraries), `template-catalogue/`, `template-site-meta/` (the page metadata pipeline), `template-site-brand/` (the brand), `template-kit-candidates/` (the primitives proposed to the kit), `template-site-blocks/` (the blocks) | This repository; template territory (`frontx-template.json`) |
+| The templates the site is built from | `template-site/` (home, templates, docs, libraries), `template-catalogue/`, `template-site-meta/` (the page metadata pipeline), `template-site-brand/` (the brand), `template-site-blocks/` (the blocks) | This repository; template territory (`frontx-template.json`) |
 | The demos for the site | screens inside `site/` | Generated into `site/src-app/mfe_packages/` from the demo templates; never edited there |
 | The demos' templates | `template-inbox/`, `template-mfe-demo/`, `template-calendar-demo/` | This repository; template territory |
 
@@ -73,7 +73,7 @@ Every screen MFE package exists in one place only: inside the template that owns
 
 Every page is a screen of an MFE package, addressed by the FrontX URL grammar, and every page's metadata is declared once on its screen extension; the discovery files and the runtime head are generated from it by template-site-meta. The applied shell is rebuilt in place on React and `@gears-frontx/ui-kit` to the site's look, and a ledger records every shell file the site changed, added or removed (`cpt-site-adr-shell-rebuilt-in-place`); every FrontX mechanic (screen domain, MFE loading, Shadow DOM isolation, the routing engine, query addressing, shared properties, provenance, the compose step) stays as template-shell ships it, apart from the changes section 4.3.4 lists. A link from one screen to another is one actions chain, the screen domain's `mount_ext`, followed for a page of it by the show action the receiving screen declares; no screen writes, builds or renders the shell's address, and only the shell lists the registered screens (`cpt-site-adr-cross-screen-deep-links`). The production build is one self-contained static folder that works at any mount path (`cpt-site-adr-static-deploy-layout`). The facts the site's own pages show about templates, versions and libraries are generated from their sources and checked in CI (`cpt-site-adr-generated-site-data`), and every template package pins the exact registry versions the site installs (`cpt-site-adr-exact-registry-pins`).
 
-The look of every page comes in layers, each with one home (section 4.2.3): `@gears-frontx/ui-kit` components first; the primitives the kit lacks as kit candidates under the kit's own names, until the kit releases them; the brand as values over the kit's tokens, with the typeface and the brand art; and blocks, the section-level arrangements the design draws, built from those three with layout-only CSS on tokens and content-only props. Pages are configuration over blocks and carry no CSS. Every declaration a block or the shell chrome keeps because the kit lacks something is a row of an exemptions ledger that names the gap it waits for, and the repository policies and a measured design check in CI hold these rules.
+The look of every page comes in layers, each with one home (section 4.2.3): `@gears-frontx/ui-kit` components first; the brand as values over the kit's tokens, with the typeface and the brand art; and blocks, the section-level arrangements the design draws, built from those three with layout-only CSS on tokens and content-only props. Pages are configuration over blocks and carry no CSS. Every declaration a block or the shell chrome keeps because the kit lacks something is a row of an exemptions ledger that names the gap it waits for, and the repository policies and a measured design check in CI hold these rules.
 
 Each template carries its own artifact tree under `<template>/architecture/`, and the `@cpt-` markers in a template's code bind only to that tree; the root tree specifies the site-owned code only (`cpt-site-adr-template-territory-traceability`).
 
@@ -105,7 +105,7 @@ Each template carries its own artifact tree under `<template>/architecture/`, an
 | NFR ID | NFR Summary | Allocated To | Design Response | Verification Approach |
 |--------|-------------|--------------|-----------------|----------------------|
 | `cpt-site-nfr-toolchain` | Reproducible installs with one pinned package manager; checks on the Node floor and the current release | root `package.json`, `.npmrc`, `.nvmrc`, CI | The root package is the repository tooling; the site is its own npm project, whose workspaces hold the screen packages and the tooling packages templates deliver (`cpt-site-constraint-site-own-project`, section 4.1) | CI matrix on 24.14.x and 25.x with the pinned npm version checked |
-| `cpt-site-nfr-styling` | Kit components first, then kit candidates, brand values over the kit's tokens and layout-only blocks; pages carry no CSS; no Tailwind in site-owned code or the changed shell | every template, the rebuilt shell | The visual layers of section 4.2.3 and the styles rule of section 4.2.2; the shell rebuild of section 4.3.4 (`cpt-site-constraint-no-tailwind`) | The own-styles policy of `cpt-site-component-guards` and template-site-brand's brand check in `lint`; the design check job in CI (section 4.9) |
+| `cpt-site-nfr-styling` | Kit components first, then brand values over the kit's tokens and layout-only blocks; pages carry no CSS; no Tailwind in site-owned code or the changed shell | every template, the rebuilt shell | The visual layers of section 4.2.3 and the styles rule of section 4.2.2; the shell rebuild of section 4.3.4 (`cpt-site-constraint-no-tailwind`) | The own-styles policy of `cpt-site-component-guards` and template-site-brand's brand check in `lint`; the design check job in CI (section 4.9) |
 | `cpt-site-nfr-content-rules` | Constructor Fabric brand; no long dash, design-tool vendor name, internal company domain or former product name | whole repository | Content review and a text scan of every file git records (`cpt-site-constraint-content-rules`) | The text policy of `cpt-site-component-guards` |
 | `cpt-site-nfr-semantics` | One top-level heading, headed sections, real links, text contrast of 4.5:1 | every screen, the shell layout | The semantic markup rule of section 4.6.2; the shell layout renders no top-level heading of its own; the brand moves each surface together with the text drawn on it | Screen tests; template-site-brand's contrast rule over every brand text and surface pair; template-design-guardrails' design check with axe on every page at 1440 and 390 pixels against the recorded baseline, light in CI and dark by a local run (section 4.9) |
 
@@ -121,11 +121,10 @@ graph TD
         TK[template-calendar-demo] --> ASM
         TSM[template-site-meta] --> ASM
         TB[template-site-brand] --> ASM
-        TKC[template-kit-candidates] --> ASM
         TBL[template-site-blocks] --> ASM
         ASM[site-assemble] --> PKG[site/src-app/mfe_packages/*]
         ASM --> SEO[site/src-app/verify_packages/site-meta]
-        ASM --> VIS[site/src-app/verify_packages: site-brand, kit-candidates, site-blocks]
+        ASM --> VIS[site/src-app/verify_packages: site-brand, site-blocks]
         VIS --> PKG
         VIS --> SITE
         DATA[site-data] --> TS
@@ -147,7 +146,7 @@ graph TD
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | Screens rendered inside the shell, each in its own Shadow DOM, built from blocks, kit candidates and kit components; the shell layout around them; the brand values and typeface in the document | React 19, `@gears-frontx/ui-kit`, the kit candidates, site-brand and site-blocks packages, CSS Modules, routing-tanstack route trees |
+| Presentation | Screens rendered inside the shell, each in its own Shadow DOM, built from blocks and kit components; the shell layout around them; the brand values and typeface in the document | React 19, `@gears-frontx/ui-kit`, the site-brand and site-blocks packages, CSS Modules, routing-tanstack route trees |
 | Application | Host, navigation, framework router, MFE registration, theme and language shared properties | template-shell (`@gears-frontx/framework`, `@gears-frontx/react`, `@gears-frontx/mfes`), Vite, Module Federation |
 | Composition | Applying the official templates and composing this repository's templates into `site/` | FrontX CLI, `scripts/site-assemble.mjs` |
 | Build and metadata | Site build, production layout, page metadata outputs, head-sync runtime | Vite, `scripts/site-dist.mjs`, template-site-meta's `site-meta` package, esbuild |
@@ -266,8 +265,7 @@ Each template's documents carry only ids with that template's prefix and cite ev
 | Assembly record | `site:assemble`'s record of the paths it wrote into `site/` | section 4.3 |
 | Shell change ledger | The list of shell files the site changed, added or removed against template-shell at the pinned commit | section 4.3.4 |
 | Brand source | template-site-brand's `brand.json`: the light values over the kit's tokens and the brand tokens the kit lacks, each with the designer site's value and the reason for a difference; the token files are generated from it | section 4.2.3 |
-| Kit candidate | A primitive the kit lacks, in template-kit-candidates under the kit's own name, folder convention and API, until the kit releases it | section 4.2.3 |
-| Block | A section-level arrangement the design draws, built from kit components, kit candidates and brand art, with layout-only CSS on tokens and content-only props | section 4.2.3 |
+| Block | A section-level arrangement the design draws, built from kit components and brand art, with layout-only CSS on tokens and content-only props | section 4.2.3 |
 | Exemptions ledger | A `styles-exemptions.json` beside the blocks of one template or the shell chrome: one row per declaration that is not layout, naming the kit gap or kit defect it waits for | section 4.2.3 |
 | Design check baseline | The root-owned list of design check findings the site carries, each with its reason (a checker false finding or a kit defect) | section 4.9 |
 
@@ -277,7 +275,7 @@ Each template's documents carry only ids with that template's prefix and cite ev
 - Screen extension -> SEO block: carries one, with one entry per internal route
 - Page -> Screen extension: addressed by its `route` token and route parameter
 - Assembly record -> Template: names, for every path it wrote, the template that claims it
-- Block -> Kit candidate, Brand source: built from them and from kit components
+- Block -> Brand source: built from it and from kit components
 - Exemptions ledger -> Block: lists the non-layout declarations of the blocks beside it
 
 ### 3.2 Component Model
@@ -412,7 +410,7 @@ The uniform shape, the pins, the visual layers and the text rules hold only if C
 
 ##### Responsibility scope
 
-`validate-templates.mjs`, `policy-pins.mjs`, `policy-own-styles.mjs` (with the layer rules in `style-rules.mjs`) and `policy-text.mjs`, each with tests, which find templates and tell a command run from an import through the shared modules of `cpt-site-component-site-assemble`; the own-styles policy classifies every file as a kit candidate, brand, layout tokens, block, screen frame, shell chrome, test or composition and holds each class to its rule and its exemptions ledger (section 4.2.3). The repository tests that hold rules across templates: the plain-text twin path rule's two copies to one answer, the mock plugin order of every screen package, every copy of template-mfe's kit theme helpers to template-mfe's code and the site's language list. They check this repository's files, so they stay repository tooling (`cpt-site-adr-template-or-repository-tooling`).
+`validate-templates.mjs`, `policy-pins.mjs`, `policy-own-styles.mjs` (with the layer rules in `style-rules.mjs`) and `policy-text.mjs`, each with tests, which find templates and tell a command run from an import through the shared modules of `cpt-site-component-site-assemble`; the own-styles policy classifies every file as brand, layout tokens, block, screen frame, shell chrome, test or composition and holds each class to its rule and its exemptions ledger (section 4.2.3). The repository tests that hold rules across templates: the plain-text twin path rule's two copies to one answer, the mock plugin order of every screen package, every copy of template-mfe's kit theme helpers to template-mfe's code and the site's language list. They check this repository's files, so they stay repository tooling (`cpt-site-adr-template-or-repository-tooling`).
 
 ##### Responsibility boundaries
 
@@ -667,7 +665,6 @@ frontx-site/
 ├── template-calendar-demo/          calendar demo screen (placeholder)
 ├── template-site-meta/              page metadata pipeline: the site-meta tooling package
 ├── template-site-brand/             brand values over the kit, the typeface and the brand check: the site-brand package
-├── template-kit-candidates/         primitives proposed to the kit, until it releases them: the kit-candidates package
 ├── template-site-blocks/            the site's blocks and their layout tokens: the site-blocks package and the blocks showcase screen
 └── site/                            the FrontX application (section 4.3)
 ```
@@ -684,7 +681,7 @@ The same shape applies to every template in this repository and to every screen 
 
 #### 4.2.1 Template shape
 
-- A template is a top-level directory with `frontx-template.json`, a README, its own AI bundle under `.frontx/ai/@gears-frontx/frontx-template-<name>/` with at least one guideline, one or more screen or widget packages under `src-app/mfe_packages/`, an optional shared folder `src-app/mfe_packages/shared/<name>/` without a `package.json`, or a non-screen package under `src-app/verify_packages/` (template-site-meta's tooling, template-site-brand's brand package, template-kit-candidates' components, template-site-blocks' blocks).
+- A template is a top-level directory with `frontx-template.json`, a README, its own AI bundle under `.frontx/ai/@gears-frontx/frontx-template-<name>/` with at least one guideline, one or more screen or widget packages under `src-app/mfe_packages/`, an optional shared folder `src-app/mfe_packages/shared/<name>/` without a `package.json`, or a non-screen package under `src-app/verify_packages/` (template-site-meta's tooling, template-site-brand's brand package, template-site-blocks' blocks).
 - Identity `@gears-frontx/frontx-template-<name>`, the prefix template-shell and template-mfe use. Versions start at `0.1.0-alpha.0`; a template that continues its source's line keeps it.
 - Overlay only (`cpt-site-interface-template-overlay`): no root `package.json`, no lockfile, no `sharedFiles`, no claim outside its packages, its shared folder and its AI bundle, no `referencedTemplates`; the prerequisite on template-shell and template-mfe is stated in the manifest's description and the README. `src-app/verify_packages/*` is template-shell's workspace root for the packages a template delivers that are not screens (G48).
 - No harness: the site is the harness; the shell supplies the test base and the test utilities.
@@ -701,7 +698,7 @@ The same shape applies to every template in this repository and to every screen 
 - Lifecycle on `ThemeAwareReactLifecycle` of `@gears-frontx/react`, directly or through one base the entries of a package or template share; it renders the route tree through `ExtensionRouter` over the registry of the package's app. Theme and language come from the shell's shared properties; no package keeps its own theme switch.
 - Kit theme: one convention in every kit-based package, template-mfe's `_blank-mfe` form: the kit's theme text re-anchored on the shadow host once, put into one marked style node in the shadow root. Screens that show the shell's palette carry no kit tokens.
 - Translations: a screen's strings live beside it, one file per locale, loaded through the package's translations hook, which applies only the latest load; a screen calls the hook directly, or, where its strings serve several route components, loads them once in a provider in its folder (the catalogue's `CatalogueText.tsx`). template-inbox keeps its synchronous catalogues with parameters, plural forms and a shared layer. The site ships `en`; packages that carry more locales keep them.
-- Styles: the visual layers of section 4.2.3: a screen's own files are compositions and carry no stylesheet, no `style` prop and no foreign class name; their look comes from blocks, kit candidates and kit components. CSS Modules on tokens exist only in kit candidates, brand art and blocks; no Tailwind in any package; the generated catalogue demo files are exempt by path.
+- Styles: the visual layers of section 4.2.3: a screen's own files are compositions and carry no stylesheet, no `style` prop and no foreign class name; their look comes from blocks and kit components. CSS Modules on tokens exist only in brand art and blocks; no Tailwind in any package; the generated catalogue demo files are exempt by path.
 - Kit theme helpers: a package's copy of template-mfe's `anchorKitThemeOnShadowHost.ts` and `kitThemeScope.ts` keeps template-mfe's code, apart from its own comments and markers, and is the one place a composition imports the kit's `theme.css` as text.
 - Tests: every package has a lifecycle test (theme and language direction on the shadow host), a test per screen, a test beside each route tree and a manifest test that holds `mfe.json` to the rules of this section, including that the declared pages equal the pages of the route tree, read from the tree itself.
 
@@ -711,13 +708,12 @@ The site follows FrontX's split of the visual layer: the kit for generic parts, 
 
 | Class | Where | What it may hold |
 |---|---|---|
-| Kit candidate | template-kit-candidates, `src-app/verify_packages/kit-candidates/src/<component>/` | The components two proposed kit pull requests add (`Heading`, `Text`, `Link`, `VisuallyHidden`, the `sr-only` class; `CodeBlock`, `DescriptionList`, `render` on `Card`, `CardTitle`, `EmptyTitle`, `AlertTitle`), in the kit's own folder convention, API and token use; the template is deleted when the kit releases them |
 | Brand | template-site-brand, `src-app/verify_packages/site-brand/src/` | `brand.json` and the token files generated from it (`tokens.css` for the document; `theme.ts`, the complete light and dark variable sets, which no theme entry uses yet, G33), the typeface registration, the brand assets and the art components with their declared palettes |
-| Block | template-site-blocks' `site-blocks/src/blocks/<Block>/`, and the blocks of template-inbox (`shared/inbox/blocks/`), template-mfe-demo (`demo-mfe/src/blocks/`) and template-catalogue (`catalogue-mfe/src/blocks/`) | One arrangement per block, built from kit components, kit candidates and brand art; layout-only CSS on tokens; props that carry content, slots and callbacks, never a variant or a layout switch; a card, a fixture and a test beside it |
+| Block | template-site-blocks' `site-blocks/src/blocks/<Block>/`, and the blocks of template-inbox (`shared/inbox/blocks/`), template-mfe-demo (`demo-mfe/src/blocks/`) and template-catalogue (`catalogue-mfe/src/blocks/`) | One arrangement per block, built from kit components and brand art; layout-only CSS on tokens; props that carry content, slots and callbacks, never a variant or a layout switch; a card, a fixture and a test beside it |
 | Layout tokens | template-site-blocks' `site-blocks/src/layout.css` and its document entry | Custom properties only: the page and header columns, the header height and the section rhythms the blocks and the shell chrome share |
 | Screen frame | a screen package's themed frame outside a blocks folder (the inbox's lifecycle frame, the calendar's `ScreenFrame`) | The block rules with no ledger: layout only |
-| Shell chrome | `site/src-app/app/layout/`, `site/src-app/app/mfe/` and `site/src-app/app/globals.css` | The shell's header, footer, lockup, navigation, skip link and layers, built on kit candidates under the block rules, since the shell cannot import from a template |
-| Composition | every other source file of a template or of the site-owned shell: screens, pages, routes, outlines, renderers, lifecycles, `main.tsx` | Kit components, kit candidates and blocks with their documented props; no stylesheet import (except the kit's `theme.css?inline` beside the theme helpers, and the shell's document entries in `main.tsx` and `documentEntries.ts`), no `style` prop, and a `className` only as a kit variants call or the component's own forwarded one |
+| Shell chrome | `site/src-app/app/layout/`, `site/src-app/app/mfe/` and `site/src-app/app/globals.css` | The shell's header, footer, lockup, navigation, skip link and layers, built on kit components under the block rules, since the shell cannot import from a template |
+| Composition | every other source file of a template or of the site-owned shell: screens, pages, routes, outlines, renderers, lifecycles, `main.tsx` | Kit components and blocks with their documented props; no stylesheet import (except the kit's `theme.css?inline` beside the theme helpers, and the shell's document entries in `main.tsx` and `documentEntries.ts`), no `style` prop, and a `className` only as a kit variants call or the component's own forwarded one |
 
 The rules every class meets:
 
@@ -725,7 +721,7 @@ The rules every class meets:
 - A colour literal appears only in `brand.json` and its generated files, in the brand art's stylesheets and declared palettes and in mask stops.
 - The brand reaches the document through the document entry of section 4.3.4 and every screen through the head styles the lifecycle adopts; the shell names no template (`cpt-site-adr-document-entry-and-host-stamp`).
 - Every brand text colour is checked at 4.5:1 against every brand surface it is drawn on, in the light theme and for the dark resets; the dark theme keeps the kit's dark palette with the brand's text resets.
-- A part the kit lacks is first looked for in the kit, then added as a kit candidate when it is generic, and otherwise drawn by a block; a difference that comes from a kit component stays as the kit draws it and is recorded, and a kit defect a page meets is a row of the kit defects table with its upstream report.
+- A part the kit lacks is first looked for in the kit, proposed to the kit when it is generic, and meanwhile drawn by a block; a difference that comes from a kit component stays as the kit draws it and is recorded, and a kit defect a page meets is a row of the kit defects table with its upstream report.
 - The site follows the designer site's structure and measures, not its pixels: every page and block is measured at 1440 and 390 pixels against it, and every remaining difference is classified (kit component, recorded decision, content).
 
 `policy:own-styles` holds the classes and the ledgers, `brand:check` holds the brand (one source, contrast, the designer site's record, every token read), and the design check job holds the rendered pages (section 4.9).
@@ -745,7 +741,7 @@ The rules every class meets:
 | `src-app/mfe_packages/<package>/`, `src-app/mfe_packages/shared/<name>/` | this repository's templates | `site:assemble` | no (shell `.gitignore`) |
 | `src-app/mfe_packages/.assembled.json` | `site:assemble` | written by it | no (same ignore line) |
 | `.frontx/ai/@gears-frontx/frontx-template-<this repo's name>/` | this repository's templates | `site:assemble` | no (root `.gitignore`) |
-| `src-app/verify_packages/site-meta/`, `src-app/verify_packages/site-brand/`, `src-app/verify_packages/kit-candidates/`, `src-app/verify_packages/site-blocks/` | template-site-meta, template-site-brand, template-kit-candidates, template-site-blocks | `site:assemble` | no (root `.gitignore`) |
+| `src-app/verify_packages/site-meta/`, `src-app/verify_packages/site-brand/`, `src-app/verify_packages/site-blocks/` | template-site-meta, template-site-brand, template-site-blocks | `site:assemble` | no (root `.gitignore`) |
 | `src-app/mfe_packages/README.md`, `_blank-mfe/` | template-mfe | present after `frontx add` on the machine that ran it | no (shell `.gitignore`); not needed to build or run |
 | `dist/` | build output | `npm run build` | no |
 
@@ -769,7 +765,7 @@ The applied `site/package.json` (project-owned after seeding) differs from templ
 
 The shell is built on React and `@gears-frontx/ui-kit` (`cpt-site-adr-shell-rebuilt-in-place`). The site carries the working version, template-shaped so the owner can carry it into template-shell. Every FrontX mechanic stays: the screen domain and its Exclusive mount strategy, MFE loading and Shadow DOM isolation, the framework router and query addressing, the theme and language shared properties, provenance and the compose step. What the rebuilt shell does, by area (`cpt-site-component-shell-layout` unless named otherwise):
 
-- **Layout and landmarks**: a skip link to the main landmark as the first focusable element; a sticky header with the Constructor Fabric lockup linking to the home screen, the navigation and the source link; the main landmark with the screen domain's slot and the right sidebar domain; a footer with the lockup, the source repositories and the screens `site.config.json` names, in a showcase variant on the screens it names. Every piece is a kit component or a named shell component in `layout/ui/` built from kit components and kit candidates, whose CSS Module follows the block rules of section 4.2.3 with its own exemptions ledger (`layout/styles-exemptions.json`), at the reference design's breakpoints; where the kit draws a piece, the kit's look stands. The popup layer is the kit's dialog; the overlay layer keeps its layout-state behaviour.
+- **Layout and landmarks**: a skip link to the main landmark as the first focusable element; a sticky header with the Constructor Fabric lockup linking to the home screen, the navigation and the source link; the main landmark with the screen domain's slot and the right sidebar domain; a footer with the lockup, the source repositories and the screens `site.config.json` names, in a showcase variant on the screens it names. Every piece is a kit component or a named shell component in `layout/ui/` built from kit components, whose CSS Module follows the block rules of section 4.2.3 with its own exemptions ledger (`layout/styles-exemptions.json`), at the reference design's breakpoints; where the kit draws a piece, the kit's look stands. The popup layer is the kit's dialog; the overlay layer keeps its layout-state behaviour.
 - **Navigation**: built from the registered screen extensions through the framework's domain extensions hook, so a screen registered after bootstrap joins it: label and order from `presentation`, and a group from `presentation.group` (G23). The shell's screen extension type carries an optional `presentation.group`: the id of an instance of the shell's nav group type (`gts.frontx.screensets.layout.nav_group.v1~`, `src/gts/schemas/nav_group.v1.json`, exported as `navGroupSchema`), an object `{ id, name }`. The type's `pattern` refuses at registration a value that is not a nav group id, such as the bare token `demos`; the type system does not check that the named instance exists, so a well-formed id the host does not define is admitted and the screen is a top-level entry. `layout/navGroups.test.ts` holds every assembled package to the groups the host defines. The host defines the instances in `layout/navGroups.ts`, one, `demos`, and registers the type and its instances with the type system after the screen extension schema. A screen without a group, or naming a group the host does not define, is a top-level entry; a group is one disclosure entry at its first member's order, named from the layout strings `nav.groups.<name>`; the groups `site.config.json` names in `headerHiddenGroups` are left out of the header. From 900px down the entries keep to one row of their own that scrolls sideways when it outgrows it, as V2's phone header does, and a group's list opens under the header at the column's end, so it stays within the viewport at every width. Every entry is a real link to its canonical address, written relative to the document; a plain click mounts the screen through `mount_ext` and the framework router writes the address. The shell is the one part of the site that lists screens: the header lists the `demos` group's screens under one entry. The document styles give a link without an address (a screen's link to another screen) the pointer cursor, and reach every screen's shadow root with the adopted head styles.
 - **Home at the bare address**: the home screen is `homeScreen` of `site.config.json`. When the address names no screen and nothing is mounted, the screen container mounts it through `mount_ext` with the `replace` intent, after reading the address through the shell app's navigation facade, because the framework's route status reads zero right after bootstrap (G37).
 - **Screen load failure**: the screen domain's mount handler reports a failed load or mount of a screen to a per-page store and rethrows; the screen container then shows an error state built from kit parts under the normal header and footer, and its retry dispatches `mount_ext` again with the failed action's history intent. A failed bootstrap shows the same state, and its retry reloads the page.
@@ -788,7 +784,7 @@ The ledger (`cpt-site-component-shell-change-ledger`) lists every file the site 
 
 ### 4.4 Templates
 
-The nine templates of this repository are composed into the site by `site:assemble`. Each has its own self-contained artifact tree (PRD, DESIGN, ADRs, and later its DECOMPOSITION and FEATUREs) under `<template>/architecture/`, which describes its screens, data, tooling and decisions; this document links them and defines only what they share.
+The eight templates of this repository are composed into the site by `site:assemble`. Each has its own self-contained artifact tree (PRD, DESIGN, ADRs, and later its DECOMPOSITION and FEATUREs) under `<template>/architecture/`, which describes its screens, data, tooling and decisions; this document links them and defines only what they share.
 
 | Template | What it contributes to the site | Its design |
 |---|---|---|
@@ -799,8 +795,7 @@ The nine templates of this repository are composed into the site by `site:assemb
 | template-mfe-demo | The MFE mechanics demo screens and the two widget fixtures of a nested domain | [template-mfe-demo DESIGN](../template-mfe-demo/architecture/DESIGN.md) |
 | template-calendar-demo | The "Calendar: coming soon" placeholder screen | [template-calendar-demo DESIGN](../template-calendar-demo/architecture/DESIGN.md) |
 | template-site-brand | The brand values over the kit's tokens, the brand tokens the kit lacks, the typeface, the brand assets, the generated theme variables and the brand check, delivered to the document through the document-entry convention | [template-site-brand DESIGN](../template-site-brand/architecture/DESIGN.md) |
-| template-kit-candidates | The primitives the kit lacks, proposed to `@gears-frontx/ui-kit` and used by the screens until the kit releases them, in the kit's own layout and APIs | [template-kit-candidates DESIGN](../template-kit-candidates/architecture/DESIGN.md) |
-| template-site-blocks | The site's blocks: section-level compositions of kit components, kit candidates, brand art and the layout tokens, with layout-only styles and content-only props, one block per arrangement; and the blocks showcase screen, a route per block fixture, kept out of the search index | [template-site-blocks DESIGN](../template-site-blocks/architecture/DESIGN.md) |
+| template-site-blocks | The site's blocks: section-level compositions of kit components, brand art and the layout tokens, with layout-only styles and content-only props, one block per arrangement; and the blocks showcase screen, a route per block fixture, kept out of the search index | [template-site-blocks DESIGN](../template-site-blocks/architecture/DESIGN.md) |
 
 What the root defines for every template:
 
@@ -819,7 +814,7 @@ FrontX addresses screens in the query string, not the pathname (`cpt-site-constr
 |---|---|---|---|
 | `home` | template-site | `/` | `/?screen=home` |
 | `templates` | template-site | `/`, `/<template>` (12) | `/?screen=templates;route=template-shell` |
-| `catalogue` | template-catalogue | `/`, `/components/$slug` (64), `/foundations/$slug` (3) | `/?screen=catalogue;route=components/button` |
+| `catalogue` | template-catalogue | `/`, `/components/$slug` (72), `/foundations/$slug` (3) | `/?screen=catalogue;route=components/button` |
 | `docs` | template-site | `/`, `/get-started`, `/first-change` | `/?screen=docs;route=get-started` |
 | `libs` | template-site | `/`, `/routing`, `/mfes`, `/screen-domain` | `/?screen=libs;route=routing` |
 | `blocks` | template-site-blocks | `/`, `/$block` (31) (noindex) | `/?screen=blocks;route=section-frame` |
@@ -895,7 +890,7 @@ Every gears-frontx ecosystem package the repository installs (ui-kit, api, routi
 
 | Package | Version | Published from (gears-frontx `main`) |
 |---|---|---|
-| `@gears-frontx/ui-kit` | `0.4.0` | `00f71b23` |
+| `@gears-frontx/ui-kit` | `0.4.3` | `9eac75d1` |
 | `@gears-frontx/api` | `0.3.0` | `00f71b23` |
 | `@gears-frontx/routing`, `@gears-frontx/routing-tanstack` | `0.3.0` | `00f71b23` |
 | `@gears-frontx/cli` | `0.3.0` | `00f71b23` |
@@ -920,7 +915,7 @@ The `studio-spec-coverage` job installs the same Studio release and measures the
 
 ### 4.10 Known gaps
 
-The gaps of the current shell, routing, tooling and ui-kit releases, with their effect on the site and where each is closed, are listed in [GAPS.md](GAPS.md), together with the kit gaps the kit candidates, the blocks' exemptions ledgers, the brand and the shell chrome fill and the kit defects the pages meet. They remove nothing from the scope. The constraints they impose on this design:
+The gaps of the current shell, routing, tooling and ui-kit releases, with their effect on the site and where each is closed, are listed in [GAPS.md](GAPS.md), together with the kit gaps the blocks' exemptions ledgers, the brand and the shell chrome fill and the kit defects the pages meet. They remove nothing from the scope. The constraints they impose on this design:
 
 - Head and crawling: one static document answers every address, the shell has no head management, and the development run has no per-page head (G2, G3); the route parameter name is read by convention (G38).
 - Addressing and links: `mount_ext` carries no page, so a receiving screen declares its own show action (G6); no API returns an occupant's address or the shell's base, so the shell's links and the widgets host's manifest read are resolved against the document (G39, G41); the route status reads zero before the slot attaches (G37); concurrent widget entries follow settle order (G40).
@@ -996,4 +991,4 @@ The filter sits in the build, not in composition. Composition stays whole, so `n
 - **ADRs**: [ADR/](./ADR/)
 - **Features**: [features/](./features/)
 - **Known gaps**: [GAPS.md](./GAPS.md)
-- **Template trees**: [template-site](../template-site/architecture/), [template-catalogue](../template-catalogue/architecture/), [template-site-meta](../template-site-meta/architecture/), [template-inbox](../template-inbox/architecture/), [template-mfe-demo](../template-mfe-demo/architecture/), [template-calendar-demo](../template-calendar-demo/architecture/), [template-site-brand](../template-site-brand/architecture/), [template-kit-candidates](../template-kit-candidates/architecture/), [template-site-blocks](../template-site-blocks/architecture/)
+- **Template trees**: [template-site](../template-site/architecture/), [template-catalogue](../template-catalogue/architecture/), [template-site-meta](../template-site-meta/architecture/), [template-inbox](../template-inbox/architecture/), [template-mfe-demo](../template-mfe-demo/architecture/), [template-calendar-demo](../template-calendar-demo/architecture/), [template-site-brand](../template-site-brand/architecture/), [template-site-blocks](../template-site-blocks/architecture/)

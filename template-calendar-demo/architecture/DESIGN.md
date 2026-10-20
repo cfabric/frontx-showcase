@@ -60,8 +60,8 @@ Metadata is data, not behaviour: the screen declares title, description and "not
 | NFR ID | NFR Summary | Allocated To | Design Response | Verification Approach |
 |--------|-------------|--------------|-----------------|----------------------|
 | `cpt-template-calendar-demo-nfr-metadata-quality` | Title equals the heading; description of 50 to 160 characters | screen manifest, placeholder page strings | The metadata title and the heading read the same text; the description is written to the length | The package's manifest test compares the title with the English heading string and checks the description length |
-| `cpt-template-calendar-demo-nfr-semantics` | One top-level heading per page; decorative icon hidden | pages | Each page renders the kit's title part as its one `h1` (the kit candidate `EmptyTitle` with `render`); the icon's container is hidden from assistive technology | The package's lifecycle and route tests; the site's design guardrail checks |
-| `cpt-template-calendar-demo-nfr-kit-consistent-look` | Only kit components and semantic tokens; no utility-class framework | pages, kit token anchoring, screen frame | Pages compose kit components and kit candidates and import no stylesheet; the screen frame's CSS Module lays the screen out on the kit's tokens; tokens reach the shadow root through the anchoring | The site's own-styles policy over the template; the anchoring tests over the pinned kit stylesheet |
+| `cpt-template-calendar-demo-nfr-semantics` | One top-level heading per page; decorative icon hidden | pages | Each page renders the kit's title part as its one `h1` (the kit `EmptyTitle` with `render`); the icon's container is hidden from assistive technology | The package's lifecycle and route tests; the site's design guardrail checks |
+| `cpt-template-calendar-demo-nfr-kit-consistent-look` | Only kit components and semantic tokens; no utility-class framework | pages, kit token anchoring, screen frame | Pages compose kit components and import no stylesheet; the screen frame's CSS Module lays the screen out on the kit's tokens; tokens reach the shadow root through the anchoring | The site's own-styles policy over the template; the anchoring tests over the pinned kit stylesheet |
 
 ### 1.3 Architecture Layers
 
@@ -82,7 +82,7 @@ graph TD
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | The placeholder and not-found pages, their text and the screen frame's layout | React 19, `@gears-frontx/ui-kit` `Empty`, the kit candidates `EmptyTitle` and `Link`, `lucide-react` icon, a CSS Module on kit tokens in the frame |
+| Presentation | The placeholder and not-found pages, their text and the screen frame's layout | React 19, `@gears-frontx/ui-kit` `Empty`, the kit `EmptyTitle` and `Link`, `lucide-react` icon, a CSS Module on kit tokens in the frame |
 | Application | The screen's lifecycle, its own FrontX app, its route tree and router, the frame that applies theme and direction | `@gears-frontx/react` (`ThemeAwareReactLifecycle`, `ExtensionRouter`, `createFrontX` with `microfrontends`), `@gears-frontx/routing-tanstack` |
 | Integration | Registration with the host and declaration of metadata | MFE manifest with GTS type ids, Module Federation remote built by Vite with the shell's build plugin |
 | Infrastructure | Install, build, tests | npm registry releases and the applied shell's workspace packages, pinned exactly, Vite, Vitest with the shell's test base |
@@ -95,7 +95,7 @@ graph TD
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-principle-kit-first`
 
-The page is composed from UI kit components and the kit candidates; only the screen frame carries a stylesheet, a CSS Module that lays the screen out on the kit's tokens. The screen carries no colour of its own and no utility-class framework, so the kit's theme governs its look.
+The page is composed from UI kit components; only the screen frame carries a stylesheet, a CSS Module that lays the screen out on the kit's tokens. The screen carries no colour of its own and no utility-class framework, so the kit's theme governs its look.
 
 **ADRs**: none of this template; the styling rule is the site repository's (root [DESIGN](../../architecture/DESIGN.md)).
 
@@ -153,7 +153,7 @@ The build keeps template-mfe's form, with `@gears-frontx/routing` and `@gears-fr
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-constraint-exact-pins`
 
-The package pins `@gears-frontx/ui-kit` `0.4.0`, `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
+The package pins `@gears-frontx/ui-kit` `0.4.3`, `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
 
 **ADRs**: `cpt-template-calendar-demo-adr-placeholder-until-kit-release`; the exact registry pins themselves are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 
@@ -300,7 +300,7 @@ It is the screen's content: the route tree and the two pages.
 
 ##### Responsibility scope
 
-The route tree has a root route rendering an outlet, one child route `/` with the placeholder page, and the not-found page for every other path; the screen has no inner routes. The placeholder page is the kit's `Empty` with a calendar-clock icon hidden from assistive technology, an `EmptyTitle` rendered as the one `h1` with the page title, and a description that names the kit catalogue as the place for the calendar components available today. The not-found page is `Empty` with an `EmptyTitle` rendered as its one `h1`, a description and the kit candidate `Link` over the router link to `/`. Both render nothing until their text is loaded and import no stylesheet; the screen frame centres them.
+The route tree has a root route rendering an outlet, one child route `/` with the placeholder page, and the not-found page for every other path; the screen has no inner routes. The placeholder page is the kit's `Empty` with a calendar-clock icon hidden from assistive technology, an `EmptyTitle` rendered as the one `h1` with the page title, and a description that names the kit catalogue as the place for the calendar components available today. The not-found page is `Empty` with an `EmptyTitle` rendered as its one `h1`, a description and the kit `Link` over the router link to `/`. Both render nothing until their text is loaded and import no stylesheet; the screen frame centres them.
 
 ##### Responsibility boundaries
 
@@ -379,8 +379,7 @@ Required from the host: the screen domain `frontx.screensets.layout.screen.v1`, 
 | template-mfe (in the project) | screen package form, Vite configuration form | The shape this package keeps |
 | `@gears-frontx/react` | `createFrontX`, `microfrontends`, `effects`, `queryCacheShared`, `gtsPlugin`, `ThemeAwareReactLifecycle`, `ExtensionRouter`, `ChildMfeBridge`, shared property ids | Lifecycle, the package's app, the bridge |
 | `@gears-frontx/routing-tanstack` | `createRootRoute`, `createRoute`, `Outlet`, `Link` | The route tree and links |
-| `@gears-frontx/ui-kit` | `Empty` and its parts, `theme.css` | Page UI and tokens |
-| `@gears-frontx/kit-candidates` | `EmptyTitle` with `render`, `Link` | The pages' headings and the not-found page's link, until the kit releases them |
+| `@gears-frontx/ui-kit` | `Empty` and its parts with `render` on `EmptyTitle`, `Link`, `theme.css` | Page UI, the pages' headings, the not-found page's link and tokens |
 
 **Dependency Rules**:
 - The package imports nothing outside its own directory

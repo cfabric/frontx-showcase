@@ -22,9 +22,9 @@ What a product gives, three across: each feature a figure over its title, a sent
 ## Kit parts
 
 - Frame: `SectionFrame` (title only).
-- Feature title: kit candidate `Heading` (`h3`, `heading-1` role).
-- Sentence: kit candidate `Text` (muted).
-- Link: kit candidate `Link` with an arrow icon.
+- Feature title: kit `Heading` (`h3`, `heading-1` role).
+- Sentence: kit `Text` (muted).
+- Link: kit `Link` with an arrow icon.
 
 ## Layout
 

@@ -20,7 +20,7 @@ The heading of a guide's closing section, such as where to go next: ruled off fr
 
 ## Kit parts
 
-- Rule: kit `Separator`. Title: kit candidate `Heading` on the display role (26px, the design's closing heading size). Lead: kit candidate `Text` (muted).
+- Rule: kit `Separator`. Title: kit `Heading` on the display role (26px, the design's closing heading size). Lead: kit `Text` (muted).
 
 ## Layout
 

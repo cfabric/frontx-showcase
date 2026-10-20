@@ -27,7 +27,7 @@ date: 2026-10-13
 
 ## Context and Problem Statement
 
-The site's pages were built from a component library whose section components took variant, tone, layout and size props, so one component drew several arrangements and a page chose a look by configuration. The library also carried its own type scale, colours and spacing beside the kit's and the brand's. The FrontX visual model splits the work three ways: the kit and its candidates hold generic parts, the brand holds values and art, and blocks arrange parts on a page. What is a block allowed to take as props and to declare in its stylesheet?
+The site's pages were built from a component library whose section components took variant, tone, layout and size props, so one component drew several arrangements and a page chose a look by configuration. The library also carried its own type scale, colours and spacing beside the kit's and the brand's. The FrontX visual model splits the work three ways: the kit holds generic parts, the brand holds values and art, and blocks arrange parts on a page. What is a block allowed to take as props and to declare in its stylesheet?
 
 ## Decision Drivers
 
@@ -47,7 +47,7 @@ The site's pages were built from a component library whose section components to
 
 Chosen option: "One block per arrangement, content-only props, layout-only styles", because it is the only option that keeps pages free of CSS and every arrangement reviewed, while visual values stay with the kit and the brand.
 
-A block's markup is kit parts, kit candidates and brand art in structural elements. Its stylesheet declares display, grid and flex, gaps, sizes, spacing, position, overflow and alignment on layout and kit tokens. A title larger than the kit's ramp is the kit heading on its display role with the role's tokens set to a brand display token, and the site has at most two such sizes. Any other non-layout declaration is a row of the exemptions ledger with the kit gap or defect it waits for.
+A block's markup is kit parts and brand art in structural elements. Its stylesheet declares display, grid and flex, gaps, sizes, spacing, position, overflow and alignment on layout and kit tokens. A title larger than the kit's ramp is the kit heading on its display role with the role's tokens set to a brand display token, and the site has at most two such sizes. Any other non-layout declaration is a row of the exemptions ledger with the kit gap or defect it waits for.
 
 ### Consequences
 
@@ -85,9 +85,9 @@ Each block's test checks its stylesheet's token rules and runs axe on its fixtur
 
 ## More Information
 
-The kit candidates' guideline sets the brand display size rule (a brand override of the ramp, never a new heading size). The visual model of the site and the brand's delivery are recorded in the site repository's root [ADR folder](../../../architecture/ADR/).
+The kit's Heading documentation sets the brand display size rule (a brand override of the ramp, never a new heading size). The visual model of the site and the brand's delivery are recorded in the site repository's root [ADR folder](../../../architecture/ADR/).
 
-Applicability of the remaining checklist categories: **PERF** - Not applicable. **SEC** - Not applicable. **REL** - Not applicable. **DATA** - Not applicable. **INT** - addressed: blocks depend on the kit, the candidates and the brand by name. **OPS** - Not applicable. **MAINT** - addressed: one block per arrangement, exceptions listed. **TEST** - addressed by the block tests and the style policy. **COMPL** - Not applicable. **UX** - addressed: arrangements measured against the design. **BIZ** - Not applicable.
+Applicability of the remaining checklist categories: **PERF** - Not applicable. **SEC** - Not applicable. **REL** - Not applicable. **DATA** - Not applicable. **INT** - addressed: blocks depend on the kit and the brand by name. **OPS** - Not applicable. **MAINT** - addressed: one block per arrangement, exceptions listed. **TEST** - addressed by the block tests and the style policy. **COMPL** - Not applicable. **UX** - addressed: arrangements measured against the design. **BIZ** - Not applicable.
 
 ## Traceability
 
@@ -98,7 +98,7 @@ This decision directly addresses the following requirements and design elements:
 
 * `cpt-template-site-blocks-fr-content-props` - Props carry content only.
 * `cpt-template-site-blocks-fr-layout-only` - Stylesheets lay out only, exceptions listed.
-* `cpt-template-site-blocks-fr-kit-built` - Parts come from the kit, the candidates and the brand.
+* `cpt-template-site-blocks-fr-kit-built` - Parts come from the kit and the brand.
 * `cpt-template-site-blocks-principle-one-arrangement-one-block` - The design principle this decision sets.
 * `cpt-template-site-blocks-principle-layout-only` - The stylesheet rule.
 * `cpt-template-site-blocks-principle-ramp-overrides` - The display size rule.

@@ -32,7 +32,7 @@ template-site-blocks is a FrontX template of the FrontX site repository: an over
 
 ### 1.1 Architectural Vision
 
-A block is the third layer of the site's visual model. The kit and its candidates provide parts; the brand provides values and art; a block arranges parts on the page. So a block's markup is kit parts, candidates and brand art in plain structural elements, its stylesheet places them, and its props are the content it shows. Each arrangement the design draws is its own block, so no page selects a look by a prop and every arrangement is reviewed and measured once.
+A block is the third layer of the site's visual model. The kit provides parts; the brand provides values and art; a block arranges parts on the page. So a block's markup is kit parts and brand art in plain structural elements, its stylesheet places them, and its props are the content it shows. Each arrangement the design draws is its own block, so no page selects a look by a prop and every arrangement is reviewed and measured once.
 
 The package is delivered the FrontX way for code one template gives others: a named workspace package that screen packages declare at an exact version. Each block is its own entry point (`@gears-frontx/site-blocks/<Block>`), so adding a block needs no shared index. The layout tokens travel with the blocks in the package's document entry, which the shell loads into the document, so the shell chrome and every screen's shadow root read the same column and rhythm.
 
@@ -46,7 +46,7 @@ The showcase screen is a screen package of the same template. It collects every 
 
 | Requirement | Design Response |
 |-------------|------------------|
-| `cpt-template-site-blocks-fr-kit-built` | Blocks import kit parts, candidates and brand art only; visual values come from them or from tokens (`cpt-template-site-blocks-component-blocks-package`) |
+| `cpt-template-site-blocks-fr-kit-built` | Blocks import kit parts and brand art only; visual values come from them or from tokens (`cpt-template-site-blocks-component-blocks-package`) |
 | `cpt-template-site-blocks-fr-layout-only` | Block stylesheets place parts on layout tokens; every other declaration is a ledger row (`cpt-template-site-blocks-component-blocks-package`, `cpt-template-site-blocks-component-exemptions-ledger`) |
 | `cpt-template-site-blocks-fr-content-props` | Props are content, slots and callbacks; each drawn arrangement is its own folder (`cpt-template-site-blocks-principle-one-arrangement-one-block`) |
 | `cpt-template-site-blocks-fr-block-card` | Every block folder holds the block, its stylesheet, card, fixture, test and entry (`cpt-template-site-blocks-component-blocks-package`) |
@@ -71,7 +71,6 @@ graph TD
     Collect --> Fixtures[Block fixtures]
     Fixtures --> Blocks
     Blocks --> Kit[UI kit components]
-    Blocks --> Candidates[Kit candidates]
     Blocks --> Art[Brand art]
     Blocks --> Tokens[Kit, brand and layout tokens]
     Shell[Shell document entry] --> Layout[Layout tokens stylesheet]
@@ -82,7 +81,7 @@ graph TD
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
 | Presentation | Blocks and their layout stylesheets; the showcase pages | React 19, CSS Modules on kit, brand and layout tokens |
-| Composition | Kit parts, candidates and brand art inside blocks | `@gears-frontx/ui-kit`, `@gears-frontx/kit-candidates`, `@gears-frontx/site-brand` |
+| Composition | Kit parts and brand art inside blocks | `@gears-frontx/ui-kit`, `@gears-frontx/site-brand` |
 | Integration | Delivery as a workspace package; the showcase as a screen package | npm workspaces under `src-app/verify_packages/*` and `src-app/mfe_packages/*`, Vite and Module Federation, the shell's document entry |
 | Infrastructure | Tests and type check | Vitest with jsdom, Testing Library, axe-core, TypeScript |
 
@@ -102,7 +101,7 @@ A block draws one arrangement. Its props are the content it shows (texts, links,
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-principle-layout-only`
 
-A block's stylesheet places parts: display, flex and grid, gaps, sizes, spacing, position, overflow and alignment, on layout and kit spacing tokens. Colour, type, borders, radii and shadows come from the kit parts, the candidates, brand art or tokens. A declaration that cannot, because the kit has no part or has a defect, is a row of the exemptions ledger naming that gap, and leaves when the gap closes.
+A block's stylesheet places parts: display, flex and grid, gaps, sizes, spacing, position, overflow and alignment, on layout and kit spacing tokens. Colour, type, borders, radii and shadows come from the kit parts, brand art or tokens. A declaration that cannot, because the kit has no part or has a defect, is a row of the exemptions ledger naming that gap, and leaves when the gap closes.
 
 **ADRs**: `cpt-template-site-blocks-adr-one-arrangement-one-block`
 
@@ -120,7 +119,7 @@ A title larger than the kit's type ramp is the kit `Heading` on its display role
 
 - [x] `p2` - **ID**: `cpt-template-site-blocks-constraint-host-prerequisites`
 
-The package installs, type-checks and tests only inside a project with template-shell applied, in its `src-app/verify_packages/*` workspace root; the showcase screen package needs template-mfe's screen package shape; template-site-brand and template-kit-candidates must be applied for the packages the blocks depend on.
+The package installs, type-checks and tests only inside a project with template-shell applied, in its `src-app/verify_packages/*` workspace root; the showcase screen package needs template-mfe's screen package shape; template-site-brand must be applied for the package the blocks depend on.
 
 **ADRs**: `cpt-template-site-blocks-adr-named-workspace-package`
 
@@ -128,7 +127,7 @@ The package installs, type-checks and tests only inside a project with template-
 
 - [x] `p2` - **ID**: `cpt-template-site-blocks-constraint-exact-pins`
 
-The packages pin `@gears-frontx/ui-kit` `0.4.0`, `@gears-frontx/kit-candidates` and `@gears-frontx/site-brand` at the versions their templates deliver, `lucide-react` at the kit's version, and the shared toolchain at the shell's versions, exactly; React is a peer of the blocks package.
+The packages pin `@gears-frontx/ui-kit` `0.4.3` and `@gears-frontx/site-brand` at the version its template delivers, `lucide-react` at the kit's version, and the shared toolchain at the shell's versions, exactly; React is a peer of the blocks package.
 
 **ADRs**: none of this template; the exact registry pins are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 
@@ -180,11 +179,11 @@ Pages need the site's arrangements as components that hold the kit, brand and la
 
 ##### Responsibility scope
 
-One folder per block under `src/blocks/`, each exported from its own entry. The landing-page frame (`SectionFrame`); the inner-page frames (`PageIntro`, `DocsFrame` with the docs tab bar on the kit's navigation menu, `DocsFrameWithRail` with the "On this page" rail); section headings (`SectionHeading`); card and panel blocks (`PathCards`, `StartPaths`, `TemplatePair`, `TemplateRow`, `CardTiles`, `Panels`, `CtaBox`, `CtaRule`, `ActionRow`, `Facts`, `PackageList`); guide and explorer blocks (`GuideStep`, `GuideStepUnnumbered`, `AgentTask`, `Troubleshooting`, `FileExplorer`). Each block renders kit parts, candidates and brand art, lays them out on tokens, and takes content props.
+One folder per block under `src/blocks/`, each exported from its own entry. The landing-page frame (`SectionFrame`); the inner-page frames (`PageIntro`, `DocsFrame` with the docs tab bar on the kit's navigation menu, `DocsFrameWithRail` with the "On this page" rail); section headings (`SectionHeading`); card and panel blocks (`PathCards`, `StartPaths`, `TemplatePair`, `TemplateRow`, `CardTiles`, `Panels`, `CtaBox`, `CtaRule`, `ActionRow`, `Facts`, `PackageList`); guide and explorer blocks (`GuideStep`, `GuideStepUnnumbered`, `AgentTask`, `Troubleshooting`, `FileExplorer`). Each block renders kit parts and brand art, lays them out on tokens, and takes content props.
 
 ##### Responsibility boundaries
 
-No generic part (that is a kit candidate), no brand value or drawing (that is the brand), no page content or entry mapping (that is the page template).
+No generic part (that belongs in the kit), no brand value or drawing (that is the brand), no page content or entry mapping (that is the page template).
 
 ##### Related components (by ID)
 
@@ -296,7 +295,6 @@ The README is the consumer-facing description and is not part of the bundle.
 |-------------------|----------------|----------|
 | template-shell (in the project) | the workspace roots, the document entry convention, the screen domain | Install, tests, layout tokens in the document, the showcase screen |
 | `@gears-frontx/ui-kit` | components and tokens | Parts of the blocks |
-| `@gears-frontx/kit-candidates` | `Heading`, `Text`, `Link`, `VisuallyHidden`, `CardTitle` and the other candidates | Parts the kit lacks |
 | `@gears-frontx/site-brand` | brand tokens and art | Values and drawings |
 
 **Dependency Rules**:

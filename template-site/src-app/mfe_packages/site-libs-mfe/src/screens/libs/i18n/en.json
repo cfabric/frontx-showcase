@@ -253,8 +253,6 @@
   "libraries.siteTemplates.siteMeta.text": "Head tags, sitemap, robots, llms.txt and plain-text twins from the screens' seo blocks.",
   "libraries.siteTemplates.siteBrand": "Site brand",
   "libraries.siteTemplates.siteBrand.text": "Brand token values over the UI kit from one record, the typeface and the brand check.",
-  "libraries.siteTemplates.kitCandidates": "Kit candidates",
-  "libraries.siteTemplates.kitCandidates.text": "Components proposed to the UI kit, used here until it releases them.",
   "libraries.siteTemplates.siteBlocks": "Site blocks",
   "libraries.siteTemplates.siteBlocks.text": "The site's sections as blocks of kit components on layout tokens, with a showcase screen.",
   "libraries.siteTemplates.catalogue": "UI kit catalogue",

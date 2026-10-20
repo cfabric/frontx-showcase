@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 import styles from './ComponentGuide.module.css';
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
@@ -37,7 +37,7 @@ export function GuideColumn({ id, title, code, note, link }: GuideColumnProps) {
     <section className={styles.column} aria-labelledby={id}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
       <div className={styles.title}>
-        <Heading size="heading-2" render={createElement('h2', { id })}>
+        <Heading typography="heading-2" render={createElement('h2', { id })}>
           {title}
         </Heading>
       </div>
@@ -45,7 +45,7 @@ export function GuideColumn({ id, title, code, note, link }: GuideColumnProps) {
       {code}
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
       <div className={code ? styles.noteAfterCode : undefined}>
-        <Text variant="meta" tone="muted">
+        <Text typography="meta" tone="muted">
           {note}
         </Text>
       </div>

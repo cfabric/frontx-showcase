@@ -20,7 +20,7 @@ The frame of a guide page: `DocsFrame` with the body beside a sticky side column
 
 ## Kit parts
 
-- `DocsFrame`; the kit's `Card`, `CardHeader`, `CardContent`; kit candidate `CardTitle` rendered as `h2`.
+- `DocsFrame`; the kit's `Card`, `CardHeader`, `CardContent`; kit `CardTitle` rendered as `h2`.
 - The jump buttons draw the current-section marker the kit has no part for (rows of the exemptions ledger).
 
 ## Layout

@@ -22,11 +22,11 @@ A task to hand to a coding agent, closed until the reader opens it: a card whose
 
 | Part | Built from |
 | --- | --- |
-| Frame | kit candidates `Card` with ui-kit `CardHeader`, `CardContent` |
+| Frame | kit `Card` with ui-kit `CardHeader`, `CardContent` |
 | Open and close | ui-kit `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent` |
-| Summary | kit candidates `CardTitle` as a `span` inside the trigger, a chevron that points down when open |
-| Lead | kit candidates `Text` (muted) |
-| Task | kit candidates `CodeBlock` (`wrap`) with its header and copy button |
+| Summary | kit `CardTitle` as a `span` inside the trigger, a chevron that points down when open |
+| Lead | kit `Text` (muted) |
+| Task | kit `CodeBlock` with its header, copy button and a wrapped `CodeBlockContent` (`wrap`, no tab stop) |
 
 ## States
 

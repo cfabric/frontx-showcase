@@ -13,15 +13,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@gears-frontx/ui-kit';
-import {
-  DescriptionDetails,
-  DescriptionItem,
+  DescriptionListDetails,
+  DescriptionListItem,
   DescriptionList,
-  DescriptionTerm,
+  DescriptionListTerm,
   Heading,
   Text,
-} from '@gears-frontx/kit-candidates';
+} from '@gears-frontx/ui-kit';
 import type {
   AgentIdentity,
   Contact,
@@ -246,24 +244,24 @@ export function CustomerDetailsPanel({
         */}
         <DetailsSection title={t('links')}>
           <DescriptionList orientation="horizontal" size="sm">
-            <DescriptionItem>
-              <DescriptionTerm>{t('tracker_ticket')}</DescriptionTerm>
-              <DescriptionDetails>
+            <DescriptionListItem>
+              <DescriptionListTerm>{t('tracker_ticket')}</DescriptionListTerm>
+              <DescriptionListDetails>
                 <Button variant="ghost" size="sm" icon={<PlusIcon />} disabled aria-label={t('attach_link')} />
-              </DescriptionDetails>
-            </DescriptionItem>
-            <DescriptionItem>
-              <DescriptionTerm>{t('back_office_tickets')}</DescriptionTerm>
-              <DescriptionDetails>
+              </DescriptionListDetails>
+            </DescriptionListItem>
+            <DescriptionListItem>
+              <DescriptionListTerm>{t('back_office_tickets')}</DescriptionListTerm>
+              <DescriptionListDetails>
                 <Button variant="ghost" size="sm" icon={<PlusIcon />} disabled aria-label={t('attach_link')} />
-              </DescriptionDetails>
-            </DescriptionItem>
+              </DescriptionListDetails>
+            </DescriptionListItem>
           </DescriptionList>
         </DetailsSection>
 
         <DetailsSection title={t('shared_files')}>
           {conversation.sharedFiles.length === 0 ? (
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {t('no_files')}
             </Text>
           ) : (
@@ -291,10 +289,10 @@ export function CustomerDetailsPanel({
   const assistant = (
     <>
       <InspectorStack>
-        <Heading size="heading-2" render={<span />}>
+        <Heading typography="heading-2" render={<span />}>
           {t('assistant_title')}
         </Heading>
-        <Text variant="meta" tone="muted" render={<span />}>
+        <Text typography="meta" tone="muted" render={<span />}>
           {t('assistant_subtitle')}
         </Text>
       </InspectorStack>

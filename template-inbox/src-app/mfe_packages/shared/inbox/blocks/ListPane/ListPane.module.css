@@ -106,8 +106,3 @@
 .body .group {
   gap: var(--space-1);
 }
-
-/* The list item around each row lays nothing out: the row stays the ItemGroup's flex child. */
-.listItem {
-  display: contents;
-}

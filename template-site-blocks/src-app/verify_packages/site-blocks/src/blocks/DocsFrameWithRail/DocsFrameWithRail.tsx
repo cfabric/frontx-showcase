@@ -1,6 +1,5 @@
 import { createElement, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Card, CardContent, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, CardHeader, CardTitle } from '@gears-frontx/ui-kit';
 
 import { DocsFrame, type DocsFrameProps } from '../DocsFrame/DocsFrame';
 import { activeAnchor, jumpToHeading } from './railAnchors';

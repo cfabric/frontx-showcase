@@ -8,8 +8,7 @@
 import React from 'react';
 import { FRONTX_ACTION_MOUNT_EXT, FRONTX_SCREEN_DOMAIN, type ChildMfeBridge } from '@gears-frontx/react';
 import { createRootRoute, createRoute, Outlet, useSearch, type AnyRoute } from '@gears-frontx/routing-tanstack';
-import { Button, Item, ItemContent, ItemDescription, ItemFooter, ItemTitle } from '@gears-frontx/ui-kit';
-import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@gears-frontx/kit-candidates';
+import { Button, Item, ItemContent, ItemDescription, ItemFooter, ItemTitle, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm } from '@gears-frontx/ui-kit';
 
 /** The search parameter of the widget's own entry that holds the last ping's time. */
 export const LAST_PING_PARAM = 'last-ping';
@@ -99,16 +98,16 @@ function WidgetAHome(): React.ReactElement {
         </ItemTitle>
         {/* The instance id has no break opportunity; the description list wraps it anywhere instead of clipping it. */}
         <DescriptionList orientation="horizontal" size="sm">
-          <DescriptionItem>
-            <DescriptionTerm>instance-id</DescriptionTerm>
-            <DescriptionDetails variant="mono">{bridge.extensionId}</DescriptionDetails>
-          </DescriptionItem>
-          <DescriptionItem>
-            <DescriptionTerm>last ping</DescriptionTerm>
-            <DescriptionDetails data-testid="widget-a-last-ping" data-last-ping={lastPing ?? ''}>
+          <DescriptionListItem>
+            <DescriptionListTerm>instance-id</DescriptionListTerm>
+            <DescriptionListDetails typography="mono">{bridge.extensionId}</DescriptionListDetails>
+          </DescriptionListItem>
+          <DescriptionListItem>
+            <DescriptionListTerm>last ping</DescriptionListTerm>
+            <DescriptionListDetails data-testid="widget-a-last-ping" data-last-ping={lastPing ?? ''}>
               {lastPing ?? '-'}
-            </DescriptionDetails>
-          </DescriptionItem>
+            </DescriptionListDetails>
+          </DescriptionListItem>
         </DescriptionList>
       </ItemContent>
       <ItemFooter>

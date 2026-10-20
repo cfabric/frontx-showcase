@@ -32,9 +32,9 @@
 
 ### 1.1 Architectural Vision
 
-template-site is an overlay of four screen MFE packages and one shared folder, applied onto a project that has template-shell, template-site-brand, template-kit-candidates and template-site-blocks. Each package is a Module Federation remote with its own FrontX app, its own lifecycle and its own route tree, registered in the host's screen domain from its manifest: `site-home-mfe` (token `home`), `site-templates-mfe` (token `templates`), `site-docs-mfe` (token `docs`) and `site-libs-mfe` (token `libs`). The host owns the address, the menu and mounting; a screen renders inside its own shadow root, takes the theme and language from the host's shared properties and moves only its own router.
+template-site is an overlay of four screen MFE packages and one shared folder, applied onto a project that has template-shell, template-site-brand and template-site-blocks. Each package is a Module Federation remote with its own FrontX app, its own lifecycle and its own route tree, registered in the host's screen domain from its manifest: `site-home-mfe` (token `home`), `site-templates-mfe` (token `templates`), `site-docs-mfe` (token `docs`) and `site-libs-mfe` (token `libs`). The host owns the address, the menu and mounting; a screen renders inside its own shadow root, takes the theme and language from the host's shared properties and moves only its own router.
 
-The shared folder `shared/site/` holds what the screens have in common and is bundled into each package's build through a path alias, never loaded at runtime from another package: the content model and its renderer, the links between screens and the theme helpers. The home, templates, docs and libraries pages are outlines of content-only entries rendered by that renderer; each entry type is named after the block of template-site-blocks it renders, or the kit part it renders directly, and the repository's metadata tooling renders the same outlines as plain-text twins (ADR [0001](./ADR/0001-outline-content-model.md)). The look of every page comes from the named packages of other templates, the blocks (`@gears-frontx/site-blocks`), the kit candidates (`@gears-frontx/kit-candidates`) and the brand art (`@gears-frontx/site-brand`), together with the UI kit; the template ships no stylesheet of its own.
+The shared folder `shared/site/` holds what the screens have in common and is bundled into each package's build through a path alias, never loaded at runtime from another package: the content model and its renderer, the links between screens and the theme helpers. The home, templates, docs and libraries pages are outlines of content-only entries rendered by that renderer; each entry type is named after the block of template-site-blocks it renders, or the kit part it renders directly, and the repository's metadata tooling renders the same outlines as plain-text twins (ADR [0001](./ADR/0001-outline-content-model.md)). The look of every page comes from the named packages of other templates, the blocks (`@gears-frontx/site-blocks`) and the brand art (`@gears-frontx/site-brand`), together with the UI kit; the template ships no stylesheet of its own.
 
 Facts on the pages are data, not text: the templates outline, the docs version data and the libraries data are generated outside the template and bundled into their packages, and each screen reads its data through its own FrontX API service whose mock plugin answers from the bundled file, because the site has no backend. A screen never writes, builds or renders the host's address: a link to another screen is a link element that dispatches the screen domain's mount action for the target's extension id and, for a page of it, the show action that screen declares (the docs screen's `show_guide`, the templates screen's `show_template`, the catalogue's `show_component`); the host's router writes the address as a byproduct.
 
@@ -67,9 +67,9 @@ Facts on the pages are data, not text: the templates outline, the docs version d
 
 | NFR ID | NFR Summary | Allocated To | Design Response | Verification Approach |
 |--------|-------------|--------------|-----------------|----------------------|
-| `cpt-template-site-nfr-styling` | Kit first, blocks and kit candidates where the kit has none, no page styling, no utility framework | content model, screen packages | Pages and the renderer compose blocks, kit candidates and kit components only and import no stylesheet; button-styled links use the kit's button recipe | checked by the hosting repository's own-styles check |
+| `cpt-template-site-nfr-styling` | Kit first, blocks where the kit has none, no page styling, no utility framework | content model, screen packages | Pages and the renderer compose blocks and kit components only and import no stylesheet; button-styled links use the kit's button recipe | checked by the hosting repository's own-styles check |
 | `cpt-template-site-nfr-semantics` | One top-level heading, headed sections, real links, kit size floors, reduced motion | renderer, blocks, home package | Headings come from the blocks and the page intro; links are announced as links and open on a click or Enter, and a link to another screen carries no address; animated art stops under the reduced-motion preference | screen tests per page |
-| `cpt-template-site-nfr-self-contained` | No reference outside the template; exact pins equal to the application's | package manifests, build configuration | Packages reach shared code only through the alias to their own shared folder, take blocks, kit candidates and brand art from named packages at exact versions, and deduplicate the kit, icons and routing packages; every FrontX dependency is pinned exactly | checked by the hosting repository's template and pin checks |
+| `cpt-template-site-nfr-self-contained` | No reference outside the template; exact pins equal to the application's | package manifests, build configuration | Packages reach shared code only through the alias to their own shared folder, take blocks and brand art from named packages at exact versions, and deduplicate the kit, icons and routing packages; every FrontX dependency is pinned exactly | checked by the hosting repository's template and pin checks |
 | `cpt-template-site-nfr-truthful-content` | Only sourced statements, no unsourced figures | outlines, home strings | Summaries link the source they are written from; the comparison describes what the templates give in words, with no figures, units or chart proportions | review of the strings and outlines |
 | `cpt-template-site-nfr-description-length` | 50 to 160 characters per description | `seo` blocks | Each description is written to the range | the metadata tooling's check |
 
@@ -92,7 +92,7 @@ graph TD
     Page --> Content
     Page --> Nav
     Content --> Nav
-    Content --> Blocks[site-blocks, kit-candidates, site-brand art]
+    Content --> Blocks[site-blocks, site-brand art]
     Blocks --> Kit[ui-kit components and tokens]
     Content --> Kit
 ```
@@ -101,7 +101,7 @@ graph TD
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | Pages composed from blocks, kit candidates and kit components inside the screen's shadow root | React 19, `@gears-frontx/site-blocks`, `@gears-frontx/kit-candidates`, `@gears-frontx/site-brand`, `@gears-frontx/ui-kit`, `lucide-react` |
+| Presentation | Pages composed from blocks and kit components inside the screen's shadow root | React 19, `@gears-frontx/site-blocks`, `@gears-frontx/site-brand`, `@gears-frontx/ui-kit`, `lucide-react` |
 | Application | Lifecycle, screen frame, routes inside the screen, show action handling | `@gears-frontx/react`, `@gears-frontx/routing-tanstack` |
 | Domain | Outlines, link targets, twin paths, the template's screen ids and show actions | TypeScript modules in `shared/site/` |
 | Infrastructure | Data services over bundled data, the remote build | `@gears-frontx/api` through `@gears-frontx/react`, template-shell's mock plugin, Vite, Module Federation, template-shell's MFE build plugin |
@@ -128,7 +128,7 @@ Versions, source-specs, package lists, commits and template contents enter a pag
 
 - [x] `p2` - **ID**: `cpt-template-site-principle-no-page-styling`
 
-Pages are outlines of entries and their renderer composes blocks, kit candidates and kit components; a missing arrangement becomes a block of template-site-blocks and a missing primitive a kit candidate, and never a style inside this template.
+Pages are outlines of entries and their renderer composes blocks and kit components; a missing arrangement becomes a block of template-site-blocks and a missing primitive a recorded kit gap, and never a style inside this template.
 
 #### Other screens are reached through actions
 
@@ -190,7 +190,7 @@ The router context of a screen's route tree comes from the routing packages the 
 
 - [x] `p1` - **ID**: `cpt-template-site-constraint-overlay`
 
-The template applies only onto a project with template-shell, template-site-brand, template-kit-candidates and template-site-blocks: from template-shell it takes the host, the MFE build plugin, the API mock plugin and the test harness, and from the other three the brand, the kit candidates and the blocks as named workspace packages; its packages pin the FrontX packages exactly at the versions the project's application installs.
+The template applies only onto a project with template-shell, template-site-brand and template-site-blocks: from template-shell it takes the host, the MFE build plugin, the API mock plugin and the test harness, and from the other two the brand and the blocks as named workspace packages; its packages pin the FrontX packages exactly at the versions the project's application installs.
 
 ## 3. Technical Architecture
 
@@ -441,7 +441,6 @@ Does not generate or check the data files; the Site Data Generator does. Calls n
 | `@gears-frontx/routing-tanstack` | route trees, `Link` | Routes inside a screen |
 | `@gears-frontx/ui-kit` | components, `theme.css` | Kit parts and tokens |
 | `@gears-frontx/site-blocks` (template-site-blocks) | one block per entry point, `@gears-frontx/site-blocks/<Block>` | The blocks the entries render |
-| `@gears-frontx/kit-candidates` (template-kit-candidates) | `Heading`, `Text`, `Link`, `CodeBlock`, title parts with `render` | Primitives the kit lacks |
 | `@gears-frontx/site-brand` (template-site-brand) | brand art components | The drawings the blocks show in their art slots |
 
 **Dependency Rules**:
@@ -564,7 +563,7 @@ The template ships three AI guidelines under `.frontx/ai/@gears-frontx/frontx-te
 
 ### 4.3 Package shape
 
-Every package follows template-mfe's package form: a manifest with one entry and one screen extension, a lifecycle exposed as the federation module, an app in `init.ts`, a route tree in `routes.tsx`, screens with their strings under `src/screens/<screen>/i18n/`, its own shared frame, a build configuration that externalizes the shared set and aliases only the template's own shared folder, dependencies on the named block, kit candidate and brand packages at exact versions, and tests next to the code. Ports 3050 to 3053 serve the four remotes during development.
+Every package follows template-mfe's package form: a manifest with one entry and one screen extension, a lifecycle exposed as the federation module, an app in `init.ts`, a route tree in `routes.tsx`, screens with their strings under `src/screens/<screen>/i18n/`, its own shared frame, a build configuration that externalizes the shared set and aliases only the template's own shared folder, dependencies on the named block and brand packages at exact versions, and tests next to the code. Ports 3050 to 3053 serve the four remotes during development.
 
 ### 4.4 Errors, tests and concerns that do not apply
 

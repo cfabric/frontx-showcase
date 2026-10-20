@@ -22,10 +22,10 @@ The landing page's opening band: the brand blue across the full width, the page 
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h1`) on the display role, its role tokens set to the brand's hero size (`--site-text-hero-*`).
-- Lead: kit candidate `Text`.
+- Title: kit `Heading` (`h1`) on the display role, its role tokens set to the brand's hero size (`--site-text-hero-*`).
+- Lead: kit `Text`.
 - Button: the link element with the kit's `buttonVariants({ size: 'lg' })` (not the kit `Button` rendered as the link, which announces it as a button), inverted on the band through the kit's `--button-*` recolour hooks.
-- Text links: kit candidate `Link` (`inherit`), with an arrow icon.
+- Text links: kit `Link` (`inherit`), with an arrow icon.
 
 ## Layout
 

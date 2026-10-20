@@ -20,7 +20,7 @@ The closing section of a guide, drawn as a step without a number: a rule above, 
 | Part | Built from |
 | --- | --- |
 | Rule above | ui-kit `Separator` |
-| Title, lead | kit candidates `Heading` (`heading-1`, an `h2`), `Text` (muted) |
+| Title, lead | kit `Heading` (`heading-1`, an `h2`), `Text` (muted) |
 
 ## States
 

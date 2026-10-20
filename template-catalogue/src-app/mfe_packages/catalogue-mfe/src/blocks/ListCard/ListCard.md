@@ -15,7 +15,7 @@ A family of components on the index (inside `ListCardGrid`).
 
 ## Parts and roles
 
-The title is kit-candidate `Heading` (`heading-2`, an `h2`); the count, the sentence and the meta label are `Text` in the `meta` role, 12px, the kit's control text floor (the label sits inside the row's link). The kit's `Card` pads its content while the band and the rows run edge to edge (GAPS G34), so the frame, band and row look are rows of `styles-exemptions.json` waiting for a kit list card.
+The title is kit `Heading` (`heading-2`, an `h2`); the count, the sentence and the meta label are `Text` in the `meta` role, 12px, the kit's control text floor (the label sits inside the row's link). The kit's `Card` pads its content while the band and the rows run edge to edge (GAPS G34), so the frame, band and row look are rows of `styles-exemptions.json` waiting for a kit list card.
 
 ## Reproduces
 

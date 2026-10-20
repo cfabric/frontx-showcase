@@ -22,7 +22,7 @@ Code scope: the template's codebase is `template-site-blocks/src-app` (`.ts`, `.
 Cross-system relations, named here by link and never by id:
 
 - The host shell (template-shell, applied in `site/`) installs and tests the packages, loads the document entry and mounts the showcase screen.
-- The kit candidates ([template-kit-candidates](../../template-kit-candidates/architecture/DESIGN.md)) and the brand ([template-site-brand](../../template-site-brand/architecture/DESIGN.md)) provide parts and values.
+- The kit (`@gears-frontx/ui-kit`) and the brand ([template-site-brand](../../template-site-brand/architecture/DESIGN.md)) provide parts and values.
 - The page templates of the site consume the blocks ([root DESIGN](../../architecture/DESIGN.md)).
 
 ## 2. Entries

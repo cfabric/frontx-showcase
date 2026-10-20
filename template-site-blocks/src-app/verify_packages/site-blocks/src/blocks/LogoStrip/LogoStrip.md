@@ -21,7 +21,7 @@ The teams that use the product: a band held to the page column, the title centre
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h2`) on the kit's display role. Logo link: kit candidate `Link` holding the logo image.
+- Title: kit `Heading` (`h2`) on the kit's display role. Logo link: kit `Link` holding the logo image.
 
 ## Layout
 

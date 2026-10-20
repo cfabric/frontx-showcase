@@ -1,8 +1,7 @@
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Empty, EmptyDescription, EmptyHeader, Spinner } from '@gears-frontx/ui-kit';
-import { EmptyTitle } from '@gears-frontx/kit-candidates';
+import { Empty, EmptyDescription, EmptyHeader, Spinner, EmptyTitle } from '@gears-frontx/ui-kit';
 import { PaneState } from '@inbox-shared/blocks/PaneState';
 import { expectNoAxeViolations } from './axe';
 

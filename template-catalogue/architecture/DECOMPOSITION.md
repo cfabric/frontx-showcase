@@ -164,7 +164,7 @@ How the template is composed into the site, and the site's own decisions, are de
   - The page registry: a lazy loader and a lazy source loader per stored example file, the foundation entries, the families in fixed order with their icons, the paths of every page, the installed kit version and the type definitions address, and the build plugin that serves an example's source as base64.
   - The route tree and the layout: the section bar, the navigation panel and its row reveal, the page select below the narrow breakpoint, the screen-wide search and the toast region.
   - The pages: index, component page (Preview and Code tabs, "Use in your app", "Component contract"), foundation page, not found; each example behind its own error boundary.
-  - The blocks the layout and the pages are drawn with (layout CSS Modules on the kit's tokens, every other declaration a ledger row with its kit gap), the kit candidates the pages use, and the package's dependency pins.
+  - The blocks the layout and the pages are drawn with (layout CSS Modules on the kit's tokens, every other declaration a ledger row with its kit gap), and the package's dependency pins.
 
 - **Out of scope**:
   - Producing or changing a demo file (Demo File Generation).

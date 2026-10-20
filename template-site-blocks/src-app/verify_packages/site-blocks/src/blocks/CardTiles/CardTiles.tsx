@@ -1,6 +1,5 @@
 import { createElement, type ReactElement } from 'react';
-import { CardContent, CardDescription, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, Text } from '@gears-frontx/kit-candidates';
+import { CardContent, CardDescription, CardHeader, Card, CardTitle, Text } from '@gears-frontx/ui-kit';
 import styles from './CardTiles.module.css';
 
 export interface CardTile {
@@ -30,7 +29,7 @@ export function CardTiles({ items }: CardTilesProps) {
           <Card render={item.link} className={styles.card}>
             <CardHeader>
               {item.eyebrow ? (
-                <Text variant="label" tone="muted" render={createElement('span')}>
+                <Text typography="label" tone="muted" render={createElement('span')}>
                   {item.eyebrow}
                 </Text>
               ) : null}

@@ -2,8 +2,7 @@ import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PanelLeftIcon } from 'lucide-react';
-import { Button, Input } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Button, Input, Heading, Text } from '@gears-frontx/ui-kit';
 import { PagePane, PagePaneBody, PagePaneHeader } from '@inbox-shared/blocks/PagePane';
 import { expectNoAxeViolations } from './axe';
 
@@ -13,8 +12,8 @@ describe('PagePane', () => {
       <PagePane>
         <PagePaneHeader
           leading={<Button variant="ghost" icon={<PanelLeftIcon />} aria-label="Toggle filters" />}
-          heading={<Heading size="heading-2" render={createElement('h1')}>All contacts</Heading>}
-          subheading={<Text variant="meta" tone="muted" render={<span />}>12 people</Text>}
+          heading={<Heading typography="heading-2" render={createElement('h1')}>All contacts</Heading>}
+          subheading={<Text typography="meta" tone="muted" render={<span />}>12 people</Text>}
           search={<Input type="search" aria-label="Search contacts" />}
         />
         <PagePaneBody>
@@ -38,7 +37,7 @@ describe('PagePane', () => {
   it('leaves the page while another page of the screen stands in front of it', () => {
     render(
       <PagePane hidden>
-        <PagePaneHeader heading={<Heading size="heading-2" render={<span />}>All contacts</Heading>} />
+        <PagePaneHeader heading={<Heading typography="heading-2" render={<span />}>All contacts</Heading>} />
       </PagePane>
     );
     expect(screen.getByText('All contacts').closest('[hidden]')).not.toBeNull();

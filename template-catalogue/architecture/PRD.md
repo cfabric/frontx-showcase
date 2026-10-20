@@ -38,7 +38,7 @@
 
 ### 1.1 Purpose
 
-template-catalogue is a FrontX template that turns the `@gears-frontx/ui-kit` catalogue into one screen of a FrontX application: an index of the kit's components grouped by family, a page per component example, and a page per design-token foundation, each page at its own address. Applied onto a project that already carries template-shell, template-mfe and template-kit-candidates, the screen appears in the shell's menu without further wiring.
+template-catalogue is a FrontX template that turns the `@gears-frontx/ui-kit` catalogue into one screen of a FrontX application: an index of the kit's components grouped by family, a page per component example, and a page per design-token foundation, each page at its own address. Applied onto a project that already carries template-shell and template-mfe, the screen appears in the shell's menu without further wiring.
 
 The catalogue shows the kit's own examples, not a rewrite of them: the example files, the foundation pages and the helper they share are taken from the kit's demo at the release the template pins, and every difference from that demo is recorded with its kind and its reason. Around them the template adds what a reader of an application needs: the source of each example, how to install and connect the component for the installed kit version, and the `show_component` action through which the application's other screens open a component's page.
 
@@ -53,7 +53,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 - **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 64 of 64 component pages and 3 of 3 foundation pages.
 - **The catalogue equals the kit**: the catalogue's example files are the kit's demo at the commit the pinned release was published from, plus recorded adaptations only. Target: zero unrecorded differences, confirmed by the generation check on every change.
 - **A visitor can use what they see**: every component page shows the example's source and how to get the component for the installed kit version. Target: 100% of component pages.
-- **Drop-in for a FrontX project**: a project with template-shell, template-mfe and template-kit-candidates applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
+- **Drop-in for a FrontX project**: a project with template-shell and template-mfe applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
 
 ### 1.4 Glossary
 
@@ -92,7 +92,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 **ID**: `cpt-template-catalogue-actor-template-consumer`
 
 **Role**: A developer of another FrontX project who copies the template into that project.
-**Needs**: A self-contained screen package that works once copied next to template-shell, template-mfe and template-kit-candidates, with its prerequisites and pins documented.
+**Needs**: A self-contained screen package that works once copied next to template-shell and template-mfe, with its prerequisites and pins documented.
 
 ### 2.2 System Actors
 
@@ -118,7 +118,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 3.1 Module-Specific Environment Constraints
 
-- The screen runs only inside a host application that has template-shell, template-mfe and template-kit-candidates applied; it has no standalone mode.
+- The screen runs only inside a host application that has template-shell and template-mfe applied; it has no standalone mode.
 - Producing or checking the demo files needs the kit demo source over the network, or a local checkout of gears-frontx; building and running the screen need neither.
 - The template pins the kit release and the libraries the kit's examples use to exact versions.
 
@@ -311,7 +311,7 @@ A failing example, foundation page or example source **MUST** affect only its ow
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-nfr-self-contained`
 
-The template **MUST** reference no file outside its own directory, including the files of the other templates of the repository, taking a package another template delivers only by name, and **MUST** pin the kit, the FrontX packages, the kit candidates and the libraries the kit's examples use to exact versions.
+The template **MUST** reference no file outside its own directory, including the files of the other templates of the repository, taking a package another template delivers only by name, and **MUST** pin the kit, the FrontX packages and the libraries the kit's examples use to exact versions.
 
 **Threshold**: The FrontX CLI's template validation passes; zero references outside the template's claimed paths; zero version ranges on `@gears-frontx/*` packages and on the libraries the kit's examples import.
 
@@ -476,7 +476,6 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 |------------|-------------|-------------|
 | template-shell and template-mfe | The host application, the screen domain, the shared theme and language, the build plugin and the test base | p1 |
 | `@gears-frontx/ui-kit` | The components, tokens and type definitions the catalogue shows, pinned exactly | p1 |
-| template-kit-candidates (`@gears-frontx/kit-candidates`) | The headings, text roles, links and code block the kit does not ship yet, pinned exactly; replaced by the kit's own components when it releases them | p1 |
 | gears-frontx repository | The kit demo at the commit the pinned release was published from | p1 |
 | `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` | The address grammar and the routes inside the screen | p1 |
 

@@ -1,7 +1,6 @@
 import { cloneElement, createElement, useId, type ReactElement, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { buttonVariants } from '@gears-frontx/ui-kit';
-import { Heading, Link, Text } from '@gears-frontx/kit-candidates';
+import { buttonVariants, Heading, Link, Text } from '@gears-frontx/ui-kit';
 
 import styles from './Hero.module.css';
 
@@ -58,7 +57,7 @@ export function Hero({ title, lead, actions, art }: HeroProps) {
     <section className={styles.band} aria-labelledby={titleId}>
       <div className={styles.layout}>
         {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-hero:p1:inst-title */}
-        <Heading id={titleId} size="display" render={createElement('h1')} className={styles.title}>
+        <Heading id={titleId} typography="display" render={createElement('h1')} className={styles.title}>
           {title}
         </Heading>
         {/* @cpt-end:cpt-template-site-blocks-algo-section-blocks-hero:p1:inst-title */}

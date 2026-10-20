@@ -22,8 +22,8 @@ The title of a section of an inner page, with its one-line lead, or with a label
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h2`) on the display role, or the heading-1 role with a label.
-- Lead and label: kit candidate `Text` (body with the lead line height; meta, muted).
+- Title: kit `Heading` (`h2`) on the display role, or the heading-1 role with a label.
+- Lead and label: kit `Text` (body with the lead line height; meta, muted).
 
 ## Layout
 

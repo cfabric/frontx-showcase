@@ -1,6 +1,5 @@
 import { createElement } from 'react';
-import { buttonVariants } from '@gears-frontx/ui-kit';
-import { Link } from '@gears-frontx/kit-candidates';
+import { buttonVariants, Link } from '@gears-frontx/ui-kit';
 import { SectionHeading } from '../SectionHeading';
 import { Panels } from './Panels';
 

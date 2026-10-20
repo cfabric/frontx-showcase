@@ -19,9 +19,9 @@ What to check when a guide's result looks different: a titled list of symptoms, 
 
 | Part | Built from |
 | --- | --- |
-| Title | kit candidates `Heading` (`display`, an `h2`) |
+| Title | kit `Heading` (`display`, an `h2`) |
 | Rows | ui-kit `Accordion` (`multiple`), `AccordionItem`, `AccordionTrigger`, `AccordionContent` |
-| Answer | kit candidates `Text` (muted) |
+| Answer | kit `Text` (muted) |
 
 ## States
 

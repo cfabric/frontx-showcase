@@ -22,8 +22,8 @@ The way in, in order: a band of two columns, the title, the lead and the link on
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h2`) on the display role at the brand's section size. Lead: kit candidate `Text`. Link: kit candidate `Link`.
-- Step title: kit candidate `Heading` (`h3`, `heading-1`) holding a kit candidate `Link` (`inherit`) whose pseudo-element covers the row; text kit candidate `Text` (muted); kit `Separator` between rows.
+- Title: kit `Heading` (`h2`) on the display role at the brand's section size. Lead: kit `Text`. Link: kit `Link`.
+- Step title: kit `Heading` (`h3`, `heading-1`) holding a kit `Link` (`inherit`) whose pseudo-element covers the row; text kit `Text` (muted); kit `Separator` between rows.
 
 ## Layout
 

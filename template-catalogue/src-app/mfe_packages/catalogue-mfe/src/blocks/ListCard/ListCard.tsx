@@ -1,6 +1,6 @@
 import { createElement, type MouseEventHandler, type ReactNode } from 'react';
 import { ArrowUpRightIcon, type LucideIcon } from 'lucide-react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 import { BlockAnchor, type AnchorRender } from '../anchor';
 import styles from './ListCard.module.css';
 
@@ -25,10 +25,10 @@ export function ListCard({ title, icon: Icon, count, testId, children }: ListCar
       <div className={styles.header}>
         <Icon aria-hidden="true" className={styles.icon} />
         {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-        <Heading size="heading-2" render={createElement('h2')}>
+        <Heading typography="heading-2" render={createElement('h2')}>
           {title}
         </Heading>
-        <Text variant="meta" tone="muted" render={<span />} className={styles.count}>
+        <Text typography="meta" tone="muted" render={<span />} className={styles.count}>
           {count}
         </Text>
         {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
@@ -66,12 +66,12 @@ export function ListCardEntry({ label, description, meta, href, render, onClick,
         <span className={styles.text}>
           <span>{label}</span>
           {description ? (
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {description}
             </Text>
           ) : null}
         </span>
-        <Text variant="meta" tone="muted" render={<span />} className={styles.meta}>
+        <Text typography="meta" tone="muted" render={<span />} className={styles.meta}>
           {meta}
           <ArrowUpRightIcon aria-hidden="true" className={styles.arrow} />
         </Text>

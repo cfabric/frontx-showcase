@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './GuideStepUnnumbered.module.css';
 
@@ -24,7 +23,7 @@ export function GuideStepUnnumbered({ id, title, lead, links }: GuideStepUnnumbe
       <Separator />
       <div className={styles.body}>
         {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-guide-step-unnumbered:p1:inst-heading */}
-        <Heading id={id} size="heading-1" tabIndex={-1} className={styles.title}>
+        <Heading id={id} typography="heading-1" tabIndex={-1} className={styles.title}>
           {title}
         </Heading>
         <Text tone="muted">{lead}</Text>

@@ -1,6 +1,5 @@
 import { createElement, type ChangeEventHandler, type ReactNode } from 'react';
-import { NativeSelect } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { NativeSelect, Text } from '@gears-frontx/ui-kit';
 import styles from './PagePicker.module.css';
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
@@ -25,7 +24,7 @@ export function PagePicker({ id, label, value, onChange, testId, children }: Pag
   return (
     <div className={styles.picker}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-      <Text variant="label" tone="muted" className={styles.label} render={createElement('label', { htmlFor: id })}>
+      <Text typography="label" tone="muted" className={styles.label} render={createElement('label', { htmlFor: id })}>
         {label}
       </Text>
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}

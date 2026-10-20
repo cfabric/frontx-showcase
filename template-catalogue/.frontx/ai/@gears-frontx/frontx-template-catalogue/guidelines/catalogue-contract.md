@@ -21,7 +21,7 @@ What the ui-kit catalogue guarantees and how to change it without breaking the s
 
 ## Frame and styling
 
-- New code uses the kit's components, then the kit candidates (`@gears-frontx/kit-candidates`), then a block in `src/blocks/<Block>/` whose CSS Module declares layout on kit tokens; a declaration that is not layout needs a row in `src/blocks/styles-exemptions.json` with the kit gap it waits for. The layout and the pages import no stylesheet. No Tailwind utility classes, no `@apply`. The kit's tokens are anchored on the shadow host by the lifecycle; `data-theme` and `dir` follow the shell's theme and language on the screen root.
+- New code uses the kit's components, then a block in `src/blocks/<Block>/` whose CSS Module declares layout on kit tokens; a declaration that is not layout needs a row in `src/blocks/styles-exemptions.json` with the kit gap it waits for. The layout and the pages import no stylesheet. No Tailwind utility classes, no `@apply`. The kit's tokens are anchored on the shadow host by the lifecycle; `data-theme` and `dir` follow the shell's theme and language on the screen root.
 - Navigation inside the screen uses routing-tanstack `Link` (it renders the page's composed address as `href`); never write the URL by hand.
 - The toast region (`<Toaster />`) is mounted inside the screen with its own name (`toast_region_label`), so it is not a second landmark named like the shell's; the toast example sends its toasts there.
 - The index lists the component families in `FAMILIES` order. The navigation panel lists Components (All components), Foundations, then the same families in the same order. A navigation group is `role="group"`, not a section, so no group is a region landmark named like an index section.

@@ -20,8 +20,16 @@ import {
   Item,
   ItemMedia,
   ItemTitle,
+  AlertTitle,
+  CardTitle,
+  CodeBlock,
+  CodeBlockActions, CodeBlockContent, CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  Heading,
+  Link,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { AlertTitle, CardTitle, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Link, Text } from '@gears-frontx/kit-candidates';
 import { ActionRow } from '@gears-frontx/site-blocks/ActionRow';
 import { AgentTask } from '@gears-frontx/site-blocks/AgentTask';
 import { ArchitectureMap } from '@gears-frontx/site-blocks/ArchitectureMap';
@@ -130,7 +138,7 @@ export function arrangeEntries<E extends Entry>(entries: readonly E[]): { frame:
 // @cpt-dod:cpt-template-site-dod-content-model-page-renderer:p1
 // @cpt-dod:cpt-template-site-dod-content-model-twin-links:p2
 /**
- * One page of an outline, composed from the blocks of `@gears-frontx/site-blocks`, the kit candidates and `@gears-frontx/ui-kit`: each entry type renders the block it is named after, or a kit part directly, in the frame the page's shape asks for. Steps are numbered in order. The renderer holds no styling of its own.
+ * One page of an outline, composed from the blocks of `@gears-frontx/site-blocks` and `@gears-frontx/ui-kit`: each entry type renders the block it is named after, or a kit part directly, in the frame the page's shape asks for. Steps are numbered in order. The renderer holds no styling of its own.
  */
 export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHref, screen, renderData, cardArt, samples, logos, rail = true }: OutlinePageProps) {
   // @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
@@ -221,7 +229,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
                       <CardDescription>{text(entry.result.text)}</CardDescription>
                     </CardHeader>
                   </Card>
-                  <Text variant="meta" tone="muted" render={createElement('figcaption')}>
+                  <Text typography="meta" tone="muted" render={createElement('figcaption')}>
                     {text(entry.result.caption)}
                   </Text>
                 </figure>
@@ -308,13 +316,13 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
         return <Text key={key}>{text(entry.text)}</Text>;
       case 'fineprint':
         return (
-          <Text key={key} variant="meta" tone="muted">
+          <Text key={key} typography="meta" tone="muted">
             {text(entry.text)}
           </Text>
         );
       case 'status':
         return (
-          <Text key={key} variant="label" tone="muted">
+          <Text key={key} typography="label" tone="muted">
             {text(entry.text)}
           </Text>
         );
@@ -328,12 +336,18 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
         return <ActionRow key={key}>{entry.items.map((item) => buttonLink(item, item.primary ? 'default' : 'outline'))}</ActionRow>;
       case 'code': {
         const title = text(entry.code.title);
+        const code = entry.code.lines.map(text).join('\n');
         return (
-          <CodeBlock key={key} code={entry.code.lines.map(text).join('\n')} label={title}>
+          <CodeBlock key={key}>
             <CodeBlockHeader>
               <CodeBlockTitle>{title}</CodeBlockTitle>
-              <CodeBlockCopyButton {...copyLabels} />
+              <CodeBlockActions>
+                <CodeBlockCopyButton value={code} {...copyLabels} />
+              </CodeBlockActions>
             </CodeBlockHeader>
+            <CodeBlockContent role="region" aria-label={title}>
+              {code}
+            </CodeBlockContent>
           </CodeBlock>
         );
       }
@@ -355,7 +369,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
       case 'list':
         return (
           <section key={key} aria-labelledby={entry.id}>
-            <Heading id={entry.id} size="heading-2" render={createElement('h2')} tabIndex={-1}>
+            <Heading id={entry.id} typography="heading-2" render={createElement('h2')} tabIndex={-1}>
               {text(entry.title)}
             </Heading>
             <ItemGroup>

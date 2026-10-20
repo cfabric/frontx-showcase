@@ -33,7 +33,7 @@ template-mfe-demo is a FrontX template of three MFE packages and an AI bundle: `
 
 ### 1.1 Architectural Vision
 
-Each package is a Module Federation remote that the shell loads at run time, and each loaded runtime builds exactly one FrontX app of its own: its own state, event bus and API registry, joined to the page only through the shell's shared properties, the actions the runtime delivers, and the query cache the host owns. A screen is an entry: an exposed lifecycle that the shell mounts into a Shadow DOM in its screen domain, and that renders the screen's route tree through the framework's extension router over its app's registry. The isolation, data loading and shared state mechanics are each one screen of `demo-mfe`, and the nested widgets screen builds a second, nested FrontX app that owns the `widgets` extension domain and mounts the widget packages' extensions concurrently into it. Every screen and widget is drawn from the FrontX UI kit, the kit candidates and the package's own blocks; no screen carries a stylesheet.
+Each package is a Module Federation remote that the shell loads at run time, and each loaded runtime builds exactly one FrontX app of its own: its own state, event bus and API registry, joined to the page only through the shell's shared properties, the actions the runtime delivers, and the query cache the host owns. A screen is an entry: an exposed lifecycle that the shell mounts into a Shadow DOM in its screen domain, and that renders the screen's route tree through the framework's extension router over its app's registry. The isolation, data loading and shared state mechanics are each one screen of `demo-mfe`, and the nested widgets screen builds a second, nested FrontX app that owns the `widgets` extension domain and mounts the widget packages' extensions concurrently into it. Every screen and widget is drawn from the FrontX UI kit and the package's own blocks; no screen carries a stylesheet.
 
 Everything the runtime knows about the packages is declared in their manifests (`mfe.json`): the schemas of the actions, the remote's manifest, the `widgets` domain, the entries, the screen and widget extensions with their routes, menu placement and page metadata. The shell's build turns those declarations into registered entities and publishes their aggregate next to its document; the nested app reads that aggregate at run time and registers the entities unchanged. No package defines an entity in code, and no package imports from another.
 
@@ -54,7 +54,7 @@ Two decisions shape the template: it is an adapted copy that keeps template-mfe'
 | `cpt-template-mfe-demo-fr-cross-screen-actions` | The isolation screen sends actions chains with `next` continuations through its bridge; the targets register their handlers before their mount settles (demo screens, screen entries) |
 | `cpt-template-mfe-demo-fr-data-loading-screen` | The accounts API service with mocks; the data loading screen's cached query and optimistic mutation with rollback and refetch; the refresh handler registered on mount (demo app, demo screens, screen entries) |
 | `cpt-template-mfe-demo-fr-shared-state-screen` | The shared state screen paints swatches with the token names its screen frame scopes to the shell's theme, so they show the palette the page's kit components are drawn in (demo screens, screen blocks, kit theme scope) |
-| `cpt-template-mfe-demo-fr-kit-built-screens` | Screens compose the package's blocks, kit components and kit candidates and import no stylesheet; each block lays its parts out on the kit's tokens and records any other declaration in the package's exemptions ledger; every screen entry carries the kit's tokens (screen blocks, kit theme scope) |
+| `cpt-template-mfe-demo-fr-kit-built-screens` | Screens compose the package's blocks, kit components and import no stylesheet; each block lays its parts out on the kit's tokens and records any other declaration in the package's exemptions ledger; every screen entry carries the kit's tokens (screen blocks, kit theme scope) |
 | `cpt-template-mfe-demo-fr-nested-widgets` | The widgets host builds a nested app, registers the published manifests' entities, owns the `widgets` domain with concurrent mounting and mounts every widget extension when its slot attaches (widgets host) |
 | `cpt-template-mfe-demo-fr-widget-instances` | widgets-fixture-a's one entry backs two extensions, each loaded as its own module copy, with a ping handler that writes the ping time into the instance's own address; widgets-fixture-b mounts next to them (widget fixture components) |
 | `cpt-template-mfe-demo-fr-screen-metadata` | A `seo` block on each screen extension; each package's manifest test holds it to the route tree (package manifests) |
@@ -93,7 +93,7 @@ graph TD
 |-------|---------------|------------|
 | Declarations | Schemas, remote manifest, domain, entries, extensions, routes, placement, page metadata | `mfe.json` per package, GTS identifiers, JSON Schema |
 | Lifecycle | Mounting into Shadow DOM, theme awareness, action handler registration, route tree rendering | FrontX react lifecycles, extension router, routing-tanstack route trees |
-| Presentation | Screen and widget pages, the package's blocks | React 19, FrontX UI kit, the kit candidates, CSS Modules in blocks only |
+| Presentation | Screen and widget pages, the package's blocks | React 19, FrontX UI kit, CSS Modules in blocks only |
 | Application | Per-runtime app, cached queries, mutations, actions chains, nested domain ownership | FrontX app builder with effects, mocks, shared query cache and microfrontends plugins |
 | Infrastructure | Remote build and loading | Vite, Module Federation with the shell's build plugin; shared dependencies externalized and supplied by the host |
 
@@ -141,7 +141,7 @@ Every screen carries the kit's tokens in its own shadow root and, when it receiv
 
 - [x] `p1` - **ID**: `cpt-template-mfe-demo-constraint-shell-prerequisite`
 
-The packages build and run only in a project with template-shell and template-kit-candidates applied: the shell supplies the host, the screen domain, the shared property schemas the nested app registers, the mock plugin the API service uses, the build plugin and the test base; template-kit-candidates supplies the kit candidates the screens and blocks are built from.
+The packages build and run only in a project with template-shell applied: the shell supplies the host, the screen domain, the shared property schemas the nested app registers, the mock plugin the API service uses, the build plugin and the test base.
 
 #### Exclusive with template-mfe's demo packages
 
@@ -322,7 +322,7 @@ Screens and pages carry no stylesheet; the arrangements they repeat (the screen'
 
 ##### Responsibility scope
 
-The blocks under `demo-mfe/src/blocks/`: ScreenFrame (the screen's column and its kit theme scope), PageHeader, BridgeInfoCard, ActionRow, ReadingColumn, ScreenSkeleton, SkeletonCard, SwatchGrid, TokenList and WidgetSlot. Each is built from kit components and kit candidates, takes content and behaviour props only, and lays its parts out on the kit's tokens; each has a card, a showcase fixture and a test with an accessibility check. The exemptions ledger lists every declaration that is not layout on a token, with its kit gap.
+The blocks under `demo-mfe/src/blocks/`: ScreenFrame (the screen's column and its kit theme scope), PageHeader, BridgeInfoCard, ActionRow, ReadingColumn, ScreenSkeleton, SkeletonCard, SwatchGrid, TokenList and WidgetSlot. Each is built from kit components, takes content and behaviour props only, and lays its parts out on the kit's tokens; each has a card, a showcase fixture and a test with an accessibility check. The exemptions ledger lists every declaration that is not layout on a token, with its kit gap.
 
 ##### Responsibility boundaries
 
@@ -364,7 +364,7 @@ Each mechanic needs a page that shows it.
 
 ##### Responsibility scope
 
-The isolation screen (bridge information, the three actions chains), the data loading screen (query states, profile card with trimmed, null-safe values, optimistic edit with rollback), the shared state screen (theme name and seven swatches with token captions); each composed of the screen blocks, kit components and kit candidates, with its translations and no stylesheet.
+The isolation screen (bridge information, the three actions chains), the data loading screen (query states, profile card with trimmed, null-safe values, optimistic edit with rollback), the shared state screen (theme name and seven swatches with token captions); each composed of the screen blocks, kit components, with its translations and no stylesheet.
 
 ##### Responsibility boundaries
 
@@ -474,12 +474,6 @@ The template exposes no network API. Its contracts are FrontX protocol surfaces 
 | Dependency Module | Interface Used | Purpose |
 |-------------------|---------------|---------|
 | `@gears-frontx/frontx-template-shell` | Shared property and screen extension schemas, REST mock plugin, build plugin, test base | Host integration, nested app registration, API mocks, remote build, tests |
-
-#### template-kit-candidates
-
-| Dependency Module | Interface Used | Purpose |
-|-------------------|---------------|---------|
-| `@gears-frontx/kit-candidates` | `Heading`, `Text`, `DescriptionList` parts, `Card`, `CardTitle` and `EmptyTitle` with `render` | Page and card titles as real headings, muted text, label and value pairs, until the kit releases them |
 
 #### FrontX ecosystem packages
 
