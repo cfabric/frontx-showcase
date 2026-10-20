@@ -145,7 +145,7 @@
       },
       "seo": {
         "title": "UI Kit",
-        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 64 components and the design token foundations, grouped and searchable.",
+        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 72 components and the design token foundations, grouped and searchable.",
         "routes": {
           "/components/accordion": {
             "title": "Accordion",

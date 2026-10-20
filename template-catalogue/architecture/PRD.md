@@ -50,7 +50,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 1.3 Goals (Business Outcomes)
 
-- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 64 of 64 component pages and 3 of 3 foundation pages.
+- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 72 of 72 component pages and 3 of 3 foundation pages.
 - **The catalogue equals the kit**: the catalogue's example files are the kit's demo at the commit the pinned release was published from, plus recorded adaptations only. Target: zero unrecorded differences, confirmed by the generation check on every change.
 - **A visitor can use what they see**: every component page shows the example's source and how to get the component for the installed kit version. Target: 100% of component pages.
 - **Drop-in for a FrontX project**: a project with template-shell and template-mfe applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
@@ -126,7 +126,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 4.1 In Scope
 
-- One screen with an index, a page per component example (64), a page per foundation (3) and a not-found page.
+- One screen with an index, a page per component example (72), a page per foundation (3) and a not-found page.
 - The index: the components grouped by family with a count per family and a search over names and descriptions.
 - A component page: the example working in place, its source, the install line for the installed kit version, the theme import, the example file to download and the type definitions of the installed version.
 - Navigation inside the screen: a section bar (Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
@@ -173,7 +173,7 @@ The catalogue **MUST** give each design-token foundation of the kit demo (semant
 
 The catalogue **MUST** list every component on its index grouped by family, in one fixed family order, with the number of components of each family, **MUST** filter the list by a search over the components' names and descriptions, saying so when nothing matches.
 
-**Rationale**: Sixty-four components need an order a reader can scan and a way to find one by name or purpose.
+**Rationale**: Seventy-two components need an order a reader can scan and a way to find one by name or purpose.
 
 **Actors**: `cpt-template-catalogue-actor-visitor`
 
@@ -305,7 +305,7 @@ A failing example, foundation page or example source **MUST** affect only its ow
 
 **Threshold**: One failing example breaks at most one page; zero failures spread to the frame or to another page.
 
-**Rationale**: Sixty-seven pages come from another repository's demo; one defect there must not take the catalogue down.
+**Rationale**: Seventy-five pages come from another repository's demo; one defect there must not take the catalogue down.
 
 #### Self-contained template
 

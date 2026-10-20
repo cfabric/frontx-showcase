@@ -1,5 +1,5 @@
 /**
- * The catalogue's pages: the 64 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), and the three foundation pages. Each page has its own route inside the screen: `/components/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
+ * The catalogue's pages: the 72 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), and the three foundation pages. Each page has its own route inside the screen: `/components/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 // Direct icon imports: the kit ships no icons, so each navigation row picks its own (one per row, plus the fallback).

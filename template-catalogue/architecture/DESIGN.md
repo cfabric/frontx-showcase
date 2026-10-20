@@ -140,7 +140,7 @@ Every page is a route of the screen's route tree, every navigation entry is a ro
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-principle-contain-failures`
 
-Code from another repository renders in sixty-seven pages; each loads on its own, behind its own boundary, and every asynchronous read (an example's source) has a stated failure state instead of an endless wait.
+Code from another repository renders in seventy-five pages; each loads on its own, behind its own boundary, and every asynchronous read (an example's source) has a stated failure state instead of an endless wait.
 
 ### 2.2 Constraints
 
@@ -347,7 +347,7 @@ Each route renders one kind of page with its own content and failure states.
 
 ##### Responsibility boundaries
 
-Does not change a generated file; renders the generated example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component, a kit or a block.
+Does not change a generated file; renders the generated example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component or a block.
 
 ##### Related components (by ID)
 

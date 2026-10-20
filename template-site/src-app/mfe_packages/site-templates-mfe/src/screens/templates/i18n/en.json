@@ -29,6 +29,7 @@
   "kinds.screens": "Screens",
   "requires.new-project": "A new project",
   "requires.shell": "An existing application shell",
+  "requires.shell-with-document-entry": "A project with template-shell applied whose document entry loads every package's document.css after the kit's theme.css",
   "requires.existing-project": "An existing project",
   "requires.shell-and-mfe": "A project with template-shell and template-mfe applied",
   "requires.shell-mfe-and-brand": "A project with template-shell, template-mfe and template-site-brand applied",

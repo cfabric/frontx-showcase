@@ -160,7 +160,7 @@
     },
     "template-site-brand": {
       "kind": "extension",
-      "requires": "shell",
+      "requires": "shell-with-document-entry",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
