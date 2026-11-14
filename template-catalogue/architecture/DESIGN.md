@@ -118,7 +118,7 @@ flowchart TB
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-principle-examples-are-kit-only`
 
-The example files, the foundation pages and their shared helper show the kit and nothing else: they import the kit, React, the packages the kit depends on and each other, never the screen's own code or another library, and every component the installed kit exports has one of them. The screen's own code lives beside them and never inside them.
+The example files, the foundation pages and their shared helper show the kit and nothing else: they import the kit, React, the packages the kit declares in its `dependencies` and `peerDependencies` and each other, never the screen's own code or another library, and every component the installed kit exports has one of them. The screen's own code lives beside them and never inside them.
 
 **ADRs**: `cpt-template-catalogue-adr-catalogue-owns-examples`
 
@@ -437,7 +437,7 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 | `@gears-frontx/react` | `createFrontX`, `ExtensionRouter`, `ActionHandler`, the shared property ids, the navigation facade | The app, the route rendering, the `show_component` handler, theme and language |
 | `@gears-frontx/routing` | `resolveNavigationHistory` (tests only) | The navigation history the route-tree tests render with |
 | `@gears-frontx/routing-tanstack` | route tree, `Link`, `useNavigate`, `useParams`, `useRouterState` | Routes and links inside the screen |
-| `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version and dependencies, `dist/index.d.ts` | The pages' UI, the tokens, the installed version, and the components and dependencies the coverage check reads |
+| `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version, dependencies and peer dependencies, `dist/index.d.ts` | The pages' UI, the tokens, the installed version, and the components and dependencies the coverage check reads |
 
 **Dependency Rules**:
 - The package imports no file of another template; it carries its own copy of a shared approach and declares the same action type. A package another template delivers is a dependency by name and exact version (the shell's packages).

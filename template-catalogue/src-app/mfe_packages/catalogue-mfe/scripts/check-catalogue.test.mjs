@@ -20,10 +20,10 @@ function tree(files) {
   return root;
 }
 
-/** A kit at `version` exporting `components`, depending on `dependencies`. */
-function kit(components, { version = '9.9.9', dependencies = { 'lucide-react': '1.0.0' } } = {}) {
+/** A kit at `version` exporting `components`, depending on `dependencies` and asking for `peerDependencies`. */
+function kit(components, { version = '9.9.9', dependencies = { 'lucide-react': '1.0.0' }, peerDependencies = { react: '^19.0.0', exceljs: '^4.4.0' } } = {}) {
   return tree({
-    'package.json': JSON.stringify({ name: '@gears-frontx/ui-kit', version, dependencies }),
+    'package.json': JSON.stringify({ name: '@gears-frontx/ui-kit', version, dependencies, peerDependencies }),
     'dist/index.d.ts': `${components.map((name) => `export * from './components/${name}/public.js';`).join('\n')}\nexport * from './components/data-grid/plugins/filters/public.js';\n`,
   });
 }
@@ -95,6 +95,14 @@ describe('imports', () => {
     const page = "import { Section } from '../shared';\nimport { read } from './token-utils';\nimport styles from './grid-page.module.css';\nexport const GridPage = () => null;\n";
     const packageDir = catalogue({ examples: { button: example }, pages: { 'grid-page.tsx': page, 'token-utils.ts': 'export const read = 1;\n' } });
     expect(checkCatalogue({ packageDir, kitDir: kit(['button', 'grid']) }).problems).toEqual([]);
+  });
+
+  it('allows a package the kit declares only as a peer dependency', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport type { Workbook } from 'exceljs';\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(readKit(kit(['button'])).dependencies).toEqual(['exceljs', 'lucide-react', 'react']);
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([]);
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button'], { peerDependencies: {} }) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:2: imports exceljs;/)]);
   });
 
   it('refuses another package, a package the kit does not depend on and site code outside the helpers', () => {

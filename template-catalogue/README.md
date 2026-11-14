@@ -15,7 +15,7 @@ The example files (`src/examples/*.tsx`), the foundation pages (`src/pages/`) an
 `npm run catalogue:check` in `catalogue-mfe/` (`scripts/check-catalogue.mjs`, Node built-ins only, no network) reads the installed kit and fails on:
 - a component the kit exports (each `./components/<name>/public.js` of its `dist/index.d.ts`) that has no page, an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`;
 - an example whose component the kit no longer exports;
-- an import in an example, a foundations page or `src/shared.tsx` outside `@gears-frontx/ui-kit` and its published entries, `react`, a package the kit itself depends on (`lucide-react`, `recharts`, `react-day-picker`) and the catalogue's own helpers.
+- an import in an example, a foundations page or `src/shared.tsx` outside `@gears-frontx/ui-kit` and its published entries, `react`, a package the installed kit declares in its `package.json` `dependencies` or `peerDependencies` (`lucide-react`, `recharts`, `react-day-picker`, read from the kit, not from a list here) and the catalogue's own helpers. An example also writes no CSS of its own to work around a kit gap: the gap is reported to the kit.
 
 At the repository root it runs as `npm run catalogue:coverage`, after `npm run setup`, and its tests run with the package's `npm run test:unit`.
 
@@ -66,7 +66,7 @@ Declared once, in the `seo` block of the screen extension in `src-app/mfe_packag
 Edit the files here, never the copy under `site/`. From `src-app/mfe_packages/catalogue-mfe/` in an installed copy, or with `--kit <dir>` naming an installed kit:
 
 ```bash
-npm run catalogue:check    # every kit component has a page; the examples import only the kit, React, the kit's dependencies and the catalogue's helpers
+npm run catalogue:check    # every kit component has a page; the examples import only the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers
 ```
 
 A kit update that adds a component fails the check, which names it: write its example from kit components, then its `seo.routes` entry and its slug in the `show_component` enum in `mfe.json`, its family in `FAMILY_OF`, and its `label.<slug>` and `description.<slug>` in `src/screens/catalogue/i18n/en.json` (the catalog and manifest tests name what is missing). A component the update drops fails the check on its example: remove the example and those entries. From the repository root:

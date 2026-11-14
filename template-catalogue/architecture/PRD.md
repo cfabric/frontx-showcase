@@ -105,7 +105,7 @@ A catalogue of hand-written examples drifts from the installed kit without notic
 
 **ID**: `cpt-template-catalogue-actor-installed-kit`
 
-**Role**: The installed `@gears-frontx/ui-kit` package, whose barrel lists the components it exports and whose `package.json` gives its version and the packages it depends on.
+**Role**: The installed `@gears-frontx/ui-kit` package, whose barrel lists the components it exports and whose `package.json` gives its version and the packages it declares in `dependencies` and `peerDependencies`.
 
 #### Search Engine and AI Crawler
 
@@ -225,7 +225,7 @@ The catalogue **MUST** declare on its entry its own `show_component` action, wit
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-examples-from-kit-components`
 
-The catalogue's example files, foundation pages and their shared helper **MUST** be the template's own sources, and **MUST** import only `@gears-frontx/ui-kit` and its published entries, `react`, the packages the kit itself depends on and the catalogue's own example files, foundation pages and shared helper.
+The catalogue's example files, foundation pages and their shared helper **MUST** be the template's own sources, and **MUST** import only `@gears-frontx/ui-kit` and its published entries, `react`, the packages the kit itself declares in its `dependencies` and `peerDependencies` and the catalogue's own example files, foundation pages and shared helper.
 
 **Rationale**: A reader copies an example into an application that has the kit; an example that borrows site code or a library the kit does not bring would not work there.
 
@@ -372,7 +372,7 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 **Direction**: required from client
 
-**Protocol/Format**: The installed kit's barrel `dist/index.d.ts`, one `export * from './components/<name>/public.js';` line per component, and its `package.json` (`version`, `dependencies`)
+**Protocol/Format**: The installed kit's barrel `dist/index.d.ts`, one `export * from './components/<name>/public.js';` line per component, and its `package.json` (`version`, `dependencies`, `peerDependencies`)
 
 **Compatibility**: A barrel that re-exports no component in that form is refused, so a changed kit layout fails the check instead of passing it.
 

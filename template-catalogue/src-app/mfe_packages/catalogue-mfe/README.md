@@ -19,7 +19,7 @@ A tab bar (Components, Foundations) runs across the screen. The navigation panel
 |---|---|
 | `mfe.json` | Manifest, entry, the screen extension with `route`, menu entry and `seo` (one entry per page) |
 | `src/examples/`, `src/pages/`, `src/shared.tsx` | The catalogue's examples (one per kit component), its foundations pages and the helper they share (see the template README) |
-| `scripts/check-catalogue.mjs` | The check that every component of the installed kit has a page and that those files import only the kit, React, the kit's dependencies and the catalogue's helpers (tests beside it) |
+| `scripts/check-catalogue.mjs` | The check that every component of the installed kit has a page and that those files import only the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers (tests beside it) |
 | `src/catalog.ts` | The page list: components from the `examples/*.tsx` glob with their families and source loaders, the foundations, labels, row and family icons |
 | `src/routes.tsx` | The route tree |
 | `src/screens/catalogue/` | Layout (tab bar, navigation panel, page select, toast region), pages, the screen's strings (`CatalogueText.tsx` loads `i18n/*.json` once for the route tree), CSS Modules |

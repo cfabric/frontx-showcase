@@ -50,12 +50,14 @@ Chosen option: **Examples as owned sources with a coverage check**, because it i
 
 **The files are sources.** `src/examples/<name>.tsx` (one per kit component), the foundations pages `src/pages/<slug>-page.tsx` with their helper `src/pages/token-utils.ts`, and `src/shared.tsx` are edited like the rest of the package. They keep the style of the kit demo they were first taken from (inline `style` objects on kit variables), which is why the site's styling policy exempts them by path.
 
-**The check holds them to the installed kit.** `scripts/check-catalogue.mjs` reads the installed kit's `dist/index.d.ts` and fails on a component it exports that has neither an example nor a foundations page of the same name, on an example whose component the kit does not export, and on an import in those files outside `@gears-frontx/ui-kit` and its published entries, `react`, the packages the kit itself depends on (its `dependencies`: the icons, the chart primitives, the date types its components are built on) and the catalogue's own helpers. After a kit bump the check lists exactly the components to add and the examples to remove.
+**An example uses what any kit consumer has.** An example, a foundations page and `src/shared.tsx` import only `@gears-frontx/ui-kit` and its published entries, `react`, the packages the kit itself declares in its `package.json` `dependencies` and `peerDependencies` (the `lucide-react` icons, `recharts` for the chart, the `react-day-picker` types), and the catalogue's own helpers, as any consumer of the kit can. The allowed packages are read from the installed kit's `package.json`, never from a list kept in the catalogue. An example writes no CSS of its own to work around a kit gap (the gap is reported to the kit), and it imports no other library.
+
+**The check holds them to the installed kit.** `scripts/check-catalogue.mjs` reads the installed kit's `dist/index.d.ts` and fails on a component it exports that has neither an example nor a foundations page of the same name, on an example whose component the kit does not export, and on an import in those files outside what they may use. After a kit bump the check lists exactly the components to add and the examples to remove.
 
 ### Consequences
 
 * Good, because a component the kit adds or drops fails the change that moves the pin, naming the component.
-* Good, because an example cannot quietly depend on site code or on a library the kit does not bring.
+* Good, because an example cannot quietly depend on site code or on a library the kit does not bring, and the allowed packages follow the kit's own `package.json` on every bump.
 * Good, because the check reads only installed files: no network, no source commit, no cache.
 * Good, because the files carry no generator, lock or patch machinery; a change to an example is an ordinary edit.
 * Bad, because a new component's example and its metadata (family, name, description, page metadata, the `show_component` enum entry) are written by hand; the check and the screen's tests only name what is missing.

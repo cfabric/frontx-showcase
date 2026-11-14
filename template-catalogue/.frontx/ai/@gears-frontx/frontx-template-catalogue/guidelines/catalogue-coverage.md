@@ -6,13 +6,13 @@
 
 - Every component the installed kit exports (each `./components/<name>/public.js` its `dist/index.d.ts` re-exports) has a page: `src/examples/<name>.tsx`, or a foundations page `src/pages/<name>-page.tsx` (the Grid's).
 - Every example names a component the installed kit exports.
-- The examples, the foundations pages and `src/shared.tsx` import only `@gears-frontx/ui-kit` and its published entries (`utilities.css`), `react`, a package the kit itself depends on (the icons of `lucide-react`, the `recharts` primitives a chart is drawn with, the `react-day-picker` types) and the catalogue's own helpers (`../shared`, a file beside them). Site code, another FrontX package or any other library is refused.
+- The examples, the foundations pages and `src/shared.tsx` import only `@gears-frontx/ui-kit` and its published entries (`utilities.css`), `react`, a package the installed kit declares in its `package.json` `dependencies` or `peerDependencies` (the icons of `lucide-react`, the `recharts` primitives a chart is drawn with, the `react-day-picker` types), read from the kit itself and never from a list kept here, and the catalogue's own helpers (`../shared`, a file beside them). Site code, another FrontX package or any other library is refused.
 
 The check uses Node built-ins only, reads the installed kit and needs no network. Its tests sit beside it in `scripts/check-catalogue.test.mjs`, and one of them runs it on the package, so `npm run test:unit` fails too.
 
 ## Changing an example, a foundation page or `shared.tsx`
 
-Edit the file in the template (never the copy under `site/`), with kit components first. The files keep the kit demo's style (inline `style` objects on kit variables), so they are exempt from `policy:own-styles` by path; a new screen part outside them follows the styling rules of `catalogue-contract.md`. A change that every consumer of the kit needs (a bug fix, a missing accessible name) is reported to the kit as well.
+Edit the file in the template (never the copy under `site/`), with kit components first. The files keep the kit demo's style (inline `style` objects on kit variables), so they are exempt from `policy:own-styles` by path; a new screen part outside them follows the styling rules of `catalogue-contract.md`. A change that every consumer of the kit needs (a bug fix, a missing accessible name) is reported to the kit as well. An example writes no CSS of its own to work around a kit gap: the gap is reported to the kit and the example shows the kit as it is.
 
 ## Moving to a new kit version
 

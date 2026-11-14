@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the catalogue against the installed `@gears-frontx/ui-kit`: every component the kit exports has a page (an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`), every example names a component the kit exports, and the example files, the foundation pages and `src/shared.tsx` import only the kit, React, the packages the kit itself depends on and the catalogue's own helpers. After a kit bump the check lists each component the new version adds without a page and each example whose component it dropped.
+// Checks the catalogue against the installed `@gears-frontx/ui-kit`: every component the kit exports has a page (an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`), every example names a component the kit exports, and the example files, the foundation pages and `src/shared.tsx` import only the kit, React, the packages the kit itself declares in dependencies and peerDependencies and the catalogue's own helpers. After a kit bump the check lists each component the new version adds without a page and each example whose component it dropped.
 //
 // Usage (from the package directory):
 //   node scripts/check-catalogue.mjs              read the kit this package resolves
@@ -39,7 +39,7 @@ export function resolveKitDir(packageDir) {
 }
 
 /**
- * The installed kit's version, the packages it depends on and its components.
+ * The installed kit's version, the packages it declares (dependencies and peerDependencies) and its components.
  * @param {string} kitDir
  */
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1
@@ -56,7 +56,9 @@ export function readKit(kitDir) {
   if (components.length === 0) throw new Error(`${barrelPath} re-exports no ./components/<name>/public.js: the kit's barrel changed shape, so the check cannot list its components`);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-return-components
-  return { version: String(pkg.version), dependencies: Object.keys(pkg.dependencies ?? {}).sort(), components };
+  // What the kit declares in dependencies and peerDependencies is what any kit consumer has installed, so an example may import it too.
+  const dependencies = [...new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})])].sort();
+  return { version: String(pkg.version), dependencies, components };
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-return-components
 }
 
@@ -142,7 +144,7 @@ export function checkedFiles(packageDir) {
 /**
  * Imports outside what an example may use.
  * @param {string} packageDir
- * @param {string[]} kitDependencies - the packages the installed kit depends on
+ * @param {string[]} kitDependencies - the packages the installed kit declares in dependencies and peerDependencies
  */
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1
 // @cpt-dod:cpt-template-catalogue-dod-catalogue-coverage-imports:p1
@@ -171,7 +173,7 @@ export function importProblems(packageDir, kitDependencies) {
       if (allowedPackages.has(packageOf(specifier))) continue;
       // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-packages
       // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-report-other
-      problems.push(`${file}:${line}: imports ${specifier}; an example imports only ${KIT_PACKAGE}, react, a package the kit depends on and the catalogue's own helpers`);
+      problems.push(`${file}:${line}: imports ${specifier}; an example imports only ${KIT_PACKAGE}, react, a package the kit declares in dependencies or peerDependencies and the catalogue's own helpers`);
       // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-report-other
     }
   }
