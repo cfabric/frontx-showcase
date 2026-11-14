@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // What the production build links (architecture/DESIGN.md section 4.15, "Unlisted screens and indexing"). `site.config.json` lists the screens nothing links (`unlistedScreens`, route tokens) and the outline entries it hides (`hiddenEntries`); without them every screen is listed. Every screen is built either way: an unlisted screen keeps its remote and its registration, and its pages open by their address with `noindex`. Composition stays whole, so `npm run dev`, the tests and the UI gate link every screen: only the production build takes the links out.
-//   node scripts/site-publish.mjs build   runs the site build (`npm run build --prefix site`) with the publishing choices in the build variables the screens and the shell read (VITE_SITE_HIDDEN_SCREENS, VITE_SITE_HIDDEN_ENTRIES)
+//   node scripts/site-publish.mjs build   runs the site build (the steps of the site's `npm run build`, each as a direct child: no npm or tsx process stays between this script and the Vite builds) with the publishing choices in the build variables the screens and the shell read (VITE_SITE_HIDDEN_SCREENS, VITE_SITE_HIDDEN_ENTRIES)
 //   node scripts/site-publish.mjs check   fails when the built site links an unlisted screen (an address of it in the document, the discovery files or the twins, a link in a listed screen's content), when an unlisted screen has no registration or no remote entry file, or when the page map lacks a page it declares or lets one be indexed
 // `scripts/site-dist.mjs` lays out every remote, and template-site-meta keeps the unlisted screens in the page map, not indexable, and leaves them out of the discovery files and the twins.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -300,6 +301,55 @@ export function loadPublishing(root) {
   // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-load
 }
 
+/** The site's `build` script, which {@link siteBuildSteps} runs step by step; a test holds the two to each other. */
+export const SITE_BUILD_SCRIPT = 'npm run build:packages && node scripts/build-mfes.ts && node scripts/generate-mfe-manifests.ts && vite build';
+
+/**
+ * The steps of the site's `build` script, run in the site folder: the workspace packages (`npm run build:packages`, which ends before any MFE build starts), then, on this Node binary, the MFE builds, the manifests and the host's Vite build. Run directly, they keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them.
+ * @param {string} siteDir
+ * @returns {{ command: string, args: string[] }[]}
+ */
+export function siteBuildSteps(siteDir) {
+  // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+  const vitePackage = createRequire(path.join(siteDir, 'package.json')).resolve('vite/package.json');
+  const { bin } = readJson(vitePackage);
+  const viteCli = path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite);
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  return [
+    { command: npm, args: ['run', 'build:packages'] },
+    { command: process.execPath, args: ['scripts/build-mfes.ts'] },
+    { command: process.execPath, args: ['scripts/generate-mfe-manifests.ts'] },
+    { command: process.execPath, args: [viteCli, 'build'] },
+  ];
+  // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+}
+
+/**
+ * Runs the site build steps in order and stops at the first that fails, as the `&&` chain of the `build` script does.
+ * @param {string} siteDir
+ * @param {NodeJS.ProcessEnv} env - the build's environment; the site's `node_modules/.bin` goes first on its PATH, as under `npm run`
+ * @param {(command: string, args: string[], options: import('node:child_process').SpawnSyncOptions) => { status: number | null, signal: string | null, error?: Error }} [spawn] - `spawnSync`, or a stand-in in the tests
+ * @returns {number} the exit code: 0, the failing step's code, or 1 when a signal ended it
+ */
+export function runSiteBuild(siteDir, env, spawn = spawnSync) {
+  // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+  const binDir = path.join(siteDir, 'node_modules', '.bin');
+  const stepEnv = { ...env, PATH: [binDir, env.PATH].filter(Boolean).join(path.delimiter) };
+  for (const { command, args } of siteBuildSteps(siteDir)) {
+    const result = spawn(command, args, { cwd: siteDir, stdio: 'inherit', env: stepEnv });
+    if (result.error) {
+      console.error(`site-publish: could not start ${args.join(' ')}: ${result.error.message}`);
+      return 1;
+    }
+    if (result.status !== 0) {
+      if (result.signal) console.error(`site-publish: ${args.join(' ')} was stopped by ${result.signal}`);
+      return result.status ?? 1;
+    }
+  }
+  return 0;
+  // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+}
+
 // @cpt-flow:cpt-site-flow-production-build-layout-publish:p2
 // @cpt-dod:cpt-site-dod-production-build-layout-publishing:p2
 if (isEntryPoint(import.meta.url)) {
@@ -312,9 +362,7 @@ if (isEntryPoint(import.meta.url)) {
     if (command === 'build') {
       // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
       console.log(`site-publish: building with ${publishing.unlisted.length} unlisted screen(s)${publishing.unlisted.length > 0 ? `: ${publishing.unlisted.join(', ')}` : ''}`);
-      const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-      const result = spawnSync(npm, ['run', 'build', '--prefix', siteDir], { stdio: 'inherit', env: { ...process.env, ...publishingEnv(publishing) } });
-      process.exitCode = result.status ?? 1;
+      process.exitCode = runSiteBuild(siteDir, { ...process.env, ...publishingEnv(publishing) });
       // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
     } else if (command === 'check') {
       // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-check-site

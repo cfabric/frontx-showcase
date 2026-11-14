@@ -35,7 +35,7 @@
  * them.
  *
  * Usage:
- *   npx tsx scripts/generate-mfe-manifests.ts [--base-url <url>]
+ *   node scripts/generate-mfe-manifests.ts [--base-url <url>]
  *
  * When --base-url is omitted, publicPath comes from manifest.metaData.publicPath
  * in the enriched mfe-manifest.json (set by the build plugin from mf-manifest.json).
@@ -52,7 +52,7 @@ import {
   isTemplateExamplePackage,
   templateExamplesIncluded,
   templateExamplesSkippedNotice,
-} from './lib/mfe-tools.js';
+} from './lib/mfe-tools.ts';
 
 // ---------------------------------------------------------------------------
 // Raw JSON shape types (what we read from the enriched mfe-manifest.json on disk)

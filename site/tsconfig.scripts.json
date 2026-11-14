@@ -2,15 +2,17 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   // Type-checks the package scanners under scripts/ - build-mfes, dev-all,
   // generate-mfe-manifests, run-mfe-type-checks and their shared lib. They
-  // execute via tsx, which strips types without checking them, so without this
+  // execute via node or tsx, which strip types without checking them, so without this
   // config a type error in a scanner surfaces only when a developer runs it.
   // Mirrors the ecosystem root's tsconfig.scripts.json (#483).
   "extends": "./tsconfig.json",
   "compilerOptions": {
     // Scripts run under Node, not a browser/bundler. `bundler` resolution is
-    // inherited from the base config and is what the `./lib/mfe-tools.js`
-    // specifiers here rely on: they carry the .js extension tsx needs at
-    // runtime while resolving to the .ts source.
+    // inherited from the base config. build-mfes and generate-mfe-manifests
+    // run under plain `node` (its type stripping), which needs the real
+    // `./lib/mfe-tools.ts` specifier; dev-all and run-mfe-type-checks still
+    // run via tsx with the `.js` form, which resolves to the .ts source.
+    "allowImportingTsExtensions": true,
     "lib": ["ES2023"],
     "types": ["node"],
     // Nothing is emitted; the base config's declaration/outDir/rootDir settings

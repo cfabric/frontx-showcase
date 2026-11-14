@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { composedScreens, publishingChoices, publishingEnv, resolvePublishing, unlistedFindings, withoutCode } from './site-publish.mjs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { composedScreens, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, SITE_BUILD_SCRIPT, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
 
 const SCREEN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
 const ext = (name) => `ext.${name}`;
@@ -223,5 +225,56 @@ describe('withoutCode', () => {
     expect(withoutCode('A ` b\n[link](https://x/?screen=kit)\nC ` d')).toBe('A ` b\n[link](https://x/?screen=kit)\nC ` d');
     expect(withoutCode('````md\n```\n?screen=kit\n````\nafter')).toBe('\nafter');
     expect(() => withoutCode('text\n```md\n?screen=kit\n')).toThrow('a code fence opened on line 2 never closes');
+  });
+});
+
+describe('the site build', () => {
+  /** A site folder with a vite package whose bin is `bin/vite.js`. */
+  function viteSite() {
+    write('package.json', '{}');
+    write('node_modules/vite/package.json', { name: 'vite', bin: { vite: 'bin/vite.js' } });
+    return site;
+  }
+  const realSite = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
+
+  it("runs the steps of the site's build script, in its order", () => {
+    expect(JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8')).scripts.build).toBe(SITE_BUILD_SCRIPT);
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    expect(siteBuildSteps(viteSite())).toEqual([
+      { command: npm, args: ['run', 'build:packages'] },
+      { command: process.execPath, args: ['scripts/build-mfes.ts'] },
+      { command: process.execPath, args: ['scripts/generate-mfe-manifests.ts'] },
+      { command: process.execPath, args: [path.join(realpathSync(site), 'node_modules', 'vite', 'bin', 'vite.js'), 'build'] },
+    ]);
+  });
+
+  it('starts each step as a direct child in the site folder, the MFE builds and the host build on this node, with the build env and the site bins first on PATH', () => {
+    const calls = [];
+    const code = runSiteBuild(viteSite(), { PATH: '/usr/bin', VITE_SITE_HIDDEN_SCREENS: '["kit"]' }, (command, args, options) => {
+      calls.push({ command, args, cwd: options.cwd, stdio: options.stdio, env: options.env });
+      return { status: 0, signal: null };
+    });
+    expect(code).toBe(0);
+    expect(calls.map(({ command }) => command)).toEqual([process.platform === 'win32' ? 'npm.cmd' : 'npm', process.execPath, process.execPath, process.execPath]);
+    for (const call of calls) {
+      expect(call).toMatchObject({ cwd: site, stdio: 'inherit' });
+      expect(call.env.VITE_SITE_HIDDEN_SCREENS).toBe('["kit"]');
+      expect(call.env.PATH).toBe([path.join(site, 'node_modules', '.bin'), '/usr/bin'].join(path.delimiter));
+    }
+  });
+
+  it("stops at the first failing step with its exit code, as the script's && chain does", () => {
+    const ran = [];
+    const code = runSiteBuild(viteSite(), {}, (_command, args) => {
+      ran.push(args.at(-1));
+      return { status: args[0] === 'scripts/generate-mfe-manifests.ts' ? 3 : 0, signal: null };
+    });
+    expect(code).toBe(3);
+    expect(ran).toEqual(['build:packages', 'scripts/build-mfes.ts', 'scripts/generate-mfe-manifests.ts']);
+  });
+
+  it('fails with 1 on a step a signal ended or that could not start', () => {
+    expect(runSiteBuild(viteSite(), {}, () => ({ status: null, signal: 'SIGKILL' }))).toBe(1);
+    expect(runSiteBuild(viteSite(), {}, () => ({ status: null, signal: null, error: new Error('spawn ENOENT') }))).toBe(1);
   });
 });

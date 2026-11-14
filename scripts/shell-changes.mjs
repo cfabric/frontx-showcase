@@ -19,6 +19,7 @@ export const SHELL_CHANGES = {
     'packages/react/package.json',
     'packages/react/src/mfe/ThemeAwareReactLifecycle.tsx',
     'scripts/build-mfes.ts',
+    'scripts/generate-mfe-manifests.ts',
     'scripts/dev-all.ts',
     'scripts/lib/mfe-tools.ts',
     'src-app/app/App.tsx',
@@ -48,6 +49,8 @@ export const SHELL_CHANGES = {
     'src/gts/schemas/extension_screen.v1.json',
     'src/index.ts',
     'vite.config.ts',
+    'tsconfig.scripts.json',
+    'tsconfig.test.json',
   ],
   added: [
     '__tests__/mfe-build-concurrency.test.ts',
