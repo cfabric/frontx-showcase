@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@gears-frontx/site-brand": "0.1.0-alpha.0",
-    "@gears-frontx/ui-kit": "0.4.3",
+    "@gears-frontx/ui-kit": "0.5.1",
     "lucide-react": "1.33.0"
   },
   "peerDependencies": {

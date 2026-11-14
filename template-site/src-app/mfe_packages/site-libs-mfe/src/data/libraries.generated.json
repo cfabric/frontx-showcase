@@ -6,7 +6,7 @@
     "mfesVersion": "0.3.2",
     "routingVersion": "0.3.0",
     "routingTanstackVersion": "0.3.0",
-    "uiKitVersion": "0.4.3",
+    "uiKitVersion": "0.5.1",
     "authVersion": "0.2.0-alpha.2",
     "frameworkVersion": "0.2.0-alpha.12",
     "i18nVersion": "0.2.0-alpha.1",
@@ -60,10 +60,10 @@
     },
     {
       "package": "@gears-frontx/ui-kit",
-      "version": "0.4.3",
+      "version": "0.5.1",
       "description": "Standard React component base for FrontX templates - Base UI behavior, CSS Modules styling on semantic tokens, CVA variants",
-      "sourceUrl": "https://github.com/constructorfabric/gears-frontx/tree/9eac75d18be2ca289764ce7dc71330afd124fbe3",
-      "sourceCommit": "9eac75d"
+      "sourceUrl": "https://github.com/constructorfabric/gears-frontx/tree/cfc9e3758fbceab374fac9ae25d1f1db53f298ca",
+      "sourceCommit": "cfc9e37"
     }
   ],
   "shellPackages": [
