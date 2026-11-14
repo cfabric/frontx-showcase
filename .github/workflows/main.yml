@@ -49,12 +49,12 @@ jobs:
     - name: Validate templates
       run: npm run templates:validate
 
-    # The catalogue's demo files are generated from the gears-frontx commit the pinned ui-kit release was published from; the check regenerates them and fails on a hand edit or a stale pin (network access to raw.githubusercontent.com).
-    - name: Check the generated catalogue
-      run: npm run catalogue:check
-
     - name: Compose and install the site
       run: npm run setup
+
+    # The catalogue owns its examples; the check reads the installed ui-kit and fails on a component the kit exports without a catalogue page, an example whose component the kit dropped, or an example import outside the kit, React, the kit's own dependencies and the catalogue's helpers.
+    - name: Check the catalogue covers the kit
+      run: npm run catalogue:coverage
 
     - name: Check pins
       run: npm run policy:pins
@@ -205,7 +205,7 @@ jobs:
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site --min-coverage 73 --min-granularity 0.68
 
     - name: Coverage of template-catalogue
-      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-catalogue --min-coverage 50 --min-granularity 0.79
+      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-catalogue --min-coverage 60 --min-granularity 0.80
 
     - name: Coverage of template-inbox
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-inbox --min-coverage 43 --min-granularity 0.33

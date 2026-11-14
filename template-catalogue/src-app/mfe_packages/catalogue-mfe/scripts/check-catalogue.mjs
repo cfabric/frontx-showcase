@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+// Checks the catalogue against the installed `@gears-frontx/ui-kit`: every component the kit exports has a page (an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`), every example names a component the kit exports, and the example files, the foundation pages and `src/shared.tsx` import only the kit, React, the packages the kit itself depends on and the catalogue's own helpers. After a kit bump the check lists each component the new version adds without a page and each example whose component it dropped.
+//
+// Usage (from the package directory):
+//   node scripts/check-catalogue.mjs              read the kit this package resolves
+//   node scripts/check-catalogue.mjs --kit <dir>  read the kit installed at <dir> (the folder holding its package.json)
+//
+// Only Node built-ins and this package's own files are used, so the package stays self-contained.
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+
+export const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const KIT_PACKAGE = '@gears-frontx/ui-kit';
+/** The kit's barrel, which re-exports one `components/<name>/public.js` per component. */
+export const KIT_BARREL = 'dist/index.d.ts';
+export const EXAMPLES_DIR = 'src/examples';
+export const PAGES_DIR = 'src/pages';
+export const SHARED_FILE = 'src/shared.tsx';
+/** A foundations page file: `src/pages/<slug>-page.tsx`. */
+const PAGE_FILE = /^(.+)-page\.tsx$/;
+/** A component re-export of the kit's barrel; a deeper path (a data grid plugin) is part of its component. */
+const COMPONENT_EXPORT = /^export \* from '\.\/components\/([a-z0-9-]+)\/public\.js';$/gm;
+
+/**
+ * The folder of the installed kit, resolved from the package directory.
+ * @param {string} packageDir
+ */
+export function resolveKitDir(packageDir) {
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-resolve-kit
+  try {
+    return path.dirname(createRequire(path.join(packageDir, 'package.json')).resolve(`${KIT_PACKAGE}/package.json`));
+  } catch {
+    throw new Error(`${KIT_PACKAGE} is not installed where ${packageDir} resolves packages; run the check on an installed copy, or name the kit with --kit <dir>`);
+  }
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-resolve-kit
+}
+
+/**
+ * The installed kit's version, the packages it depends on and its components.
+ * @param {string} kitDir
+ */
+// @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1
+export function readKit(kitDir) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
+  const pkg = JSON.parse(fs.readFileSync(path.join(kitDir, 'package.json'), 'utf8'));
+  const barrelPath = path.join(kitDir, KIT_BARREL);
+  const barrel = fs.readFileSync(barrelPath, 'utf8');
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
+  const components = [...new Set([...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]))].sort();
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
+  if (components.length === 0) throw new Error(`${barrelPath} re-exports no ./components/<name>/public.js: the kit's barrel changed shape, so the check cannot list its components`);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-return-components
+  return { version: String(pkg.version), dependencies: Object.keys(pkg.dependencies ?? {}).sort(), components };
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-return-components
+}
+
+/**
+ * The catalogue's pages that can show a kit component: the example slugs and the foundations page slugs.
+ * @param {string} packageDir
+ */
+// @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1
+export function readPages(packageDir) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-list-examples
+  const examples = fs.readdirSync(path.join(packageDir, EXAMPLES_DIR)).filter((name) => name.endsWith('.tsx')).map((name) => name.slice(0, -'.tsx'.length)).sort();
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-list-examples
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-list-foundations
+  const foundations = fs.readdirSync(path.join(packageDir, PAGES_DIR)).map((name) => PAGE_FILE.exec(name)?.[1]).filter((slug) => slug !== undefined).sort();
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-list-foundations
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-return-pages
+  return { examples, foundations };
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-pages:p1:inst-return-pages
+}
+
+/**
+ * Kit components without a page, and examples without a kit component.
+ * @param {string[]} components
+ * @param {{ examples: string[], foundations: string[] }} pages
+ * @param {string} version
+ */
+// @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-compare:p1
+// @cpt-dod:cpt-template-catalogue-dod-catalogue-coverage-every-component:p1
+export function coverageProblems(components, pages, version) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-index-pages
+  const problems = [];
+  const covered = new Set([...pages.examples, ...pages.foundations]);
+  const exported = new Set(components);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-index-pages
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-missing-page
+  for (const component of components) if (!covered.has(component)) problems.push(`${KIT_PACKAGE} ${version} exports ${component}, which has no page: add ${EXAMPLES_DIR}/${component}.tsx (or a foundations page ${PAGES_DIR}/${component}-page.tsx) built from kit components`);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-missing-page
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-orphan-example
+  for (const example of pages.examples) if (!exported.has(example)) problems.push(`${EXAMPLES_DIR}/${example}.tsx names no component ${KIT_PACKAGE} ${version} exports`);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-orphan-example
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-return-sorted
+  return problems.sort();
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-compare:p1:inst-return-sorted
+}
+
+/**
+ * The module specifiers a source file imports or re-exports, with their lines.
+ * @param {string} text
+ */
+// @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1
+export function importSpecifiers(text) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
+  const found = [];
+  const patterns = [/\bimport\s+(?:type\s+)?(?:[\w*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) found.push({ specifier: match[1], line: text.slice(0, match.index).split('\n').length });
+  }
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order
+  return found.sort((a, b) => a.line - b.line);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order
+}
+
+/** The package name of a bare specifier: `@scope/name/sub` gives `@scope/name`, `name/sub` gives `name`. @param {string} specifier */
+function packageOf(specifier) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-package-name
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-package-name
+}
+
+/**
+ * The files whose imports the check holds: every example, every file of the foundation pages folder and the shared helper.
+ * @param {string} packageDir
+ */
+export function checkedFiles(packageDir) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-list-files
+  const list = (dir) => fs.readdirSync(path.join(packageDir, dir)).filter((name) => /\.[cm]?[jt]sx?$/.test(name)).sort().map((name) => `${dir}/${name}`);
+  return [...list(EXAMPLES_DIR), ...list(PAGES_DIR), SHARED_FILE];
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-list-files
+}
+
+/**
+ * Imports outside what an example may use.
+ * @param {string} packageDir
+ * @param {string[]} kitDependencies - the packages the installed kit depends on
+ */
+// @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1
+// @cpt-dod:cpt-template-catalogue-dod-catalogue-coverage-imports:p1
+export function importProblems(packageDir, kitDependencies) {
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allowed-sets
+  const problems = [];
+  const allowedPackages = new Set([KIT_PACKAGE, 'react', ...kitDependencies]);
+  const helperRoots = [EXAMPLES_DIR, PAGES_DIR].map((dir) => `${path.join(packageDir, dir)}${path.sep}`);
+  const sharedFile = path.join(packageDir, SHARED_FILE);
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allowed-sets
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-each-file
+  for (const file of checkedFiles(packageDir)) {
+    // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-read-specifiers
+    const specifiers = importSpecifiers(fs.readFileSync(path.join(packageDir, file), 'utf8'));
+    // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-read-specifiers
+    for (const { specifier, line } of specifiers) {
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-own-helpers
+      if (specifier.startsWith('.')) {
+        const target = path.resolve(path.dirname(path.join(packageDir, file)), specifier);
+        if (target === sharedFile || target === sharedFile.replace(/\.tsx$/, '') || helperRoots.some((root) => target.startsWith(root))) continue;
+        problems.push(`${file}:${line}: imports ${specifier}, outside the catalogue's examples, foundation pages and ${SHARED_FILE}`);
+        continue;
+      }
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-own-helpers
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-packages
+      if (allowedPackages.has(packageOf(specifier))) continue;
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-packages
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-report-other
+      problems.push(`${file}:${line}: imports ${specifier}; an example imports only ${KIT_PACKAGE}, react, a package the kit depends on and the catalogue's own helpers`);
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-report-other
+    }
+  }
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-each-file
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-return-problems
+  return problems;
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-return-problems
+}
+
+/**
+ * Every problem of the catalogue against the installed kit.
+ * @param {{ packageDir?: string, kitDir?: string }} [options]
+ */
+// @cpt-flow:cpt-template-catalogue-flow-catalogue-coverage-check:p1
+export function checkCatalogue({ packageDir = PACKAGE_DIR, kitDir } = {}) {
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-read-kit
+  const kit = readKit(kitDir ?? resolveKitDir(packageDir));
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-read-kit
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-read-pages
+  const pages = readPages(packageDir);
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-read-pages
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-collect-problems
+  const problems = [...coverageProblems(kit.components, pages, kit.version), ...importProblems(packageDir, kit.dependencies)];
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-collect-problems
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-return-problems
+  return { kit, pages, problems };
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-return-problems
+}
+
+/** @param {string[]} argv */
+// @cpt-dod:cpt-template-catalogue-dod-catalogue-coverage-command:p2
+export function parseArgs(argv) {
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-parse-args
+  const args = { kitDir: undefined };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--kit' && argv[index + 1] && !argv[index + 1].startsWith('--')) args.kitDir = path.resolve(argv[++index]);
+    else throw new Error(`unknown argument ${arg}; the only option is --kit <dir>`);
+  }
+  return args;
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-parse-args
+}
+
+function main() {
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-run-check
+  const { kit, pages, problems } = checkCatalogue({ kitDir: parseArgs(process.argv.slice(2)).kitDir });
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-run-check
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-report-problems
+  if (problems.length > 0) {
+    console.error(`The catalogue does not cover ${KIT_PACKAGE} ${kit.version}:\n${problems.map((problem) => `  ${problem}`).join('\n')}`);
+    process.exitCode = 1;
+    return;
+  }
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-report-problems
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-report-match
+  console.log(`The catalogue covers all ${kit.components.length} components of ${KIT_PACKAGE} ${kit.version} (${pages.examples.length} examples, ${pages.foundations.length} foundation pages), and its examples import only what they may.`);
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-report-match
+}
+
+const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
+if (invokedPath === fileURLToPath(import.meta.url)) {
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-fail-on-error
+  try {
+    main();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-fail-on-error
+}

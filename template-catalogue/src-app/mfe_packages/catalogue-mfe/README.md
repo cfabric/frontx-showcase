@@ -18,9 +18,8 @@ A tab bar (Components, Foundations) runs across the screen. The navigation panel
 | Path | What it is |
 |---|---|
 | `mfe.json` | Manifest, entry, the screen extension with `route`, menu entry and `seo` (one entry per page) |
-| `src/examples/`, `src/pages/`, `src/shared.tsx` | Generated from the kit's demo; never edited by hand (see the template README) |
-| `scripts/generate-catalogue.mjs` | The generator of those files and its `--check` (tests beside it) |
-| `kit-demo/` | The generator's input: the lock (kit version, source commit, file hashes) and one adaptation per file the site changes |
+| `src/examples/`, `src/pages/`, `src/shared.tsx` | The catalogue's examples (one per kit component), its foundations pages and the helper they share (see the template README) |
+| `scripts/check-catalogue.mjs` | The check that every component of the installed kit has a page and that those files import only the kit, React, the kit's dependencies and the catalogue's helpers (tests beside it) |
 | `src/catalog.ts` | The page list: components from the `examples/*.tsx` glob with their families and source loaders, the foundations, labels, row and family icons |
 | `src/routes.tsx` | The route tree |
 | `src/screens/catalogue/` | Layout (tab bar, navigation panel, page select, toast region), pages, the screen's strings (`CatalogueText.tsx` loads `i18n/*.json` once for the route tree), CSS Modules |
@@ -39,5 +38,5 @@ npm run build      # vite build
 npm run preview    # serves the remote at http://localhost:3060/assets/remoteEntry.js
 npm run test:unit  # includes a render of every page at its own route
 npm run type-check
-npm run generate:check  # the generated files equal a fresh generation from the pinned kit release
+npm run catalogue:check  # every component of the installed kit has a page; the examples import only what they may
 ```

@@ -4,21 +4,24 @@ The `@gears-frontx/ui-kit` catalogue as a FrontX template.
 
 ## What it contributes
 
-One screen MFE package, `src-app/mfe_packages/catalogue-mfe/`: the kit's component examples and design-token foundation pages as one screen with a page per example, plus an index. Its AI bundle, `.frontx/ai/@gears-frontx/frontx-template-catalogue/`, carries two guidelines: the catalogue contract and how the example files are generated.
+One screen MFE package, `src-app/mfe_packages/catalogue-mfe/`: the kit's component examples and design-token foundation pages as one screen with a page per example, plus an index. Its AI bundle, `.frontx/ai/@gears-frontx/frontx-template-catalogue/`, carries two guidelines: the catalogue contract and how the examples stay equal to the kit.
 
-The example files (`src/examples/*.tsx`), the foundation pages (`src/pages/`) and `src/shared.tsx` are generated from the kit's own demo by the package's generator (see Source of the examples). The package adds the screen around them: the route tree, a tab bar (Components, Foundations), the navigation panel (All components, the foundations, then the components by family; a page select on a phone), the index (the page header, the intro with a search, the families as list cards with a count each), the component page (the way back, title and family, description, Preview and Code tabs, then "Use in your app" with the install line for the installed kit version and the example to download, and "Component contract" with the type definitions link), the page names and other strings in `i18n/en.json`, the theme from the shell and the page metadata. The layout and the pages are compositions with no stylesheet: they are drawn with the package's blocks in `src/blocks/` (one folder per block with its layout CSS Module, its card, its showcase fixture and its test), built from the kit's components; a declaration a block keeps that is not layout is a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for, and `src/blocks/blocks-policy.test.ts` holds those rules. The Code tab's source reaches the page base64-encoded, through the package's own Vite plugin `exampleSourcePlugin.ts`: the MFE loader scans each chunk's text for import statements, and it would take the import lines inside a plain source string for real ones.
+The example files (`src/examples/*.tsx`), the foundation pages (`src/pages/`) and `src/shared.tsx` are the package's own sources, one example per kit component, checked against the installed kit (see Source of the examples). The package adds the screen around them: the route tree, a tab bar (Components, Foundations), the navigation panel (All components, the foundations, then the components by family; a page select on a phone), the index (the page header, the intro with a search, the families as list cards with a count each), the component page (the way back, title and family, description, Preview and Code tabs, then "Use in your app" with the install line for the installed kit version and the example to download, and "Component contract" with the type definitions link), the page names and other strings in `i18n/en.json`, the theme from the shell and the page metadata. The layout and the pages are compositions with no stylesheet: they are drawn with the package's blocks in `src/blocks/` (one folder per block with its layout CSS Module, its card, its showcase fixture and its test), built from the kit's components; a declaration a block keeps that is not layout is a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for, and `src/blocks/blocks-policy.test.ts` holds those rules. The Code tab's source reaches the page base64-encoded, through the package's own Vite plugin `exampleSourcePlugin.ts`: the MFE loader scans each chunk's text for import statements, and it would take the import lines inside a plain source string for real ones.
 
 ## Source of the examples
 
-`src/examples/`, `src/pages/` and `src/shared.tsx` are generated, never edited by hand. The generator, `catalogue-mfe/scripts/generate-catalogue.mjs`, takes the demo files of gears-frontx `packages/ui-kit/demo` at the commit the pinned `@gears-frontx/ui-kit` release was published from, passes each through the content rules and then through its adaptation, and writes the result into the package. The published kit carries no demo sources (its `files[]` holds `dist`, `llms.txt`, `README.md`, `LICENSE` and `NOTICE`), so the generator reads them from the repository; the same package and the same kit version always produce the same files.
+`src/examples/`, `src/pages/` and `src/shared.tsx` are sources the template owns (ADR 0001, `architecture/ADR/0001-catalogue-owns-its-examples.md`). The kit's own demo, from which they were first taken, is gone from gears-frontx (812ab2c8, closes #689), and the published kit never carried it (its `files[]` holds `dist`, `llms.txt`, `README.md`, `LICENSE` and `NOTICE`).
 
-- `kit-demo/kit-demo.lock.json`: the kit version, the repository, the commit (`9eac75d1`, the commit `@gears-frontx/ui-kit` 0.4.3 was published from), the demo files the catalogue takes (`examples/*.tsx`, `pages/*.ts`, `pages/*.tsx`, `shared.tsx`: 72 examples, 4 page files and `shared.tsx`) and the SHA-256 of each.
-- Content rules, applied to every file: long dashes become "-", the design tool's vendor name becomes "the design source", internal mail addresses move to `example.com` (the repository's text policy refuses all three).
-- `kit-demo/adaptations/<file>.patch`: one strict unified diff per file the site changes beyond the content rules, headed by its `Kind:` (`mechanical`: the behaviour is the kit's, the edit meets a site rule such as jsx-a11y or links that stay on the page; `substantive`: the page does or shows something else) and its `Reason:`. A hunk whose source lines changed upstream fails the generation instead of being guessed at.
+`npm run catalogue:check` in `catalogue-mfe/` (`scripts/check-catalogue.mjs`, Node built-ins only, no network) reads the installed kit and fails on:
+- a component the kit exports (each `./components/<name>/public.js` of its `dist/index.d.ts`) that has no page, an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`;
+- an example whose component the kit no longer exports;
+- an import in an example, a foundations page or `src/shared.tsx` outside `@gears-frontx/ui-kit` and its published entries, `react`, a package the kit itself depends on (`lucide-react`, `recharts`, `react-day-picker`) and the catalogue's own helpers.
 
-The adaptations (56 files are the demo after the content rules alone):
+At the repository root it runs as `npm run catalogue:coverage`, after `npm run setup`, and its tests run with the package's `npm run test:unit`.
 
-| File | Kind | Adaptation |
+Origin: the 72 examples, three of the foundation pages, `src/pages/token-utils.ts` and `src/shared.tsx` were taken from gears-frontx `packages/ui-kit/demo` at `9eac75d1` (the commit `@gears-frontx/ui-kit` 0.4.3 was published from). Every file had its long dashes replaced by "-", the design tool's vendor name by "the design source" and internal mail addresses by `example.com` addresses (the repository's text policy refuses all three); the Grid foundations page (`src/pages/grid-page.tsx`) is the catalogue's own. The files changed beyond that, and how (`mechanical`: the behaviour is the kit's, the edit meets a site rule such as jsx-a11y or links that stay on the page; `substantive`: the page does or shows something else):
+
+| File | Kind | Change |
 |---|---|---|
 | `src/examples/alert.tsx` | mechanical | the title's heading element given through `render` made a function so jsx-a11y sees its content (same rendered DOM) |
 | `src/examples/badge.tsx` | mechanical | an element given through `render` made a function so jsx-a11y sees its content (same rendered DOM) |
@@ -60,16 +63,13 @@ Declared once, in the `seo` block of the screen extension in `src-app/mfe_packag
 
 ## Develop
 
-Edit the files here, never the copy under `site/`. A generated file changes only through the generator: a deliberate change to one is kept as a recorded adaptation (`--record`, below), never as a plain hand edit, which `generate:check` refuses. From `src-app/mfe_packages/catalogue-mfe/` (Node only, no install needed):
+Edit the files here, never the copy under `site/`. From `src-app/mfe_packages/catalogue-mfe/` in an installed copy, or with `--kit <dir>` naming an installed kit:
 
 ```bash
-npm run generate                                   # regenerate from the locked commit
-npm run generate:check                             # regenerate in memory; fails on a hand edit, a pin that differs from the lock, a changed source or an adaptation that no longer applies
-npm run generate -- --record src/examples/x.tsx    # keep a deliberate edit of a generated file as its adaptation, then fill in its Kind: and Reason:
-npm run generate -- --ref <commit>                 # after pinning a new kit version: the commit that version was published from; lists each adaptation to redo and --record
+npm run catalogue:check    # every kit component has a page; the examples import only the kit, React, the kit's dependencies and the catalogue's helpers
 ```
 
-The demo files are fetched from `raw.githubusercontent.com` once per commit and cached in `node_modules/.cache/catalogue-kit-demo/`, only when they match the lock's hashes; `--source <checkout>/packages/ui-kit/demo` reads a local checkout instead. Building the site needs no network: the generated files are stored here. A kit update that adds a component adds its example file; give it its `seo.routes` entry in `mfe.json`, its family in `FAMILY_OF`, and its `label.<slug>` and `description.<slug>` in `src/screens/catalogue/i18n/en.json` (the catalog and manifest tests name what is missing). From the repository root:
+A kit update that adds a component fails the check, which names it: write its example from kit components, then its `seo.routes` entry and its slug in the `show_component` enum in `mfe.json`, its family in `FAMILY_OF`, and its `label.<slug>` and `description.<slug>` in `src/screens/catalogue/i18n/en.json` (the catalog and manifest tests name what is missing). A component the update drops fails the check on its example: remove the example and those entries. From the repository root:
 
 ```bash
 npm run site:assemble             # copy into site/

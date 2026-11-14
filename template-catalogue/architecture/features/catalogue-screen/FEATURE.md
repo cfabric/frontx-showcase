@@ -44,11 +44,11 @@
 
 ### 1.1 Overview
 
-The catalogue screen as the host sees it and as a visitor reads it: the package app and its lifecycle, the frame that brings the host's theme, text direction and language into the shadow root, the page registry built from the stored demo files, the route tree with its navigation, and the pages (index, component, foundation, not found). The code is `catalogue-mfe`'s `src/lifecycle.tsx`, `src/init.ts`, `src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts`, `src/routes.tsx`, the screen helpers in `src/frame/` other than the navigation module, the compositions in `src/screens/catalogue/` and the blocks they are drawn with in `src/blocks/`; its declarations are `mfe.json` and `package.json`.
+The catalogue screen as the host sees it and as a visitor reads it: the package app and its lifecycle, the frame that brings the host's theme, text direction and language into the shadow root, the page registry built from the package's example files, the route tree with its navigation, and the pages (index, component, foundation, not found). The code is `catalogue-mfe`'s `src/lifecycle.tsx`, `src/init.ts`, `src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts`, `src/routes.tsx`, the screen helpers in `src/frame/` other than the navigation module, the compositions in `src/screens/catalogue/` and the blocks they are drawn with in `src/blocks/`; its declarations are `mfe.json` and `package.json`.
 
 ### 1.2 Purpose
 
-Every kit component and foundation gets its own page at its own address inside one screen, discovered from the stored demo files rather than listed by hand, rendered in the host's theme and language inside the shadow root, each example and foundation page failing alone. The page metadata is declared once per page in the manifest and held to the route tree by the package's tests.
+Every kit component and foundation gets its own page at its own address inside one screen, discovered from the package's example files rather than listed by hand, rendered in the host's theme and language inside the shadow root, each example and foundation page failing alone. The page metadata is declared once per page in the manifest and held to the route tree by the package's tests.
 
 **Requirements**: `cpt-template-catalogue-fr-component-pages`, `cpt-template-catalogue-fr-foundation-pages`, `cpt-template-catalogue-fr-index`, `cpt-template-catalogue-fr-component-page-content`, `cpt-template-catalogue-fr-screen-navigation`, `cpt-template-catalogue-fr-host-theme-language`, `cpt-template-catalogue-fr-page-metadata`, `cpt-template-catalogue-nfr-failure-containment`, `cpt-template-catalogue-nfr-self-contained`, `cpt-template-catalogue-nfr-page-semantics`
 
@@ -68,7 +68,7 @@ Every kit component and foundation gets its own page at its own address inside o
 - **Design**: [DESIGN.md](../../DESIGN.md), components `cpt-template-catalogue-component-screen-manifest`, `cpt-template-catalogue-component-screen-lifecycle`, `cpt-template-catalogue-component-screen-frame`, `cpt-template-catalogue-component-page-registry`, `cpt-template-catalogue-component-layout` and `cpt-template-catalogue-component-pages`; sequence `cpt-template-catalogue-seq-open-component-page`
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.3
 - **Contract**: the template's AI guideline `catalogue-contract.md` in `.frontx/ai/@gears-frontx/frontx-template-catalogue/guidelines/`
-- **Dependencies**: [Demo File Generation](../catalogue-generation/FEATURE.md) (the stored example files and foundation pages the registry reads); [Cross-Screen Navigation](../cross-screen-navigation/FEATURE.md) (the `show_component` handler the lifecycle registers)
+- **Dependencies**: [Catalogue Coverage Check](../catalogue-coverage/FEATURE.md) (holds the example files and foundation pages the registry reads to the installed kit); [Cross-Screen Navigation](../cross-screen-navigation/FEATURE.md) (the `show_component` handler the lifecycle registers)
 
 ## 2. Actor Flows (CDSL)
 
@@ -197,10 +197,20 @@ Every kit component and foundation gets its own page at its own address inside o
 **Steps**:
 1. [x] - `p1` - Discover one lazy loader per stored example file through a static glob the build can scan - `inst-glob-examples`
 2. [x] - `p1` - Discover one lazy source loader per stored example file through the same glob with the example-source query - `inst-glob-sources`
-3. [x] - `p1` - Declare the four foundation entries (semantic colors, typography, layout and elevation, Grid) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
-4. [x] - `p1` - **FOR EACH** example file, build its entry: the slug from the file name, the path `components/<slug>`, the label key, its row icon or the fallback icon, its family, a lazy component, and a source loader that decodes the source or rejects when there is none; sort the entries by slug - `inst-component-entries`
-5. [x] - `p1` - Provide the components of a family and the component or foundation of a slug - `inst-lookups`
-6. [x] - `p1` - **RETURN** every page path: the index, the foundations and the components - `inst-all-paths`
+3. [x] - `p1` - Fix the nine families in their display order - `inst-family-order`
+4. [x] - `p1` - Give each family the icon of its card header on the index - `inst-family-icons`
+5. [x] - `p1` - Name the family of each component by its slug - `inst-family-table`
+6. [x] - `p1` - Name the row icon of each foundation and component by its slug - `inst-icon-table`
+7. [x] - `p1` - Declare the four foundation entries (semantic colors, typography, layout and elevation, Grid) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
+8. [x] - `p1` - **FOR EACH** example file, build its entry - `inst-component-entries`
+   1. [x] - `p1` - Take the slug from the file name - `inst-entry-slug`
+   2. [x] - `p1` - Set the path `components/<slug>` and the label key `label.<slug>` - `inst-entry-address`
+   3. [x] - `p1` - Take its row icon, or the fallback icon, and its family - `inst-entry-icon-family`
+   4. [x] - `p1` - Give it a source loader that decodes the source, or rejects when there is none - `inst-entry-source`
+   5. [x] - `p1` - Give it a lazy component over the example's loader - `inst-entry-lazy`
+   6. [x] - `p1` - Sort the entries by slug - `inst-sort-entries`
+9. [x] - `p1` - Provide the components of a family and the component or foundation of a slug - `inst-lookups`
+10. [x] - `p1` - **RETURN** every page path: the index, the foundations and the components - `inst-all-paths`
 
 ### Serve an Example's Source
 

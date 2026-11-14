@@ -25,7 +25,7 @@ Each feature names its code scope, so the FEATURE specs and the code markers tha
 Several requirements of the root [PRD](PRD.md) are met mostly inside the templates: the screens, the catalogue, the demos, the page metadata pipeline and the links between screens. Each such requirement is assigned here to the root feature that holds the root's share of it (composition, the shell, the production build or the generated site data); the template's share is specified in that template's own artifact tree, linked by its document and never by its ids:
 
 - [template-site DESIGN](../template-site/architecture/DESIGN.md): the home, templates, docs and Libraries screens and their links between screens.
-- [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md): the UI Kit screen and its generation from the kit demo.
+- [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md): the UI Kit screen, its own examples and the check that they cover the installed kit.
 - [template-site-meta DESIGN](../template-site-meta/architecture/DESIGN.md): the generated head, discovery files, plain-text twins and head-sync.
 - [template-site-brand DESIGN](../template-site-brand/architecture/DESIGN.md): the brand values over the kit, the typeface and the brand check.
 - [template-site-blocks DESIGN](../template-site-blocks/architecture/DESIGN.md): the site's blocks, their layout tokens and the blocks showcase screen.

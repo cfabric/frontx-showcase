@@ -20,7 +20,7 @@
   - [3.8 Deployment Topology](#38-deployment-topology)
 - [4. Additional context](#4-additional-context)
   - [4.1 Deliberate differences from the reference showcase](#41-deliberate-differences-from-the-reference-showcase)
-  - [4.2 Adaptations in force](#42-adaptations-in-force)
+  - [4.2 Origin of the example files](#42-origin-of-the-example-files)
   - [4.3 Known kit gaps that show in the catalogue](#43-known-kit-gaps-that-show-in-the-catalogue)
   - [4.4 Design checks](#44-design-checks)
 - [5. Traceability](#5-traceability)
@@ -35,29 +35,28 @@
 
 template-catalogue contributes one screen MFE package, `catalogue-mfe` (`src-app/mfe_packages/catalogue-mfe/`), and its AI bundle. The package is a FrontX screen extension with route token `catalogue`, mounted by the host application built from template-shell inside a shadow root, and rendered by the framework's extension router over the package's own route tree. Every page is a route inside the screen, so every page has its own address in the host's URL grammar, and every navigation entry is a real link to it.
 
-The package has two halves. The demo files (the kit demo's example files, foundation pages and their shared helper) are produced by a generator inside the package from the kit demo at the commit the pinned kit release was published from, and stored; the screen never edits them and the build never runs the generator (`cpt-template-catalogue-adr-generated-from-kit-demo`). The screen around them is the package's own code: a page registry derived from the stored example files, the route tree and the layout (section bar, navigation panel, page select), the pages (index, component, foundation, not found) composed from the package's own blocks, the frame that brings the host's theme, language and the kit's tokens into the shadow root, and the cross-screen navigation: the catalogue's own `show_component` action, through which another screen opens a component's page.
+The package has two halves. The example files (one example per kit component, the foundation pages and their shared helper) are the package's own sources, built from the kit's components only, and a check inside the package holds them to the installed kit: a page for every component the kit exports, and no import a kit consumer would not have (`cpt-template-catalogue-adr-catalogue-owns-examples`). The screen around them is the package's own code: a page registry derived from the example files, the route tree and the layout (section bar, navigation panel, page select), the pages (index, component, foundation, not found) composed from the package's own blocks, the frame that brings the host's theme, language and the kit's tokens into the shadow root, and the cross-screen navigation: the catalogue's own `show_component` action, through which another screen opens a component's page.
 
 The package is self-contained. It references no file outside its own directory, and it knows no other screen of the application: it reads no list of registered screens and links to no other screen; the only contract it offers other screens is its own `show_component` action. The rest of the site, its root design and the other templates, are described in their own trees: the site's [DESIGN](../../architecture/DESIGN.md) for how the templates are composed into the application, and its [ADR directory](../../architecture/ADR/) for the decisions the site owns.
 
 ### 1.2 Architecture Drivers
 
-**ADRs**: `cpt-template-catalogue-adr-generated-from-kit-demo`
+**ADRs**: `cpt-template-catalogue-adr-catalogue-owns-examples`
 
 #### Functional Drivers
 
 | Requirement | Design Response |
 |-------------|------------------|
 | `cpt-template-catalogue-fr-component-pages` | The page registry derives one component entry per stored example file, loaded lazily; the route tree has one pattern route over the slugs and a not-found page for anything else |
-| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the four foundation pages; the generated foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
+| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the four foundation pages; the token foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
 | `cpt-template-catalogue-fr-index` | The index groups the registry's components by the fixed family order and filters by the screen-wide search |
 | `cpt-template-catalogue-fr-component-page-content` | The component page renders the example behind its own error boundary, loads the example's source as encoded text for the Code tab and the download, and builds the install line and the type definitions link from the installed kit version |
 | `cpt-template-catalogue-fr-screen-navigation` | The layout renders the section bar, the navigation panel and, below the narrow breakpoint, a page select; rows are router links; the panel scrolls only its own rows to reveal the current one |
 | `cpt-template-catalogue-fr-links-to-screens` | The package has no reader of the host's declarations, no routing grammar and no link to another screen; the host's menu lists the application's screens |
 | `cpt-template-catalogue-fr-show-component` | The manifest declares `show_component` with a closed schema whose payload enum is the component slugs; the lifecycle registers its handler in `mount()`; the handler replaces the entry `mount_ext` wrote with `/components/<slug>` through the app's navigation facade |
-| `cpt-template-catalogue-fr-demo-files-from-kit` | The generator reads the demo at the locked commit, applies the content rules and the recorded adaptations, and writes the demo files |
-| `cpt-template-catalogue-fr-generation-check` | The generator's check mode regenerates in memory and compares with the stored files, the lock and the pin |
-| `cpt-template-catalogue-fr-record-adaptation` | The generator's record mode diffs the edited file against the locked source and stores the adaptation, keeping or requiring its kind and reason |
-| `cpt-template-catalogue-fr-kit-release-move` | The generator's move mode lists the demo at the new commit, refuses a commit declaring another kit version, moves the lock and lists the adaptations that no longer apply |
+| `cpt-template-catalogue-fr-examples-from-kit-components` | The example files are stored sources of the package; the coverage check refuses an import outside the kit, React, the kit's dependencies and the catalogue's helpers |
+| `cpt-template-catalogue-fr-coverage-check` | The coverage check reads the installed kit's barrel and compares its components with the examples and the foundation pages |
+| `cpt-template-catalogue-fr-kit-release-move` | After a bump the same check lists each component the new version adds without a page and each example whose component it dropped |
 | `cpt-template-catalogue-fr-host-theme-language` | The screen frame maps the host's theme property onto the kit's two token scopes, sets the text direction from the language, and loads the screen's strings in that language |
 | `cpt-template-catalogue-fr-page-metadata` | The `seo` block of the screen extension in `mfe.json` declares every page; the manifest test holds it equal to the route tree's pages and the titles equal to the navigation labels |
 
@@ -65,9 +64,9 @@ The package is self-contained. It references no file outside its own directory, 
 
 | NFR ID | NFR Summary | Allocated To | Design Response | Verification Approach |
 |--------|-------------|--------------|-----------------|----------------------|
-| `cpt-template-catalogue-nfr-offline-build` | Builds, tests and page loads need no network | `cpt-template-catalogue-component-catalogue-generator` | The demo files are stored; the generator runs only on request and is not part of the build | The package builds with the network off; the built bundle holds no generator code |
+| `cpt-template-catalogue-nfr-offline-build` | Builds, tests, page loads and the check need no network | `cpt-template-catalogue-component-coverage-check` | The example files are stored; the check reads installed files only and is not part of the build | The package builds and the check runs with the network off; the built bundle holds no check code |
 | `cpt-template-catalogue-nfr-failure-containment` | One failing page breaks only itself | `cpt-template-catalogue-component-pages`, `cpt-template-catalogue-component-page-registry` | Each example is its own lazy module behind its own error boundary keyed by slug; a source load that fails says so | The pages test renders every page at its own route and fails on an error boundary |
-| `cpt-template-catalogue-nfr-self-contained` | Nothing outside the template, exact pins | the whole package | No reference to another template's code or to the host's files; generator on Node built-ins only; a template consumer (`cpt-template-catalogue-actor-template-consumer`) copies the package and its AI bundle and changes nothing outside them | FrontX CLI template validation; the site's pin policy |
+| `cpt-template-catalogue-nfr-self-contained` | Nothing outside the template, exact pins | the whole package | No reference to another template's code or to the host's files; the coverage check on Node built-ins only; a template consumer (`cpt-template-catalogue-actor-template-consumer`) copies the package and its AI bundle and changes nothing outside them | FrontX CLI template validation; the site's pin policy |
 | `cpt-template-catalogue-nfr-page-semantics` | One `h1`, no second `main`, groups not landmarks | `cpt-template-catalogue-component-layout`, `cpt-template-catalogue-component-pages` | The page container is a plain element under the host's `main`; navigation groups are `role="group"`; each page has one header with its `h1` | The screen's page and layout tests; the site's design checks |
 
 ### 1.3 Architecture Layers
@@ -86,16 +85,15 @@ flowchart TB
         RT --> BL[Blocks]
         PG --> BL
         PG --> REG[Page registry]
-        REG --> DF[(Stored demo files)]
+        REG --> DF[(Example files)]
         PG --> NAV[Cross-screen navigation]
         RT --> NAV
         MF[Screen manifest]
     end
-    subgraph Tooling["Generation (on request)"]
-        GEN[Catalogue generator] --> LOCK[(Lock and adaptations)]
-        GEN --> DF
+    subgraph Tooling["Check (on request and in CI)"]
+        CHK[Coverage check] --> DF
     end
-    SRC[Kit demo source] --> GEN
+    KIT[(Installed kit)] --> CHK
     SD --> LC
     SP --> FR
     AG --> NAV
@@ -107,28 +105,28 @@ flowchart TB
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | Layout, pages, blocks, the kit's components and the generated demo files | React 19, `@gears-frontx/ui-kit`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
+| Presentation | Layout, pages, blocks, the kit's components and the example files | React 19, `@gears-frontx/ui-kit`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
 | Application | Lifecycle, route tree, page registry, search, translations, cross-screen navigation | `@gears-frontx/react` (lifecycle base, extension router, actions), `@gears-frontx/routing-tanstack`, `@gears-frontx/routing` |
 | Domain | Catalogue entries, families, the kit version | TypeScript modules of the package |
-| Infrastructure | Module Federation remote, the example-source build plugin, the generator | Vite with Module Federation and the shell's GTS build plugin; Node built-ins for the generator |
+| Infrastructure | Module Federation remote, the example-source build plugin, the coverage check | Vite with Module Federation and the shell's GTS build plugin; Node built-ins for the check |
 
 ## 2. Principles & Constraints
 
 ### 2.1 Design Principles
 
-#### The kit demo is the source of the demo files
+#### Examples are made of the kit only
 
-- [x] `p1` - **ID**: `cpt-template-catalogue-principle-kit-demo-is-source`
+- [x] `p1` - **ID**: `cpt-template-catalogue-principle-examples-are-kit-only`
 
-The example files, the foundation pages and their shared helper are generated from the kit demo at the pinned release's commit and never edited by hand; a deliberate change is a recorded adaptation with its kind and reason. The screen's own code lives beside them and never inside them.
+The example files, the foundation pages and their shared helper show the kit and nothing else: they import the kit, React, the packages the kit depends on and each other, never the screen's own code or another library, and every component the installed kit exports has one of them. The screen's own code lives beside them and never inside them.
 
-**ADRs**: `cpt-template-catalogue-adr-generated-from-kit-demo`
+**ADRs**: `cpt-template-catalogue-adr-catalogue-owns-examples`
 
 #### The host lists screens, the catalogue lists its pages
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-principle-host-lists-screens`
 
-The component pages come from the stored example files; no list in the screen's code names a component page, and a new example file appears without a change to the frame, only its metadata added, with the tests naming what is missing. The application's other screens are the host's to list: the catalogue names none, links to none and reads no list of them.
+The component pages come from the example files; no list in the screen's code names a component page, and a new example file appears without a change to the frame, only its metadata added, with the tests naming what is missing. The application's other screens are the host's to list: the catalogue names none, links to none and reads no list of them.
 
 #### One address per page
 
@@ -140,7 +138,7 @@ Every page is a route of the screen's route tree, every navigation entry is a ro
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-principle-contain-failures`
 
-Code from another repository renders in seventy-five pages; each loads on its own, behind its own boundary, and every asynchronous read (an example's source) has a stated failure state instead of an endless wait.
+Another package's components render in seventy-six pages; each loads on its own, behind its own boundary, and every asynchronous read (an example's source) has a stated failure state instead of an endless wait.
 
 ### 2.2 Constraints
 
@@ -168,33 +166,33 @@ The MFE loader of `@gears-frontx/mfes` finds a chunk's imports by matching its t
 
 The lazily loaded example chunks share code with the lifecycle chunk, so the bundler consolidates it and rewrites its default export; the shell's build plugin repairs that only when the module's namespace holds `default` alone, and Module Federation ignores a package's own chunking settings. The lifecycle module exports its lifecycle as the default export and nothing else.
 
-#### The published kit carries no demo
+#### The kit carries no examples
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-constraint-no-published-demo`
 
-The published `@gears-frontx/ui-kit` ships no demo sources, no component manifest and no source commit, so the generator reads the demo from the gears-frontx repository at a commit recorded in the lock, and producing or checking the demo files needs the network or a local checkout.
+The published `@gears-frontx/ui-kit` ships no demo sources and no component manifest, and gears-frontx no longer has a kit demo, so the catalogue writes its own examples and learns the kit's components from its barrel `dist/index.d.ts`, the one published list of them.
 
-**ADRs**: `cpt-template-catalogue-adr-generated-from-kit-demo`
+**ADRs**: `cpt-template-catalogue-adr-catalogue-owns-examples`
 
-#### The generated files fix part of the package layout
+#### The example files fix part of the package layout
 
-- [x] `p2` - **ID**: `cpt-template-catalogue-constraint-generated-layout`
+- [x] `p2` - **ID**: `cpt-template-catalogue-constraint-examples-layout`
 
-The generated examples import their shared helper as `../shared`, so the helper sits at `src/shared.tsx` and the package's own helpers live in `src/frame/` instead of the `src/shared/` folder other screen packages of the site use.
+The examples import their shared helper as `../shared`, and a component's page is found by its name (`src/examples/<name>.tsx`, or the foundation page `src/pages/<name>-page.tsx`), so the helper sits at `src/shared.tsx` and the package's own helpers live in `src/frame/` instead of the `src/shared/` folder other screen packages of the site use.
 
 #### Styling and pins
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-constraint-styling-and-pins`
 
-The screen's own code uses the kit's components first (headings, text roles, links and the code block among them) and its own blocks for how the parts are laid out: a block's CSS Module declares layout on the kit's tokens, and every other declaration a block keeps is a row of the package's exemptions ledger naming the kit gap it waits for. The compositions (the layout and the pages) import no stylesheet; there is no Tailwind; the generated demo files keep their inline styles and are exempt by path. The package pins the kit, the routing packages, the shell's packages and the libraries the kit's examples use (`lucide-react`, `react-day-picker`, `recharts`) to exact versions.
+The screen's own code uses the kit's components first (headings, text roles, links and the code block among them) and its own blocks for how the parts are laid out: a block's CSS Module declares layout on the kit's tokens, and every other declaration a block keeps is a row of the package's exemptions ledger naming the kit gap it waits for. The compositions (the layout and the pages) import no stylesheet; there is no Tailwind; the example files keep the inline styles of the kit demo they were first taken from and are exempt by path. The package pins the kit, the routing packages, the shell's packages and the libraries the kit's examples use (`lucide-react`, `react-day-picker`, `recharts`) to exact versions.
 
 ## 3. Technical Architecture
 
 ### 3.1 Domain Model
 
-**Technology**: TypeScript types of the package; JSON for the lock and the screen manifest
+**Technology**: TypeScript types of the package; JSON for the screen manifest
 
-**Location**: [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts), [kit-demo.lock.json](../src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json)
+**Location**: [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts), [mfe.json](../src-app/mfe_packages/catalogue-mfe/mfe.json)
 
 **Core Entities**:
 
@@ -203,13 +201,10 @@ The screen's own code uses the kit's components first (headings, text roles, lin
 | Catalogue entry | A page of the catalogue: a component (slug, path, label key, icon, family, lazy component, source loader) or a foundation (slug, path, label key, icon, component) | [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts) |
 | Family | One of nine fixed component groups, in display order, each with its card icon | [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts) |
 | Section | One of the section bar's two sections (components, foundations), derived from the current path | [CatalogueLayout.tsx](../src-app/mfe_packages/catalogue-mfe/src/screens/catalogue/CatalogueLayout.tsx) |
-| Kit demo lock | The kit version, the source repository and commit, the included demo file patterns and the content hash of each demo file | [kit-demo.lock.json](../src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json) |
-| Adaptation | A per-file diff against the locked source with its kind and reason | [adaptations](../src-app/mfe_packages/catalogue-mfe/kit-demo/adaptations/) |
 | Page metadata | The screen's title and description and one entry per other page, on the screen extension | [mfe.json](../src-app/mfe_packages/catalogue-mfe/mfe.json) |
 
 **Relationships**:
-- Kit demo lock -> Adaptation: each adaptation applies to one locked demo file.
-- Catalogue entry (component) -> generated example file: one entry per stored example file, named by its slug.
+- Catalogue entry (component) -> example file: one entry per example file, named by its slug, which is the name of a component the installed kit exports.
 - Catalogue entry (component) -> Family: each component belongs to exactly one family.
 - Page metadata -> Catalogue entry: one metadata entry per page path, with the entry's label as its title.
 
@@ -227,7 +222,7 @@ flowchart LR
     LY --> NAV
     LY --> BL[blocks]
     PG --> BL
-    GEN[catalogue-generator] -. writes demo files read by .-> REG
+    CHK[coverage-check] -. holds the example files read by .-> REG
     MF[screen-manifest] -. declares .-> LC
 ```
 
@@ -298,7 +293,7 @@ Does not offer a theme switch and does not store a theme; it maps, it never deci
 
 ##### Why this component exists
 
-The pages must come from the stored example files, and each page needs its label, family, icon, lazy component and source.
+The pages must come from the example files, and each page needs its label, family, icon, lazy component and source.
 
 ##### Responsibility scope
 
@@ -310,7 +305,7 @@ Does not render; does not create metadata for a new example (the developer adds 
 
 ##### Related components (by ID)
 
-- `cpt-template-catalogue-component-catalogue-generator` - reads the files written by
+- `cpt-template-catalogue-component-coverage-check` - reads the files held to the kit by
 
 #### Layout
 
@@ -347,7 +342,7 @@ Each route renders one kind of page with its own content and failure states.
 
 ##### Responsibility boundaries
 
-Does not change a generated file; renders the generated example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component or a block.
+Does not change an example file; renders the example or foundation page as it is, behind a boundary. Draws nothing itself: every part is a kit component or a block.
 
 ##### Related components (by ID)
 
@@ -396,31 +391,31 @@ Never writes the URL itself; the framework router writes it. Opens no other scre
 
 - `cpt-template-catalogue-component-screen-lifecycle` - handler registered by
 
-#### Catalogue generator
+#### Coverage check
 
-- [x] `p1` - **ID**: `cpt-template-catalogue-component-catalogue-generator`
+- [x] `p1` - **ID**: `cpt-template-catalogue-component-coverage-check`
 
 ##### Why this component exists
 
-The demo files must be the kit demo at the pinned release plus recorded adaptations, reproducibly, with a check (`cpt-template-catalogue-adr-generated-from-kit-demo`).
+The kit ships no examples, so the catalogue's own example files must be held to the installed kit: a page for every component it exports, and examples made of the kit only (`cpt-template-catalogue-adr-catalogue-owns-examples`).
 
 ##### Responsibility scope
 
-`scripts/generate-catalogue.mjs` with `kit-demo/kit-demo.lock.json` and `kit-demo/adaptations/`: reading the locked demo files from the network (cached per commit only when their hash matches the lock) or from a local checkout; the content rules; parsing and strictly applying each adaptation and refusing one without a kind or reason; refusing any refused text that survives; writing the demo files; the check mode; the record mode; the move mode to a new commit with its version check and the list of adaptations to port.
+`scripts/check-catalogue.mjs`: resolving the installed kit (or taking `--kit <dir>`), reading its barrel and `package.json`, listing the examples and the foundation pages, reporting each exported component without a page and each example without a component, and reporting each import of the example files, the foundation pages and `src/shared.tsx` outside the kit, React, the kit's dependencies and the catalogue's helpers.
 
 ##### Responsibility boundaries
 
-Never runs during a build; uses Node built-ins and the package's own files only; does not write component metadata.
+Never runs during a build; uses Node built-ins and the package's own files only; writes no file and no component metadata.
 
 ##### Related components (by ID)
 
-- `cpt-template-catalogue-component-page-registry` - writes the files read by
+- `cpt-template-catalogue-component-page-registry` - holds the files read by
 
 ### 3.3 API Contracts
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-interface-screen-surface`
 
-- **Contracts**: `cpt-template-catalogue-interface-catalogue-addresses`, `cpt-template-catalogue-interface-show-component`, `cpt-template-catalogue-interface-generation-commands`, `cpt-template-catalogue-contract-kit-demo-source`, `cpt-template-catalogue-contract-host-application`
+- **Contracts**: `cpt-template-catalogue-interface-catalogue-addresses`, `cpt-template-catalogue-interface-show-component`, `cpt-template-catalogue-interface-coverage-command`, `cpt-template-catalogue-contract-installed-kit`, `cpt-template-catalogue-contract-host-application`
 - **Technology**: URL grammar, FrontX actions, JSON manifest, npm scripts
 - **Location**: [mfe.json](../src-app/mfe_packages/catalogue-mfe/mfe.json), [package.json](../src-app/mfe_packages/catalogue-mfe/package.json), [catalogue-contract.md](../.frontx/ai/@gears-frontx/frontx-template-catalogue/guidelines/catalogue-contract.md)
 
@@ -432,7 +427,7 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 | `GET` | `/?screen=catalogue;route=components/<slug>` | A component page, one per example file | stable |
 | `GET` | `/?screen=catalogue;route=foundations/<slug>` | A foundation page: `semantic-colors`, `typography`, `layout-elevation`, `grid` | stable |
 | `action` | `gts.frontx.mfes.comm.action.v1~frontx.catalogue.nav.show_component.v1~` with payload `{ component }`, targeted at the catalogue's extension | Shows one component's page, replacing the current entry; the host's validation against the schema refuses another target and a slug that is not a component | unstable |
-| `npm` | `generate`, `generate:check`, `generate -- --record <file>`, `generate -- --ref <commit>`, `--source <dir>` | Producing, checking, recording and moving the demo files | unstable |
+| `npm` | `catalogue:check`, `catalogue:check -- --kit <dir>` | Checking the catalogue against the installed kit | unstable |
 
 ### 3.4 Internal Dependencies
 
@@ -442,7 +437,7 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 | `@gears-frontx/react` | `createFrontX`, `ExtensionRouter`, `ActionHandler`, the shared property ids, the navigation facade | The app, the route rendering, the `show_component` handler, theme and language |
 | `@gears-frontx/routing` | `resolveNavigationHistory` (tests only) | The navigation history the route-tree tests render with |
 | `@gears-frontx/routing-tanstack` | route tree, `Link`, `useNavigate`, `useParams`, `useRouterState` | Routes and links inside the screen |
-| `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version | The pages' UI, the tokens and the installed version |
+| `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version and dependencies, `dist/index.d.ts` | The pages' UI, the tokens, the installed version, and the components and dependencies the coverage check reads |
 
 **Dependency Rules**:
 - The package imports no file of another template; it carries its own copy of a shared approach and declares the same action type. A package another template delivers is a dependency by name and exact version (the shell's packages).
@@ -450,12 +445,6 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 - No circular dependencies between the package's modules.
 
 ### 3.5 External Dependencies
-
-#### gears-frontx repository
-
-| Dependency Module | Interface Used | Purpose |
-|-------------------|---------------|---------|
-| `raw.githubusercontent.com` and `api.github.com` (`constructorfabric/gears-frontx`) | HTTPS reads of `packages/ui-kit/demo` files, the demo tree and `packages/ui-kit/package.json` at a commit | The generator's source, only when generating, checking or moving |
 
 #### Type definitions host
 
@@ -506,33 +495,30 @@ sequenceDiagram
 
 **Description**: `mount_ext` writes one history entry and the handler replaces it with the component's page, so Back returns to the previous screen; the sender names the component, never the catalogue's route.
 
-#### Generate, check and move the demo files
+#### Check the catalogue against the installed kit
 
-**ID**: `cpt-template-catalogue-seq-generate-demo-files`
+**ID**: `cpt-template-catalogue-seq-check-coverage`
 
 **Use cases**: `cpt-template-catalogue-usecase-move-kit-release`
 
-**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-kit-demo-source`
+**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-installed-kit`
 
 ```mermaid
 sequenceDiagram
-    Developer ->> Generator: generate (or --check, --ref, --record)
-    Generator ->> Generator: read lock and pinned kit version
-    Generator ->> Cache: demo files for the locked commit
-    alt not cached or hash differs
-        Generator ->> Source: GET demo file at commit
-        Source -->> Generator: content
-        Generator ->> Cache: store only when the hash matches the lock
-    end
-    Generator ->> Generator: content rules, then each adaptation
-    alt check
-        Generator -->> Developer: differences, or exit 0
-    else generate
-        Generator -->> Developer: files written; adaptations to port listed
+    Developer ->> Check: catalogue:check (or --kit <dir>)
+    Check ->> Kit: package.json and dist/index.d.ts
+    Kit -->> Check: version, dependencies, components
+    Check ->> Check: list examples and foundation pages
+    Check ->> Check: components without a page, examples without a component
+    Check ->> Check: imports of the example files
+    alt any problem
+        Check -->> Developer: every problem, exit 1
+    else none
+        Check -->> Developer: the version and the counts, exit 0
     end
 ```
 
-**Description**: Every mode starts from the lock and the pin; at the locked commit, a fetched file enters the cache or the package only when its hash matches the lock, and a move to a new commit caches what it fetches, which the moved lock then records.
+**Description**: The check reads only installed files and the package's sources; after a kit bump its problems are the pages to add and the examples to remove.
 
 ### 3.7 Database schemas & tables
 
@@ -542,7 +528,7 @@ Not applicable: the catalogue keeps no stored data. Its state is the current rou
 
 - [x] `p3` - **ID**: `cpt-template-catalogue-topology-remote`
 
-The package builds into a Module Federation remote exposing `./lifecycle`, with the shared dependencies left external for the host's MFE handler to link at runtime. In development it is served on port 3060 (the manifest's remote entry address); where the remote is placed in a production build is decided by the host application. The generator, the lock and the adaptations are not part of the built remote.
+The package builds into a Module Federation remote exposing `./lifecycle`, with the shared dependencies left external for the host's MFE handler to link at runtime. In development it is served on port 3060 (the manifest's remote entry address); where the remote is placed in a production build is decided by the host application. The coverage check is not part of the built remote.
 
 ## 4. Additional context
 
@@ -550,18 +536,18 @@ The package builds into a Module Federation remote exposing `./lifecycle`, with 
 
 The layout follows the reference showcase at frontx.constructor.rocks (V2): the section bar, a 224px navigation panel, the index with family list cards, the component page with its two guide columns. The catalogue differs on purpose: it shows all components and nine families instead of a selection, the full example gallery instead of one example, no States tab (the kit publishes no contracts), no theme switcher (the theme is the host's), none of the reference's extra showcase pages, and no Examples section: the application's example screens are listed by the host's menu. A contracts page and an evaluation lab page are not part of the catalogue, and the demo's web font links are not taken (the kit tokens declare the font stacks).
 
-### 4.2 Adaptations in force
+### 4.2 Origin of the example files
 
-The template's [README](../README.md), section "Source of the examples", lists every adaptation with its file, kind and change; the AI guideline [catalogue-generation.md](../.frontx/ai/@gears-frontx/frontx-template-catalogue/guidelines/catalogue-generation.md) gives the procedure to record, port and move.
+The examples, three of the foundation pages and the shared helper were first taken from the kit's demo (gears-frontx `packages/ui-kit/demo` at the commit ui-kit 0.4.3 was published from); the Grid foundation page is the catalogue's own. The template's [README](../README.md), section "Source of the examples", lists the files that differ from that demo, with the kind and the change; the AI guideline [catalogue-coverage.md](../.frontx/ai/@gears-frontx/frontx-template-catalogue/guidelines/catalogue-coverage.md) gives the procedure for a kit bump.
 
 ### 4.3 Known kit gaps that show in the catalogue
 
-Recorded in the site's known gaps list ([GAPS.md](../../architecture/GAPS.md)): the kit publishes no component contracts and no demo sources; its overlay components open outside the shadow root; its sidebar inset renders a second `main` in the sidebar example; and accessibility findings of individual kit components shown by the examples are kept as the kit renders them. The blocks' declarations that wait for a kit component or option are listed in `src/blocks/styles-exemptions.json`.
+Recorded in the site's known gaps list ([GAPS.md](../../architecture/GAPS.md)): the kit publishes no component contracts and no examples; its overlay components open outside the shadow root; its sidebar inset renders a second `main` in the sidebar example; and accessibility findings of individual kit components shown by the examples are kept as the kit renders them. The blocks' declarations that wait for a kit component or option are listed in `src/blocks/styles-exemptions.json`.
 
 ### 4.4 Design checks
 
-- SRP: the generator owns the demo files, the registry owns the page list, the layout owns navigation, the pages own content, the blocks own how a part is laid out, the frame owns theme and language, the `show_component` handler owns what crosses into the screen from another one.
-- OCP: a new kit example is a new file from the generator plus its metadata; no frame code changes.
+- SRP: the coverage check holds the example files to the kit, the registry owns the page list, the layout owns navigation, the pages own content, the blocks own how a part is laid out, the frame owns theme and language, the `show_component` handler owns what crosses into the screen from another one.
+- OCP: a new kit component is a new example file plus its metadata, which the check and the tests name; no frame code changes.
 - DIP: the catalogue depends on the framework's action handler and navigation facade only, not on the shell's internals or files.
 - Weakest assumption: that the host registers the action schema the catalogue's manifest declares and validates every chain against it; without that, the handler refuses only a payload without a string component, and an unknown slug shows the catalogue's not-found page.
 

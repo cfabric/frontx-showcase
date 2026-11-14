@@ -59,11 +59,11 @@ export function CloseIcon() {
 }
 
 /*
- * The kit's demo prints the measured box, padding and type of each `of`
+ * The kit's demo printed the measured box, padding and type of each `of`
  * selector under the block, to check size steps against the drawing. On the
  * site that readout is noise for a reader, so the block renders its children
- * only and keeps the demo's signature, which leaves the example files as the
- * kit ships them.
+ * only and keeps the demo's signature, which leaves the examples that pass
+ * `of` as the demo wrote them.
  */
 export function Measure({ children }: { of: Record<string, string>; children: ReactNode }) {
   return <div style={{ display: 'grid', gap: 'var(--space-3)' }}>{children}</div>;

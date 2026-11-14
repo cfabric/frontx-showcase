@@ -12,7 +12,7 @@ export default mergeConfig(
   defineConfig({
     plugins: [exampleSource()],
     test: {
-      // Added to the base patterns (mergeConfig concatenates arrays): the catalogue generator's own tests (Node built-ins only, so the package's jsdom environment serves them too).
+      // Added to the base patterns (mergeConfig concatenates arrays): the catalogue check's own tests (Node built-ins only, so the package's jsdom environment serves them too).
       include: ['scripts/**/*.test.mjs'],
       // Browser APIs jsdom lacks (scrolling, media queries, observers), used by the router and the kit's components.
       setupFiles: ['./src/test-support/jsdomBrowserApis.ts'],

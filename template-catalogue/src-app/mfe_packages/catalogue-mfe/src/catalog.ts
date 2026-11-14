@@ -106,11 +106,14 @@ export const exampleSources = import.meta.glob<string>('./examples/*.tsx', { que
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-glob-sources
 
 /** The component families of the index and the navigation, in their display order. */
+// @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-order
 export const FAMILIES = ['actions', 'forms', 'data-display', 'feedback', 'navigation', 'disclosure', 'overlay', 'layout', 'chat'] as const;
 
 export type Family = (typeof FAMILIES)[number];
+// @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-order
 
 /** The icon of each family's card header on the index. */
+// @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-icons
 export const FAMILY_ICON: Record<Family, LucideIcon> = {
   'actions': MousePointer2Icon,
   'forms': TextCursorInputIcon,
@@ -122,8 +125,10 @@ export const FAMILY_ICON: Record<Family, LucideIcon> = {
   'layout': LayoutPanelTopIcon,
   'chat': MessagesSquareIcon,
 };
+// @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-icons
 
 /** The family of each component, by slug; a test holds every example file to one family. */
+// @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-table
 const FAMILY_OF: Record<string, Family> = {
   'button': 'actions',
   'button-group': 'actions',
@@ -198,6 +203,7 @@ const FAMILY_OF: Record<string, Family> = {
   'message-scroller': 'chat',
   'questionnaire': 'chat',
 };
+// @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-family-table
 
 
 export interface CatalogueEntry {
@@ -226,6 +232,7 @@ export interface FoundationEntry extends CatalogueEntry {
 }
 
 /** One lucide icon per navigation row, keyed by slug; `ComponentIcon` covers an example file added before this table. */
+// @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-icon-table
 const ICON_MAP: Record<string, LucideIcon> = {
   'semantic-colors': PaletteIcon,
   typography: TypeIcon,
@@ -304,6 +311,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   tooltip: MessageCircleQuestionIcon,
   'visually-hidden': EyeOffIcon,
 };
+// @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-icon-table
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-foundation-entries
 export const FOUNDATIONS: FoundationEntry[] = [
@@ -317,22 +325,34 @@ export const FOUNDATIONS: FoundationEntry[] = [
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-component-entries
 export const COMPONENTS: ComponentEntry[] = Object.entries(exampleLoaders)
   .map(([file, load]): ComponentEntry => {
+    // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-slug
     const slug = file.replace(/^\.\/examples\//, '').replace(/\.tsx$/, '');
+    // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-slug
     return {
       kind: 'component',
       slug,
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-address
       path: `/components/${slug}`,
       labelKey: `label.${slug}`,
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-address
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-icon-family
       icon: ICON_MAP[slug] ?? ComponentIcon,
       family: FAMILY_OF[slug],
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-icon-family
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-source
       loadSource: () => {
         const loadSource = exampleSources[file];
         return loadSource ? loadSource().then(decodeExampleSource) : Promise.reject(new Error(`no source for ${file}`));
       },
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-source
+      // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-lazy
       Component: lazy(load),
+      // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-entry-lazy
     };
   })
+  // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-sort-entries
   .sort((a, b) => a.slug.localeCompare(b.slug));
+  // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-sort-entries
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-component-entries
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-lookups

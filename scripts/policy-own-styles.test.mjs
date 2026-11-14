@@ -56,7 +56,7 @@ describe('class name helpers', () => {
 });
 
 describe('isExempt', () => {
-  it('exempts the copied demo files by path, and nothing beside them', () => {
+  it("exempts the catalogue's example sources by path, and nothing beside them", () => {
     expect(isExempt('template-catalogue/src-app/mfe_packages/catalogue-mfe/src/examples/button.tsx')).toBe(true);
     expect(isExempt('template-catalogue/src-app/mfe_packages/catalogue-mfe/src/shared.tsx')).toBe(true);
     expect(isExempt('template-calendar-demo/src-app/mfe_packages/calendar-demo-mfe/src/screens/calendar/CalendarPages.tsx')).toBe(false);

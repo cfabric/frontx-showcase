@@ -7,14 +7,14 @@ What the ui-kit catalogue guarantees and how to change it without breaking the s
 - Package `@gears-frontx/catalogue-mfe`, port 3060, one screen extension with `route: "/catalogue"`, menu label "UI Kit", order 30.
 - Pages: `/` (index), `/components/<slug>` for each `src/examples/<slug>.tsx`, `/foundations/<slug>` for `semantic-colors`, `typography`, `layout-elevation`, `grid`. The addresses are public (`/?screen=catalogue;route=components/button`): never reuse a slug for other content.
 
-## The generated files
+## The example files
 
-- `src/examples/`, `src/pages/` and `src/shared.tsx` are generated from the kit's `packages/ui-kit/demo` at the commit of the pinned kit release, through content rules and per-file adaptations (`catalogue-generation.md`). Never edit them by hand; `npm run generate:check` fails on any difference.
+- `src/examples/`, `src/pages/` and `src/shared.tsx` are the catalogue's own sources, built from kit components. `npm run catalogue:check` fails on a component the installed kit exports without a page, an example whose component the kit dropped, and an import outside the kit, React, the kit's dependencies and the catalogue's helpers (`catalogue-coverage.md`).
 - The examples import `../shared`; that is why the package's own helpers live in `src/frame/`.
 
 ## Adding or removing an example
 
-- Example files come and go with the kit release (`catalogue-generation.md`); add or remove the matching `seo.routes["/components/<slug>"]` entry in `mfe.json` (title equal to the page's navigation label, unique, description 50 to 160 characters). Name its family in `FAMILY_OF`, and its name (`label.<slug>`) and one-line description (`description.<slug>`) in `src/screens/catalogue/i18n/en.json`; add an icon to `ICON_MAP` in `src/catalog.ts` if the generic one does not fit.
+- Example files come and go with the kit release (`catalogue-coverage.md`); add or remove the matching `seo.routes["/components/<slug>"]` entry in `mfe.json` (title equal to the page's navigation label, unique, description 50 to 160 characters). Name its family in `FAMILY_OF`, and its name (`label.<slug>`) and one-line description (`description.<slug>`) in `src/screens/catalogue/i18n/en.json`; add an icon to `ICON_MAP` in `src/catalog.ts` if the generic one does not fit.
 - The component page reads the example file's own source for its Code tab and its download link, and links the type definitions the installed kit version publishes; the catalog test fails when an example has no family, name or description or the kit ships no type definitions for its slug.
 - The source arrives through the `?example-source` import that `exampleSourcePlugin.ts` serves as base64, in `vite.config.ts` and `vitest.config.ts` alike. Never switch it to `?raw`: the MFE loader scans a chunk's text for import statements and would take those inside the source string for real ones, so the Code tab would never load.
 - The manifest test fails until the declared paths equal the pages of the route tree (`/` and its two pattern routes expanded over the example files and foundations) and each title equals its `label.<slug>` string; the pages test renders every page at its own route and fails on an error boundary.
