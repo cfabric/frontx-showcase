@@ -43,12 +43,31 @@ function plainTextTwins(): Plugin {
   };
 }
 
+/** react-day-picker's English locale module, the one file that takes date-fns's `enUS` from the `date-fns/locale` barrel. */
+const DAY_PICKER_EN_US = /react-day-picker[\\/]dist[\\/]esm[\\/]locale[\\/]en-US\.js$/;
+
+/**
+ * Points react-day-picker's English locale at `date-fns/locale/en-US`, the module that defines `enUS`, instead of the `date-fns/locale` barrel: through the barrel Rollup loads and parses every date-fns locale (over 500 modules) in the build to keep that one. The bundle is the same; the build holds far less in memory.
+ */
+function dateFnsEnglishLocale(): Plugin {
+  return {
+    name: 'frontx-site:date-fns-english-locale',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (source !== 'date-fns/locale' || !importer || !DAY_PICKER_EN_US.test(importer)) return null;
+      return this.resolve('date-fns/locale/en-US', importer, { ...options, skipSelf: true });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   // A relative base makes the build location-independent: the site addresses screens in the query string, so the document is always served from the folder it was deployed to, the root of an origin or any sub-path, and every asset resolves next to it. The dev server keeps `/`.
   base: './',
   plugins: [
     plainTextTwins(),
+    dateFnsEnglishLocale(),
     react(),
     federation({
       name: 'host',
