@@ -42,8 +42,8 @@ export default defineConfig({
     frontxMfGts(),
   ],
   resolve: {
-    // One copy of the kit in the bundle, whatever the install layout.
-    dedupe: ['@gears-frontx/ui-kit'],
+    // One copy of the kit in the bundle, whatever the install layout, and one copy of its icons: the kit's own nested lucide-react would otherwise load the whole icon set a second time.
+    dedupe: ['@gears-frontx/ui-kit', 'lucide-react'],
   },
   build: {
     target: 'esnext',
