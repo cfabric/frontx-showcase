@@ -44,7 +44,7 @@ The adaptations (56 files are the demo after the content rules alone):
 
 ## Prerequisites
 
-A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin). The package pins `@gears-frontx/ui-kit` `0.4.3`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0`, the shell's workspace versions and the kit's own `lucide-react` `1.33.0`, `react-day-picker` `10.0.1` and `recharts` `3.10.1` exactly.
+A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin). The package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0`, the shell's workspace versions and the kit's own `lucide-react` `1.33.0`, `react-day-picker` `10.0.1` and `recharts` `3.10.1` exactly.
 
 ## Screens and routes
 

@@ -332,7 +332,7 @@ Every block **MUST** be measured on its showcase route against its design target
 |------------|-------------|-------------|
 | template-shell (applied in the project) with the document-entry convention | Workspace roots, document entry, screen domain | p1 |
 | template-mfe (applied in the project) | The screen package shape the showcase follows | p1 |
-| `@gears-frontx/ui-kit` `0.4.3` | Kit components and tokens, among them Heading, Text, Link, VisuallyHidden, the card and title parts with `render`, code and description parts | p1 |
+| `@gears-frontx/ui-kit` `0.5.1` | Kit components and tokens, among them Heading, Text, Link, VisuallyHidden, the card and title parts with `render`, code and description parts | p1 |
 | `@gears-frontx/site-brand` `0.1.0-alpha.0` | Brand tokens and art | p1 |
 | `lucide-react` `1.33.0` | Icons in blocks and fixtures | p3 |
 

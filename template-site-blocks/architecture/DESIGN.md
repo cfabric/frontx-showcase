@@ -127,7 +127,7 @@ The package installs, type-checks and tests only inside a project with template-
 
 - [x] `p2` - **ID**: `cpt-template-site-blocks-constraint-exact-pins`
 
-The packages pin `@gears-frontx/ui-kit` `0.4.3` and `@gears-frontx/site-brand` at the version its template delivers, `lucide-react` at the kit's version, and the shared toolchain at the shell's versions, exactly; React is a peer of the blocks package.
+The packages pin `@gears-frontx/ui-kit` `0.5.1` and `@gears-frontx/site-brand` at the version its template delivers, `lucide-react` at the kit's version, and the shared toolchain at the shell's versions, exactly; React is a peer of the blocks package.
 
 **ADRs**: none of this template; the exact registry pins are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 

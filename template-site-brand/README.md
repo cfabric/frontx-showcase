@@ -18,7 +18,7 @@ Exports: `./document.css`, `./tokens.css`, `./font.css`, `./theme`, `./brand.jso
 
 ## Prerequisites
 
-A project with template-shell applied whose document entry loads every `src-app/verify_packages/*/src/document.css` after the kit's `theme.css` (the FrontX site's shell does; template-shell itself has no such convention yet) and whose screens adopt the document's head styles into their shadow roots (template-shell's `ThemeAwareReactLifecycle`). The package pins `@gears-frontx/ui-kit` `0.4.3`, `@fontsource-variable/inter` `5.3.0` and `recharts` `3.10.1`, takes React `19.2.4` as a peer, and the shared toolchain at the shell's versions, exactly. The head colours are checked against a site config (`site.config.json`) with `themeColor` and `backgroundColor`.
+A project with template-shell applied whose document entry loads every `src-app/verify_packages/*/src/document.css` after the kit's `theme.css` (the FrontX site's shell does; template-shell itself has no such convention yet) and whose screens adopt the document's head styles into their shadow roots (template-shell's `ThemeAwareReactLifecycle`). The package pins `@gears-frontx/ui-kit` `0.5.1`, `@fontsource-variable/inter` `5.3.0` and `recharts` `3.10.1`, takes React `19.2.4` as a peer, and the shared toolchain at the shell's versions, exactly. The head colours are checked against a site config (`site.config.json`) with `themeColor` and `backgroundColor`.
 
 ## Screens and routes
 

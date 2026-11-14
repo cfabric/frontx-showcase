@@ -12,7 +12,7 @@ Blocks: `SectionFrame`, `Hero`, `Features`, `ArchitectureMap`, `ChangeStory`, `K
 
 ## Prerequisites
 
-A project with template-shell (its `src-app/verify_packages/*` and `src-app/mfe_packages/*` workspace roots and its document-entry convention), template-mfe and template-site-brand applied. The blocks package pins `@gears-frontx/ui-kit` `0.4.3`, `@gears-frontx/site-brand` `0.1.0-alpha.0` and `lucide-react` `1.33.0`, and takes `react` and `react-dom` `19.2.4` as peers, exactly. The screen package pins the shell's workspace versions exactly, as every screen package of template-mfe does.
+A project with template-shell (its `src-app/verify_packages/*` and `src-app/mfe_packages/*` workspace roots and its document-entry convention), template-mfe and template-site-brand applied. The blocks package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/site-brand` `0.1.0-alpha.0` and `lucide-react` `1.33.0`, and takes `react` and `react-dom` `19.2.4` as peers, exactly. The screen package pins the shell's workspace versions exactly, as every screen package of template-mfe does.
 
 ## Screens and routes
 

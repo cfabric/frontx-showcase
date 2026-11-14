@@ -21,7 +21,7 @@ The three packages are adapted copies of `template-mfe/src-app/mfe_packages/demo
 | Files | Adaptation |
 |---|---|
 | `*/mfe.json` | `templateExample` removed (the packages are site content); screen tokens `mfe-hello-world`, `mfe-profile`, `mfe-theme`, `mfe-widgets` with menu orders 65, 66, 67 and 69; the UI Kit Elements screen's entry and extension are not declared; each of the four screen extensions, under template-mfe's id, has `presentation.group` the id of the host's demos nav group (`gts.frontx.screensets.layout.nav_group.v1~frontx.site.layout.demos.v1`); an `seo` block per screen; in widgets-fixture-a, long dashes replaced with "-" and no spec id in a schema `$comment` |
-| `*/package.json` | the site's pins (`@gears-frontx/ui-kit` `0.4.3`, both routing packages where a route tree is rendered); `@gears-frontx/ui-kit` in both widget packages, which render kit components; `axe-core` for demo-mfe's block tests; `dev` is template-mfe's `vite build && vite preview --port <port>`, so `concurrently` is not a dependency; widgets-fixture-b gains the test scripts and test dependencies every package has |
+| `*/package.json` | the site's pins (`@gears-frontx/ui-kit` `0.5.1`, both routing packages where a route tree is rendered); `@gears-frontx/ui-kit` in both widget packages, which render kit components; `axe-core` for demo-mfe's block tests; `dev` is template-mfe's `vite build && vite preview --port <port>`, so `concurrently` is not a dependency; widgets-fixture-b gains the test scripts and test dependencies every package has |
 | `*/vite.config.ts`, `demo-mfe/vitest.config.ts`, `widgets-fixture-a/tsconfig.json` | the upstream `@cpt-` marker lines removed; both routing packages in `sharedDeps`, so `<ExtensionRouter>` and the route trees use one router; the scroll stand-in for route-tree tests; the `@frontx-test-utils` path every package maps; demo-mfe exposes no UI Kit Elements entry, and its federation build attributes the package's whole CSS to every expose (`bundleAllCSS`), because the four screen entries share the blocks, whose stylesheets Rollup places in chunks that no expose would otherwise be given |
 | `demo-mfe/tsconfig.json` | no `src/screens/uikit` include (the screen is not carried) |
 | `widgets-fixture-a/vitest.config.ts` | CSS processing on and `@gears-frontx/ui-kit` inlined, as in demo-mfe, since the widget renders kit components |
@@ -49,7 +49,7 @@ template-mfe's demo has a fifth screen, UI Kit Elements (`lifecycle-uikit`, `scr
 
 ## Prerequisites
 
-A project with template-shell applied; the template cannot be applied next to template-mfe 0.1.0-alpha.2, which claims the same packages. The shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin. The packages pin `@gears-frontx/ui-kit` `0.4.3`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0` and the shell's workspace versions exactly.
+A project with template-shell applied; the template cannot be applied next to template-mfe 0.1.0-alpha.2, which claims the same packages. The shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin. The packages pin `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0` and the shell's workspace versions exactly.
 
 ## Screens and routes
 

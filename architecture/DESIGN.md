@@ -45,7 +45,7 @@ Local folder and working name: `frontx-site` (the root package name and the npm 
 
 | Source | Location | State |
 |---|---|---|
-| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) and the ui-kit demo | npm registry releases, published from `constructorfabric/gears-frontx` `main` (api, routing, routing-tanstack and cli from the Release/0.3.0 merge, PR #666; ui-kit `0.4.3` and its demo from a later commit); the demo commit and each demo file's SHA-256 are recorded in `template-catalogue/src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json` | `00f71b2380ccbe7d12a68d0f021bb69112a25bda` (ui-kit and the demo: `9eac75d18be2ca289764ce7dc71330afd124fbe3`) |
+| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) and the ui-kit demo | npm registry releases, published from `constructorfabric/gears-frontx` `main` (api, routing, routing-tanstack and cli from the Release/0.3.0 merge, PR #666; ui-kit `0.5.1` from a later commit, the demo the catalogue is generated from at the commit ui-kit `0.4.3` was published from, the last release whose source tree carries one); the demo commit and each demo file's SHA-256 are recorded in `template-catalogue/src-app/mfe_packages/catalogue-mfe/kit-demo/kit-demo.lock.json` | `00f71b2380ccbe7d12a68d0f021bb69112a25bda` (ui-kit: `cfc9e3758fbceab374fac9ae25d1f1db53f298ca`; the demo: `9eac75d18be2ca289764ce7dc71330afd124fbe3`) |
 | gears-frontx mfes `0.3.2` and gts-plugin `0.3.3` | npm registry releases, published from `constructorfabric/gears-frontx` `main` | `ec2a1dbf8e65f4701d55c3fb8b4989dc81366ed0` |
 | gears-frontx-templates (official templates) | `constructorfabric/gears-frontx-templates`, `main` | `8510e80` |
 | Inbox app (draft PR #13) | draft PR #13 of `constructorfabric/gears-frontx-templates`, head branch `feat/template-inbox` on a contributor fork | `3c468efe` |
@@ -890,7 +890,7 @@ Every gears-frontx ecosystem package the repository installs (ui-kit, api, routi
 
 | Package | Version | Published from (gears-frontx `main`) |
 |---|---|---|
-| `@gears-frontx/ui-kit` | `0.4.3` | `9eac75d1` |
+| `@gears-frontx/ui-kit` | `0.5.1` | `cfc9e375` |
 | `@gears-frontx/api` | `0.3.0` | `00f71b23` |
 | `@gears-frontx/routing`, `@gears-frontx/routing-tanstack` | `0.3.0` | `00f71b23` |
 | `@gears-frontx/cli` | `0.3.0` | `00f71b23` |

@@ -153,7 +153,7 @@ The build keeps template-mfe's form, with `@gears-frontx/routing` and `@gears-fr
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-constraint-exact-pins`
 
-The package pins `@gears-frontx/ui-kit` `0.4.3`, `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
+The package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
 
 **ADRs**: `cpt-template-calendar-demo-adr-placeholder-until-kit-release`; the exact registry pins themselves are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 
