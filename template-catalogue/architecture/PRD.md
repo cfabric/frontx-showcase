@@ -50,7 +50,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 1.3 Goals (Business Outcomes)
 
-- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 72 of 72 component pages and 3 of 3 foundation pages.
+- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 72 of 72 component pages and 4 of 4 foundation pages.
 - **The catalogue equals the kit**: the catalogue's example files are the kit's demo at the commit the pinned release was published from, plus recorded adaptations only. Target: zero unrecorded differences, confirmed by the generation check on every change.
 - **A visitor can use what they see**: every component page shows the example's source and how to get the component for the installed kit version. Target: 100% of component pages.
 - **Drop-in for a FrontX project**: a project with template-shell and template-mfe applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
@@ -61,7 +61,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 |------|------------|
 | catalogue | The screen this template contributes, with route token `catalogue`. |
 | component page | The page of one example file of the kit's demo, named by the file's slug. |
-| foundation page | One of the kit demo's design-token pages: semantic colors, typography, layout and elevation. |
+| foundation page | One of the catalogue's pages about the kit's foundations: the design-token pages (semantic colors, typography, layout and elevation) and the Grid. |
 | family | The group a component belongs to on the index and in the navigation (actions, forms, data display, feedback, navigation, disclosure, overlay, layout, chat). |
 | kit demo | The demo application of `@gears-frontx/ui-kit` in the gears-frontx repository. |
 | demo files | The files the catalogue takes from the kit demo: the example files, the foundation pages and the helper module the examples share. |
@@ -126,7 +126,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 4.1 In Scope
 
-- One screen with an index, a page per component example (72), a page per foundation (3) and a not-found page.
+- One screen with an index, a page per component example (72), a page per foundation (4) and a not-found page.
 - The index: the components grouped by family with a count per family and a search over names and descriptions.
 - A component page: the example working in place, its source, the install line for the installed kit version, the theme import, the example file to download and the type definitions of the installed version.
 - Navigation inside the screen: a section bar (Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
@@ -161,7 +161,7 @@ The catalogue **MUST** give every example file of the pinned kit demo its own pa
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-foundation-pages`
 
-The catalogue **MUST** give each design-token foundation of the kit demo (semantic colors, typography, layout and elevation) its own page, and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes.
+The catalogue **MUST** give each design-token foundation of the kit (semantic colors, typography, layout and elevation) its own page and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes; it **MUST** also give the kit's Grid a foundations page that draws Grids at chosen container widths over their column guides, with the spans of each size class at every step.
 
 **Rationale**: The foundations are the kit's tokens as a reader sees them; values read from anywhere other than the screen itself show the wrong theme or nothing.
 

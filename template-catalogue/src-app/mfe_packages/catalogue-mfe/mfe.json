@@ -446,6 +446,10 @@
           "/foundations/layout-elevation": {
             "title": "Layout & Elevation",
             "description": "Layout and elevation tokens of @gears-frontx/ui-kit: the radius scale, the spacing steps and the shadow and scrim tokens."
+          },
+          "/foundations/grid": {
+            "title": "Grid",
+            "description": "The Grid of @gears-frontx/ui-kit: blocks name a size and a height class, and the spans follow the width of the Grid's container."
           }
         }
       }

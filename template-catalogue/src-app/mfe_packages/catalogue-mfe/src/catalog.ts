@@ -1,5 +1,5 @@
 /**
- * The catalogue's pages: the 72 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), and the three foundation pages. Each page has its own route inside the screen: `/components/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
+ * The catalogue's pages: the 72 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), and the four foundation pages. Each page has its own route inside the screen: `/components/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 // Direct icon imports: the kit ships no icons, so each navigation row picks its own (one per row, plus the fallback).
@@ -36,6 +36,7 @@ import {
   KeyboardIcon,
   KeyRoundIcon,
   LayersIcon,
+  LayoutGridIcon,
   LayoutPanelTopIcon,
   LinkIcon,
   ListChecksIcon,
@@ -85,6 +86,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { decodeExampleSource } from './exampleSource';
+import { GridPage } from './pages/grid-page';
 import { LayoutElevationPage } from './pages/layout-elevation-page';
 import { SemanticColorsPage } from './pages/semantic-colors-page';
 import { TypographyPage } from './pages/typography-page';
@@ -228,6 +230,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'semantic-colors': PaletteIcon,
   typography: TypeIcon,
   'layout-elevation': LayersIcon,
+  grid: LayoutGridIcon,
   accordion: FoldVerticalIcon,
   alert: TriangleAlertIcon,
   'alert-dialog': OctagonAlertIcon,
@@ -307,6 +310,7 @@ export const FOUNDATIONS: FoundationEntry[] = [
   { kind: 'foundation', slug: 'semantic-colors', path: '/foundations/semantic-colors', labelKey: 'label.semantic-colors', icon: ICON_MAP['semantic-colors'] ?? ComponentIcon, Component: SemanticColorsPage },
   { kind: 'foundation', slug: 'typography', path: '/foundations/typography', labelKey: 'label.typography', icon: ICON_MAP.typography ?? ComponentIcon, Component: TypographyPage },
   { kind: 'foundation', slug: 'layout-elevation', path: '/foundations/layout-elevation', labelKey: 'label.layout-elevation', icon: ICON_MAP['layout-elevation'] ?? ComponentIcon, Component: LayoutElevationPage },
+  { kind: 'foundation', slug: 'grid', path: '/foundations/grid', labelKey: 'label.grid', icon: ICON_MAP.grid ?? ComponentIcon, Component: GridPage },
 ];
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-foundation-entries
 

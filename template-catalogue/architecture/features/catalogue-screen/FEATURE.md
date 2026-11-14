@@ -192,12 +192,12 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Input**: The stored example files `src/examples/*.tsx` and foundation pages `src/pages/`, as the build tool's import scan sees them.
 
-**Output**: The component entries in slug order, the three foundation entries, the lookups by family and slug, and every page path.
+**Output**: The component entries in slug order, the four foundation entries, the lookups by family and slug, and every page path.
 
 **Steps**:
 1. [x] - `p1` - Discover one lazy loader per stored example file through a static glob the build can scan - `inst-glob-examples`
 2. [x] - `p1` - Discover one lazy source loader per stored example file through the same glob with the example-source query - `inst-glob-sources`
-3. [x] - `p1` - Declare the three foundation entries (semantic colors, typography, layout and elevation) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
+3. [x] - `p1` - Declare the four foundation entries (semantic colors, typography, layout and elevation, Grid) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
 4. [x] - `p1` - **FOR EACH** example file, build its entry: the slug from the file name, the path `components/<slug>`, the label key, its row icon or the fallback icon, its family, a lazy component, and a source loader that decodes the source or rejects when there is none; sort the entries by slug - `inst-component-entries`
 5. [x] - `p1` - Provide the components of a family and the component or foundation of a slug - `inst-lookups`
 6. [x] - `p1` - **RETURN** every page path: the index, the foundations and the components - `inst-all-paths`
@@ -334,7 +334,7 @@ The system **MUST** declare the screen in `mfe.json` (the remote, the entry expo
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-page-registry`
 
-The system **MUST** derive one component page per stored example file through static globs, each with its family, icon, lazy example and lazy source served as base64, **MUST** keep the three foundation pages, and **MUST** pin the kit and the libraries the examples import exactly.
+The system **MUST** derive one component page per stored example file through static globs, each with its family, icon, lazy example and lazy source served as base64, **MUST** keep the four foundation pages, and **MUST** pin the kit and the libraries the examples import exactly.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-page-registry`

@@ -48,7 +48,7 @@ The package is self-contained. It references no file outside its own directory, 
 | Requirement | Design Response |
 |-------------|------------------|
 | `cpt-template-catalogue-fr-component-pages` | The page registry derives one component entry per stored example file, loaded lazily; the route tree has one pattern route over the slugs and a not-found page for anything else |
-| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the three foundation pages; the generated foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
+| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the four foundation pages; the generated foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
 | `cpt-template-catalogue-fr-index` | The index groups the registry's components by the fixed family order and filters by the screen-wide search |
 | `cpt-template-catalogue-fr-component-page-content` | The component page renders the example behind its own error boundary, loads the example's source as encoded text for the Code tab and the download, and builds the install line and the type definitions link from the installed kit version |
 | `cpt-template-catalogue-fr-screen-navigation` | The layout renders the section bar, the navigation panel and, below the narrow breakpoint, a page select; rows are router links; the panel scrolls only its own rows to reveal the current one |
@@ -302,7 +302,7 @@ The pages must come from the stored example files, and each page needs its label
 
 ##### Responsibility scope
 
-`src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts` and `src/frame/kitVersion.ts`: one lazy loader and one lazy source loader per example file, the three foundation entries, the family order, each component's family and icon, the index lookups, the paths of every page, the installed kit version and the type definitions address; the build plugin that serves an example's source as base64 and its decoder.
+`src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts` and `src/frame/kitVersion.ts`: one lazy loader and one lazy source loader per example file, the four foundation entries, the family order, each component's family and icon, the index lookups, the paths of every page, the installed kit version and the type definitions address; the build plugin that serves an example's source as base64 and its decoder.
 
 ##### Responsibility boundaries
 
@@ -430,7 +430,7 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 |--------|------|-------------|-----------|
 | `GET` | `/?screen=catalogue` | The index | stable |
 | `GET` | `/?screen=catalogue;route=components/<slug>` | A component page, one per example file | stable |
-| `GET` | `/?screen=catalogue;route=foundations/<slug>` | A foundation page: `semantic-colors`, `typography`, `layout-elevation` | stable |
+| `GET` | `/?screen=catalogue;route=foundations/<slug>` | A foundation page: `semantic-colors`, `typography`, `layout-elevation`, `grid` | stable |
 | `action` | `gts.frontx.mfes.comm.action.v1~frontx.catalogue.nav.show_component.v1~` with payload `{ component }`, targeted at the catalogue's extension | Shows one component's page, replacing the current entry; the host's validation against the schema refuses another target and a slug that is not a component | unstable |
 | `npm` | `generate`, `generate:check`, `generate -- --record <file>`, `generate -- --ref <commit>`, `--source <dir>` | Producing, checking, recording and moving the demo files | unstable |
 

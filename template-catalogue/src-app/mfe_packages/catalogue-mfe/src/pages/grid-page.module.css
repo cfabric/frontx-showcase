@@ -1,0 +1,103 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4) var(--space-6);
+}
+
+.control {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sliderControl {
+  inline-size: min(100%, 18rem);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.frame {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.canvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.guides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.guide {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--text-micro-size);
+  line-height: var(--text-micro-line-height);
+}
+
+.grid {
+  position: relative;
+}
+
+.block {
+  block-size: 100%;
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.range {
+  color: var(--muted-foreground);
+}
+
+.tableWrap {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-6);
+}
+
+.scrolls {
+  overflow-x: auto;
+}

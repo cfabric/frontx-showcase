@@ -5,7 +5,7 @@ What the ui-kit catalogue guarantees and how to change it without breaking the s
 ## The screen and its pages
 
 - Package `@gears-frontx/catalogue-mfe`, port 3060, one screen extension with `route: "/catalogue"`, menu label "UI Kit", order 30.
-- Pages: `/` (index), `/components/<slug>` for each `src/examples/<slug>.tsx`, `/foundations/<slug>` for `semantic-colors`, `typography`, `layout-elevation`. The addresses are public (`/?screen=catalogue;route=components/button`): never reuse a slug for other content.
+- Pages: `/` (index), `/components/<slug>` for each `src/examples/<slug>.tsx`, `/foundations/<slug>` for `semantic-colors`, `typography`, `layout-elevation`, `grid`. The addresses are public (`/?screen=catalogue;route=components/button`): never reuse a slug for other content.
 
 ## The generated files
 
