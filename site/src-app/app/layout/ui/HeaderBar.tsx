@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from '@gears-frontx/ui-kit';
+import { Link } from '@gears-frontx/ui-kit/link';
 import styles from './HeaderBar.module.css';
 
 export interface HeaderBarProps {

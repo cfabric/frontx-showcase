@@ -1,5 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
-import { Link, Text, VisuallyHidden } from '@gears-frontx/ui-kit';
+import { Link } from '@gears-frontx/ui-kit/link';
+import { Text } from '@gears-frontx/ui-kit/text';
+import { VisuallyHidden } from '@gears-frontx/ui-kit/visually-hidden';
 import styles from './FooterFrame.module.css';
 
 export interface FooterFrameProps {

@@ -3,7 +3,19 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { FrontXProvider, apiRegistry, createFrontX, presets, microfrontends, MfeHandlerMF, gtsPlugin, FRONTX_MFE_ENTRY_MF } from '@gears-frontx/react';
 import { themeSchema, languageSchema, extensionScreenSchema } from '@gears-frontx/frontx-template-shell';
-import { Toaster } from '@gears-frontx/ui-kit';
+// The kit components the shell renders, first and in the kit's own order: their CSS then comes before the shell's own stylesheets, which style on top of them, in the order the kit's root import gave it. A component the shell starts to render joins this list.
+import '@gears-frontx/ui-kit/button';
+import '@gears-frontx/ui-kit/badge';
+import '@gears-frontx/ui-kit/collapsible';
+import '@gears-frontx/ui-kit/dialog';
+import '@gears-frontx/ui-kit/empty';
+import '@gears-frontx/ui-kit/link';
+import '@gears-frontx/ui-kit/native-select';
+import '@gears-frontx/ui-kit/navigation-menu';
+import '@gears-frontx/ui-kit/text';
+import '@gears-frontx/ui-kit/toast';
+import '@gears-frontx/ui-kit/visually-hidden';
+import { Toaster } from '@gears-frontx/ui-kit/toast';
 import { AccountsApiService } from '@/app/api';
 // @cpt-dod:cpt-site-dod-shell-layout-navigation-page-frame:p1
 // @cpt-algo:cpt-site-algo-shell-layout-navigation-look-and-strings:p1
@@ -11,7 +23,8 @@ import { AccountsApiService } from '@/app/api';
 import '@gears-frontx/ui-kit/theme.css'; // UI-kit design tokens (imported exactly once, at the app entry)
 import './documentEntries'; // Every src/document.css an installed verify package delivers (the brand's tokens and typeface on this site), after the kit's tokens
 import './globals.css'; // Document-level styles on the kit's tokens
-import '@gears-frontx/ui-kit'; // side-effect: puts ui-kit component CSS in the host document, where MFE shadow roots adopt it (ThemeAwareReactLifecycle).
+// Dev only: every kit component's CSS in the host document, where MFE shadow roots adopt it (ThemeAwareReactLifecycle); a lazy screen page whose kit CSS its remote does not deliver still renders styled under `vite dev`. A build resolves this import to an empty module (`devOnlyModules` in vite.config.ts), so the kit's barrel never enters its graph; the shell imports each component it renders from its own module, and a build ships the CSS of those components only, as it did with this import.
+import '@gears-frontx/ui-kit';
 // @cpt-end:cpt-site-algo-shell-layout-navigation-look-and-strings:p1:inst-import-styles
 import '@/app/events/bootstrapEvents'; // Register app-level events (type augmentation)
 import { registerBootstrapEffects } from '@/app/effects/bootstrapEffects'; // Register app-level effects

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
-import { Badge, Link } from '@gears-frontx/ui-kit';
+import { Badge } from '@gears-frontx/ui-kit/badge';
+import { Link } from '@gears-frontx/ui-kit/link';
 import logoSrc from '@gears-frontx/site-brand/assets/constructor-weave.svg';
 import styles from './BrandLockup.module.css';
 

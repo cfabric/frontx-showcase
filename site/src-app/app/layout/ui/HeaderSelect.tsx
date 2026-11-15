@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { NativeSelect, NativeSelectOption } from '@gears-frontx/ui-kit';
+import { NativeSelect, NativeSelectOption } from '@gears-frontx/ui-kit/native-select';
 import styles from './HeaderSelect.module.css';
 
 export interface HeaderSelectProps {

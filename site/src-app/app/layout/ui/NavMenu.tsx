@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@gears-frontx/ui-kit';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@gears-frontx/ui-kit/collapsible';
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@gears-frontx/ui-kit/navigation-menu';
 import styles from './NavMenu.module.css';
 
 export interface NavMenuProps {

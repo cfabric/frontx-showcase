@@ -17,7 +17,9 @@ import {
   FRONTX_ACTION_MOUNT_EXT,
   FRONTX_SCREEN_DOMAIN,
 } from '@gears-frontx/react';
-import { Button, Empty, EmptyActions, EmptyDescription, EmptyHeader, EmptyTitle, Text } from '@gears-frontx/ui-kit';
+import { Button } from '@gears-frontx/ui-kit/button';
+import { Empty, EmptyActions, EmptyDescription, EmptyHeader, EmptyTitle } from '@gears-frontx/ui-kit/empty';
+import { Text } from '@gears-frontx/ui-kit/text';
 import { layoutKey } from '@/app/layout/i18n';
 import { addressNamesDomain, HOME_SCREEN_TOKEN } from '@/app/layout/home';
 import { homeScreen } from '@/app/layout/navigation';

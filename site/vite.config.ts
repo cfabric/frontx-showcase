@@ -61,6 +61,29 @@ function dateFnsEnglishLocale(): Plugin {
   };
 }
 
+/** The entry module whose dev-only imports `devOnlyModules` takes out of a build. */
+const APP_ENTRY = /[\\/]src-app[\\/]app[\\/]main\.tsx$/;
+/** The empty module a dev-only import resolves to in a build. */
+const DEV_ONLY_EMPTY = '\0frontx-site:dev-only-empty';
+
+/**
+ * Resolves the imports the app entry makes for `vite dev` only to an empty module in a build: the kit's root, imported for its side effects (every component's CSS in the host document). An import in a dead `if (import.meta.env.DEV)` branch or behind a literal `false` still makes Rollup load and parse its whole graph before it drops the code, so a condition in main.tsx cannot keep it out; resolved here, it never enters the build. The bundle is the same.
+ */
+function devOnlyModules(): Plugin {
+  return {
+    name: 'frontx-site:dev-only-modules',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !APP_ENTRY.test(importer)) return null;
+      return source === '@gears-frontx/ui-kit' ? DEV_ONLY_EMPTY : null;
+    },
+    load(id) {
+      return id === DEV_ONLY_EMPTY ? 'export {};' : null;
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   // A relative base makes the build location-independent: the site addresses screens in the query string, so the document is always served from the folder it was deployed to, the root of an origin or any sub-path, and every asset resolves next to it. The dev server keeps `/`.
@@ -68,6 +91,7 @@ export default defineConfig({
   plugins: [
     plainTextTwins(),
     dateFnsEnglishLocale(),
+    devOnlyModules(),
     react(),
     federation({
       name: 'host',
