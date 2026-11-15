@@ -81,6 +81,8 @@ export default defineConfig({
           requiredVersion: '^5.90.0',
         },
       },
+      // No federation types: nothing reads @mf-types (site:dist leaves them out of the site), and generating them forks a type-generation process beside the host build.
+      dts: false,
     }),
   ],
   resolve: {
