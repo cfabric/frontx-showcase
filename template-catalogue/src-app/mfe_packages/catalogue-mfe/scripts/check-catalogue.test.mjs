@@ -71,9 +71,24 @@ describe('the kit', () => {
     expect(() => readKit(dir)).toThrow(/re-exports card outside the '\.\/components\/<name>\/public\.js' form/);
   });
 
-  it('refuses a package.json that names another package, so --kit at a wrong folder names the folder it found', () => {
+  it('reads no component from a re-export inside a block comment, so commented-out exports are neither coverage nor a reshaped barrel', () => {
+    const named = tree({
+      'package.json': '{"name":"@gears-frontx/ui-kit","version":"1.0.0"}',
+      'dist/index.d.ts': "/* export { Card } from './components/card/index.js'; */\nexport * from './components/button/public.js';\n",
+    });
+    expect(readKit(named).components).toEqual(['button']);
+    const strictForm = tree({
+      'package.json': '{"name":"@gears-frontx/ui-kit","version":"1.0.0"}',
+      'dist/index.d.ts': "/*\nexport * from './components/card/public.js';\n*/\nexport * from './components/button/public.js';\n",
+    });
+    expect(readKit(strictForm).components).toEqual(['button']);
+  });
+
+  it('refuses a package.json that names another package, so --kit at a wrong folder names the package.json it found', () => {
     const dir = tree({ 'package.json': '{"name":"@gears-frontx/site","version":"1.0.0"}', 'dist/index.d.ts': "export * from './components/button/public.js';\n" });
+    const packageFile = path.join(dir, 'package.json');
     expect(() => readKit(dir)).toThrow(/names @gears-frontx\/site, not @gears-frontx\/ui-kit/);
+    expect(() => readKit(dir)).toThrow(new RegExp(`${packageFile.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} names`));
   });
 
   it('resolves the kit installed where the package resolves packages, and says how to name it when it cannot', () => {
