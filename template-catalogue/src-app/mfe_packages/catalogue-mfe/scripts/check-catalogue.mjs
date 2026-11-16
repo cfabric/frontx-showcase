@@ -23,8 +23,8 @@ export const SHARED_FILE = 'src/shared.tsx';
 const PAGE_FILE = /^(.+)-page\.tsx$/;
 /** A component re-export of the kit's barrel; a deeper path (a data grid plugin) is part of its component. */
 const COMPONENT_EXPORT = /^export \* from '\.\/components\/([a-z0-9-]+)\/public\.js';$/gm;
-/** A path into a component's folder that an export or import of the barrel names, however it re-exports it; a comment names no component. */
-const COMPONENT_PATH = /^(?:export|import)\b.*['"]\.\/components\/([a-z0-9-]+)\//gm;
+/** A path into a component's folder that an export or import of the barrel names, however the statement is laid out across lines; a comment names no component, so the barrel is read with its comments stripped. */
+const COMPONENT_PATH = /['"]\.\/components\/([a-z0-9-]+)\//g;
 
 /**
  * The folder of the installed kit, resolved from the package directory.
@@ -38,6 +38,11 @@ export function resolveKitDir(packageDir) {
     throw new Error(`${KIT_PACKAGE} is not installed where ${packageDir} resolves packages; run the check on an installed copy, or name the kit with --kit <dir>`);
   }
   // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-resolve-kit
+}
+
+/** The text with its block and line comments removed, so a comment naming a component path is not read as naming one. @param {string} text */
+function withoutComments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
 /**
@@ -56,8 +61,8 @@ export function readKit(kitDir) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
   const exported = [...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]);
   const components = [...new Set(exported)].sort();
-  // Every component folder an export or import of the barrel reaches, however it re-exports it: one the strict form misses means the barrel reshaped part of its re-exports and the list would be partial.
-  const reshaped = [...new Set([...barrel.matchAll(COMPONENT_PATH)].map((match) => match[1]))].filter((name) => !exported.includes(name)).sort();
+  // Every component folder the barrel's exports and imports name, however each statement is laid out across lines and with the barrel's comments stripped: one the strict form misses means the barrel reshaped part of its re-exports and the list would be partial.
+  const reshaped = [...new Set([...withoutComments(barrel).matchAll(COMPONENT_PATH)].map((match) => match[1]))].filter((name) => !exported.includes(name)).sort();
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
   if (reshaped.length > 0) throw new Error(`${barrelPath} re-exports ${reshaped.join(', ')} outside the './components/<name>/public.js' form: the kit's barrel changed shape, so the check cannot list its components`);

@@ -33,4 +33,8 @@ describe('stepAt', () => {
       expect(stepAt(step.minWidth - 1, reversed)).toBe(stepAt(step.minWidth - 1, steps));
     }
   });
+
+  it('refuses a config that lists no steps, so a caller does not read undefined as a step', () => {
+    expect(() => stepAt(960, [])).toThrow(/no steps/);
+  });
 });

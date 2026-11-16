@@ -97,12 +97,14 @@ const SLIDER_MAX = 1440;
 // One preset per step, at a width inside that step and inside the slider's
 // range: the middle of the band from the step's threshold to the next one's,
 // rounded down to tens; the last step, which has no upper bound, gets a width
-// just past its threshold. Derived from the config, so a renamed or added step
-// keeps a preset of its own. "Fit" takes the stage's own width.
+// just past its threshold. The next threshold is the smallest one above the
+// step's, so like stepAt the presets do not rely on the config's order.
+// Derived from the config, so a renamed or added step keeps a preset of its
+// own. "Fit" takes the stage's own width.
 const WIDTHS: { value: string; label: string; width: number | null }[] = [
-  ...STEPS.map((step, index) => {
-    const next = STEPS[index + 1]?.minWidth;
-    const inside = next === undefined ? step.minWidth + 80 : Math.floor((step.minWidth + next) / 2 / 10) * 10;
+  ...STEPS.map((step) => {
+    const next = Math.min(...STEPS.filter((other) => other.minWidth > step.minWidth).map((other) => other.minWidth));
+    const inside = next === Number.POSITIVE_INFINITY ? step.minWidth + 80 : Math.floor((step.minWidth + next) / 2 / 10) * 10;
     const width = Math.min(Math.max(inside, SLIDER_MIN), SLIDER_MAX);
     return { value: step.name, label: `${step.name} · ${width}`, width };
   }),
