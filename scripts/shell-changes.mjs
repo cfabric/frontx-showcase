@@ -288,9 +288,9 @@ export function appliedUnchangedFiles(root) {
   for (const { templateIdentity } of records) {
     // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-match-ledger
     const template = APPLIED_TEMPLATES.find((candidate) => candidate.identity === templateIdentity);
-    if (!template) throw new Error(`site/.frontx/provenance.json records ${templateIdentity}, which has no ledger in scripts/shell-changes.mjs`);
+    if (!template) throw setupError('FRONTX_LEDGER_MISSING', `site/.frontx/provenance.json records ${templateIdentity}, which has no entry in APPLIED_TEMPLATES in scripts/shell-changes.mjs; no command adds one, its ledger is written there by hand`);
     const dir = inventoryDir(root, templateIdentity);
-    if (!fs.existsSync(path.join(dir, 'frontx-template.json'))) throw new Error(`${templateIdentity} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates`);
+    if (!fs.existsSync(path.join(dir, 'frontx-template.json'))) throw setupError('FRONTX_INVENTORY_MISSING', `${templateIdentity} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates`);
     // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-match-ledger
     // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-collect
     const { pristine, current } = claimedFiles(path.join(root, 'site'), dir);
@@ -300,6 +300,14 @@ export function appliedUnchangedFiles(root) {
   // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-return-applied
   return files;
   // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-return-applied
+}
+
+/** The error codes of a missing setup step `appliedUnchangedFiles` stops on; a caller tells them from a real failure by `code`. */
+export const SETUP_ERROR_CODES = new Set(['FRONTX_INVENTORY_MISSING', 'FRONTX_LEDGER_MISSING']);
+
+/** An error for a missing setup step, carrying its code. @param {string} code @param {string} message */
+function setupError(code, message) {
+  return Object.assign(new Error(message), { code });
 }
 
 /** Whether a recorded entry covers a file: the same path, or a folder entry (ending in `/`) the file lies under. */

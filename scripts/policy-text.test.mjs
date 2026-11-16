@@ -149,15 +149,35 @@ describe('runPolicyText', () => {
       expect(applied).toBe(0);
     });
 
-    it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
-      rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
+    /** Runs a copy of the policy-text entry in the temporary repository. */
+    const runEntry = () => {
       const scripts = path.dirname(fileURLToPath(import.meta.url));
       mkdirSync(path.join(root, 'scripts'));
       for (const file of ['policy-text.mjs', 'shell-changes.mjs', 'entry-point.mjs']) copyFileSync(path.join(scripts, file), path.join(root, 'scripts', file));
-      const run = spawnSync(process.execPath, [path.join(root, 'scripts', 'policy-text.mjs')], { cwd: root, encoding: 'utf8' });
+      return spawnSync(process.execPath, [path.join(root, 'scripts', 'policy-text.mjs')], { cwd: root, encoding: 'utf8' });
+    };
+
+    it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
+      rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
+      const run = runEntry();
       expect(run.status).toBe(1);
       expect(run.stdout).toBe('');
       expect(run.stderr).toBe(`policy:text: ${SHELL} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates\n`);
+    });
+
+    it('stops with one line when a recorded template has no ledger entry, naming no command', () => {
+      write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: '@x/unknown', sourceSpec: 'github:o/r//x@abc' }]));
+      const run = runEntry();
+      expect(run.status).toBe(1);
+      expect(run.stderr).toBe('policy:text: site/.frontx/provenance.json records @x/unknown, which has no entry in APPLIED_TEMPLATES in scripts/shell-changes.mjs; no command adds one, its ledger is written there by hand\n');
+    });
+
+    it('does not swallow another error: a broken provenance file ends the run with its stack trace', () => {
+      write('site/.frontx/provenance.json', '{ not json');
+      const run = runEntry();
+      expect(run.status).toBe(1);
+      expect(run.stderr).not.toMatch(/^policy:text:/);
+      expect(run.stderr).toMatch(/SyntaxError[\s\S]*\n\s+at /);
     });
   });
 });

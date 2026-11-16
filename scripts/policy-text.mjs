@@ -6,7 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from './entry-point.mjs';
-import { appliedUnchangedFiles, ownedAppliedFiles } from './shell-changes.mjs';
+import { appliedUnchangedFiles, ownedAppliedFiles, SETUP_ERROR_CODES } from './shell-changes.mjs';
 
 /** Repository-relative prefixes out of scope (a trailing `/` names a folder). */
 export const EXCLUDED_PREFIXES = ['.cf-studio/', 'node_modules/'];
@@ -155,8 +155,9 @@ if (isEntryPoint(import.meta.url)) {
   try {
     result = runPolicyText(root);
   } catch (error) {
-    // A missing CLI inventory or ledger is a setup step to take, not a crash: one line names it.
-    console.error(`policy:text: ${error instanceof Error ? error.message : String(error)}`);
+    // A missing CLI inventory or ledger entry is a setup step to take, not a crash: one line names it. Any other error is a bug and keeps its stack trace.
+    if (!(error instanceof Error && SETUP_ERROR_CODES.has(/** @type {{ code?: string }} */ (error).code ?? ''))) throw error;
+    console.error(`policy:text: ${error.message}`);
     process.exit(1);
   }
   const { errors, checked, applied } = result;

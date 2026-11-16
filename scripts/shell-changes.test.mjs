@@ -117,10 +117,10 @@ describe('appliedUnchangedFiles', () => {
   it('is empty without a provenance file, and refuses a template with no ledger or missing from the inventory', () => {
     expect(appliedUnchangedFiles(root).size).toBe(0);
     provenance('@gears-frontx/frontx-template-other');
-    expect(() => appliedUnchangedFiles(root)).toThrow('records @gears-frontx/frontx-template-other, which has no ledger');
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_MISSING', message: expect.stringContaining('records @gears-frontx/frontx-template-other, which has no entry in APPLIED_TEMPLATES') }));
     provenance();
     rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
-    expect(() => appliedUnchangedFiles(root)).toThrow('not in .frontx-inventory; run npm run site:data first');
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_INVENTORY_MISSING', message: expect.stringContaining('not in .frontx-inventory; run npm run site:data first') }));
   });
 });
 

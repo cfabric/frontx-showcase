@@ -259,6 +259,14 @@ describe('the site build', () => {
     expect(() => buildScriptSteps('node a.mjs &&', vite)).toThrow('cannot run directly: (an empty step)');
   });
 
+  it('refuses a comment, an escape, a glob and a home directory, which a shell would read differently', () => {
+    const vite = () => 'vite.js';
+    expect(() => buildScriptSteps('node a.mjs # note && vite build', vite)).toThrow('cannot run directly: node a.mjs # note');
+    for (const step of ['node a\\ b.mjs', 'node scripts/*.mjs', 'node a?.mjs', 'node ~/a.mjs']) {
+      expect(() => buildScriptSteps(`${step} && vite build`, vite)).toThrow(`cannot run directly: ${step}`);
+    }
+  });
+
   it("parses the real site's build script, without an installed site", () => {
     const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     const script = JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8')).scripts.build;

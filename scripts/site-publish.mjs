@@ -312,8 +312,8 @@ export function buildScriptSteps(script, viteCli) {
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const refuse = (/** @type {string} */ segment) => new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim() === '' ? '(an empty step)' : segment.trim()}`);
   return script.split('&&').map((segment) => {
-    // Quotes, variables, pipes, redirections and line breaks need a shell; such a step is refused rather than split wrongly.
-    if (/["'`$|;<>&()\r\n]/.test(segment)) throw refuse(segment);
+    // Quotes, variables, pipes, redirections, comments, escapes, globs, a home directory and line breaks need a shell; such a step is refused rather than run differently.
+    if (/["'`$|;<>&()#\\*?~\r\n]/.test(segment)) throw refuse(segment);
     const [command, ...args] = segment.trim().split(/\s+/);
     if (command === 'npm' && args[0] === 'run' && args.length >= 2) return { command: npm, args };
     if (command === 'node' && args.length >= 1) return { command: process.execPath, args };

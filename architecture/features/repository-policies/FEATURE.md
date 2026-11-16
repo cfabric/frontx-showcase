@@ -82,7 +82,9 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 **Error Scenarios**:
 - A finding exists: the command prints each finding with the policy's name, the file and, where it applies, the line, and exits with a failure.
-- `policy:text` cannot tell the applied files the site left as they ship (the CLI inventory lacks a template `site/.frontx/provenance.json` records, or the shell change ledger lacks one): the command prints one line under its name with the cause and the command to run (`npm run site:data`) and exits with a failure.
+- `policy:text` cannot tell the applied files the site left as they ship because the CLI inventory lacks a template `site/.frontx/provenance.json` records: the command prints one line under its name naming the template and the command that installs it (`npm run site:data`), and exits with a failure.
+- `policy:text` cannot tell the applied files the site left as they ship because a template `site/.frontx/provenance.json` records has no entry in `APPLIED_TEMPLATES` (`scripts/shell-changes.mjs`): the command prints one line under its name naming the template and saying that no command adds the entry, its ledger is written there by hand, and exits with a failure.
+- Any other error in `policy:text` is not a setup step: it ends the run with its stack trace.
 
 **Steps**:
 1. [x] - `p3` - The developer runs a policy command; it runs the policy over the repository root, and a setup step it is missing ends the run with one line under the policy's name - `inst-run-policy`
