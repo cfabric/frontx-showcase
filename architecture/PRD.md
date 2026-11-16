@@ -165,9 +165,9 @@ The site **MUST** render every page through a screen-domain extension of an MFE 
 
 - [x] `p1` - **ID**: `cpt-site-fr-catalogue-routes`
 
-The site **MUST** present the UI kit catalogue as one screen that gives each of the 72 components and each of the 3 foundations its own page and address, shows each component as the released kit's own examples show it, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
+The site **MUST** present the UI kit catalogue as one screen that gives each of the 72 components and each of the 4 foundations its own page and address, shows each component through an example the catalogue owns and checks against the installed kit, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
 
-**Rationale**: Each kit component is a page a visitor or crawler reaches directly; the kit's own examples keep the catalogue equal to what the kit ships; a visitor needs to know how to get and connect a component, not only what it looks like.
+**Rationale**: Each kit component is a page a visitor or crawler reaches directly; the catalogue's own examples, checked against the installed kit (`npm run catalogue:coverage`), keep the catalogue equal to what the kit ships; a visitor needs to know how to get and connect a component, not only what it looks like.
 
 **Actors**: `cpt-site-actor-visitor`, `cpt-site-actor-site-developer`
 

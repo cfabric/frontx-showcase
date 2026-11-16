@@ -77,10 +77,11 @@ npm run dev                       # http://localhost:5173/?screen=inbox-contacts
 Kit gaps the screens work around (each declaration a block keeps for one is a row of `shared/inbox/blocks/styles-exemptions.json`):
 
 - In the light theme the `success` (3.43:1) and `danger` (4.28:1) badge tones stay under the 4.5:1 text contrast the design guardrails ask for; the badge text carries the meaning.
-- The kit's `ItemGroup` takes the list role and wraps a row rendered as a button in a list item box of its own; the design guardrails report a control-height mismatch (36 px controls beside 65 px rows) on the mail lists.
 - No pane chrome, no `Sidebar` that sits in a bounded container, no Item density between `xs` and `sm`, no selected row state, no title tone for a read row.
 - `Bubble` has no variant with the tail corner at the bottom and no trailing time inside the bubble; the transcript block sets both.
 - No chart size on `ChartContainer` (it fixes `aspect-ratio: 16 / 9`) and no tokens for the dashboard's big-number type scale.
+
+Not a kit gap: the kit's `ItemGroup` takes the list role and wraps each row, a row rendered as a button included, in a list item of its own, so a block adds no list item box. The design guardrails' control-height mismatch on the mail lists (36 px controls beside 65 px rows) is a false finding of the checker.
 
 ## Moving into another project
 

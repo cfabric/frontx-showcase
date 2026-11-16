@@ -16,7 +16,7 @@ What a screen reads from its bridge, as a titled card of label and value pairs.
 
 ## Parts and layout
 
-Kit `Card`, `CardHeader`, `CardContent`; candidate `CardTitle` rendered as `h2`; candidate `DescriptionList` (small size) with each value on the mono variant, which wraps a long identifier anywhere. No stylesheet.
+Kit `Card`, `CardHeader`, `CardContent`, `CardTitle` rendered as `h2`, and `DescriptionList` (small size) with each value on the mono variant, which wraps a long identifier anywhere. No stylesheet.
 
 ## Replaces
 
