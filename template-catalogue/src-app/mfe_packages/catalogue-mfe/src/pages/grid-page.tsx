@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Badge,
   Card,
@@ -155,6 +155,8 @@ function GridStage({
   const scale = scrolls ? 1 : fit;
   const step = stepAt(layoutWidth);
   const gap = `var(${step.gap})`;
+  // A scrolling frame is a named region; its own caption names it, so stages of one width on a page keep distinct landmark names.
+  const captionId = useId();
 
   return (
     <figure className={styles.figure}>
@@ -163,7 +165,7 @@ function GridStage({
         className={scrolls ? `${styles.frame} ${styles.scrolls}` : styles.frame}
         style={{ height: available > 0 && !scrolls ? canvasHeight * scale : undefined }}
         tabIndex={scrolls ? 0 : undefined}
-        aria-label={scrolls ? `Grid at ${layoutWidth}px, scrolls sideways` : undefined}
+        aria-labelledby={scrolls ? captionId : undefined}
         role={scrolls ? 'region' : undefined}
       >
         <div
@@ -197,7 +199,7 @@ function GridStage({
             </Grid>
         </div>
       </div>
-      <figcaption className={styles.caption}>
+      <figcaption id={captionId} className={styles.caption}>
         <Text typography="meta" tone="muted" render={<span />}>
           Container {layoutWidth}px · step <strong>{step.name}</strong> · {flexible ? 'flexible' : 'fixed'}
           {scale < 1 ? ` · shown at ${Math.round(scale * 100)}%` : ''}
