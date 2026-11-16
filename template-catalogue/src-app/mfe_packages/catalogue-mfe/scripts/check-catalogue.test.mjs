@@ -157,6 +157,20 @@ describe('imports', () => {
     ]);
   });
 
+  it('refuses an import whose path holds a double slash inside the string literal, so the specifier is read as the path and named at its line', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport { KIT_VERSION } from '../frame//kitVersion';\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
+      "src/examples/button.tsx:2: imports ../frame//kitVersion, outside the catalogue's examples, foundation pages and src/shared.tsx",
+    ]);
+  });
+
+  it('reads a block-comment opener in a string literal and a closer in a later one as text, so they hide no import between them', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nconst open = '/*';\nimport { motion } from 'framer-motion';\nconst close = '*/';\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:3: imports framer-motion;/)]);
+  });
+
   it('refuses a forbidden package however the import names it: a $ default, a $ alias, a re-export with $ or a template literal', () => {
     const example = "import { Button } from '@gears-frontx/ui-kit';\nimport $ from 'jquery';\nimport { a as $m } from 'moment';\nexport { $x } from 'rxjs';\nconst l = import(`lodash`);\nconst ok = import(`./${'x'}`);\nexport default () => null;\n";
     const packageDir = catalogue({ examples: { button: example } });

@@ -40,14 +40,62 @@ export function resolveKitDir(packageDir) {
   // @cpt-end:cpt-template-catalogue-flow-catalogue-coverage-check:p1:inst-resolve-kit
 }
 
-/** The text with its block and line comments removed, so a comment naming a component path is not read as naming one. @param {string} text */
-function withoutComments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-}
-
-/** The text with its block and line comments blanked, each comment replaced by spaces and its newlines kept, so the text keeps its line numbers: a comment inside an import statement no longer hides it, and a match still names the line the source reads it from. @param {string} text */
-function withoutCommentsKeepingLines(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, (match, before) => `${before}${' '.repeat(match.length - before.length)}`);
+/**
+ * The text with its comments blanked, read by a scanner that walks the text character by character rather than by a regex, which takes `'//'` or a block-comment opener inside a string literal for a comment and hides the import that string belongs to. The scanner walks code, single-quoted strings, double-quoted strings, template literals, line comments and block comments: a string copies unchanged, a backslash inside one skips the next character and its matching quote ends it, in code `'//'` starts a line comment that runs to the newline, which is kept, and `'/*'` starts a block comment that runs to its closer. With `keepLines` every comment character becomes a space and every newline is kept, so the text keeps its line numbers: a comment inside an import statement no longer hides it, and a match still names the line the source reads it from. Without it the comments are removed and a block comment becomes one space, so a comment naming a component path is not read as naming one.
+ * @param {string} text
+ * @param {boolean} keepLines
+ */
+function blankComments(text, keepLines) {
+  let blanked = '';
+  let state = 'code';
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    const next = text[index + 1] ?? '';
+    // A string copies unchanged: only its matching quote ends it, and a backslash skips the next character, so '//' or a block-comment opener inside the string is text, not a comment.
+    if (state === 'single' || state === 'double' || state === 'template') {
+      blanked += character;
+      if (character === '\\') {
+        blanked += next;
+        index += 1;
+      } else if ((state === 'single' && character === "'") || (state === 'double' && character === '"') || (state === 'template' && character === '`')) {
+        state = 'code';
+      }
+      continue;
+    }
+    // A line comment runs to the newline, which is kept in both modes.
+    if (state === 'line') {
+      if (character === '\n') {
+        state = 'code';
+        blanked += character;
+      } else if (keepLines) {
+        blanked += ' ';
+      }
+      continue;
+    }
+    // A block comment runs to its closer; with keepLines its newlines are kept, without it the whole comment becomes one space.
+    if (state === 'block') {
+      if (character === '*' && next === '/') {
+        state = 'code';
+        blanked += keepLines ? '  ' : ' ';
+        index += 1;
+      } else if (keepLines) {
+        blanked += character === '\n' ? '\n' : ' ';
+      }
+      continue;
+    }
+    // In code a comment opener starts a comment; everything else, including the quotes that open a string, copies.
+    if (character === '/' && (next === '/' || next === '*')) {
+      state = next === '/' ? 'line' : 'block';
+      if (keepLines) blanked += '  ';
+      index += 1;
+      continue;
+    }
+    if (character === "'") state = 'single';
+    else if (character === '"') state = 'double';
+    else if (character === '`') state = 'template';
+    blanked += character;
+  }
+  return blanked;
 }
 
 /**
@@ -61,7 +109,7 @@ export function readKit(kitDir) {
   const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
   if (pkg.name !== KIT_PACKAGE) throw new Error(`${packageFile} names ${String(pkg.name)}, not ${KIT_PACKAGE}: --kit <dir> must name the installed kit's own folder`);
   const barrelPath = path.join(kitDir, KIT_BARREL);
-  const barrel = withoutComments(fs.readFileSync(barrelPath, 'utf8'));
+  const barrel = blankComments(fs.readFileSync(barrelPath, 'utf8'), false);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
   const exported = [...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]);
@@ -131,7 +179,7 @@ export function importSpecifiers(text) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   const found = [];
   // A comment may sit inside an import statement (`import /* reuse */ { X } from '../frame/kitVersion';`) and hide it, so the specifiers are read from the text with its comments blanked; the blanking keeps every newline, so a match still names the line the source reads it from.
-  const source = withoutCommentsKeepingLines(text);
+  const source = blankComments(text, true);
   // Identifiers may hold `$`; a dynamic import may name its module with a template literal that has no interpolation.
   const patterns = [/\bimport\s+(?:type\s+)?(?:[\w$*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w$*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]+)`)\s*\)/g];
   for (const pattern of patterns) {
