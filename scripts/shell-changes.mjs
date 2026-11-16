@@ -283,6 +283,9 @@ export function appliedUnchangedFiles(root) {
   const provenanceFile = path.join(root, 'site', '.frontx', 'provenance.json');
   if (!fs.existsSync(provenanceFile)) return new Set();
   const records = JSON.parse(fs.readFileSync(provenanceFile, 'utf8'));
+  if (!Array.isArray(records) || records.some((record) => record === null || typeof record !== 'object' || typeof record.templateIdentity !== 'string')) {
+    throw setupError('FRONTX_LEDGER_INVALID', 'site/.frontx/provenance.json must hold a list of the applied templates, each record with a templateIdentity string; repair the checked-in file');
+  }
   // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-read-provenance
   const files = new Set();
   for (const { templateIdentity } of records) {
@@ -303,7 +306,7 @@ export function appliedUnchangedFiles(root) {
 }
 
 /** The error codes of a missing setup step `appliedUnchangedFiles` stops on; a caller tells them from a real failure by `code`. */
-export const SETUP_ERROR_CODES = new Set(['FRONTX_INVENTORY_MISSING', 'FRONTX_LEDGER_MISSING']);
+export const SETUP_ERROR_CODES = new Set(['FRONTX_INVENTORY_MISSING', 'FRONTX_LEDGER_INVALID', 'FRONTX_LEDGER_MISSING']);
 
 /** An error for a missing setup step, carrying its code. @param {string} code @param {string} message */
 function setupError(code, message) {

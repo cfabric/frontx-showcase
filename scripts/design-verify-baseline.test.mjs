@@ -19,7 +19,10 @@ describe('reasonFor', () => {
   });
 
   it('carries a catalogue example finding only on the component pages its rules name, and a card overflow only on the edge its rule names (the DataGrid pager overflow at the left edge is fixed in ui-kit 0.5.1, so no rule carries it)', () => {
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'axe/landmark-unique', target: 'nav._dataGridPagination_o0d7f_1' })).toMatch(/^Kit defect: .*DataGrid's pager/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/tabs', []), { id: 'card-missing-padding', target: 'div._panel_' })).toMatch(/^G34 false finding: .*tabs example/);
     expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'axe/landmark-unique', target: 'div,nav' })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'card-missing-padding', target: 'div._panel_' })).toBeUndefined();
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 800px" })).toMatch(/^G34 false finding: .*DataGrid/);
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toBeUndefined();
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's top edge by 5px" })).toBeUndefined();

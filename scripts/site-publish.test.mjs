@@ -317,7 +317,7 @@ describe('the site build', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
         expect(runSiteBuild(site, env())).toBe(1);
-        expect(error).toHaveBeenCalledWith('site-publish: scripts/manifests.ts was stopped by SIGKILL');
+        expect(error).toHaveBeenCalledWith(`site-publish: ${process.execPath} scripts/manifests.ts was stopped by SIGKILL`);
       } finally {
         error.mockRestore();
       }

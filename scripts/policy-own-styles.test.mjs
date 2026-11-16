@@ -133,7 +133,10 @@ describe('runPolicyOwnStyles', () => {
     const fixture = path.join(root, 'site', '__tests__', 'build', 'fixtures', 'shared-chunk-css');
     mkdirSync(path.join(fixture, 'src'), { recursive: true });
     writeFileSync(path.join(fixture, 'vite.config.mjs'), "import tailwindcss from '@tailwindcss/vite';\nexport default {};\n");
-    writeFileSync(path.join(fixture, 'src', 'shared.js'), "export const el = '<div class=\\'p-4\\'></div>'; const c = { className: 'p-4' };\n");
+    // The fixture as the build test ships it: a shared module importing its CSS Module, beside a screen's own stylesheet. Exempt they pass; without the exemption each would break a class name or layer rule.
+    writeFileSync(path.join(fixture, 'src', 'shared.js'), "import styles from './shared.module.css';\n\nexport function frameClass() {\n  return styles.frame;\n}\n");
+    writeFileSync(path.join(fixture, 'src', 'shared.module.css'), '.frame {\n  border-width: 1px;\n}\n');
+    writeFileSync(path.join(fixture, 'src', 'own-a.css'), '.own-a {\n  margin: 1px;\n}\n');
     const { errors } = runPolicyOwnStyles(root);
     expect(errors).toEqual(['site/__tests__/build/fixtures/shared-chunk-css/vite.config.mjs:1: imports Tailwind']);
   });

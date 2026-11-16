@@ -356,12 +356,13 @@ export function runSiteBuild(siteDir, env) {
   const stepEnv = { ...env, PATH: [binDir, env.PATH].filter(Boolean).join(path.delimiter) };
   for (const { command, args } of siteBuildSteps(siteDir)) {
     const result = spawnSync(command, args, { cwd: siteDir, stdio: 'inherit', env: stepEnv });
+    const step = [command, ...args].join(' ');
     if (result.error) {
-      console.error(`site-publish: could not start ${args.join(' ')}: ${result.error.message}`);
+      console.error(`site-publish: could not start ${step}: ${result.error.message}`);
       return 1;
     }
     if (result.status !== 0) {
-      if (result.signal) console.error(`site-publish: ${args.join(' ')} was stopped by ${result.signal}`);
+      if (result.signal) console.error(`site-publish: ${step} was stopped by ${result.signal}`);
       return result.status ?? 1;
     }
   }

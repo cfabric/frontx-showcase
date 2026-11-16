@@ -122,6 +122,13 @@ describe('appliedUnchangedFiles', () => {
     rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
     expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_INVENTORY_MISSING', message: expect.stringContaining('not in .frontx-inventory; run npm run site:data first') }));
   });
+
+  it('refuses a provenance file that is not a list of records, or a record without a templateIdentity, with a setup error', () => {
+    write('site/.frontx/provenance.json', JSON.stringify({ templateIdentity: SHELL }));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('must hold a list of the applied templates') }));
+    write('site/.frontx/provenance.json', JSON.stringify([{}]));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+  });
 });
 
 describe('shell:changes --check', () => {
