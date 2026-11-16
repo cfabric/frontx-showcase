@@ -209,7 +209,7 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 2. [x] - `p3` - **FOR EACH** state of the report: **IF** it produced no evidence, list it; **ELSE** give every finding its reason, with the checker's detail written with the short hyphen, or list it as unknown - `inst-for-each-finding`
 3. [x] - `p3` - **RETURN** the states with reasoned findings, the unknown findings and the states without evidence; the build writes the baseline only when both lists are empty - `inst-return-baseline`
 4. [x] - `p3` - To check, report every carried finding with no reason, with a reason its rule no longer gives, or that no rule knows any more - `inst-check-reasons`
-5. [x] - `p3` - To compare a run with the baseline, match each finding on route, theme, width, rule and target with its generated React ids read as any id, as many times as the baseline carries it; **RETURN** the findings left over - `inst-uncarried`
+5. [x] - `p3` - To compare a run with the baseline, match each finding on route, theme, width, rule, target with its generated React ids read as any id and the reason a rule gives it, which its detail feeds (a rule carrying the right edge does not carry the left one), as many times as the baseline carries it; **RETURN** the findings left over - `inst-uncarried`
 
 ## 4. States (CDSL)
 

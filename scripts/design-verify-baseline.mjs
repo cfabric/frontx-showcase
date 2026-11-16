@@ -140,14 +140,15 @@ export function stableTarget(target) {
 }
 
 /**
- * The findings of a run the baseline does not carry, matched on route, theme, width, rule and stable target, as many times as the baseline carries each.
+ * The findings of a run the baseline does not carry, matched on route, theme, width, rule, stable target and the reason a rule names for the finding, which its detail feeds (a rule carrying the right edge does not carry the left one), as many times as the baseline carries each.
  * @param {{ states?: State[] }} baseline
  * @param {{ states?: State[] }} report
  * @returns {Array<{ route: string, theme: string, width: number, id?: string, target?: string }>}
  */
 export function uncarriedFindings(baseline, report) {
   // @cpt-begin:cpt-site-algo-dev-run-verify-ui-baseline:p3:inst-uncarried
-  const key = (state, finding) => JSON.stringify([state.route, state.theme, state.width, finding.id ?? '', stableTarget(finding.target)]);
+  // The key carries the reason a rule names the finding for, which its detail feeds: a rule carrying the right edge a card overflows must not carry the left one, which no rule names.
+  const key = (state, finding) => JSON.stringify([state.route, state.theme, state.width, finding.id ?? '', stableTarget(finding.target), reasonFor(state, finding) ?? null]);
   const carried = new Map();
   for (const state of baseline.states ?? []) for (const finding of state.findings ?? []) carried.set(key(state, finding), (carried.get(key(state, finding)) ?? 0) + 1);
   const uncarried = [];

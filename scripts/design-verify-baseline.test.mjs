@@ -109,4 +109,18 @@ describe('uncarriedFindings', () => {
       { route: '/?screen=catalogue;route=components/select', theme: 'light', width: 1440, id: 'card-content-overflow', target: 'div._card_136no_6' },
     ]);
   });
+
+  it('does not let the carried right-edge overflow carry a left-edge overflow on the same target, which no rule names', () => {
+    const grid = '/?screen=catalogue;route=components/data-grid';
+    const finding = (detail) => ({ id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail });
+    const right = finding("content overflows the card's right edge by 800px - wide content scrolls or wraps inside its container, never past a drawn edge");
+    const carried = { states: [state(grid, [{ ...right, reason: reasonFor(state(grid, []), right) }])] };
+    // The run words its detail with the long dashes the baseline stores with the short hyphen; the rules read past them.
+    const run = { states: [state(grid, [finding("content overflows the card's right edge by 800px \u2014 wide content scrolls or wraps inside its container, never past a drawn edge")])] };
+    expect(uncarriedFindings(carried, run)).toEqual([]);
+    const left = { states: [state(grid, [finding("content overflows the card's left edge by 45px \u2014 wide content scrolls or wraps inside its container, never past a drawn edge")])] };
+    expect(uncarriedFindings(carried, left)).toEqual([
+      { route: grid, theme: 'light', width: 1440, id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86' },
+    ]);
+  });
 });
