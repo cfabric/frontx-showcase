@@ -23,6 +23,8 @@ describe('reasonFor', () => {
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 800px" })).toMatch(/^G34 false finding: .*DataGrid/);
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toMatch(/^Kit defect: .*pager.*gears-frontx#692/);
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's top edge by 5px" })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=foundations/grid', [], 'light', 390), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 940px" })).toMatch(/^G34 false finding: .*GridStage frame/);
+    expect(reasonFor(state('/?screen=catalogue;route=foundations/grid', [], 'light', 390), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 10px" })).toBeUndefined();
   });
 });
 
