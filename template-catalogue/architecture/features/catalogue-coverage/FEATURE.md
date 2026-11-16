@@ -48,7 +48,7 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 | Actor | Role in Feature |
 |-------|-----------------|
 | `cpt-template-catalogue-actor-template-developer` | Runs the check, adds the page of each component it names and removes the example of each dropped one |
-| `cpt-template-catalogue-actor-installed-kit` | Provides its barrel `dist/index.d.ts`, which lists its components, and its `package.json`, which gives its version and its dependencies |
+| `cpt-template-catalogue-actor-installed-kit` | Provides its barrel `dist/index.d.ts`, which lists its components, and its `package.json`, which gives its version and the packages it declares in `dependencies` and `peerDependencies` |
 
 ### 1.4 References
 
@@ -102,7 +102,7 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 1. [x] - `p1` - Read the kit's `package.json` and its barrel `dist/index.d.ts` - `inst-read-barrel`
 2. [x] - `p1` - Take the name of each `./components/<name>/public.js` the barrel re-exports, once; a deeper path (a data grid plugin) belongs to its component - `inst-take-components`
 3. [x] - `p1` - **IF** the barrel re-exports no component, fail naming the barrel, so a changed kit layout is never read as an empty kit - `inst-refuse-empty`
-4. [x] - `p1` - **RETURN** the version, the names of the kit's `dependencies` and the components - `inst-return-components`
+4. [x] - `p1` - **RETURN** the version, the names of the packages the kit declares in `dependencies` and `peerDependencies`, and the components - `inst-return-components`
 
 ### List the Catalogue's Pages
 
@@ -140,13 +140,13 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 **Output**: The import problems, each with its file and line.
 
 **Steps**:
-1. [x] - `p1` - Allow `@gears-frontx/ui-kit`, `react` and the kit's dependencies as packages, and `src/shared.tsx`, `src/examples/` and `src/pages/` as relative targets - `inst-allowed-sets`
-2. [x] - `p1` - List every example, each script file of `src/pages/` and `src/shared.tsx`, in name order - `inst-list-files`
+1. [x] - `p1` - Allow `@gears-frontx/ui-kit`, `react` and the packages the kit declares in `dependencies` and `peerDependencies` as packages, and `src/shared.tsx`, `src/examples/` and `src/pages/` as relative targets - `inst-allowed-sets`
+2. [x] - `p1` - List every script file below `src/examples/` and `src/pages/`, subfolders included, and `src/shared.tsx`, in name order - `inst-list-files`
 3. [x] - `p1` - **FOR EACH** listed file - `inst-each-file`
    1. [x] - `p1` - Read the modules it imports with their lines (Read a File's Imports) - `inst-read-specifiers`
    2. [x] - `p1` - **IF** the module is relative, allow it when it resolves to an allowed relative target, and report it otherwise - `inst-allow-own-helpers`
    3. [x] - `p1` - Take the module's package name: the first two path parts of a scoped name, the first part of any other - `inst-package-name`
-   4. [x] - `p1` - **IF** the package is allowed (any published entry of the kit among them), allow it - `inst-allow-packages`
+   4. [x] - `p1` - **IF** the package is allowed (any import from it, a subpath of the kit included), allow it - `inst-allow-packages`
    5. [x] - `p1` - **ELSE** report the file, the line and the module - `inst-report-other`
 4. [x] - `p1` - **RETURN** the problems - `inst-return-problems`
 
@@ -159,7 +159,7 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 **Output**: Each imported module with the line its statement starts on.
 
 **Steps**:
-1. [x] - `p1` - Match the static (default, named, namespace, type-only, side-effect, over several lines), re-export and dynamic import forms - `inst-match-forms`
+1. [x] - `p1` - Match the static (default, named, namespace, type-only, side-effect, over several lines), re-export and dynamic import forms, an identifier holding `$` and a dynamic import named by a template literal without interpolation among them - `inst-match-forms`
 2. [x] - `p1` - **RETURN** the modules in line order - `inst-return-in-line-order`
 
 ## 4. States (CDSL)
@@ -193,7 +193,7 @@ The system **MUST** fail, naming each, on a component the installed kit's barrel
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-coverage-imports`
 
-The system **MUST** fail on an import in an example, a foundations page file or `src/shared.tsx` of anything other than `@gears-frontx/ui-kit` and its published entries, `react`, a package the installed kit depends on and the catalogue's own example files, foundations pages and shared helper, naming the file, the line and the module.
+The system **MUST** fail on an import in an example, a foundations page file or `src/shared.tsx` of anything other than `@gears-frontx/ui-kit` (any subpath of it), `react`, a package the installed kit declares in `dependencies` or `peerDependencies` and the catalogue's own example files, foundations pages and shared helper, naming the file, the line and the module.
 
 **Implements**:
 - `cpt-template-catalogue-flow-catalogue-coverage-check`
@@ -203,7 +203,7 @@ The system **MUST** fail on an import in an example, a foundations page file or 
 **Constraints**: `cpt-template-catalogue-constraint-examples-layout`
 
 **Touches**:
-- API: the installed kit's `package.json` `dependencies`
+- API: the installed kit's `package.json` `dependencies` and `peerDependencies`
 - DB: none
 - Entities: none
 
@@ -227,6 +227,6 @@ The system **MUST** accept exactly the check's interface (no argument, or `--kit
 
 - [x] The kit's components are the barrel's `./components/<name>/public.js` re-exports, a plugin path folded into its component, and a barrel naming none is refused (`scripts/check-catalogue.test.mjs`, "the kit").
 - [x] A component without a page fails, naming the version and the file to add; an example whose component the kit dropped fails; a foundations page covers its component ("coverage").
-- [x] Static, type-only, side-effect, multi-line, re-exported and dynamic imports are read with their lines; the kit, its entries, React, the kit's dependencies and the catalogue's helpers pass; another package, a package the kit does not depend on and site code fail, in the shared helper too ("imports").
+- [x] Static, type-only, side-effect, multi-line, re-exported and dynamic imports (a template literal without interpolation included), and identifiers with `$`, are read with their lines; every source file below the examples and foundation pages folders, subfolders included, is held to the rule; the kit, its entries, React, the kit's dependencies and the catalogue's helpers pass; another package, a package the kit does not depend on and site code fail, in the shared helper too ("imports").
 - [x] The command takes `--kit <dir>` only ("the command").
-- [x] `npm run catalogue:check` passes on the package against the installed kit ("this catalogue").
+- [x] The kit resolves from the package when no folder is named, and a kit that does not resolve names `--kit <dir>` ("the kit"); the catalogue itself is held to the installed kit by the CI gate `npm run catalogue:coverage`, not by a unit test.

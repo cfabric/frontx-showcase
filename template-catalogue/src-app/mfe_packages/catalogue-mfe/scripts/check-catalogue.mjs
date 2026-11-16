@@ -112,9 +112,10 @@ export function coverageProblems(components, pages, version) {
 export function importSpecifiers(text) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   const found = [];
-  const patterns = [/\bimport\s+(?:type\s+)?(?:[\w*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g];
+  // Identifiers may hold `$`; a dynamic import may name its module with a template literal that has no interpolation.
+  const patterns = [/\bimport\s+(?:type\s+)?(?:[\w$*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w$*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]+)`)\s*\)/g];
   for (const pattern of patterns) {
-    for (const match of text.matchAll(pattern)) found.push({ specifier: match[1], line: text.slice(0, match.index).split('\n').length });
+    for (const match of text.matchAll(pattern)) found.push({ specifier: match[1] ?? match[2] ?? match[3], line: text.slice(0, match.index).split('\n').length });
   }
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order
@@ -131,12 +132,13 @@ function packageOf(specifier) {
 }
 
 /**
- * The files whose imports the check holds: every example, every file of the foundation pages folder and the shared helper.
+ * The files whose imports the check holds: every source file below the examples and foundation pages folders, subfolders included, and the shared helper.
  * @param {string} packageDir
  */
 export function checkedFiles(packageDir) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-list-files
-  const list = (dir) => fs.readdirSync(path.join(packageDir, dir)).filter((name) => /\.[cm]?[jt]sx?$/.test(name)).sort().map((name) => `${dir}/${name}`);
+  // Recursive: a relative import may reach any file below the two folders (inst-allow-own-helpers), so every such file is held to the rule too.
+  const list = (dir) => fs.readdirSync(path.join(packageDir, dir), { recursive: true, encoding: 'utf8' }).map((name) => name.split(path.sep).join('/')).filter((name) => /\.[cm]?[jt]sx?$/.test(name)).sort().map((name) => `${dir}/${name}`);
   return [...list(EXAMPLES_DIR), ...list(PAGES_DIR), SHARED_FILE];
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-list-files
 }

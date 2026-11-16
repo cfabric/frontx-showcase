@@ -45,7 +45,7 @@ How the template is composed into the site, and the site's own decisions, are de
   - Reading the installed kit's barrel `dist/index.d.ts` (its components) and `package.json` (its version and dependencies), resolved from the package or named with `--kit <dir>`, and refusing a barrel that names no component.
   - Listing the examples `src/examples/<name>.tsx` and the foundation pages `src/pages/<name>-page.tsx`.
   - Reporting each exported component without a page and each example without an exported component.
-  - Reporting each import of the example files, the foundation pages and `src/shared.tsx` outside the kit and its published entries, React, the kit's dependencies and the catalogue's helpers.
+  - Reporting each import of the example files, the foundation pages and `src/shared.tsx` outside the kit (the package or any subpath of it), React, the kit's dependencies and the catalogue's helpers.
   - The package's `catalogue:check` command, the root's `catalogue:coverage` and the kit bump procedure in the template's AI bundle.
 
 - **Out of scope**:

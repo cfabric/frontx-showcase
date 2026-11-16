@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { PACKAGE_DIR, checkCatalogue, importSpecifiers, parseArgs, readKit, resolveKitDir } from './check-catalogue.mjs';
+import { checkCatalogue, importSpecifiers, parseArgs, readKit, resolveKitDir } from './check-catalogue.mjs';
 
 const temporaryDirs = [];
 afterEach(() => {
@@ -52,7 +52,9 @@ describe('the kit', () => {
     expect(() => readKit(dir)).toThrow(/re-exports no \.\/components/);
   });
 
-  it('says how to name the kit when the package cannot resolve it', () => {
+  it('resolves the kit installed where the package resolves packages, and says how to name it when it cannot', () => {
+    const packageDir = tree({ 'package.json': '{}', 'node_modules/@gears-frontx/ui-kit/package.json': '{"name":"@gears-frontx/ui-kit","version":"1.0.0"}' });
+    expect(fs.realpathSync(resolveKitDir(packageDir))).toBe(fs.realpathSync(path.join(packageDir, 'node_modules/@gears-frontx/ui-kit')));
     expect(() => resolveKitDir(catalogue())).toThrow(/--kit <dir>/);
   });
 });
@@ -115,6 +117,26 @@ describe('imports', () => {
     ]);
   });
 
+  it('refuses a forbidden package however the import names it: a $ default, a $ alias, a re-export with $ or a template literal', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport $ from 'jquery';\nimport { a as $m } from 'moment';\nexport { $x } from 'rxjs';\nconst l = import(`lodash`);\nconst ok = import(`./${'x'}`);\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
+      expect.stringMatching(/^src\/examples\/button\.tsx:2: imports jquery;/),
+      expect.stringMatching(/^src\/examples\/button\.tsx:3: imports moment;/),
+      expect.stringMatching(/^src\/examples\/button\.tsx:4: imports rxjs;/),
+      expect.stringMatching(/^src\/examples\/button\.tsx:5: imports lodash;/),
+    ]);
+  });
+
+  it('holds a helper in a subfolder of the examples or the foundation pages to the same rule', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport { x } from './parts/x';\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example, 'parts/x': "import { motion } from 'framer-motion';\nexport const x = motion;\n" }, pages: { 'deep/y.ts': "import '../../../../site/secret';\n" } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
+      expect.stringMatching(/^src\/examples\/parts\/x\.tsx:1: imports framer-motion;/),
+      "src/pages/deep/y.ts:1: imports ../../../../site/secret, outside the catalogue's examples, foundation pages and src/shared.tsx",
+    ]);
+  });
+
   it('holds the shared helper to the same rule', () => {
     const packageDir = catalogue({ examples: { button: EXAMPLE }, shared: "import { cn } from 'clsx';\nexport const Row = cn;\n" });
     expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/shared\.tsx:1: imports clsx;/)]);
@@ -127,13 +149,5 @@ describe('the command', () => {
     expect(parseArgs([]).kitDir).toBeUndefined();
     expect(() => parseArgs(['--kit'])).toThrow(/unknown argument --kit/);
     expect(() => parseArgs(['--check'])).toThrow(/the only option is --kit <dir>/);
-  });
-});
-
-describe('this catalogue', () => {
-  it('covers every component of the installed kit, and its examples import only what they may', () => {
-    const { kit: installed, problems } = checkCatalogue({ packageDir: PACKAGE_DIR });
-    expect(installed.components.length).toBeGreaterThan(0);
-    expect(problems).toEqual([]);
   });
 });

@@ -15,7 +15,7 @@ The example files (`src/examples/*.tsx`), the foundation pages (`src/pages/`) an
 `npm run catalogue:check` in `catalogue-mfe/` (`scripts/check-catalogue.mjs`, Node built-ins only, no network) reads the installed kit and fails on:
 - a component the kit exports (each `./components/<name>/public.js` of its `dist/index.d.ts`) that has no page, an example `src/examples/<name>.tsx` or a foundations page `src/pages/<name>-page.tsx`;
 - an example whose component the kit no longer exports;
-- an import in an example, a foundations page or `src/shared.tsx` outside `@gears-frontx/ui-kit` and its published entries, `react`, a package the installed kit declares in its `package.json` `dependencies` or `peerDependencies` (`lucide-react`, `recharts`, `react-day-picker`, read from the kit, not from a list here) and the catalogue's own helpers. An example also writes no CSS of its own to work around a kit gap: the gap is reported to the kit.
+- an import in an example, a foundations page or `src/shared.tsx` outside `@gears-frontx/ui-kit` (the package or any subpath of it), `react`, a package the installed kit declares in its `package.json` `dependencies` or `peerDependencies` (`lucide-react`, `recharts`, `react-day-picker`, read from the kit, not from a list here) and the catalogue's own helpers. An example also writes no CSS of its own to work around a kit gap: the gap is reported to the kit.
 
 At the repository root it runs as `npm run catalogue:coverage`, after `npm run setup`, and its tests run with the package's `npm run test:unit`.
 

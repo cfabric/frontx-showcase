@@ -225,7 +225,7 @@ The catalogue **MUST** declare on its entry its own `show_component` action, wit
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-examples-from-kit-components`
 
-The catalogue's example files, foundation pages and their shared helper **MUST** be the template's own sources, and **MUST** import only `@gears-frontx/ui-kit` and its published entries, `react`, the packages the kit itself declares in its `dependencies` and `peerDependencies` and the catalogue's own example files, foundation pages and shared helper.
+The catalogue's example files, foundation pages and their shared helper **MUST** be the template's own sources, and **MUST** import only `@gears-frontx/ui-kit` (the package or any subpath of it), `react`, the packages the kit itself declares in its `dependencies` and `peerDependencies` and the catalogue's own example files, foundation pages and shared helper.
 
 **Rationale**: A reader copies an example into an application that has the kit; an example that borrows site code or a library the kit does not bring would not work there.
 
