@@ -218,7 +218,7 @@ function GridStage({
 function StepScale({ width }: { width: number }) {
   const current = stepAt(width).name;
   return (
-    <div className={styles.steps} aria-label="Container steps">
+    <div className={styles.steps} role="group" aria-label="Container steps">
       {STEPS.map((step) => (
         <Badge key={step.name} variant={step.name === current ? 'default' : 'outline'}>
           {step.name} · from {step.minWidth}px
