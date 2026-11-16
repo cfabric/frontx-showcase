@@ -49,13 +49,25 @@ describe('setPins', () => {
     expect(read('template-demo/src-app/mfe_packages/b-mfe/package.json')).toEqual({ name: 'b-mfe', dependencies: { '@gears-frontx/routing': '0.4.0' }, devDependencies: { '@gears-frontx/routing': '0.4.0' } });
   });
 
+  it('re-runs idempotently: every requested version already in place writes nothing and changes no package.json bytes', () => {
+    setPins(root, parsePinArgs(['@gears-frontx/routing@0.4.0', '@gears-frontx/mfes@0.6.0']));
+    const files = ['package.json', 'site/package.json', 'template-demo/src-app/mfe_packages/a-mfe/package.json', 'template-demo/src-app/mfe_packages/b-mfe/package.json'];
+    const snapshot = () => files.map((file) => readFileSync(path.join(root, file), 'utf8'));
+    const before = snapshot();
+    const { written, updates } = setPins(root, parsePinArgs(['@gears-frontx/routing@0.4.0', '@gears-frontx/mfes@0.6.0']));
+    expect(written.get('@gears-frontx/routing')).toEqual([]);
+    expect(written.get('@gears-frontx/mfes')).toEqual([]);
+    expect(updates).toBe(0);
+    expect(snapshot()).toEqual(before);
+  });
+
   it('refuses a package no file depends on, a shell workspace, the shell and a package a template delivers, and writes nothing', () => {
     const files = ['package.json', 'site/package.json', 'template-demo/src-app/mfe_packages/a-mfe/package.json', 'template-demo/src-app/mfe_packages/b-mfe/package.json'];
     const snapshot = () => files.map((file) => readFileSync(path.join(root, file), 'utf8'));
     const before = snapshot();
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/routing@0.4.0', '@gears-frontx/state@1.0.0']))).toThrow('@gears-frontx/state: no package.json here depends on it; nothing was written');
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/react@0.3.0']))).toThrow("@gears-frontx/react: its version is site/packages/react/package.json's own");
-    expect(() => setPins(root, parsePinArgs(['@gears-frontx/frontx-template-shell@0.2.0']))).toThrow('not an ecosystem pin');
+    expect(() => setPins(root, parsePinArgs(['@gears-frontx/frontx-template-shell@0.2.0']))).toThrow("its version is the applied shell's own, not an ecosystem pin");
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/tool@0.2.0']))).toThrow('its version is template-demo/src-app/verify_packages/tool/package.json');
     expect(snapshot()).toEqual(before);
   });
@@ -65,6 +77,8 @@ describe('parsePinArgs', () => {
   it('refuses a version that is not exact, a package outside the scope and an empty call', () => {
     expect(parsePinArgs(['@gears-frontx/ui-kit@0.5.2', '@gears-frontx/mfes@0.6.0-alpha.1'])).toEqual(new Map([['@gears-frontx/ui-kit', '0.5.2'], ['@gears-frontx/mfes', '0.6.0-alpha.1']]));
     expect(() => parsePinArgs(['@gears-frontx/ui-kit@^0.5.2'])).toThrow('"^0.5.2" is not an exact version');
+    expect(() => parsePinArgs(['@gears-frontx/ui-kit@01.2.3'])).toThrow('is not an exact version');
+    expect(() => parsePinArgs(['@gears-frontx/ui-kit@1.2.3-a..1'])).toThrow('is not an exact version');
     expect(() => parsePinArgs(['@gears-frontx/ui-kit@latest'])).toThrow('is not an exact version');
     expect(() => parsePinArgs(['@gears-frontx/ui-kit'])).toThrow('only @gears-frontx/* packages');
     expect(() => parsePinArgs(['react@19.0.0'])).toThrow('only @gears-frontx/* packages');

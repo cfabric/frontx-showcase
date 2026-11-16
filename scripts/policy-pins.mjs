@@ -13,10 +13,14 @@ export const SHELL_SHARED = ['react', 'react-dom', 'vite', 'vitest', 'typescript
 /** Packages the kit depends on and an MFE package may pin, at the kit's own version (the shell keeps its own copy at another version). */
 export const KIT_OWN = ['lucide-react'];
 
-const ECOSYSTEM_SCOPE = '@gears-frontx/';
+/** The prefix of every package name the policy governs. */
+export const ECOSYSTEM_SCOPE = '@gears-frontx/';
 
-/** An exact registry version: the ecosystem set is a list of releases, so a range or a `file:` spec in site/package.json is refused rather than read as a pin. */
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+/** The package.json fields a pin is read from and written into. */
+export const PIN_FIELDS = ['dependencies', 'devDependencies'];
+
+/** An exact registry version: the ecosystem set is a list of releases, so a range or a `file:` spec in site/package.json is refused rather than read as a pin. No number carries a leading zero and every prerelease identifier is non-empty (semver). */
+export const EXACT_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?$/;
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -126,7 +130,7 @@ function lockedVersion(lock, lockPath, name) {
 export function checkPackagePins(pkg, pins, where, site) {
   const errors = [];
   // @cpt-begin:cpt-site-algo-repository-policies-check-package:p3:inst-for-each-dependency
-  for (const field of ['dependencies', 'devDependencies']) {
+  for (const field of PIN_FIELDS) {
     for (const [name, spec] of Object.entries(pkg[field] ?? {})) {
       // @cpt-begin:cpt-site-algo-repository-policies-check-package:p3:inst-if-governed-differs
       const pin = pins.get(name);
