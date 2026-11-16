@@ -125,7 +125,8 @@ export default function CarouselExample() {
         </Carousel>
       </Section>
       <Section title="Orientation">
-        <Carousel orientation="vertical" style={{ maxWidth: 320, marginInline: 'auto' }}>
+        {/* The kit sets the vertical previous and next buttons 3rem outside the root; the same block margin keeps them inside this section. */}
+        <Carousel orientation="vertical" style={{ maxWidth: 320, marginInline: 'auto', marginBlock: '3rem' }}>
           <Slides height={300} />
           <CarouselPrevious />
           <CarouselNext />
