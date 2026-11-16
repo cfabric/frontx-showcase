@@ -82,9 +82,10 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 **Error Scenarios**:
 - A finding exists: the command prints each finding with the policy's name, the file and, where it applies, the line, and exits with a failure.
+- `policy:text` cannot tell the applied files the site left as they ship (the CLI inventory lacks a template `site/.frontx/provenance.json` records, or the shell change ledger lacks one): the command prints one line under its name with the cause and the command to run (`npm run site:data`) and exits with a failure.
 
 **Steps**:
-1. [x] - `p3` - The developer runs a policy command; it runs the policy over the repository root - `inst-run-policy`
+1. [x] - `p3` - The developer runs a policy command; it runs the policy over the repository root, and a setup step it is missing ends the run with one line under the policy's name - `inst-run-policy`
 2. [x] - `p3` - **IF** the policy reports findings, print each one under the policy's name and exit with a failure - `inst-if-findings`
 3. [x] - `p3` - **ELSE** print how many files or packages the policy checked - `inst-report-checked`
 

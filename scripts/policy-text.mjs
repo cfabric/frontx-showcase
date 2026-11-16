@@ -151,7 +151,15 @@ export function runPolicyText(root) {
 if (isEntryPoint(import.meta.url)) {
   // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-run-policy
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const { errors, checked, applied } = runPolicyText(root);
+  let result;
+  try {
+    result = runPolicyText(root);
+  } catch (error) {
+    // A missing CLI inventory or ledger is a setup step to take, not a crash: one line names it.
+    console.error(`policy:text: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+  const { errors, checked, applied } = result;
   // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-run-policy
   // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-if-findings
   if (errors.length > 0) {

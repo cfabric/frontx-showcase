@@ -1,7 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { APPLIED_TEMPLATES, appliedUnchangedFiles, compareChanges, diffShell, ownedAppliedFiles } from './shell-changes.mjs';
 
@@ -92,17 +93,25 @@ describe('appliedUnchangedFiles', () => {
   const inventory = (file) => `.frontx-inventory/${SHELL}/${file}`;
   const provenance = (identity = SHELL) => write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: identity, sourceSpec: 'github:o/r//template-shell@abc' }]));
 
+  // Any file SHELL_CHANGES.changed lists under the claimed subtree.
+  const changed = APPLIED_TEMPLATES.find((template) => template.identity === SHELL)?.changes.changed.find((file) => file.startsWith('src-app/app/') && !file.endsWith('/'));
+
   beforeEach(() => {
+    if (changed === undefined) throw new Error('SHELL_CHANGES.changed lists no file under src-app/app/');
     write(inventory('frontx-template.json'), JSON.stringify({ ownershipBoundaries: { exclusiveSubtrees: ['src-app/app/'] } }));
-    write(inventory('src-app/app/main.tsx'), 'a');
     write(inventory('src-app/app/keep.ts'), `same ${EM}`);
     write('site/src-app/app/keep.ts', `same ${EM}`);
+    write(inventory(changed), 'template');
+    write(`site/${changed}`, 'site');
+    write('site/src-app/app/site-own.ts', 'the site adds this');
   });
 
-  it('names the files a recorded template applied that its ledger does not list as changed, never an added one', () => {
+  it('names the files a recorded template applied that its ledger does not list as changed, never a listed or an added one', () => {
     provenance();
-    // main.tsx is in SHELL_CHANGES.changed; Header.tsx is the site's own addition.
-    expect([...appliedUnchangedFiles(root)]).toEqual(['site/src-app/app/keep.ts']);
+    // The listed file is on both sides, so only the ledger leaves it out; site-own.ts is not in the template.
+    const applied = appliedUnchangedFiles(root);
+    expect(applied.has(`site/${changed}`)).toBe(false);
+    expect([...applied]).toEqual(['site/src-app/app/keep.ts']);
   });
 
   it('is empty without a provenance file, and refuses a template with no ledger or missing from the inventory', () => {
@@ -112,5 +121,17 @@ describe('appliedUnchangedFiles', () => {
     provenance();
     rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
     expect(() => appliedUnchangedFiles(root)).toThrow('not in .frontx-inventory; run npm run site:data first');
+  });
+});
+
+describe('shell:changes --check', () => {
+  it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
+    const scripts = path.dirname(fileURLToPath(import.meta.url));
+    mkdirSync(path.join(root, 'scripts'));
+    for (const file of ['shell-changes.mjs', 'entry-point.mjs']) copyFileSync(path.join(scripts, file), path.join(root, 'scripts', file));
+    const run = spawnSync(process.execPath, [path.join(root, 'scripts', 'shell-changes.mjs'), '--check'], { cwd: root, encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stdout).toBe('');
+    expect(run.stderr).toBe(`shell:changes: ${APPLIED_TEMPLATES.map((template) => template.name).join(', ')} not in .frontx-inventory; run npm run site:data first, which installs the applied templates\n`);
   });
 });

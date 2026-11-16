@@ -1,9 +1,11 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { checkText, inDashScope, inScope, runPolicyText } from './policy-text.mjs';
+import { APPLIED_TEMPLATES } from './shell-changes.mjs';
 
 const EM = '\u2014';
 const EN = '\u2013';
@@ -137,12 +139,25 @@ describe('runPolicyText', () => {
     });
 
     it('keeps every rule on an applied file the site changed in substance', () => {
-      // src-app/app/main.tsx is in SHELL_CHANGES.changed.
-      write(`.frontx-inventory/${SHELL}/src-app/app/main.tsx`, 'template\n');
-      write('site/src-app/app/main.tsx', `site ${EM} exported from Figma\n`);
+      // Any file SHELL_CHANGES.changed lists under the claimed subtree.
+      const changed = APPLIED_TEMPLATES.find((template) => template.identity === SHELL)?.changes.changed.find((file) => file.startsWith('src-app/app/') && !file.endsWith('/'));
+      if (changed === undefined) throw new Error('SHELL_CHANGES.changed lists no file under src-app/app/');
+      write(`.frontx-inventory/${SHELL}/${changed}`, 'template\n');
+      write(`site/${changed}`, `site ${EM} exported from Figma\n`);
       const { errors, applied } = runPolicyText(root);
-      expect(errors).toEqual(['site/src-app/app/main.tsx:1: an em dash (U+2014); use "-"', 'site/src-app/app/main.tsx:1: a vendor name; describe the design source neutrally']);
+      expect(errors).toEqual([`site/${changed}:1: an em dash (U+2014); use "-"`, `site/${changed}:1: a vendor name; describe the design source neutrally`]);
       expect(applied).toBe(0);
+    });
+
+    it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
+      rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
+      const scripts = path.dirname(fileURLToPath(import.meta.url));
+      mkdirSync(path.join(root, 'scripts'));
+      for (const file of ['policy-text.mjs', 'shell-changes.mjs', 'entry-point.mjs']) copyFileSync(path.join(scripts, file), path.join(root, 'scripts', file));
+      const run = spawnSync(process.execPath, [path.join(root, 'scripts', 'policy-text.mjs')], { cwd: root, encoding: 'utf8' });
+      expect(run.status).toBe(1);
+      expect(run.stdout).toBe('');
+      expect(run.stderr).toBe(`policy:text: ${SHELL} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates\n`);
     });
   });
 });
