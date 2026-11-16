@@ -301,26 +301,29 @@ export function loadPublishing(root) {
   // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-load
 }
 
-/** The site's `build` script, which {@link siteBuildSteps} runs step by step; a test holds the two to each other. */
-export const SITE_BUILD_SCRIPT = 'npm run build:packages && node scripts/build-mfes.ts && node scripts/generate-mfe-manifests.ts && vite build';
-
 /**
- * The steps of the site's `build` script, run in the site folder: the workspace packages (`npm run build:packages`, which ends before any MFE build starts), then, on this Node binary, the MFE builds, the manifests and the host's Vite build. Run directly, they keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them.
+ * The steps of the site's `build` script (`site/package.json`), read from its `&&` chain and run in the site folder: `npm run <script>` stays an npm step (the workspace packages, which end before any MFE build starts), while `node <file>` and `vite <args>` run on this Node binary, so the MFE builds, the manifests and the host's Vite build keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them. Any other step is refused, so a new kind of step cannot be skipped silently.
  * @param {string} siteDir
  * @returns {{ command: string, args: string[] }[]}
  */
 export function siteBuildSteps(siteDir) {
   // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
-  const vitePackage = createRequire(path.join(siteDir, 'package.json')).resolve('vite/package.json');
-  const { bin } = readJson(vitePackage);
-  const viteCli = path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite);
+  const script = readJson(path.join(siteDir, 'package.json')).scripts?.build;
+  if (typeof script !== 'string' || script.trim() === '') throw new Error(`${path.join(siteDir, 'package.json')} has no build script`);
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  return [
-    { command: npm, args: ['run', 'build:packages'] },
-    { command: process.execPath, args: ['scripts/build-mfes.ts'] },
-    { command: process.execPath, args: ['scripts/generate-mfe-manifests.ts'] },
-    { command: process.execPath, args: [viteCli, 'build'] },
-  ];
+  return script.split('&&').map((segment) => {
+    const [command, ...args] = segment.trim().split(/\s+/);
+    // Quotes, variables, pipes and redirections need a shell; such a step is refused below rather than split wrongly.
+    if (/["'`$|;<>&()]/.test(segment)) throw new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim()}`);
+    if (command === 'npm' && args[0] === 'run' && args.length >= 2) return { command: npm, args };
+    if (command === 'node' && args.length >= 1) return { command: process.execPath, args };
+    if (command === 'vite') {
+      const vitePackage = createRequire(path.join(siteDir, 'package.json')).resolve('vite/package.json');
+      const { bin } = readJson(vitePackage);
+      return { command: process.execPath, args: [path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite), ...args] };
+    }
+    throw new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim()}`);
+  });
   // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
 }
 
@@ -328,15 +331,14 @@ export function siteBuildSteps(siteDir) {
  * Runs the site build steps in order and stops at the first that fails, as the `&&` chain of the `build` script does.
  * @param {string} siteDir
  * @param {NodeJS.ProcessEnv} env - the build's environment; the site's `node_modules/.bin` goes first on its PATH, as under `npm run`
- * @param {(command: string, args: string[], options: import('node:child_process').SpawnSyncOptions) => { status: number | null, signal: string | null, error?: Error }} [spawn] - `spawnSync`, or a stand-in in the tests
- * @returns {number} the exit code: 0, the failing step's code, or 1 when a signal ended it
+ * @returns {number} the exit code: 0, the failing step's code, or 1 when a signal ended it or it could not start
  */
-export function runSiteBuild(siteDir, env, spawn = spawnSync) {
+export function runSiteBuild(siteDir, env) {
   // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
   const binDir = path.join(siteDir, 'node_modules', '.bin');
   const stepEnv = { ...env, PATH: [binDir, env.PATH].filter(Boolean).join(path.delimiter) };
   for (const { command, args } of siteBuildSteps(siteDir)) {
-    const result = spawn(command, args, { cwd: siteDir, stdio: 'inherit', env: stepEnv });
+    const result = spawnSync(command, args, { cwd: siteDir, stdio: 'inherit', env: stepEnv });
     if (result.error) {
       console.error(`site-publish: could not start ${args.join(' ')}: ${result.error.message}`);
       return 1;
