@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { composedScreens, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
+import { buildScriptSteps, composedScreens, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
 
 const SCREEN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
 const ext = (name) => `ext.${name}`;
@@ -249,8 +249,25 @@ describe('the site build', () => {
     expect(() => siteBuildSteps(site)).toThrow("the site's build script has a step site-publish cannot run directly: tsc -b");
     write('package.json', { scripts: { build: 'node -e "x" && vite build' } });
     expect(() => siteBuildSteps(site)).toThrow('cannot run directly: node -e "x"');
-    // The real site's script is one site-publish can run.
-    expect(siteBuildSteps(realSite).length).toBeGreaterThan(0);
+  });
+
+  it('refuses a line break, which would merge two steps, and names an empty step', () => {
+    const vite = () => 'vite.js';
+    expect(() => buildScriptSteps('node a.mjs\nnode b.mjs', vite)).toThrow('cannot run directly: node a.mjs\nnode b.mjs');
+    expect(() => buildScriptSteps('node a.mjs\r\nnode b.mjs', vite)).toThrow('cannot run directly: node a.mjs');
+    expect(() => buildScriptSteps('node a.mjs && && vite build', vite)).toThrow('cannot run directly: (an empty step)');
+    expect(() => buildScriptSteps('node a.mjs &&', vite)).toThrow('cannot run directly: (an empty step)');
+  });
+
+  it("parses the real site's build script, without an installed site", () => {
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const script = JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8')).scripts.build;
+    expect(buildScriptSteps(script, () => 'VITE_CLI')).toEqual([
+      { command: npm, args: ['run', 'build:packages'] },
+      { command: process.execPath, args: ['scripts/build-mfes.ts'] },
+      { command: process.execPath, args: ['scripts/generate-mfe-manifests.ts'] },
+      { command: process.execPath, args: ['VITE_CLI', 'build'] },
+    ]);
   });
 
   describe('run for real', () => {
@@ -284,6 +301,19 @@ describe('the site build', () => {
       const ran = markerSite('manifests');
       expect(runSiteBuild(site, env())).toBe(3);
       expect(ran().map((line) => line.split(' ')[0])).toEqual(['packages', 'mfes', 'manifests']);
+    });
+
+    it.skipIf(process.platform === 'win32')('fails with 1 on a step a signal ended, naming the signal', () => {
+      const ran = markerSite();
+      write('scripts/manifests.ts', "process.kill(process.pid, 'SIGKILL');\n");
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        expect(runSiteBuild(site, env())).toBe(1);
+        expect(error).toHaveBeenCalledWith('site-publish: scripts/manifests.ts was stopped by SIGKILL');
+      } finally {
+        error.mockRestore();
+      }
+      expect(ran().map((line) => line.split(' ')[0])).toEqual(['packages', 'mfes']);
     });
 
     it('fails with 1 on a step that could not start', () => {

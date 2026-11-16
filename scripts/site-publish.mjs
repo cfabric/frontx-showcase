@@ -302,27 +302,44 @@ export function loadPublishing(root) {
 }
 
 /**
- * The steps of the site's `build` script (`site/package.json`), read from its `&&` chain and run in the site folder: `npm run <script>` stays an npm step (the workspace packages, which end before any MFE build starts), while `node <file>` and `vite <args>` run on this Node binary, so the MFE builds, the manifests and the host's Vite build keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them. Any other step is refused, so a new kind of step cannot be skipped silently.
- * @param {string} siteDir
+ * The steps of a site `build` script, read from its `&&` chain: `npm run <script>` stays an npm step (the workspace packages, which end before any MFE build starts), while `node <file>` and `vite <args>` run on this Node binary, so the MFE builds, the manifests and the host's Vite build keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them. Any other step is refused, so a new kind of step cannot be skipped silently.
+ * @param {string} script - the `build` script's text
+ * @param {() => string} viteCli - the path of the site's Vite CLI, asked for only when a step runs vite
  * @returns {{ command: string, args: string[] }[]}
+ */
+export function buildScriptSteps(script, viteCli) {
+  // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const refuse = (/** @type {string} */ segment) => new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim() === '' ? '(an empty step)' : segment.trim()}`);
+  return script.split('&&').map((segment) => {
+    // Quotes, variables, pipes, redirections and line breaks need a shell; such a step is refused rather than split wrongly.
+    if (/["'`$|;<>&()\r\n]/.test(segment)) throw refuse(segment);
+    const [command, ...args] = segment.trim().split(/\s+/);
+    if (command === 'npm' && args[0] === 'run' && args.length >= 2) return { command: npm, args };
+    if (command === 'node' && args.length >= 1) return { command: process.execPath, args };
+    if (command === 'vite') return { command: process.execPath, args: [viteCli(), ...args] };
+    throw refuse(segment);
+  });
+  // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+}
+
+/**
+ * The steps of the site's `build` script (`site/package.json`), run in the site folder (`buildScriptSteps`).
+ * @param {string} siteDir
  */
 export function siteBuildSteps(siteDir) {
   // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
   const script = readJson(path.join(siteDir, 'package.json')).scripts?.build;
   if (typeof script !== 'string' || script.trim() === '') throw new Error(`${path.join(siteDir, 'package.json')} has no build script`);
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  return script.split('&&').map((segment) => {
-    const [command, ...args] = segment.trim().split(/\s+/);
-    // Quotes, variables, pipes and redirections need a shell; such a step is refused below rather than split wrongly.
-    if (/["'`$|;<>&()]/.test(segment)) throw new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim()}`);
-    if (command === 'npm' && args[0] === 'run' && args.length >= 2) return { command: npm, args };
-    if (command === 'node' && args.length >= 1) return { command: process.execPath, args };
-    if (command === 'vite') {
+  /** @type {string | undefined} */
+  let cli;
+  return buildScriptSteps(script, () => {
+    if (cli === undefined) {
       const vitePackage = createRequire(path.join(siteDir, 'package.json')).resolve('vite/package.json');
       const { bin } = readJson(vitePackage);
-      return { command: process.execPath, args: [path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite), ...args] };
+      cli = path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite);
     }
-    throw new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim()}`);
+    return cli;
   });
   // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
 }
