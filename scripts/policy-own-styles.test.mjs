@@ -129,6 +129,15 @@ describe('runPolicyOwnStyles', () => {
     expect(errors).toEqual(['site/src-app/app/globals.css:3: body { color: var(--foreground) } is not layout on tokens and no row of its exemptions ledger covers it']);
   });
 
+  it("keeps the Tailwind ban on the build plugin's test fixtures, which are exempt only from the class name and layer rules", () => {
+    const fixture = path.join(root, 'site', '__tests__', 'build', 'fixtures', 'shared-chunk-css');
+    mkdirSync(path.join(fixture, 'src'), { recursive: true });
+    writeFileSync(path.join(fixture, 'vite.config.mjs'), "import tailwindcss from '@tailwindcss/vite';\nexport default {};\n");
+    writeFileSync(path.join(fixture, 'src', 'shared.js'), "export const el = '<div class=\\'p-4\\'></div>'; const c = { className: 'p-4' };\n");
+    const { errors } = runPolicyOwnStyles(root);
+    expect(errors).toEqual(['site/__tests__/build/fixtures/shared-chunk-css/vite.config.mjs:1: imports Tailwind']);
+  });
+
   it('refuses Tailwind brought in through the shell build whoever owns the file: a dependency, a nested config, a Vite plugin', () => {
     mkdirSync(path.join(root, 'site', 'src-app', 'app', 'styles'), { recursive: true });
     writeFileSync(path.join(root, 'site', 'package.json'), JSON.stringify({ dependencies: { react: '19.0.0' }, devDependencies: { tailwindcss: '4.0.0', '@tailwindcss/vite': '4.0.0', 'tailwind-merge': '3.0.0' } }));

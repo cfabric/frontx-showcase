@@ -263,12 +263,14 @@ export function runPolicyOwnStyles(root) {
   for (const relativePath of ownedAppliedFiles()) {
     const file = path.join(root, relativePath);
     if (!fs.existsSync(file) || !SOURCE_EXTENSIONS.has(path.posix.extname(relativePath))) continue;
+    const text = fs.readFileSync(file, 'utf8');
     if (isExempt(relativePath)) {
+      // Exempt from the class name and layer rules, not from the Tailwind ban that holds in the whole shell build: the build walk below skips owned files.
       exempt += 1;
+      errors.push(...checkTailwindWiring(relativePath, text));
       continue;
     }
     checked += 1;
-    const text = fs.readFileSync(file, 'utf8');
     errors.push(...checkFile(relativePath, text), ...checkLayers(relativePath, text, context));
   }
   // @cpt-end:cpt-site-algo-repository-policies-check-styles:p3:inst-check-owned-shell
