@@ -894,9 +894,14 @@ class StandaloneEsmBuilder {
  * to deliver separately) and excluding `node_modules` (the UI kit's
  * CSS-module styles are delivered by `adoptHostStylesIntoShadowRoot()` from
  * the host document, by design - see the `mfe-package-contract` guideline).
+ * `cssAssets` holds the emitted CSS files this chunk delivers
+ * (`viteMetadata.importedCss`): every file the chunk reaches,
+ * `node_modules`-only ones included. It is empty when the build does not
+ * split CSS per chunk (`cssCodeSplit: false`).
  */
 export interface CapturedChunk {
   fileName: string;
+  cssAssets: string[];
   imports: string[];
   dynamicImports: string[];
   ownCssModules: string[];
@@ -908,6 +913,79 @@ export function isOwnCssModule(moduleId: string): boolean {
   if (!pathPart.endsWith('.css')) return false;
   if (query !== undefined && /(^|&)inline(=|&|$)/.test(query)) return false;
   return !pathPart.includes('/node_modules/');
+}
+
+/**
+ * Attributes to each expose the CSS files of every chunk it reaches, in
+ * place on `exposes`; returns whether any list changed.
+ *
+ * The host injects into a screen's shadow root exactly the CSS files the
+ * manifest attributes to its expose, appending them in list order.
+ * `@module-federation/vite` lists only the CSS of the expose's own chunk, so
+ * CSS Rollup hoists into a chunk several exposes share, or into a chunk the
+ * expose reaches only through a dynamic import, reaches no screen. This
+ * rebuilds both lists from the chunk graph, dependencies before their
+ * importers (post-order), the order Vite itself links CSS in, so a chunk's
+ * rules still follow the rules of what it imports. `css.sync` takes the CSS
+ * of chunks reached through static imports from the expose's sync JS, which
+ * ends with the expose's own CSS; `css.async` takes the CSS of chunks reached
+ * only through dynamic imports, each lazy chunk after its static
+ * dependencies. Every file the walk reaches is listed, `node_modules`-only
+ * ones included. A file federation lists in `css.sync` moves to walk order
+ * when the static walk reaches it and otherwise keeps its place ahead of the
+ * walk's files; `css.async` keeps federation's files first.
+ */
+function attributeReachableChunkCss(
+  exposes: MfManifestExpose[],
+  chunks: ReadonlyMap<string, CapturedChunk>
+): boolean {
+  let changed = false;
+  for (const expose of exposes) {
+    const { css, js } = expose.assets;
+
+    const staticSeen = new Set<string>();
+    const staticCss: string[] = [];
+    const visitStatic = (fileName: string): void => {
+      if (staticSeen.has(fileName)) return;
+      staticSeen.add(fileName);
+      const chunk = chunks.get(fileName);
+      if (!chunk) return;
+      chunk.imports.forEach(visitStatic);
+      staticCss.push(...chunk.cssAssets);
+    };
+    js.sync.forEach(visitStatic);
+
+    const lazySeen = new Set<string>(staticSeen);
+    const lazyCss: string[] = [];
+    const lazyRoots = [
+      ...js.async,
+      ...[...staticSeen].flatMap((f) => chunks.get(f)?.dynamicImports ?? []),
+    ];
+    const visitLazy = (fileName: string): void => {
+      if (lazySeen.has(fileName)) return;
+      lazySeen.add(fileName);
+      const chunk = chunks.get(fileName);
+      if (!chunk) return;
+      chunk.imports.forEach(visitLazy);
+      lazyCss.push(...chunk.cssAssets);
+      lazyRoots.push(...chunk.dynamicImports);
+    };
+    for (let i = 0; i < lazyRoots.length; i++) visitLazy(lazyRoots[i]);
+
+    const walked = new Set(staticCss);
+    const sync = [...new Set([...css.sync.filter((f) => !walked.has(f)), ...staticCss])];
+    const inSync = new Set(sync);
+    const async = [...new Set([...css.async, ...lazyCss])].filter((f) => !inSync.has(f));
+    if (
+      sync.join('\n') !== css.sync.join('\n') ||
+      async.join('\n') !== css.async.join('\n')
+    ) {
+      css.sync = sync;
+      css.async = async;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 /**
@@ -1311,6 +1389,7 @@ export function frontxMfGts(): Plugin {
         if (output.type !== 'chunk') continue;
         capturedChunks.set(fileName, {
           fileName,
+          cssAssets: [...(output.viteMetadata?.importedCss ?? [])],
           imports: [...output.imports],
           dynamicImports: [...output.dynamicImports],
           ownCssModules: output.moduleIds.filter(isOwnCssModule),
@@ -1343,6 +1422,17 @@ export function frontxMfGts(): Plugin {
         const mfManifest = JSON.parse(
           fs.readFileSync(mfManifestPath, 'utf-8')
         ) as MfManifest;
+
+        // ── Attribute shared-chunk CSS to every expose that reaches it ──────
+        // Written back so mf-manifest.json and the enriched manifest below
+        // list the same files.
+        if (attributeReachableChunkCss(mfManifest.exposes, capturedChunks)) {
+          fs.writeFileSync(
+            mfManifestPath,
+            JSON.stringify(mfManifest, null, 2),
+            'utf-8'
+          );
+        }
 
         // ── Guard: every stylesheet an expose needs must be deliverable ─────
         const undeclaredCss = findUndeclaredExposeCss(
