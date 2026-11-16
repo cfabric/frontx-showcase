@@ -305,7 +305,7 @@ export function appliedUnchangedFiles(root) {
   // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-return-applied
 }
 
-/** The error codes of a missing setup step `appliedUnchangedFiles` stops on; a caller tells them from a real failure by `code`. */
+/** The error codes of a missing setup step or an invalid ledger `appliedUnchangedFiles` stops on; a caller tells them from a real failure by `code`. */
 export const SETUP_ERROR_CODES = new Set(['FRONTX_INVENTORY_MISSING', 'FRONTX_LEDGER_INVALID', 'FRONTX_LEDGER_MISSING']);
 
 /** An error for a missing setup step, carrying its code. @param {string} code @param {string} message */

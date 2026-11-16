@@ -7,6 +7,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { findTemplateDirs, readTemplateManifest } from './template-discovery.mjs';
 import { isEntryPoint } from './entry-point.mjs';
+import { EXACT_VERSION } from './policy-pins.mjs';
 
 export const TEMPLATES_PACKAGE = 'template-site/src-app/mfe_packages/site-templates-mfe';
 export const DOCS_PACKAGE = 'template-site/src-app/mfe_packages/site-docs-mfe';
@@ -33,9 +34,6 @@ export const ECOSYSTEM_REPOSITORY = 'https://github.com/constructorfabric/gears-
 
 /** Where the lock files must resolve an ecosystem package: the public registry the repository's `.npmrc` names. */
 const REGISTRY_TARBALL = 'https://registry.npmjs.org/';
-
-/** An exact version, as the ecosystem is pinned. */
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 // @cpt-algo:cpt-site-algo-site-data-registry-pin:p2
 /**

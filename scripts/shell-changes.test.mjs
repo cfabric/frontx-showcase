@@ -128,6 +128,11 @@ describe('appliedUnchangedFiles', () => {
     expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('must hold a list of the applied templates') }));
     write('site/.frontx/provenance.json', JSON.stringify([{}]));
     expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+    // A record that is not an object at all, null included, is refused the same way.
+    write('site/.frontx/provenance.json', JSON.stringify([null]));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+    write('site/.frontx/provenance.json', JSON.stringify(['x']));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
   });
 });
 
