@@ -259,10 +259,10 @@ describe('the site build', () => {
     expect(() => buildScriptSteps('node a.mjs &&', vite)).toThrow('cannot run directly: (an empty step)');
   });
 
-  it('refuses a comment, an escape, a glob and a home directory, which a shell would read differently', () => {
+  it('refuses a comment, an escape, a glob, braces, a home directory and a non-ASCII character, which a shell could read differently', () => {
     const vite = () => 'vite.js';
     expect(() => buildScriptSteps('node a.mjs # note && vite build', vite)).toThrow('cannot run directly: node a.mjs # note');
-    for (const step of ['node a\\ b.mjs', 'node scripts/*.mjs', 'node a?.mjs', 'node ~/a.mjs']) {
+    for (const step of ['node a\\ b.mjs', 'node scripts/*.mjs', 'node a?.mjs', 'node ~/a.mjs', 'node scripts/[ab].mjs', 'node {a,b}.mjs', 'node aé.mjs', 'node a.mjs\u00a0x']) {
       expect(() => buildScriptSteps(`${step} && vite build`, vite)).toThrow(`cannot run directly: ${step}`);
     }
   });
