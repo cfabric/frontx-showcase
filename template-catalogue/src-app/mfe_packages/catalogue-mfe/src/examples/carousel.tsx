@@ -33,14 +33,35 @@ const SLIDE_CARD_WRAP_STYLE: CSSProperties = {
   padding: 'var(--space-1)',
 };
 
-function Slides() {
+// A vertical carousel scrolls inside CarouselContent, so the block size goes
+// there, as upstream's vertical demo sets it on CarouselContent: the viewport
+// around it has no height of its own, and a height on the Carousel root only
+// clips the root while the slides run on over the sections below. A square
+// slide is taller than that height, so in a vertical carousel each slide
+// fills its slot instead and no card is cut off at the viewport's edge.
+const SLIDE_FILL_WRAP_STYLE: CSSProperties = {
+  ...SLIDE_CARD_WRAP_STYLE,
+  boxSizing: 'border-box',
+  height: '100%',
+};
+
+const SLIDE_FILL_NUMBER_STYLE: CSSProperties = {
+  ...SLIDE_NUMBER_STYLE,
+  aspectRatio: undefined,
+  flex: 1,
+};
+
+function Slides({ height }: { height?: CSSProperties['height'] }) {
+  const fill = height !== undefined;
   return (
-    <CarouselContent>
+    <CarouselContent style={fill ? { height } : undefined}>
       {Array.from({ length: 5 }, (_, index) => (
         <CarouselItem key={index}>
-          <div style={SLIDE_CARD_WRAP_STYLE}>
-            <Card>
-              <CardContent style={SLIDE_NUMBER_STYLE}>{index + 1}</CardContent>
+          <div style={fill ? SLIDE_FILL_WRAP_STYLE : SLIDE_CARD_WRAP_STYLE}>
+            <Card style={fill ? { height: '100%' } : undefined}>
+              <CardContent style={fill ? SLIDE_FILL_NUMBER_STYLE : SLIDE_NUMBER_STYLE}>
+                {index + 1}
+              </CardContent>
             </Card>
           </div>
         </CarouselItem>
@@ -104,8 +125,8 @@ export default function CarouselExample() {
         </Carousel>
       </Section>
       <Section title="Orientation">
-        <Carousel orientation="vertical" style={{ maxWidth: 320, height: 300, marginInline: 'auto' }}>
-          <Slides />
+        <Carousel orientation="vertical" style={{ maxWidth: 320, marginInline: 'auto' }}>
+          <Slides height={300} />
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>
