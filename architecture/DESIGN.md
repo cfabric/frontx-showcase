@@ -168,7 +168,7 @@ A screen MFE package is committed only inside the template that owns it. The sit
 
 - [x] `p2` - **ID**: `cpt-site-principle-shell-as-is`
 
-template-shell, template-mfe and template-design-guardrails are applied by the FrontX CLI. template-mfe's and template-design-guardrails' files stay as they ship, apart from the long-dash adaptation every applied text file carries (section 4.3.4). The shell is built on React and `@gears-frontx/ui-kit`: the site carries the working version of that change, kept template-shaped for the owner to carry into template-shell, and the shell change ledger records every file it changes, adds or removes against template-shell at the pinned commit (section 4.3.4). Every other shell file stays as it ships, with the same adaptation. The dependency delta in `site/package.json` (section 4.8) pins the FrontX registry packages at their released versions and declares the tool the shell's development run uses without declaring it.
+template-shell, template-mfe and template-design-guardrails are applied by the FrontX CLI. template-mfe's and template-design-guardrails' files stay byte for byte as they ship (section 4.3.4). The shell is built on React and `@gears-frontx/ui-kit`: the site carries the working version of that change, kept template-shaped for the owner to carry into template-shell, and the shell change ledger records every file it changes, adds or removes against template-shell at the pinned commit (section 4.3.4). Every other shell file stays byte for byte as it ships. The dependency delta in `site/package.json` (section 4.8) pins the FrontX registry packages at their released versions and declares the tool the shell's development run uses without declaring it.
 
 **ADRs**: `cpt-site-adr-shell-rebuilt-in-place`, `cpt-site-adr-document-entry-and-host-stamp`
 
@@ -348,11 +348,11 @@ The shell rebuild is carried upstream later; that needs an exact list of what th
 
 ##### Responsibility scope
 
-`scripts/shell-changes.mjs`: for each applied official template (template-shell, template-mfe, template-design-guardrails), the list of every file the site changed, added or removed against the template at the source-spec the provenance records; the long-dash adaptation every other applied text file carries; a check that compares the lists and the adaptation with `site/` and the pristine templates in the CLI inventory; and the command that writes the adaptation over an applied file that lacks it.
+`scripts/shell-changes.mjs`: for each applied official template (template-shell, template-mfe, template-design-guardrails), the list of every file the site changed, added or removed against the template at the source-spec the provenance records; a check that compares the lists with `site/` and the pristine templates in the CLI inventory; and the set of applied files the site left as they ship, which the repository policies leave out.
 
 ##### Responsibility boundaries
 
-Records and checks; edits an applied file only to write its adapted pristine text. The lists scope the text and own-styles policies, which run in the guards.
+Records and checks; never edits an applied file. The lists scope the text and own-styles policies, which run in the guards.
 
 ##### Related components (by ID)
 
@@ -732,10 +732,10 @@ The rules every class meets:
 
 | Path in `site/` | Owner | How it gets there | Committed |
 |---|---|---|---|
-| `packages/`, `src/`, `src-app/app/`, `src-app/__test-utils__/`, `src-app/__tests__/`, `src-app/vite-env.d.ts`, `src-app/vitest.config.ts`, `src-app/vitest.mfe.base.ts`, `public/`, `scripts/`, `__tests__/`, `tsconfig*.json`, `tsup.config.ts`, `vite.config.ts`, `vitest.*`, `eslint.config.js`, `.dependency-cruiser.cjs`, `.gitignore`, `index.html`, `README.md`, `QUICK_START.md`, `.frontx/ai/@gears-frontx/frontx-template-shell/` | template-shell | `frontx seed` | yes; as it ships with the long-dash adaptation, except the files of section 4.3.4, which the site owns |
+| `packages/`, `src/`, `src-app/app/`, `src-app/__test-utils__/`, `src-app/__tests__/`, `src-app/vite-env.d.ts`, `src-app/vitest.config.ts`, `src-app/vitest.mfe.base.ts`, `public/`, `scripts/`, `__tests__/`, `tsconfig*.json`, `tsup.config.ts`, `vite.config.ts`, `vitest.*`, `eslint.config.js`, `.dependency-cruiser.cjs`, `.gitignore`, `index.html`, `README.md`, `QUICK_START.md`, `.frontx/ai/@gears-frontx/frontx-template-shell/` | template-shell | `frontx seed` | yes; byte for byte as it ships, except the files of section 4.3.4, which the site owns |
 | `package.json`, `package-lock.json` | template-shell | `frontx seed` | yes; `package.json` carries the registry pins of section 4.8, the lockfile is regenerated |
-| `.frontx/ai/@gears-frontx/frontx-template-mfe/` | template-mfe | `frontx add` | yes; as it ships, with the long-dash adaptation of section 4.3.4 |
-| `DESIGN.md`, `.frontx/ai/@gears-frontx/template-design-guardrails/`, `src-app/verify_packages/design-verify/` | template-design-guardrails | `frontx add` | yes; as it ships, with the long-dash adaptation of section 4.3.4 |
+| `.frontx/ai/@gears-frontx/frontx-template-mfe/` | template-mfe | `frontx add` | yes; byte for byte as it ships (section 4.3.4) |
+| `DESIGN.md`, `.frontx/ai/@gears-frontx/template-design-guardrails/`, `src-app/verify_packages/design-verify/` | template-design-guardrails | `frontx add` | yes; byte for byte as it ships (section 4.3.4) |
 | `.frontx/provenance.json` | FrontX CLI | written by `seed` and `add` | yes |
 | `.npmrc` | site (project) | new file | yes |
 | `src-app/mfe_packages/<package>/`, `src-app/mfe_packages/shared/<name>/` | this repository's templates | `site:assemble` | no (shell `.gitignore`) |
@@ -781,7 +781,7 @@ The shell is built on React and `@gears-frontx/ui-kit` (`cpt-site-adr-shell-rebu
 - **No Tailwind and no unused primitives**: the Tailwind and PostCSS configs and the Tailwind-styled primitives are removed with their dependencies; the document styles (`globals.css`) are shell chrome on the kit's tokens (`cpt-site-constraint-no-tailwind`).
 - **Head and assets**: the static head links the brand favicon and carries the site name; `public/brand/` holds the Constructor Fabric head icons as published by the designer site (the header lockup's logo is template-site-brand's `constructor-weave.svg` asset, imported by the lockup), and `public/og-image.png` is pinned to its source by the raster record (section 4.6.2). The development overlay loads in development only.
 
-The ledger (`cpt-site-component-shell-change-ledger`) lists every file the site changed, added or removed against template-shell at the pinned commit, and does the same for template-mfe (its demo packages and package README left out, section 4.3.3) and template-design-guardrails (no change). Every other applied text file carries one adaptation, the long-dash rule (a long dash becomes `-`), so the repository text policy holds in every file; an adapted file is neither recorded nor site-owned, and `npm run shell:changes -- --adapt` writes the adaptation after a template upgrade. The check compares the lists and the adaptation with the pristine templates in the CLI inventory. The template-shell list is the upstream candidate, and the lists scope the text and own-styles policies.
+The ledger (`cpt-site-component-shell-change-ledger`) lists every file the site changed, added or removed against template-shell at the pinned commit, and does the same for template-mfe (its demo packages and package README left out, section 4.3.3) and template-design-guardrails (no change). Every other applied file is not the site's and keeps its template's bytes exactly, long dashes included, so a template upgrade meets only the changes the site meant to make; the site never edits such a file, not even for its own text rules, and the repository policies leave it out (the files of the templates the provenance records, less the ledger's changed files). The check compares the lists with the pristine templates in the CLI inventory, so any unrecorded change to an applied file fails it. The template-shell list is the upstream candidate, and the lists scope the text and own-styles policies.
 
 ### 4.4 Templates
 
@@ -882,7 +882,7 @@ All commands run from the repository root with Node `>=24.14.0` (`.nvmrc` pins `
 | Catalogue coverage | `npm run catalogue:coverage` | Every component of the installed ui-kit has a catalogue page, and the catalogue's examples import only the kit, React, the kit's dependencies and the catalogue's helpers (template-catalogue) |
 | Metadata | `npm run seo:generate`, `npm run seo:check` | template-site-meta's generator and check with this repository's config and raster record |
 | Brand | `npm run brand:generate`, `npm run brand:check` | template-site-brand's generator (token files from `brand.json`) and its check, run on the composed copy and part of `lint` |
-| Ledger | `npm run shell:changes` (`-- --check`, `-- --adapt`) | The shell change ledger, its check and the long-dash adaptation of the applied files (`cpt-site-component-shell-change-ledger`) |
+| Ledger | `npm run shell:changes` (`-- --check`) | The shell change ledger and its check (`cpt-site-component-shell-change-ledger`) |
 | Checks | `npm run templates:validate`, `npm run policy:pins`, `npm run policy:own-styles`, `npm run policy:text`, `npm run type-check`, `npm run lint`, `npm run arch:deps`, `npm run test:unit` | The repository guards and the tooling and shell checks (`cpt-site-component-guards`) |
 | Design check | `npm run verify:ui` (`-- --themes light,dark`, `-- --no-baseline`), `npm run verify:ui:baseline -- build <findings.json>`, `npm run verify:ui:baseline -- check` | template-design-guardrails' design checker over every page and block showcase route at 1440 and 390 pixels against the baseline; building the baseline from a run and checking that every carried finding names its reason (`cpt-site-component-dev-run`) |
 

@@ -13,6 +13,8 @@ What the current shell, routing, tooling and ui-kit releases do not do yet, and 
 
 None of these removes anything from the scope; each is what the current shell, routing or tooling does not do yet. Ids are stable: the ids missing from the table (G4, G5, G7, G13, G16, G17, G18, G19, G20, G30, G35) are retired; G35 is retired because no screen reads the shell's screen list any more; G17 and G30 are closed by `@gears-frontx/mfes` `0.3.1`, which keeps a styled MFE's mount contract and keeps its stylesheets until its unmount settles, and what the site does about the retired ones is described in section 4.3.4.
 
+Closed for the site, outside these ids: the FrontX upgrade review's gap G11 (not this table's G11), where the site replaced the long dashes of every applied template file, so files it never meant to change differed from their templates and an upgrade would meet them as conflicts. Applied files the site did not change keep their templates' bytes, the ledger lists only substantive changes, and the text policy leaves those files out by provenance ([ADR 0003](ADR/0003-shell-rebuilt-in-place.md), section 4.3.4).
+
 | Id | Gap | Effect on the site | Where it is closed |
 |---|---|---|---|
 | G1 | FrontX addresses screens in the query string (routing ADR 0003); the pathname is the shell's | Canonical URLs are `/?screen=...`; no `/components/button` paths | routing / shell decision upstream |

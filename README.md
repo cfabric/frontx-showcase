@@ -8,7 +8,7 @@ The site is itself a FrontX application: template-shell, template-mfe and templa
 
 | Path | What it is |
 |---|---|
-| `site/` | The FrontX application. Shell files are applied by the FrontX CLI; the rebuilt layout, themes and assets are the site's own (`scripts/shell-changes.mjs` lists them), every other file stays as the shell ships it, apart from the long-dash adaptation every applied text file carries; `site/.frontx/provenance.json` records where they came from. |
+| `site/` | The FrontX application. Shell files are applied by the FrontX CLI; the rebuilt layout, themes and assets are the site's own (`scripts/shell-changes.mjs` lists them), every other applied file stays byte for byte as its template ships it; `site/.frontx/provenance.json` records where they came from. |
 | `template-site/` | The site's own sections: home, templates (an index and a page per template), docs (get started, first change) and libs (the libraries, routing, MFEs, the screen domain), written as entries over the blocks of template-site-blocks. |
 | `template-catalogue/` | The ui-kit catalogue screen. |
 | `template-inbox/` | The inbox demo, 4 screens: "Inbox: contacts", "Inbox: dashboard", "Inbox: chat" and "Inbox: mail". |
@@ -48,7 +48,7 @@ Screens are addressed in the query string: `/?screen=<token>[;route=<path inside
 |---|---|
 | `npm run site:assemble` | Copy the templates' subtrees into `site/`; `-- --check` reports drift, `-- --watch` re-copies on edits |
 | `npm run site:data` | Generate the templates screen's pages, the docs screen's version data and the libs screen's library data from their sources; `-- --check` reports drift |
-| `npm run shell:changes` | List the site's changes to the files of the applied official templates; `-- --check` compares them and the long-dash adaptation with the pristine templates; `-- --adapt` writes the adaptation after a template upgrade |
+| `npm run shell:changes` | List the site's changes to the files of the applied official templates; `-- --check` compares them with the pristine templates |
 | `npm run dev` | Build the MFE packages, serve them and start the host, which also serves the pages' plain-text twins |
 | `npm run dev:smoke` | Run `npm run dev` until the host and every remote entry answer, then stop it |
 | `npm run build` | Assemble, build the site, lay the MFE remotes out in `site/dist/mfe/` (`npm run site:dist`; the result works from any static server, at the root or under a sub-path), generate the SEO outputs, the web manifest and the plain-text twins, then check that nothing links an unlisted screen (`npm run site:publish-check`); needs `SITE_ORIGIN`, the address the site is served from (`SITE_ORIGIN=http://localhost:4173 npm run build` for a local preview; `site.config.json` names no origin, so a build without it stops); `SITE_INDEXING=off` builds a copy no page of which may be indexed |

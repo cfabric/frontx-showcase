@@ -229,8 +229,8 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 - **Depends On**: `cpt-site-feature-template-composition`, `cpt-site-feature-site-data`
 
 - **Scope**:
-  - `scripts/shell-changes.mjs`: the lists of changed, added and removed files of template-shell, template-mfe and template-design-guardrails; the long-dash adaptation every other applied text file carries; printing the site's changes; `--adapt` writes the adaptation; `--check` compares the lists and the adaptation with `site/` and the pristine templates in the FrontX CLI inventory (installed there by site data) and fails on any difference; the list of site-owned applied files it exports to the policies.
-  - The rule that every applied file not on a list stays as its template ships it, apart from the adaptation.
+  - `scripts/shell-changes.mjs`: the lists of changed, added and removed files of template-shell, template-mfe and template-design-guardrails; printing the site's changes; `--check` compares the lists with `site/` and the pristine templates in the FrontX CLI inventory (installed there by site data) and fails on any difference; the list of site-owned applied files it exports to the policies, and the applied files the site left as they ship (from the provenance records and the lists), which the policies leave out.
+  - The rule that every applied file not on a list stays byte for byte as its template ships it.
   - Tests: `scripts/shell-changes.test.mjs`.
 
 - **Out of scope**:
@@ -258,7 +258,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - [x] `p2` - `cpt-site-component-shell-change-ledger`
 
 - **API**:
-  - `npm run shell:changes`, `npm run shell:changes -- --check`, `npm run shell:changes -- --adapt`
+  - `npm run shell:changes`, `npm run shell:changes -- --check`
 
 - **Sequences**:
   - None: the ledger takes part in no runtime or build sequence.
