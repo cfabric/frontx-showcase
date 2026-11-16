@@ -322,21 +322,20 @@ export default function ChartExample() {
             maxWidth: 480,
           }}
         >
-          <ChartContainer
-            config={chartConfig}
-            style={{ '--chart-aspect-ratio': 'auto' } as CSSProperties}
-          >
-            <BarChart data={data}>
-              <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-              <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-            </BarChart>
-          </ChartContainer>
-          <div
-            style={{
-              border: 'var(--border-width) solid var(--border)',
-              borderRadius: 'var(--radius-lg)',
-            }}
-          />
+          {/* Two charts, so each one visibly takes its cell's size: alone,
+              auto-fit would stretch the only chart across the whole row. */}
+          {(['desktop', 'mobile'] as const).map((series) => (
+            <ChartContainer
+              key={series}
+              config={chartConfig}
+              style={{ '--chart-aspect-ratio': 'auto' } as CSSProperties}
+            >
+              <BarChart data={data}>
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                <Bar dataKey={series} fill={`var(--color-${series})`} radius={4} />
+              </BarChart>
+            </ChartContainer>
+          ))}
         </div>
       </Section>
       <Section title="Donut">
