@@ -100,7 +100,7 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 
 **Steps**:
 1. [x] - `p1` - Read the kit's `package.json`, refusing one that names another package, and its barrel `dist/index.d.ts` - `inst-read-barrel`
-2. [x] - `p1` - Take the name of each `./components/<name>/public.js` the barrel re-exports, once; a deeper path (a data grid plugin) belongs to its component - `inst-take-components`
+2. [x] - `p1` - Take the name of each `./components/<name>/public.js` the barrel re-exports, once; a deeper `public.js` path (a data grid plugin) of a component that form names belongs to it - `inst-take-components`
 3. [x] - `p1` - **IF** the barrel reaches a component folder outside the `./components/<name>/public.js` form, or re-exports no component, fail naming the barrel, so a changed kit layout is never read as an empty or partial kit - `inst-refuse-empty`
 4. [x] - `p1` - **RETURN** the version, the names of the packages the kit declares in `dependencies` and `peerDependencies`, and the components - `inst-return-components`
 
@@ -156,10 +156,10 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 
 **Input**: A source file's text.
 
-**Output**: Each imported module with the line its statement starts on.
+**Output**: Each imported module with the line its module specifier sits on.
 
 **Steps**:
-1. [x] - `p1` - Match the static (default, named, namespace, type-only, side-effect, over several lines), re-export and dynamic import forms, an identifier holding `$` and a dynamic import named by a template literal without interpolation among them - `inst-match-forms`
+1. [x] - `p1` - Walk the syntax tree the TypeScript parser builds (`ts.createSourceFile`, every node visited with `ts.forEachChild`): the tree is the language's own reading of the text, so a quote inside a regex literal or JSX text opens no string, a specifier inside a template literal's interpolation is read and comments hide nothing, and every static (default, named, namespace, type-only, side-effect, over several lines), re-export, dynamic import, `require` and type-position `import()` specifier is reported, a namespace re-export `export * as ns from` among them, an identifier holding `$` and a dynamic import named by a template literal without interpolation too - `inst-match-forms`
 2. [x] - `p1` - **RETURN** the modules in line order - `inst-return-in-line-order`
 
 ## 4. States (CDSL)
@@ -227,6 +227,6 @@ The system **MUST** accept exactly the check's interface (no argument, or `--kit
 
 - [x] The kit's components are the barrel's `./components/<name>/public.js` re-exports, a plugin path folded into its component, and a barrel naming none, or re-exporting a component outside that form, is refused; a `package.json` that names another package is refused too (`scripts/check-catalogue.test.mjs`, "the kit").
 - [x] A component without a page fails, naming the version and the file to add; an example whose component the kit dropped fails; a foundations page covers its component ("coverage").
-- [x] Static, type-only, side-effect, multi-line, re-exported and dynamic imports (a template literal without interpolation included), and identifiers with `$`, are read with their lines; every source file below the examples and foundation pages folders, subfolders included, is held to the rule; the kit, its entries, React, the packages the kit declares in `dependencies` and `peerDependencies` and the catalogue's helpers pass; another package, a package the kit declares in neither list and site code fail, in the shared helper too ("imports").
+- [x] Static, type-only, side-effect, multi-line, re-exported and dynamic imports (a template literal without interpolation and a `require` call included), and identifiers with `$`, are read with their lines; every source file below the examples and foundation pages folders, subfolders included, is held to the rule; the kit, its entries, React, the packages the kit declares in `dependencies` and `peerDependencies` and the catalogue's helpers pass; another package, a package the kit declares in neither list and site code fail, in the shared helper too ("imports").
 - [x] The command takes `--kit <dir>` only ("the command").
 - [x] The kit resolves from the package when no folder is named, and a kit that does not resolve names `--kit <dir>` ("the kit"); the catalogue itself is held to the installed kit by the CI gate `npm run catalogue:coverage`, not by a unit test.

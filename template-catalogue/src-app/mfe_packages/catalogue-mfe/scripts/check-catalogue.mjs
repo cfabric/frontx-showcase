@@ -5,12 +5,13 @@
 //   node scripts/check-catalogue.mjs              read the kit this package resolves
 //   node scripts/check-catalogue.mjs --kit <dir>  read the kit installed at <dir> (the folder holding its package.json)
 //
-// Only Node built-ins and this package's own files are used, so the package stays self-contained.
+// Only Node built-ins, the `typescript` package the package pins as a devDependency and this package's own files are used, so the package stays self-contained.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 export const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const KIT_PACKAGE = '@gears-frontx/ui-kit';
@@ -21,10 +22,12 @@ export const PAGES_DIR = 'src/pages';
 export const SHARED_FILE = 'src/shared.tsx';
 /** A foundations page file: `src/pages/<slug>-page.tsx`. */
 const PAGE_FILE = /^(.+)-page\.tsx$/;
-/** A component re-export of the kit's barrel; a deeper path (a data grid plugin) is part of its component. */
-const COMPONENT_EXPORT = /^export \* from '\.\/components\/([a-z0-9-]+)\/public\.js';$/gm;
-/** Any quoted './components/<name>/' path the comment-stripped barrel holds, not only one an export or import statement names; a comment names no component, so the barrel is read with its comments stripped. */
-const COMPONENT_PATH = /['"]\.\/components\/([a-z0-9-]+)\//g;
+/** The strict re-export form of the kit's barrel: `./components/<name>/public.js`. */
+const COMPONENT_REEXPORT = /^\.\/components\/([a-z0-9-]+)\/public\.js$/;
+/** A deeper `public.js` path below a component folder, a plugin of that component: `./components/<name>/<more>/public.js`. */
+const COMPONENT_PLUGIN = /^\.\/components\/[a-z0-9-]+\/.+\/public\.js$/;
+/** Any specifier that reaches into a component folder: `./components/<name>/`. */
+const COMPONENT_FOLDER = /^\.\/components\/([a-z0-9-]+)\//;
 
 /**
  * The folder of the installed kit, resolved from the package directory.
@@ -41,64 +44,6 @@ export function resolveKitDir(packageDir) {
 }
 
 /**
- * The text with its comments blanked, read by a scanner that walks the text character by character rather than by a regex, which takes `'//'` or a block-comment opener inside a string literal for a comment and hides the import that string belongs to. The scanner walks code, single-quoted strings, double-quoted strings, template literals, line comments and block comments: a string copies unchanged, a backslash inside one skips the next character and its matching quote ends it, in code `'//'` starts a line comment that runs to the newline, which is kept, and `'/*'` starts a block comment that runs to its closer. With `keepLines` every comment character becomes a space and every newline is kept, so the text keeps its line numbers: a comment inside an import statement no longer hides it, and a match still names the line the source reads it from. Without it the comments are removed and a block comment becomes one space, so a comment naming a component path is not read as naming one.
- * @param {string} text
- * @param {boolean} keepLines
- */
-function blankComments(text, keepLines) {
-  let blanked = '';
-  let state = 'code';
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index];
-    const next = text[index + 1] ?? '';
-    // A string copies unchanged: only its matching quote ends it, and a backslash skips the next character, so '//' or a block-comment opener inside the string is text, not a comment.
-    if (state === 'single' || state === 'double' || state === 'template') {
-      blanked += character;
-      if (character === '\\') {
-        blanked += next;
-        index += 1;
-      } else if ((state === 'single' && character === "'") || (state === 'double' && character === '"') || (state === 'template' && character === '`')) {
-        state = 'code';
-      }
-      continue;
-    }
-    // A line comment runs to the newline, which is kept in both modes.
-    if (state === 'line') {
-      if (character === '\n') {
-        state = 'code';
-        blanked += character;
-      } else if (keepLines) {
-        blanked += ' ';
-      }
-      continue;
-    }
-    // A block comment runs to its closer; with keepLines its newlines are kept, without it the whole comment becomes one space.
-    if (state === 'block') {
-      if (character === '*' && next === '/') {
-        state = 'code';
-        blanked += keepLines ? '  ' : ' ';
-        index += 1;
-      } else if (keepLines) {
-        blanked += character === '\n' ? '\n' : ' ';
-      }
-      continue;
-    }
-    // In code a comment opener starts a comment; everything else, including the quotes that open a string, copies.
-    if (character === '/' && (next === '/' || next === '*')) {
-      state = next === '/' ? 'line' : 'block';
-      if (keepLines) blanked += '  ';
-      index += 1;
-      continue;
-    }
-    if (character === "'") state = 'single';
-    else if (character === '"') state = 'double';
-    else if (character === '`') state = 'template';
-    blanked += character;
-  }
-  return blanked;
-}
-
-/**
  * The installed kit's version, the packages it declares (dependencies and peerDependencies) and its components.
  * @param {string} kitDir
  */
@@ -109,13 +54,18 @@ export function readKit(kitDir) {
   const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
   if (pkg.name !== KIT_PACKAGE) throw new Error(`${packageFile} names ${String(pkg.name)}, not ${KIT_PACKAGE}: --kit <dir> must name the installed kit's own folder`);
   const barrelPath = path.join(kitDir, KIT_BARREL);
-  const barrel = blankComments(fs.readFileSync(barrelPath, 'utf8'), false);
+  // The barrel is a `.d.ts`, so it parses as TypeScript, not as the TSX the catalogue's own sources parse as.
+  const specifiers = importSpecifiers(fs.readFileSync(barrelPath, 'utf8'), ts.ScriptKind.TS).map((found) => found.specifier);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
-  const exported = [...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]);
-  const components = [...new Set(exported)].sort();
-  // Every quoted './components/<name>/' path the comment-stripped barrel holds, not only one its export or import statements name: one the strict form misses means the barrel reshaped part of its re-exports and the list would be partial.
-  const reshaped = [...new Set([...barrel.matchAll(COMPONENT_PATH)].map((match) => match[1]))].filter((name) => !exported.includes(name)).sort();
+  const components = [...new Set(specifiers.map((specifier) => specifier.match(COMPONENT_REEXPORT)?.[1]).filter((name) => name !== undefined))].sort();
+  // Every specifier that reaches into a component folder another way than the strict re-export or a deeper public.js of a component that form names: one like that means the barrel reshaped part of its re-exports and the list would be partial.
+  const reshaped = [...new Set(specifiers.flatMap((specifier) => {
+    if (COMPONENT_REEXPORT.test(specifier)) return [];
+    const name = specifier.match(COMPONENT_FOLDER)?.[1];
+    if (name === undefined || (components.includes(name) && COMPONENT_PLUGIN.test(specifier))) return [];
+    return [name];
+  }))].sort();
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
   if (reshaped.length > 0) throw new Error(`${barrelPath} re-exports ${reshaped.join(', ')} outside the './components/<name>/public.js' form: the kit's barrel changed shape, so the check cannot list its components`);
@@ -171,24 +121,43 @@ export function coverageProblems(components, pages, version) {
 }
 
 /**
- * The module specifiers a source file imports or re-exports, with their lines.
+ * The module specifiers a source file imports or re-exports, with their lines, read from the syntax tree the TypeScript parser builds: the tree is the language's own reading of the text, so a quote inside a regex literal or JSX text opens no string, a specifier inside a template literal's interpolation is read and comments hide nothing, and every import, re-export (a namespace re-export `export * as ns from` included, which the scanner of `ts.preProcessFile` does not report), dynamic import, `require` call and `import()` in a type position is reported.
  * @param {string} text
+ * @param {ts.ScriptKind} [scriptKind] - the kind to parse `text` as: TSX for the catalogue's sources, so JSX is read as JSX, TS for the kit's `.d.ts` barrel
  */
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1
-export function importSpecifiers(text) {
+export function importSpecifiers(text, scriptKind = ts.ScriptKind.TSX) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
+  const source = ts.createSourceFile('example.tsx', text, ts.ScriptTarget.Latest, true, scriptKind);
   const found = [];
-  // A comment may sit inside an import statement (`import /* reuse */ { X } from '../frame/kitVersion';`) and hide it, so the specifiers are read from the text with its comments blanked; the blanking keeps every newline, so a match still names the line the source reads it from.
-  const source = blankComments(text, true);
-  // Identifiers may hold `$`; a dynamic import may name its module with a template literal that has no interpolation.
-  const patterns = [/\bimport\s+(?:type\s+)?(?:[\w$*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w$*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]+)`)\s*\)/g];
-  for (const pattern of patterns) {
-    for (const match of source.matchAll(pattern)) found.push({ specifier: match[1] ?? match[2] ?? match[3], line: source.slice(0, match.index).split('\n').length });
-  }
+  const visit = (node) => {
+    const literal = moduleSpecifierLiteral(node);
+    // The line is the one the module specifier sits on: the parser stamps every node with its position, and the source file turns that into a line.
+    if (literal) found.push({ specifier: literal.text, line: source.getLineAndCharacterOfPosition(literal.getStart(source)).line + 1 });
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order
+  // A stable sort keeps two specifiers of one line in the order the tree reads them.
   return found.sort((a, b) => a.line - b.line);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order
+}
+
+/**
+ * The literal that names the module of an import, re-export, `require` or dynamic `import()`, or undefined when the node names none: a static import or export declaration, a namespace re-export and an `import x = require('x')` alias name it with a string literal, a dynamic `import()` or `require()` call with a string literal or a template literal without interpolation, and `import('x')` in a type position with its argument.
+ * @param {ts.Node} node
+ * @returns {ts.StringLiteral | ts.NoSubstitutionTemplateLiteral | undefined}
+ */
+function moduleSpecifierLiteral(node) {
+  if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) return node.moduleSpecifier;
+  if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression)) return node.moduleReference.expression;
+  if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
+    const argument = node.arguments[0];
+    if (argument && (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument))) return argument;
+  }
+  if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) return node.argument.literal;
+  return undefined;
 }
 
 /** The package name of a bare specifier: `@scope/name/sub` gives `@scope/name`, `name/sub` gives `name`. @param {string} specifier */

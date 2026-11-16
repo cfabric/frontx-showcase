@@ -119,16 +119,33 @@ describe('coverage', () => {
 });
 
 describe('imports', () => {
-  it('reads static, type-only, side-effect, multi-line, re-export and dynamic imports with their lines', () => {
-    const text = "import a from 'a';\nimport type { B } from 'b';\nimport 'c.css';\nimport {\n  D,\n  type E,\n} from 'd';\nexport { F } from 'f';\nconst g = import('g');\n";
+  it('reads static, type-only, side-effect, multi-line, re-export, dynamic and require imports with their lines', () => {
+    const text = "import a from 'a';\nimport type { B } from 'b';\nimport 'c.css';\nimport {\n  D,\n  type E,\n} from 'd';\nexport { F } from 'f';\nconst g = import('g');\nconst h = require('h');\n";
     expect(importSpecifiers(text)).toEqual([
       { specifier: 'a', line: 1 },
       { specifier: 'b', line: 2 },
       { specifier: 'c.css', line: 3 },
-      { specifier: 'd', line: 4 },
+      // The line is the one the module specifier sits on, which for an import over several lines is the line its `from` closes on, not the line the statement opens.
+      { specifier: 'd', line: 7 },
       { specifier: 'f', line: 8 },
       { specifier: 'g', line: 9 },
+      { specifier: 'h', line: 10 },
     ]);
+  });
+
+  it('reads a namespace re-export, an import equals, and an import in a type position, so a forbidden module cannot hide in `export * as ns from`', () => {
+    // The gap this closed: the scanner of `ts.preProcessFile` reports a, b and c of this text and hides the framer-motion of the namespace re-export.
+    const text = "export * as ns from 'framer-motion';\nexport * from 'a';\nimport eq = require('b');\nexport { y } from 'c';\ntype P = import('type-position').Props;\n";
+    expect(importSpecifiers(text)).toEqual([
+      { specifier: 'framer-motion', line: 1 },
+      { specifier: 'a', line: 2 },
+      { specifier: 'b', line: 3 },
+      { specifier: 'c', line: 4 },
+      { specifier: 'type-position', line: 5 },
+    ]);
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nexport * as ns from 'framer-motion';\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:2: imports framer-motion;/)]);
   });
 
   it('allows the kit and its subpaths, react, the packages the kit depends on and the catalogue helpers', () => {
@@ -169,6 +186,33 @@ describe('imports', () => {
     const example = "import { Button } from '@gears-frontx/ui-kit';\nconst open = '/*';\nimport { motion } from 'framer-motion';\nconst close = '*/';\nexport default () => null;\n";
     const packageDir = catalogue({ examples: { button: example } });
     expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:3: imports framer-motion;/)]);
+  });
+
+  it('reads a lazy import a regex literal holding an apostrophe precedes, so the regex does not quote the rest of the file', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nconst apostrophe = /'/g;\nexport const load = () => import(/* lazy */ 'framer-motion');\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:3: imports framer-motion;/)]);
+  });
+
+  it('reads the imports an apostrophe in JSX text precedes, so the JSX text does not quote the rest of the file', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nexport default function Example() {\n  return <Button>don't stop</Button>;\n}\nimport { motion } from 'framer-motion';\nexport const load = () => import(/* lazy */ 'framer-motion');\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
+      expect.stringMatching(/^src\/examples\/button\.tsx:5: imports framer-motion;/),
+      expect.stringMatching(/^src\/examples\/button\.tsx:6: imports framer-motion;/),
+    ]);
+  });
+
+  it('reads a dynamic import inside a template interpolation', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nconst label = `${import(/* lazy */ 'framer-motion')}`;\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:2: imports framer-motion;/)]);
+  });
+
+  it('reads no commented-out import inside a template interpolation, in the interpolation and in the template text', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nconst note = `// import { motion } from 'framer-motion';`;\nconst label = `${\n  // import { motion } from 'framer-motion';\n  'ok'}`;\nexport default () => null;\n";
+    const packageDir = catalogue({ examples: { button: example } });
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([]);
   });
 
   it('refuses a forbidden package however the import names it: a $ default, a $ alias, a re-export with $ or a template literal', () => {
