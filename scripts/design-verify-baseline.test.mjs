@@ -8,6 +8,7 @@ describe('reasonFor', () => {
     expect(reasonFor(state('/?screen=libs', []), { id: 'card-content-overflow', target: 'div._codeBlock_115nl_8._sizeDefault_115nl_76' })).toMatch(/^G34 false finding: .*CodeBlock/);
     expect(reasonFor(state('/?screen=inbox-contacts', []), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable/);
     expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'small-control-text', target: 'button._orderLabel_o0d7f_1' })).toMatch(/^Design decision, .*DataGrid/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-table', [], 'light', 390), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable sort header/);
     expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/^Deferred to the contrast audit, .*TabsTrigger/);
     expect(reasonFor(state('/?screen=catalogue;route=components/field', []), { id: 'axe/label', target: 'div,#base-ui-_r_9_' })).toMatch(/^Kit example defect: .*field example/);
   });
