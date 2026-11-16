@@ -235,6 +235,22 @@ describe('imports', () => {
     ]);
   });
 
+  it('parses a .ts helper as TypeScript, so a generic arrow or an angle-bracket assertion hides no import after it', () => {
+    const packageDir = catalogue({ examples: { button: "import { Button } from '@gears-frontx/ui-kit';\nimport { identity } from './parts/helper';\nexport default () => null;\n" } });
+    // Both first lines are valid TypeScript that a TSX parse reads as JSX, which used to hide the forbidden import after them.
+    for (const [file, text] of Object.entries({
+      'src/examples/parts/helper.ts': "export const identity = <T>(value: T): T => value;\nexport const load = () => import('framer-motion');\n",
+      'src/examples/parts/assert.ts': "export const size = <number>{};\nexport const load = () => import('framer-motion');\n",
+    })) {
+      fs.mkdirSync(path.dirname(path.join(packageDir, file)), { recursive: true });
+      fs.writeFileSync(path.join(packageDir, file), text);
+    }
+    expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
+      expect.stringMatching(/^src\/examples\/parts\/assert\.ts:2: imports framer-motion;/),
+      expect.stringMatching(/^src\/examples\/parts\/helper\.ts:2: imports framer-motion;/),
+    ]);
+  });
+
   it('holds the shared helper to the same rule', () => {
     const packageDir = catalogue({ examples: { button: EXAMPLE }, shared: "import { cn } from 'clsx';\nexport const Row = cn;\n" });
     expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([expect.stringMatching(/^src\/shared\.tsx:1: imports clsx;/)]);

@@ -121,9 +121,21 @@ export function coverageProblems(components, pages, version) {
 }
 
 /**
+ * The parser kind a file's extension asks for: TSX for `.tsx`, JSX for `.jsx`, TS for `.ts`, `.mts` and `.cts` (a `.d.ts` included) and JS for `.js`, `.mjs` and `.cjs`. The kinds matter beyond markup: parsed as TSX, a `.ts` helper's generic arrow or angle-bracket assertion reads as JSX and hides the imports after it.
+ * @param {string} file
+ * @returns {ts.ScriptKind}
+ */
+function scriptKindOf(file) {
+  if (/\.tsx$/.test(file)) return ts.ScriptKind.TSX;
+  if (/\.jsx$/.test(file)) return ts.ScriptKind.JSX;
+  if (/\.[cm]?ts$/.test(file)) return ts.ScriptKind.TS;
+  return ts.ScriptKind.JS;
+}
+
+/**
  * The module specifiers a source file imports or re-exports, with their lines, read from the syntax tree the TypeScript parser builds: the tree is the language's own reading of the text, so a quote inside a regex literal or JSX text opens no string, a specifier inside a template literal's interpolation is read and comments hide nothing, and every import, re-export (a namespace re-export `export * as ns from` included, which the scanner of `ts.preProcessFile` does not report), dynamic import, `require` call and `import()` in a type position is reported.
  * @param {string} text
- * @param {ts.ScriptKind} [scriptKind] - the kind to parse `text` as: TSX for the catalogue's sources, so JSX is read as JSX, TS for the kit's `.d.ts` barrel
+ * @param {ts.ScriptKind} [scriptKind] - the kind to parse `text` as: TSX by default, `scriptKindOf(file)` for the catalogue's sources so each is read as its extension asks, TS for the kit's `.d.ts` barrel
  */
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1
 export function importSpecifiers(text, scriptKind = ts.ScriptKind.TSX) {
@@ -197,7 +209,7 @@ export function importProblems(packageDir, kitDependencies) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-each-file
   for (const file of checkedFiles(packageDir)) {
     // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-read-specifiers
-    const specifiers = importSpecifiers(fs.readFileSync(path.join(packageDir, file), 'utf8'));
+    const specifiers = importSpecifiers(fs.readFileSync(path.join(packageDir, file), 'utf8'), scriptKindOf(file));
     // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-read-specifiers
     for (const { specifier, line } of specifiers) {
       // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-check-imports:p1:inst-allow-own-helpers
