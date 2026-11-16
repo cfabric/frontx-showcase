@@ -92,8 +92,10 @@ createRoot(document.getElementById('root')!).render(
 // package. import.meta.glob (not a bare import) because the packages are
 // optional: the glob resolves to an empty map when the subtree is absent,
 // and a bare specifier would never resolve anyway - native import() rejects
-// bare specifiers even when the package is installed. Behind DEV so the
-// entries and their dependencies are tree-shaken out of production builds.
+// bare specifiers even when the package is installed. Behind DEV so no build
+// runs them; a build would still load and parse each entry and what it imports
+// (axe-core among them) before dropping the dead branch, so `devOnlyModules`
+// in vite.config.ts resolves them to an empty module there.
 // The two console lines keep "none installed" and "installed but broken"
 // distinguishable for verification tooling that reads the console.
 if (import.meta.env.DEV) {
