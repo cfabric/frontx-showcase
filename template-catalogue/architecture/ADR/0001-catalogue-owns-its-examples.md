@@ -65,7 +65,7 @@ Chosen option: **Examples as owned sources with a coverage check**, because it i
 
 ### Confirmation
 
-The package's `catalogue:check` command (at the repository root `npm run catalogue:coverage`, run in CI after the site is installed) must exit 0; its unit tests hold each failure case (a component without a page, an example without a component, a refused import, a kit barrel in another shape) and run the check on the package itself, so the package's test run fails as well. The type-check and the pages test hold each example to the installed kit's API. The FrontX CLI's template validation confirms that the check references nothing outside the template.
+The package's `catalogue:check` command (at the repository root `npm run catalogue:coverage`, run in CI after the site is installed) must exit 0; its unit tests hold each failure case (a component without a page, an example without a component, a refused import, a kit barrel in another shape). The package's type-check holds each example to the installed kit's API, and its pages test renders every page with one heading and no error boundary. The FrontX CLI's template validation confirms that the check references nothing outside the template.
 
 ## Pros and Cons of the Options
 

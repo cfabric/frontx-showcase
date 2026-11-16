@@ -54,7 +54,7 @@ The package is self-contained. It references no file outside its own directory, 
 | `cpt-template-catalogue-fr-screen-navigation` | The layout renders the section bar, the navigation panel and, below the narrow breakpoint, a page select; rows are router links; the panel scrolls only its own rows to reveal the current one |
 | `cpt-template-catalogue-fr-links-to-screens` | The package has no reader of the host's declarations, no routing grammar and no link to another screen; the host's menu lists the application's screens |
 | `cpt-template-catalogue-fr-show-component` | The manifest declares `show_component` with a closed schema whose payload enum is the component slugs; the lifecycle registers its handler in `mount()`; the handler replaces the entry `mount_ext` wrote with `/components/<slug>` through the app's navigation facade |
-| `cpt-template-catalogue-fr-examples-from-kit-components` | The example files are stored sources of the package; the coverage check refuses an import outside the kit, React, the kit's dependencies and the catalogue's helpers |
+| `cpt-template-catalogue-fr-examples-from-kit-components` | The example files are stored sources of the package; the coverage check refuses an import outside the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers |
 | `cpt-template-catalogue-fr-coverage-check` | The coverage check reads the installed kit's barrel and compares its components with the examples and the foundation pages |
 | `cpt-template-catalogue-fr-kit-release-move` | After a bump the same check lists each component the new version adds without a page and each example whose component it dropped |
 | `cpt-template-catalogue-fr-host-theme-language` | The screen frame maps the host's theme property onto the kit's two token scopes, sets the text direction from the language, and loads the screen's strings in that language |
@@ -401,7 +401,7 @@ The kit ships no examples, so the catalogue's own example files must be held to 
 
 ##### Responsibility scope
 
-`scripts/check-catalogue.mjs`: resolving the installed kit (or taking `--kit <dir>`), reading its barrel and `package.json`, listing the examples and the foundation pages, reporting each exported component without a page and each example without a component, and reporting each import of the example files, the foundation pages and `src/shared.tsx` outside the kit, React, the kit's dependencies and the catalogue's helpers.
+`scripts/check-catalogue.mjs`: resolving the installed kit (or taking `--kit <dir>`), reading its barrel and `package.json`, listing the examples and the foundation pages, reporting each exported component without a page and each example without a component, and reporting each import of the example files, the foundation pages and `src/shared.tsx` outside the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers.
 
 ##### Responsibility boundaries
 

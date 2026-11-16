@@ -120,7 +120,7 @@ How the template is composed into the site, and the site's own decisions, are de
 
 - **Design Principles Covered**:
 
-  - [x] `p2` - `cpt-template-catalogue-principle-host-lists-screens` (shared with Catalogue screen: this feature lists no other screen; the screen discovers the component pages from the generated files)
+  - [x] `p2` - `cpt-template-catalogue-principle-host-lists-screens` (shared with Catalogue screen: this feature lists no other screen; the screen discovers the component pages from the example files)
 
 - **Design Constraints Covered**:
 

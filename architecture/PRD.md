@@ -325,9 +325,9 @@ Code the site owns, the template-shell files it changed included, **MUST** use t
 
 - [x] `p1` - **ID**: `cpt-site-nfr-content-rules`
 
-The site is a Constructor Fabric property: its header and footer **MUST** carry the Constructor Fabric logo and lockup before FrontX, and the repository may name the company, its products, its brand domain and its GitHub organization. The repository **MUST NOT** carry a long dash, a design-tool vendor name, an internal company domain or the former product name.
+The site is a Constructor Fabric property: its header and footer **MUST** carry the Constructor Fabric logo and lockup before FrontX, and the repository may name the company, its products, its brand domain and its GitHub organization. The repository **MUST NOT** carry a long dash, a design-tool vendor name, an internal company domain or the former product name in any file the text rules scan; an applied template file the site has not changed is outside that scan and keeps its template's bytes, long dashes included (DESIGN section 4.3.4).
 
-**Threshold**: zero findings of the repository's text check over the tree.
+**Threshold**: zero findings of the repository's text check over its scope, which `scripts/policy-text.mjs` resolves from the site's provenance and the shell change ledger: every file git records, less the applied template files the site has not changed and the paths the policy leaves out.
 
 **Rationale**: The site presents FrontX, an open-source product, as published by Constructor Fabric; the rule that FrontX names no company applies to gears-frontx upstream, not to the site.
 

@@ -65,7 +65,7 @@ A catalogue of hand-written examples drifts from the installed kit without notic
 | family | The group a component belongs to on the index and in the navigation (actions, forms, data display, feedback, navigation, disclosure, overlay, layout, chat). |
 | example files | The catalogue's own sources that show the kit: one example per kit component, the foundation pages and the helper module they share. |
 | installed kit | The `@gears-frontx/ui-kit` package the application installs, whose barrel `dist/index.d.ts` lists the components it exports. |
-| coverage check | The check that every component of the installed kit has a page and that the example files import only the kit, React, the kit's dependencies and the catalogue's helpers. |
+| coverage check | The check that every component of the installed kit has a page and that the example files import only the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers. |
 | host application | The FrontX application the catalogue screen is mounted in, built from template-shell. |
 
 ## 2. Actors

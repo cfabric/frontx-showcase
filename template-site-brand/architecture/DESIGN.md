@@ -164,7 +164,7 @@ The site keeps the kit's dark palette; the brand overrides kit tokens in the lig
 
 - [x] `p2` - **ID**: `cpt-template-site-brand-constraint-exact-pins`
 
-The package pins `@gears-frontx/ui-kit` `0.5.1` and `@fontsource-variable/inter` `5.3.0` exactly, equal to the project's installs; the generator and the check read the kit stylesheet the project installs.
+The package pins `@gears-frontx/ui-kit` `0.5.1` and `@fontsource-variable/inter` `5.3.0` exactly; the kit pin is equal to the project's install, and the generator and the check read the kit stylesheet the project installs.
 
 **ADRs**: none of this template; the pins are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 

@@ -59,7 +59,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - Tests: `scripts/site-assemble.test.mjs`, `scripts/template-discovery.test.mjs`, `scripts/entry-point.test.mjs`.
 
 - **Out of scope**:
-  - The content of each template and the catalogue's routes, pages and generation (each template's own tree; for the catalogue, [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md)).
+  - The content of each template and the catalogue's routes and pages (each template's own tree; for the catalogue, [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md)).
   - The shape rules a template must meet (template shape guard) and the pin rules a package must meet (repository policies).
   - The shell files the site changed (shell layout and navigation) and the record of them (shell change ledger).
   - The production layout of the build (production build layout).
@@ -384,7 +384,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 - **Scope**:
   - `scripts/policy-pins.mjs`: every screen and non-screen package of every template pins the FrontX ecosystem at the site application's registry versions, the shell's workspace packages at the applied shell's versions, a package another template delivers at that package's own version and the shared toolchain at the shell's own versions, exactly.
   - `scripts/policy-own-styles.mjs` and `scripts/style-rules.mjs`: CSS Modules on the kit's tokens only, no Tailwind in any form, in every template and in the shell files the ledger lists, and the layer rules of DESIGN section 4.2.3: every file classified (brand, layout tokens, block, screen frame, shell chrome, test, composition), compositions without stylesheets, `style` props or foreign class names, block and chrome stylesheets layout-only except the rows of their exemptions ledgers, every ledger row current and reasoned, colour literals only where the brand keeps them; the catalogue's example sources and the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`) are exempt by path from the class name and layer rules, the fixtures staying under the Tailwind ban.
-  - `scripts/policy-text.mjs`: no long dash, design-tool vendor name, internal company domain or former product name in any file git would record.
+  - `scripts/policy-text.mjs`: no long dash, design-tool vendor name, internal company domain or former product name in the files git records, less the applied template files the site has not changed, which keep their templates' bytes (DESIGN section 4.3.4).
   - The repository tests that hold rules across templates: `scripts/twin-paths.test.mjs` (the plain-text twin path rule's two copies give one answer), `scripts/mock-plugin-order.test.mjs`, `scripts/kit-theme-helpers.test.mjs` (every template's copy of template-mfe's kit theme helpers equals template-mfe's) and `scripts/site-languages.test.mjs` (the site's language list).
   - Tests: `scripts/policy-pins.test.mjs`, `scripts/policy-own-styles.test.mjs`, `scripts/style-rules.test.mjs`, `scripts/policy-text.test.mjs`.
 
