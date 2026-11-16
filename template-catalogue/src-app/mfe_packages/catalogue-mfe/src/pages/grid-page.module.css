@@ -55,7 +55,8 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* The count is a custom property, set by the component, so the guides track the config's columns. */
+  grid-template-columns: repeat(var(--guide-columns), minmax(0, 1fr));
   pointer-events: none;
 }
 

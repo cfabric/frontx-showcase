@@ -21,10 +21,10 @@ import {
   defaultGridConfig,
   type GridItemProps,
   type GridSizeClass,
-  type GridStep,
 } from '@gears-frontx/ui-kit';
 
 import { Section } from '../shared';
+import { stepAt } from './grid-steps';
 import styles from './grid-page.module.css';
 
 /*
@@ -90,19 +90,24 @@ const STEPS = defaultGridConfig.steps;
 const COLUMNS = defaultGridConfig.columns;
 const SIZES: GridSizeClass[] = ['small', 'medium', 'large'];
 const MIN_SCALE = 0.6;
+// The slider's own range: a preset width and the fit mode's label stay inside it.
+const SLIDER_MIN = 320;
+const SLIDER_MAX = 1440;
 
-// One preset per step, each wide enough to sit well inside it, and "Fit" for the stage's own width.
+// One preset per step, at a width inside that step and inside the slider's
+// range: the middle of the band from the step's threshold to the next one's,
+// rounded down to tens; the last step, which has no upper bound, gets a width
+// just past its threshold. Derived from the config, so a renamed or added step
+// keeps a preset of its own. "Fit" takes the stage's own width.
 const WIDTHS: { value: string; label: string; width: number | null }[] = [
-  { value: 'base', label: 'base · 360', width: 360 },
-  { value: 'sm', label: 'sm · 600', width: 600 },
-  { value: 'md', label: 'md · 960', width: 960 },
-  { value: 'lg', label: 'lg · 1280', width: 1280 },
+  ...STEPS.map((step, index) => {
+    const next = STEPS[index + 1]?.minWidth;
+    const inside = next === undefined ? step.minWidth + 80 : Math.floor((step.minWidth + next) / 2 / 10) * 10;
+    const width = Math.min(Math.max(inside, SLIDER_MIN), SLIDER_MAX);
+    return { value: step.name, label: `${step.name} · ${width}`, width };
+  }),
   { value: 'fit', label: 'Fit', width: null },
 ];
-
-function stepAt(width: number): GridStep {
-  return STEPS.reduce((found, step) => (width >= step.minWidth ? step : found), STEPS[0]);
-}
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -130,6 +135,20 @@ function useHeight<T extends HTMLElement>() {
   return [ref, height] as const;
 }
 
+// Whether an element's content is wider than the element itself, re-read whenever either size changes.
+function useOverflow<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setOverflows(entry.target.scrollWidth > entry.target.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, overflows] as const;
+}
+
 /**
  * A Grid at a given container width over its column guides. A width larger
  * than the stage is laid out at that width and scaled down: container queries
@@ -153,7 +172,7 @@ function GridStage({
   const fit = available > 0 && layoutWidth > available ? available / layoutWidth : 1;
   const scrolls = fit < MIN_SCALE;
   const scale = scrolls ? 1 : fit;
-  const step = stepAt(layoutWidth);
+  const step = stepAt(layoutWidth, STEPS);
   const gap = `var(${step.gap})`;
   // A scrolling frame is a named region; its own caption names it, so stages of one width on a page keep distinct landmark names.
   const captionId = useId();
@@ -173,7 +192,11 @@ function GridStage({
           className={styles.canvas}
           style={{ width: layoutWidth > 0 ? layoutWidth : undefined, transform: scale < 1 ? `scale(${scale})` : undefined }}
         >
-            <div className={styles.guides} style={{ columnGap: gap }} aria-hidden="true">
+            <div
+              className={styles.guides}
+              style={{ columnGap: gap, '--guide-columns': String(COLUMNS) } as CSSProperties}
+              aria-hidden="true"
+            >
               {Array.from({ length: COLUMNS }, (_, index) => (
                 <span key={index} className={styles.guide}>
                   {index + 1}
@@ -216,7 +239,7 @@ function GridStage({
 }
 
 function StepScale({ width }: { width: number }) {
-  const current = stepAt(width).name;
+  const current = stepAt(width, STEPS).name;
   return (
     <div className={styles.steps} role="group" aria-label="Container steps">
       {STEPS.map((step) => (
@@ -237,6 +260,8 @@ function Playground() {
   const blocks = COMPOSITIONS[composition]?.blocks ?? [];
   const width = preset === 'fit' ? null : customWidth;
   const shownWidth = width ?? available;
+  // In fit mode the slider only spans SLIDER_MIN to SLIDER_MAX, so the label reports the width the thumb sits at.
+  const fitWidth = preset === 'fit' && available > 0 ? Math.min(Math.max(available, SLIDER_MIN), SLIDER_MAX) : null;
   const flexible = mode === 'flexible';
 
   const choosePreset = (value: string | undefined) => {
@@ -305,14 +330,14 @@ function Playground() {
         </div>
         <div className={`${styles.control} ${styles.sliderControl}`}>
           <Text typography="label" render={<span />}>
-            Width {shownWidth}px
+            Width {fitWidth ?? shownWidth}px
           </Text>
           <Slider
             aria-label="Container width in pixels"
-            min={320}
-            max={1440}
+            min={SLIDER_MIN}
+            max={SLIDER_MAX}
             step={10}
-            value={preset === 'fit' && available > 0 ? Math.min(Math.max(available, 320), 1440) : customWidth}
+            value={fitWidth ?? customWidth}
             onValueChange={(value) => {
               setPreset('custom');
               setCustomWidth(Array.isArray(value) ? value[0] : (value as number));
@@ -329,8 +354,16 @@ function Playground() {
 }
 
 function SizeClassTable() {
+  const [wrapRef, scrolls] = useOverflow<HTMLDivElement>();
   return (
-    <div className={styles.tableWrap}>
+    // Like the GridStage frames: a table wider than its wrap scrolls, so the scrolling wrap is a named region a keyboard can reach.
+    <div
+      ref={wrapRef}
+      className={styles.tableWrap}
+      role={scrolls ? 'region' : undefined}
+      aria-label={scrolls ? 'Spans of each size class in the default config' : undefined}
+      tabIndex={scrolls ? 0 : undefined}
+    >
       <Table aria-label="Spans of each size class in the default config">
         <TableHeader>
           <TableRow>
@@ -349,13 +382,13 @@ function SizeClassTable() {
                 <code>{size}</code>
               </TableCell>
               {STEPS.map((step) => {
-                const range = defaultGridConfig.sizes[size][step.name];
+                // A config may drop a size class or a step: the cell degrades to a placeholder instead of throwing.
+                const range = defaultGridConfig.sizes[size]?.[step.name];
+                const detail = range === undefined ? null : range.min === range.max ? ' · fixed' : ` · flexible ${range.min} to ${range.max}`;
                 return (
                   <TableCell key={step.name}>
-                    <strong>{range.preferred}</strong>
-                    <span className={styles.range}>
-                      {range.min === range.max ? ' · fixed' : ` · flexible ${range.min} to ${range.max}`}
-                    </span>
+                    <strong>{range?.preferred ?? '-'}</strong>
+                    <span className={styles.range}>{detail}</span>
                   </TableCell>
                 );
               })}
@@ -383,8 +416,9 @@ export function GridPage() {
       </Section>
       <Section title="Size classes">
         <Text render={<p />} style={NOTE}>
-          The default config has {COLUMNS} columns, row tracks of {defaultGridConfig.rowHeight} and four steps. Each size
-          class has a preferred span per step; a flexible Grid may move it inside its range to fill rows.
+          The default config has {COLUMNS} columns, row tracks of {defaultGridConfig.rowHeight} and{' '}
+          {STEPS.length} steps. Each size class has a preferred span per step; a flexible Grid may move it inside its
+          range to fill rows.
         </Text>
         <SizeClassTable />
       </Section>
