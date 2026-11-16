@@ -883,6 +883,7 @@ All commands run from the repository root with Node `>=24.14.0` (`.nvmrc` pins `
 | Metadata | `npm run seo:generate`, `npm run seo:check` | template-site-meta's generator and check with this repository's config and raster record |
 | Brand | `npm run brand:generate`, `npm run brand:check` | template-site-brand's generator (token files from `brand.json`) and its check, run on the composed copy and part of `lint` |
 | Ledger | `npm run shell:changes` (`-- --check`) | The shell change ledger and its check (`cpt-site-component-shell-change-ledger`) |
+| Pins | `npm run pins:set -- <package>@<version> ...` | Writes exact `@gears-frontx/*` pins into the repository, the site application and every template package that names each package, for `policy:pins` to check (ADR 0008) |
 | Checks | `npm run templates:validate`, `npm run policy:pins`, `npm run policy:own-styles`, `npm run policy:text`, `npm run type-check`, `npm run lint`, `npm run arch:deps`, `npm run test:unit` | The repository guards and the tooling and shell checks (`cpt-site-component-guards`) |
 | Design check | `npm run verify:ui` (`-- --themes light,dark`, `-- --no-baseline`), `npm run verify:ui:baseline -- build <findings.json>`, `npm run verify:ui:baseline -- check` | template-design-guardrails' design checker over every page and block showcase route at 1440 and 390 pixels against the baseline; building the baseline from a run and checking that every carried finding names its reason (`cpt-site-component-dev-run`) |
 

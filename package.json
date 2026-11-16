@@ -35,6 +35,7 @@
     "brand:check": "node site/src-app/verify_packages/site-brand/src/check/cli.ts check",
     "brand:generate": "node template-site-brand/src-app/verify_packages/site-brand/src/check/cli.ts generate --kit site/node_modules/@gears-frontx/ui-kit/dist/theme.css",
     "policy:pins": "node scripts/policy-pins.mjs",
+    "pins:set": "node scripts/pins-set.mjs",
     "policy:own-styles": "node scripts/policy-own-styles.mjs",
     "policy:text": "node scripts/policy-text.mjs"
   },
