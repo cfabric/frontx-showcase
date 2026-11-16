@@ -4,8 +4,8 @@
   "baseUrl": "http://localhost:5173/",
   "themeKey": "frontx:studio:theme",
   "summary": {
-    "states": 186,
-    "findings": 735
+    "states": 187,
+    "findings": 734
   },
   "states": [
     {
@@ -1676,7 +1676,7 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 40px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_a_._trigger_163c9_6._sizeDefault_163c9_9 vs button._button_49i8a_6._variantOutline_49i8a_196",
+          "target": "button#base-ui-_r_a_._trigger_16bp2_6._sizeDefault_16bp2_9 vs button._button_49i8a_6._variantOutline_49i8a_196",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -1695,7 +1695,7 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 40px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_a_._trigger_163c9_6._sizeDefault_163c9_9 vs button._button_49i8a_6._variantOutline_49i8a_196",
+          "target": "button#base-ui-_r_a_._trigger_16bp2_6._sizeDefault_16bp2_9 vs button._button_49i8a_6._variantOutline_49i8a_196",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -1956,12 +1956,6 @@
       "theme": "light",
       "width": 390,
       "findings": [
-        {
-          "id": "card-missing-padding",
-          "detail": "content sits 0px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "reason": "G34 false finding: a part of the kit's own carousel example that the checker takes for a card"
-        },
         {
           "id": "card-content-overflow",
           "detail": "content overflows the card's right edge by 1352px - wide content scrolls or wraps inside its container, never past a drawn edge",
@@ -2706,7 +2700,7 @@
         {
           "id": "axe/landmark-unique",
           "detail": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination (impact: moderate, 1 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_7mc4q_16._pager_kdhkx_6[role=\"navigation\"]",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_1yypd_16._pager_1dej1_11[role=\"navigation\"]",
           "reason": "Kit defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page; the fix waits for an API agreement in gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692) (GAPS kit-defects row \"DataGrid pager landmark\"); the entry is removed after a ui-kit release that fixes it"
         }
       ]
@@ -2716,12 +2710,6 @@
       "theme": "light",
       "width": 390,
       "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's left edge by 45px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "reason": "Kit defect: at a phone width the kit DataGrid's pager runs past the start of its card, fix proposed in gears-frontx#691 (GAPS kit-defects row \"DataGrid pager overflow\", gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692)); the entry is removed after a ui-kit release that fixes it"
-        },
         {
           "id": "card-content-overflow",
           "detail": "content overflows the card's right edge by 800px - wide content scrolls or wraps inside its container, never past a drawn edge",
@@ -2761,7 +2749,7 @@
         {
           "id": "axe/landmark-unique",
           "detail": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination (impact: moderate, 1 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_7mc4q_16._pager_kdhkx_6[role=\"navigation\"]",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > ._root_9f4nk_13 > ._dataGridPagination_68oip_1 > ._pagination_1yypd_16._pager_1dej1_11[role=\"navigation\"]",
           "reason": "Kit defect: the kit DataGrid's pager is a kit Pagination with the fixed landmark name \"Pagination\", repeated by every grid on the page; the fix waits for an API agreement in gears-frontx#692 (https://github.com/constructorfabric/gears-frontx/issues/692) (GAPS kit-defects row \"DataGrid pager landmark\"); the entry is removed after a ui-kit release that fixes it"
         }
       ]
@@ -2771,6 +2759,24 @@
       "theme": "light",
       "width": 1440,
       "findings": [
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
         {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
@@ -2786,15 +2792,27 @@
       "findings": [
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 255px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 241px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: a part of the kit's own data-table example that the checker takes for a card"
         },
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 12px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 5px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._wrapper_c72nh_34",
           "reason": "G34 false finding: a wide table scrolls inside its kit DataTable wrapper (overflow: auto)"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "card-content-overflow",
@@ -2810,27 +2828,21 @@
         },
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 272px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 258px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._wrapper_c72nh_34",
           "reason": "G34 false finding: a wide table scrolls inside its kit DataTable wrapper (overflow: auto)"
+        },
+        {
+          "id": "small-control-text",
+          "detail": "interactive text at 10px (floor 12px, the kit's --text-label-size)",
+          "target": "span._sortButtonInner_c72nh_85",
+          "reason": "Design decision, owner decision 2026-10-20: a table header label (the kit DataTable sort header, the kit DataGrid sortable header) is set in JetBrains Mono 10/14 as the design draws table heads, under the checker's 12px control text floor (GAPS kit gaps, \"Table header labels\")"
         },
         {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
           "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
-        },
-        {
-          "id": "card-missing-padding",
-          "detail": "content sits 1px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._wrapper_c72nh_34",
-          "reason": "G34 false finding: a part of the kit's own data-table example that the checker takes for a card"
-        },
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 287px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._wrapper_c72nh_34",
-          "reason": "G34 false finding: a wide table scrolls inside its kit DataTable wrapper (overflow: auto)"
         }
       ]
     },
@@ -3608,7 +3620,7 @@
       "findings": [
         {
           "id": "card-content-overflow",
-          "detail": "content overflows the card's left edge by 111px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "detail": "content overflows the card's right edge by 108px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "reason": "G34 false finding: a part of the kit's own progress example that the checker takes for a card"
         },
@@ -3864,13 +3876,13 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 36px and 32px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_h_._trigger_163c9_6._sizeDefault_163c9_9 vs button#base-ui-_r_k_._trigger_163c9_6._sizeDefault_163c9_9",
+          "target": "button#base-ui-_r_h_._trigger_16bp2_6._sizeDefault_16bp2_9 vs button#base-ui-_r_k_._trigger_16bp2_6._sizeDefault_16bp2_9",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 36px and 32px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_h_._trigger_163c9_6._sizeDefault_163c9_9 vs button#base-ui-_r_n_._trigger_163c9_6._sizeDefault_163c9_9",
+          "target": "button#base-ui-_r_h_._trigger_16bp2_6._sizeDefault_16bp2_9 vs button#base-ui-_r_n_._trigger_16bp2_6._sizeDefault_16bp2_9",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -3889,7 +3901,7 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 36px and 32px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_h_._trigger_163c9_6._sizeDefault_163c9_9 vs button#base-ui-_r_k_._trigger_163c9_6._sizeDefault_163c9_9",
+          "target": "button#base-ui-_r_h_._trigger_16bp2_6._sizeDefault_16bp2_9 vs button#base-ui-_r_k_._trigger_16bp2_6._sizeDefault_16bp2_9",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -3972,7 +3984,7 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 0px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._container_eykjd_112",
+          "target": "div._container_d26kh_112",
           "reason": "G34 false finding: a part of the kit's own sidebar example that the checker takes for a card"
         },
         {
@@ -3990,7 +4002,7 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 0px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._container_eykjd_112",
+          "target": "div._container_d26kh_112",
           "reason": "G34 false finding: a part of the kit's own sidebar example that the checker takes for a card"
         },
         {
@@ -4008,7 +4020,7 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 0px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._container_eykjd_112",
+          "target": "div._container_d26kh_112",
           "reason": "G34 false finding: a part of the kit's own sidebar example that the checker takes for a card"
         },
         {
@@ -4050,7 +4062,7 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 0px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._container_eykjd_112",
+          "target": "div._container_d26kh_112",
           "reason": "G34 false finding: a part of the kit's own sidebar example that the checker takes for a card"
         },
         {
@@ -4098,181 +4110,181 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 48px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 40px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "input#sidebar-demo-search._input_j52dt_6._input_eykjd_449 vs button._rail_eykjd_308",
+          "target": "input#sidebar-demo-search._input_j52dt_6._input_d26kh_449 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 20px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._groupAction_eykjd_579 vs button._rail_eykjd_308",
+          "target": "button._groupAction_d26kh_579 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 20px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._menuAction_eykjd_675._menuActionShowOnHover_eykjd_903",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._menuAction_d26kh_675._menuActionShowOnHover_d26kh_903",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 20px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuAction_eykjd_675._menuActionShowOnHover_eykjd_903 vs button._rail_eykjd_308",
+          "target": "button._menuAction_d26kh_675._menuActionShowOnHover_d26kh_903 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 28px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._menuButton_eykjd_659._variantDefault_eykjd_761",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._menuButton_d26kh_659._variantDefault_d26kh_761",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 48px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._menuButton_eykjd_659._variantDefault_eykjd_761",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._menuButton_d26kh_659._variantDefault_d26kh_761",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 28px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 28px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 48px and 542px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_o_._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button#base-ui-_r_o_._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button#base-ui-_r_q_._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button#base-ui-_r_q_._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 206px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._rail_eykjd_308",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._rail_d26kh_308",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 20px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._menuAction_eykjd_675",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._menuAction_d26kh_675",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -4284,7 +4296,7 @@
         {
           "id": "axe/landmark-main-is-top-level",
           "detail": "Main landmark should not be contained in another landmark (impact: moderate, 8 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > div > ._wrapper_eykjd_33 > main",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > div > ._wrapper_d26kh_33 > main",
           "reason": "Kit example defect: the kit's own sidebar example (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
         },
         {
@@ -4435,7 +4447,7 @@
         {
           "id": "control-height-mismatch",
           "detail": "form controls sharing one row render at 32px and 20px - controls in a row must share a control height (match the size variants)",
-          "target": "button._menuButton_eykjd_659._variantDefault_eykjd_761 vs button._menuAction_eykjd_675",
+          "target": "button._menuButton_d26kh_659._variantDefault_d26kh_761 vs button._menuAction_d26kh_675",
           "reason": "G34 false finding: the checker compares controls it takes for one row; these are stacked rows, list items or different control sizes on purpose"
         },
         {
@@ -4447,7 +4459,7 @@
         {
           "id": "axe/landmark-main-is-top-level",
           "detail": "Main landmark should not be contained in another landmark (impact: moderate, 8 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > div > ._wrapper_eykjd_33 > main",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(1) > div > ._wrapper_d26kh_33 > main",
           "reason": "Kit example defect: the kit's own sidebar example (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
         },
         {
@@ -4620,7 +4632,7 @@
         {
           "id": "axe/empty-table-header",
           "detail": "Table header text should not be empty (impact: minor, 1 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(3) > ._tableContainer_pfb4y_8 > ._variantDefault_pfb4y_387 > thead > tr > th:nth-child(2)",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(3) > ._tableContainer_qh5zk_8 > ._variantDefault_qh5zk_445 > thead > tr > th:nth-child(2)",
           "reason": "Kit example defect: the kit's own table example (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
         }
       ]
@@ -4645,7 +4657,7 @@
         {
           "id": "axe/empty-table-header",
           "detail": "Table header text should not be empty (impact: minor, 1 node(s))",
-          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(3) > ._tableContainer_pfb4y_8 > ._variantDefault_pfb4y_387 > thead > tr > th:nth-child(2)",
+          "target": "div[data-theme=\"light\"][dir=\"ltr\"],section:nth-child(3) > ._tableContainer_qh5zk_8 > ._variantDefault_qh5zk_445 > thead > tr > th:nth-child(2)",
           "reason": "Kit example defect: the kit's own table example (kit-defects row for the kit examples the catalogue shows, upstream draft grouping them by component)"
         }
       ]
@@ -4658,25 +4670,25 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
@@ -4695,25 +4707,25 @@
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
           "id": "card-missing-padding",
           "detail": "content sits 3px from the card's left edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._list_1oty4_31._variantDefault_1oty4_116",
+          "target": "div._list_4zxq0_31._variantDefault_4zxq0_116",
           "reason": "G34 false finding: a part of the kit's own tabs example that the checker takes for a card"
         },
         {
@@ -4987,6 +4999,19 @@
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
           "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
+        }
+      ]
+    },
+    {
+      "route": "/?screen=catalogue;route=foundations/grid",
+      "theme": "light",
+      "width": 390,
+      "findings": [
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge by 940px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "G34 false finding: a Grid stage wider than the phone keeps its real width and scrolls sideways inside the GridStage frame (overflow-x: auto); the checker counts the scroll region as the card's overflow"
         }
       ]
     },
@@ -5054,18 +5079,6 @@
           "detail": "content overflows the card's right edge by 123px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
-        },
-        {
-          "id": "card-missing-padding",
-          "detail": "content sits 1px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)"
-        },
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 109px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
         }
       ]
     },
@@ -5128,12 +5141,6 @@
           "detail": "content overflows the card's right edge by 587px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
-        },
-        {
-          "id": "clipped-text",
-          "detail": "text clipped without ellipsis (293px content in 281px box)",
-          "target": "p._itemDescription_lyk2k_113",
-          "reason": "Kit defect: the kit ItemDescription always clamps to two lines (overflow: hidden) and does not break a long identifier, so at a phone width beside a classic scrollbar it clips one (GAPS kit-defects row \"ItemDescription clamp\"; a configurable clamp is to be proposed upstream in gears-frontx)"
         }
       ]
     },
@@ -5147,12 +5154,6 @@
           "detail": "content overflows the card's right edge by 188px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
-        },
-        {
-          "id": "card-missing-padding",
-          "detail": "content sits 3px from the card's right edge (minimum 4px) - bounded containers carry horizontal padding unless a full-width media child fills them",
-          "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
-          "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto); the checker counts ink inside a horizontal scroll container, so a line ending in the scroll region's padding reads as content at the card's edge (the fix belongs upstream in template-design-guardrails)"
         }
       ]
     },
