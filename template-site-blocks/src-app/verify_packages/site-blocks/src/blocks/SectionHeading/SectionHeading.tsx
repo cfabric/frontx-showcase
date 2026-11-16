@@ -21,12 +21,12 @@ export interface SectionHeadingProps {
 export function SectionHeading({ id, title, lead, label }: SectionHeadingProps) {
   // @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-section-heading:p1:inst-role
   // A labelled heading names a group of cards and steps down one role on the kit's ramp.
-  const size = label ? 'heading-1' : 'display';
+  const typography = label ? 'heading-1' : 'display';
   // @cpt-end:cpt-template-site-blocks-algo-docs-blocks-section-heading:p1:inst-role
   // @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-section-heading:p1:inst-render
   return (
     <header className={label ? `${styles.header} ${styles.labelled}` : styles.header}>
-      <Heading id={id} typography={size} tabIndex={-1} className={styles.title}>
+      <Heading id={id} typography={typography} tabIndex={-1} className={styles.title}>
         {title}
       </Heading>
       {label ? (

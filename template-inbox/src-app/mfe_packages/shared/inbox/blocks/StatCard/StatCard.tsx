@@ -1,5 +1,18 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle, ItemMedia, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm, Text } from '@gears-frontx/ui-kit';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  ItemMedia,
+  DescriptionListDetails,
+  DescriptionListItem,
+  DescriptionList,
+  DescriptionListTerm,
+  Text,
+} from '@gears-frontx/ui-kit';
 import styles from './StatCard.module.css';
 
 /** A name and its figure. */

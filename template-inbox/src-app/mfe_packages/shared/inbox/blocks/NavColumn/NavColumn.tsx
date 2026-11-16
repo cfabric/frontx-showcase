@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-react';
 import {
   Badge,
   Button,
+  Heading,
   Item,
   ItemActions,
   ItemContent,
@@ -13,7 +14,6 @@ import {
   SheetClose,
   SheetContent,
   SheetTitle,
-  Heading,
 } from '@gears-frontx/ui-kit';
 import { usePortalContainer } from '../../lifecycle/screenContext';
 import { cx } from '../../ui/cx';

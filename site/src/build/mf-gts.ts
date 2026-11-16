@@ -1429,7 +1429,7 @@ export function frontxMfGts(): Plugin {
         if (attributeReachableChunkCss(mfManifest.exposes, capturedChunks)) {
           fs.writeFileSync(
             mfManifestPath,
-            JSON.stringify(mfManifest, null, 2),
+            JSON.stringify(mfManifest, null, 2) + '\n',
             'utf-8'
           );
         }

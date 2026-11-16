@@ -105,7 +105,7 @@ export default function SheetExample() {
               <SheetTitle>Files</SheetTitle>
               <SheetDescription>The list runs to the panel edges.</SheetDescription>
             </SheetHeader>
-            <div style={{ '--sheet-inset': 0 } as CSSProperties}>
+            <div style={{ '--sheet-inset': '0' } as CSSProperties}>
               {['Q3 report.pdf', 'Notes.txt', 'Roadmap.md'].map((name) => (
                 <div
                   key={name}
