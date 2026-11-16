@@ -42,13 +42,22 @@ describe('setPins', () => {
     expect(runPolicyPins(root).errors).toEqual([]);
   });
 
+  it('names a file once and writes both fields when it lists a package as a dependency and a dev dependency', () => {
+    write('template-demo/src-app/mfe_packages/b-mfe/package.json', { name: 'b-mfe', dependencies: { '@gears-frontx/routing': '0.3.0' }, devDependencies: { '@gears-frontx/routing': '0.3.0' } });
+    const { written } = setPins(root, parsePinArgs(['@gears-frontx/routing@0.4.0']));
+    expect(written.get('@gears-frontx/routing')).toEqual(['site/package.json', 'template-demo/src-app/mfe_packages/a-mfe/package.json', 'template-demo/src-app/mfe_packages/b-mfe/package.json']);
+    expect(read('template-demo/src-app/mfe_packages/b-mfe/package.json')).toEqual({ name: 'b-mfe', dependencies: { '@gears-frontx/routing': '0.4.0' }, devDependencies: { '@gears-frontx/routing': '0.4.0' } });
+  });
+
   it('refuses a package no file depends on, a shell workspace, the shell and a package a template delivers, and writes nothing', () => {
-    const before = readFileSync(path.join(root, 'site/package.json'), 'utf8');
+    const files = ['package.json', 'site/package.json', 'template-demo/src-app/mfe_packages/a-mfe/package.json', 'template-demo/src-app/mfe_packages/b-mfe/package.json'];
+    const snapshot = () => files.map((file) => readFileSync(path.join(root, file), 'utf8'));
+    const before = snapshot();
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/routing@0.4.0', '@gears-frontx/state@1.0.0']))).toThrow('@gears-frontx/state: no package.json here depends on it; nothing was written');
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/react@0.3.0']))).toThrow("@gears-frontx/react: its version is site/packages/react/package.json's own");
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/frontx-template-shell@0.2.0']))).toThrow('not an ecosystem pin');
     expect(() => setPins(root, parsePinArgs(['@gears-frontx/tool@0.2.0']))).toThrow('its version is template-demo/src-app/verify_packages/tool/package.json');
-    expect(readFileSync(path.join(root, 'site/package.json'), 'utf8')).toBe(before);
+    expect(snapshot()).toEqual(before);
   });
 });
 
@@ -60,5 +69,11 @@ describe('parsePinArgs', () => {
     expect(() => parsePinArgs(['@gears-frontx/ui-kit'])).toThrow('only @gears-frontx/* packages');
     expect(() => parsePinArgs(['react@19.0.0'])).toThrow('only @gears-frontx/* packages');
     expect(() => parsePinArgs([])).toThrow('usage: npm run pins:set');
+  });
+
+  it('refuses a package named twice, at the same or another version, and a bare scope', () => {
+    expect(() => parsePinArgs(['@gears-frontx/x@1.0.0', '@gears-frontx/x@1.1.0'])).toThrow('@gears-frontx/x@1.1.0: @gears-frontx/x is given more than once');
+    expect(() => parsePinArgs(['@gears-frontx/x@1.0.0', '@gears-frontx/x@1.0.0'])).toThrow('is given more than once');
+    expect(() => parsePinArgs(['@gears-frontx/@1.0.0'])).toThrow('@gears-frontx/@1.0.0: a package name is required after @gears-frontx/');
   });
 });

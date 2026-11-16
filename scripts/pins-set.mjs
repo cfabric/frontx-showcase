@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The pin writer next to policy:pins (architecture/ADR/0008-exact-registry-pins.md): `npm run pins:set -- <package>@<version> ...` writes each named `@gears-frontx/*` registry version, exactly, into the repository's package.json, the site application's (site/package.json) and every template package.json policy:pins checks, wherever the package is a dependency or a dev dependency. A package a file does not name is left out of that file. It refuses a version that is not exact, a package outside the scope, a shell workspace or the shell itself (their versions are the applied shell's) and a package a template here delivers (its pin is that package's own version), and writes nothing then. It installs nothing: the lock files follow with `npm install`, and policy:pins checks the result.
+// The pin writer next to policy:pins (architecture/ADR/0008-exact-registry-pins.md): `npm run pins:set -- <package>@<version> ...` writes each named `@gears-frontx/*` registry version, exactly, into the repository's package.json, the site application's (site/package.json) and every template package.json policy:pins checks, wherever the package is a dependency or a dev dependency. A package a file does not name is left out of that file. It refuses a version that is not exact, a package outside the scope, a shell workspace or the shell itself (their versions are the applied shell's) a package a template here delivers (its pin is that package's own version) and a package named twice, and writes nothing then. It installs nothing: the lock files follow with `npm install` and `npm install --prefix site`, and policy:pins checks the result.
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -24,7 +24,9 @@ export function parsePinArgs(args) {
     const name = at > 0 ? arg.slice(0, at) : '';
     const version = at > 0 ? arg.slice(at + 1) : '';
     if (!name.startsWith(ECOSYSTEM_SCOPE)) throw new Error(`${arg}: only @gears-frontx/* packages are pinned here, as <package>@<version>`);
+    if (name === ECOSYSTEM_SCOPE) throw new Error(`${arg}: a package name is required after ${ECOSYSTEM_SCOPE}`);
     if (!EXACT_VERSION.test(version)) throw new Error(`${arg}: "${version}" is not an exact version; the ecosystem is pinned exactly (ADR 0008)`);
+    if (pins.has(name)) throw new Error(`${arg}: ${name} is given more than once; name each package once`);
     pins.set(name, version);
   }
   return pins;
@@ -51,10 +53,11 @@ export function setPins(root, pins) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     const pkg = JSON.parse(text);
     let changed = false;
-    for (const field of FIELDS) {
-      for (const [name, version] of pins) {
-        if (pkg[field]?.[name] === undefined) continue;
-        written.get(name)?.push(file.split(path.sep).join('/'));
+    for (const [name, version] of pins) {
+      const fields = FIELDS.filter((field) => pkg[field]?.[name] !== undefined);
+      if (fields.length === 0) continue;
+      written.get(name)?.push(file.split(path.sep).join('/'));
+      for (const field of fields) {
         if (pkg[field][name] !== version) {
           pkg[field][name] = version;
           changed = true;
