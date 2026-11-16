@@ -56,9 +56,11 @@ describe('class name helpers', () => {
 });
 
 describe('isExempt', () => {
-  it("exempts the catalogue's example sources by path, and nothing beside them", () => {
+  it("exempts the catalogue's example sources and the build plugin's test fixtures by path, and nothing beside them", () => {
     expect(isExempt('template-catalogue/src-app/mfe_packages/catalogue-mfe/src/examples/button.tsx')).toBe(true);
     expect(isExempt('template-catalogue/src-app/mfe_packages/catalogue-mfe/src/shared.tsx')).toBe(true);
+    expect(isExempt('site/__tests__/build/fixtures/shared-chunk-css/src/own-a.css')).toBe(true);
+    expect(isExempt('site/__tests__/build/expose-css-guard.test.ts')).toBe(false);
     expect(isExempt('template-calendar-demo/src-app/mfe_packages/calendar-demo-mfe/src/screens/calendar/CalendarPages.tsx')).toBe(false);
     expect(isExempt('template-catalogue/src-app/mfe_packages/catalogue-mfe/src/routes.tsx')).toBe(false);
     expect(isExempt('template-site/src-app/mfe_packages/site-home-mfe/src/examples/x.tsx')).toBe(false);

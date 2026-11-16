@@ -222,7 +222,7 @@ template-shell's `package.json` is itself a workspace root and npm has no nested
 
 - [x] `p2` - **ID**: `cpt-site-constraint-no-tailwind`
 
-Code the site owns, the shell files it changed included, styles with `@gears-frontx/ui-kit` components first and CSS Modules on the kit's tokens. The shell carries no Tailwind: no config, no PostCSS config, no Tailwind dependency. The catalogue's example sources (its examples, foundation pages and `shared.tsx`) keep the inline styles and string class names of the kit demo they were first taken from and are listed as exempt by path. The studio package (`site/packages/studio`, a development overlay that is not part of the production bundle) is kept as it ships, with its own self-contained utility CSS (G26).
+Code the site owns, the shell files it changed included, styles with `@gears-frontx/ui-kit` components first and CSS Modules on the kit's tokens. The shell carries no Tailwind: no config, no PostCSS config, no Tailwind dependency. The catalogue's example sources (its examples, foundation pages and `shared.tsx`) keep the inline styles and string class names of the kit demo they were first taken from and are listed as exempt by path, as are the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`), whose stylesheets are the input its tests build. The studio package (`site/packages/studio`, a development overlay that is not part of the production bundle) is kept as it ships, with its own self-contained utility CSS (G26).
 
 **ADRs**: `cpt-site-adr-shell-rebuilt-in-place`
 
