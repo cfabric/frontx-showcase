@@ -22,7 +22,8 @@ describe('every catalogue page', () => {
     await waitFor(() => expect(main.querySelector('[aria-label="Loading the page"]')).toBeNull(), { timeout: 10000 });
     expect(within(main).queryByTestId('example-error')).toBeNull();
     expect(main.querySelector('[data-testid="catalogue-not-found"]')).toBeNull();
-    // The page's title names the page once: no section heading below repeats it.
+    // The page's title names the page once: no section heading below repeats it, and the page's title is the only h1 on the page.
     expect(within(main).getAllByRole('heading', { name: label })).toHaveLength(1);
+    expect(within(main).getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 });

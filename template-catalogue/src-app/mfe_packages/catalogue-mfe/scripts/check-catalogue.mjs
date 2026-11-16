@@ -45,6 +45,11 @@ function withoutComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
+/** The text with its block and line comments blanked, each comment replaced by spaces and its newlines kept, so the text keeps its line numbers: a comment inside an import statement no longer hides it, and a match still names the line the source reads it from. @param {string} text */
+function withoutCommentsKeepingLines(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, (match, before) => `${before}${' '.repeat(match.length - before.length)}`);
+}
+
 /**
  * The installed kit's version, the packages it declares (dependencies and peerDependencies) and its components.
  * @param {string} kitDir
@@ -125,10 +130,12 @@ export function coverageProblems(components, pages, version) {
 export function importSpecifiers(text) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   const found = [];
+  // A comment may sit inside an import statement (`import /* reuse */ { X } from '../frame/kitVersion';`) and hide it, so the specifiers are read from the text with its comments blanked; the blanking keeps every newline, so a match still names the line the source reads it from.
+  const source = withoutCommentsKeepingLines(text);
   // Identifiers may hold `$`; a dynamic import may name its module with a template literal that has no interpolation.
   const patterns = [/\bimport\s+(?:type\s+)?(?:[\w$*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, /\bexport\s+(?:type\s+)?[\w$*{}\s,]+?\s+from\s+['"]([^'"]+)['"]/g, /\bimport\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]+)`)\s*\)/g];
   for (const pattern of patterns) {
-    for (const match of text.matchAll(pattern)) found.push({ specifier: match[1] ?? match[2] ?? match[3], line: text.slice(0, match.index).split('\n').length });
+    for (const match of source.matchAll(pattern)) found.push({ specifier: match[1] ?? match[2] ?? match[3], line: source.slice(0, match.index).split('\n').length });
   }
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-match-forms
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-read-imports:p1:inst-return-in-line-order

@@ -41,7 +41,8 @@ import { Measure, Section } from '../shared';
  * inset read against an edge, the way they do in a page. The object headers
  * carry role="group": in an application they sit above the page's main,
  * where a bare header would be a second banner. Every section stands for a
- * page of its own, hence an h1 in each object header.
+ * page of its own, but the page's one h1 is the catalogue title, so each
+ * header's title renders an h2.
  */
 const panel = { padding: 'var(--space-4) var(--space-6)' } as const;
 
@@ -60,7 +61,7 @@ export default function PageHeaderExample() {
         <div style={frame}>
           <PageHeader size="lg" role="group">
             <PageHeaderContent>
-              <PageHeaderTitle typography="display">Acme Corporation</PageHeaderTitle>
+              <PageHeaderTitle typography="display" render={(props) => <h2 {...props}>{props.children}</h2>}>Acme Corporation</PageHeaderTitle>
               <PageHeaderMeta>
                 <Button variant="ghost" size="sm" icon={<ArrowLeftRightIcon />}>
                   Switch organization
@@ -78,7 +79,7 @@ export default function PageHeaderExample() {
               <PageHeaderEyebrow>
                 <a href="#page-header">Acme Corporation</a>
               </PageHeaderEyebrow>
-              <PageHeaderTitle typography="display">Platform Workspace</PageHeaderTitle>
+              <PageHeaderTitle typography="display" render={(props) => <h2 {...props}>{props.children}</h2>}>Platform Workspace</PageHeaderTitle>
             </PageHeaderContent>
           </PageHeader>
         </div>
@@ -97,7 +98,7 @@ export default function PageHeaderExample() {
               />
             </PageHeaderLeading>
             <PageHeaderContent>
-              <PageHeaderTitle>Security Scanner</PageHeaderTitle>
+              <PageHeaderTitle render={(props) => <h2 {...props}>{props.children}</h2>}>Security Scanner</PageHeaderTitle>
               <PageHeaderMeta>
                 <Badge variant="outline">Platform</Badge>
               </PageHeaderMeta>
@@ -110,7 +111,7 @@ export default function PageHeaderExample() {
         <div style={frame}>
           <PageHeader size="sm" role="group">
             <PageHeaderContent>
-              <PageHeaderTitle>Account Management</PageHeaderTitle>
+              <PageHeaderTitle render={(props) => <h2 {...props}>{props.children}</h2>}>Account Management</PageHeaderTitle>
               <PageHeaderMeta>
                 <StatusDot tone="success" label="Released" />
                 <span style={{ color: 'var(--muted-foreground)' }}>
@@ -240,7 +241,7 @@ export default function PageHeaderExample() {
             'default, border={false}': '#page-header-borderless',
             lg: '#page-header-lg',
             'title (heading)': '#page-header-default h2',
-            'title (display)': '#page-header-lg h1',
+            'title (display)': '#page-header-lg h2',
           }}
         >
           <div style={frame}>
@@ -261,7 +262,7 @@ export default function PageHeaderExample() {
             </PageHeader>
             <PageHeader id="page-header-lg" size="lg">
               <PageHeaderContent>
-                <PageHeaderTitle typography="display">Large</PageHeaderTitle>
+                <PageHeaderTitle typography="display" render={(props) => <h2 {...props}>{props.children}</h2>}>Large</PageHeaderTitle>
               </PageHeaderContent>
             </PageHeader>
           </div>

@@ -146,13 +146,14 @@ describe('imports', () => {
     expect(checkCatalogue({ packageDir, kitDir: kit(['button'], { peerDependencies: {} }) }).problems).toEqual([expect.stringMatching(/^src\/examples\/button\.tsx:2: imports exceljs;/)]);
   });
 
-  it('refuses another package, a package the kit does not depend on and site code outside the helpers', () => {
-    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport { Hero } from '@gears-frontx/site-blocks';\nimport { motion } from 'framer-motion';\nimport { KIT_VERSION } from '../frame/kitVersion';\nexport default () => null;\n";
+  it('refuses another package, a package the kit does not depend on and site code outside the helpers, reading an import a comment hides and reading none from a commented-out one', () => {
+    const example = "import { Button } from '@gears-frontx/ui-kit';\nimport { Hero } from '@gears-frontx/site-blocks';\nimport { motion } from 'framer-motion';\nimport { KIT_VERSION } from '../frame/kitVersion';\nimport /* reuse */ { KIT_VERSION } from '../frame/kitVersion';\n// import { motion } from 'framer-motion';\nexport default () => null;\n";
     const packageDir = catalogue({ examples: { button: example } });
     expect(checkCatalogue({ packageDir, kitDir: kit(['button']) }).problems).toEqual([
       expect.stringMatching(/^src\/examples\/button\.tsx:2: imports @gears-frontx\/site-blocks;/),
       expect.stringMatching(/^src\/examples\/button\.tsx:3: imports framer-motion;/),
       'src/examples/button.tsx:4: imports ../frame/kitVersion, outside the catalogue\'s examples, foundation pages and src/shared.tsx',
+      'src/examples/button.tsx:5: imports ../frame/kitVersion, outside the catalogue\'s examples, foundation pages and src/shared.tsx',
     ]);
   });
 
