@@ -22,9 +22,12 @@ function tree(files) {
 
 /** A kit at `version` exporting `components`, depending on `dependencies` and asking for `peerDependencies`. */
 function kit(components, { version = '9.9.9', dependencies = { 'lucide-react': '1.0.0' }, peerDependencies = { react: '^19.0.0', exceljs: '^4.4.0' } } = {}) {
+  const reexports = components.map((name) => `export * from './components/${name}/public.js';`);
+  // A deeper path (a data grid plugin) is part of its component, and the header comment names the shape without listing a component.
+  if (components.length > 0) reexports.push(`export * from './components/${components[0]}/plugins/filters/public.js';`);
   return tree({
     'package.json': JSON.stringify({ name: '@gears-frontx/ui-kit', version, dependencies, peerDependencies }),
-    'dist/index.d.ts': `${components.map((name) => `export * from './components/${name}/public.js';`).join('\n')}\nexport * from './components/data-grid/plugins/filters/public.js';\n`,
+    'dist/index.d.ts': `// \`export * from './components/x/public'\` re-exports an already-separate chunk.\n${reexports.join('\n')}\n`,
   });
 }
 
@@ -48,8 +51,28 @@ describe('the kit', () => {
   });
 
   it('refuses a barrel that names no component, so a changed kit layout is not read as an empty kit', () => {
-    const dir = tree({ 'package.json': '{"version":"1.0.0"}', 'dist/index.d.ts': "export * from './button.js';\n" });
+    const dir = tree({ 'package.json': '{"name":"@gears-frontx/ui-kit","version":"1.0.0"}', 'dist/index.d.ts': "export * from './button.js';\n" });
     expect(() => readKit(dir)).toThrow(/re-exports no \.\/components/);
+  });
+
+  it('refuses a barrel that re-exports a component outside the public.js form, so a partly reshaped barrel is not read as full coverage', () => {
+    const dir = tree({
+      'package.json': '{"name":"@gears-frontx/ui-kit","version":"1.0.0"}',
+      'dist/index.d.ts': "export * from './components/button/public.js';\nexport { Card } from './components/card/index.js';\n",
+    });
+    expect(() => readKit(dir)).toThrow(/re-exports card outside the '\.\/components\/<name>\/public\.js' form/);
+  });
+
+  it('refuses a package.json that names another package, so --kit at a wrong folder names the folder it found', () => {
+    const dir = tree({ 'package.json': '{"name":"@gears-frontx/site","version":"1.0.0"}', 'dist/index.d.ts': "export * from './components/button/public.js';\n" });
+    let message = '';
+    try {
+      readKit(dir);
+    } catch (error) {
+      message = error.message;
+    }
+    expect(message).toContain(path.join(dir, 'package.json'));
+    expect(message).toMatch(/names @gears-frontx\/site, not @gears-frontx\/ui-kit/);
   });
 
   it('resolves the kit installed where the package resolves packages, and says how to name it when it cannot', () => {

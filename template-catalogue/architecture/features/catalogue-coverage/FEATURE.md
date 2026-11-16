@@ -74,7 +74,7 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 
 **Error Scenarios**:
 - A component without a page, an example without a component or a refused import: the run lists every problem with its file and line or the page to add, and exits non-zero.
-- The kit is not installed where the package resolves it, or its barrel lists no component: the run says so, naming `--kit <dir>` or the barrel, and exits non-zero.
+- The kit is not installed where the package resolves it, the folder named with `--kit` holds another package, or its barrel reaches a component outside the `./components/<name>/public.js` form or lists no component: the run says so, naming `--kit <dir>` or the barrel, and exits non-zero.
 
 **Steps**:
 1. [x] - `p1` - The developer, or continuous integration, runs `npm run catalogue:check` in the package (at the repository root `npm run catalogue:coverage`), optionally with `--kit <dir>` - `inst-run-check`
@@ -99,9 +99,9 @@ The catalogue owns its examples (`cpt-template-catalogue-adr-catalogue-owns-exam
 **Output**: The kit's version, the packages it depends on and its components in name order.
 
 **Steps**:
-1. [x] - `p1` - Read the kit's `package.json` and its barrel `dist/index.d.ts` - `inst-read-barrel`
+1. [x] - `p1` - Read the kit's `package.json`, refusing one that names another package, and its barrel `dist/index.d.ts` - `inst-read-barrel`
 2. [x] - `p1` - Take the name of each `./components/<name>/public.js` the barrel re-exports, once; a deeper path (a data grid plugin) belongs to its component - `inst-take-components`
-3. [x] - `p1` - **IF** the barrel re-exports no component, fail naming the barrel, so a changed kit layout is never read as an empty kit - `inst-refuse-empty`
+3. [x] - `p1` - **IF** the barrel reaches a component folder outside the `./components/<name>/public.js` form, or re-exports no component, fail naming the barrel, so a changed kit layout is never read as an empty or partial kit - `inst-refuse-empty`
 4. [x] - `p1` - **RETURN** the version, the names of the packages the kit declares in `dependencies` and `peerDependencies`, and the components - `inst-return-components`
 
 ### List the Catalogue's Pages
@@ -225,7 +225,7 @@ The system **MUST** accept exactly the check's interface (no argument, or `--kit
 
 ## 6. Acceptance Criteria
 
-- [x] The kit's components are the barrel's `./components/<name>/public.js` re-exports, a plugin path folded into its component, and a barrel naming none is refused (`scripts/check-catalogue.test.mjs`, "the kit").
+- [x] The kit's components are the barrel's `./components/<name>/public.js` re-exports, a plugin path folded into its component, and a barrel naming none, or re-exporting a component outside that form, is refused; a `package.json` that names another package is refused too (`scripts/check-catalogue.test.mjs`, "the kit").
 - [x] A component without a page fails, naming the version and the file to add; an example whose component the kit dropped fails; a foundations page covers its component ("coverage").
 - [x] Static, type-only, side-effect, multi-line, re-exported and dynamic imports (a template literal without interpolation included), and identifiers with `$`, are read with their lines; every source file below the examples and foundation pages folders, subfolders included, is held to the rule; the kit, its entries, React, the kit's dependencies and the catalogue's helpers pass; another package, a package the kit does not depend on and site code fail, in the shared helper too ("imports").
 - [x] The command takes `--kit <dir>` only ("the command").

@@ -59,8 +59,13 @@ const users: User[] = Array.from({ length: 57 }, (_, index) => {
   };
 });
 
+// An already-aborted signal rejects at once, mirroring fetch: a cancelled load computes nothing.
 function sleep(ms: number, signal: AbortSignal | undefined): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
     const timer = setTimeout(resolve, ms);
     signal?.addEventListener('abort', () => {
       clearTimeout(timer);

@@ -23,6 +23,8 @@ export const SHARED_FILE = 'src/shared.tsx';
 const PAGE_FILE = /^(.+)-page\.tsx$/;
 /** A component re-export of the kit's barrel; a deeper path (a data grid plugin) is part of its component. */
 const COMPONENT_EXPORT = /^export \* from '\.\/components\/([a-z0-9-]+)\/public\.js';$/gm;
+/** A path into a component's folder that an export or import of the barrel names, however it re-exports it; a comment names no component. */
+const COMPONENT_PATH = /^(?:export|import)\b.*['"]\.\/components\/([a-z0-9-]+)\//gm;
 
 /**
  * The folder of the installed kit, resolved from the package directory.
@@ -45,14 +47,20 @@ export function resolveKitDir(packageDir) {
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1
 export function readKit(kitDir) {
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
-  const pkg = JSON.parse(fs.readFileSync(path.join(kitDir, 'package.json'), 'utf8'));
+  const packageFile = path.join(kitDir, 'package.json');
+  const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+  if (pkg.name !== KIT_PACKAGE) throw new Error(`${packageFile} names ${String(pkg.name)}, not ${KIT_PACKAGE}: --kit <dir> must name the installed kit's own folder`);
   const barrelPath = path.join(kitDir, KIT_BARREL);
   const barrel = fs.readFileSync(barrelPath, 'utf8');
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-read-barrel
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
-  const components = [...new Set([...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]))].sort();
+  const exported = [...barrel.matchAll(COMPONENT_EXPORT)].map((match) => match[1]);
+  const components = [...new Set(exported)].sort();
+  // Every component folder an export or import of the barrel reaches, however it re-exports it: one the strict form misses means the barrel reshaped part of its re-exports and the list would be partial.
+  const reshaped = [...new Set([...barrel.matchAll(COMPONENT_PATH)].map((match) => match[1]))].filter((name) => !exported.includes(name)).sort();
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-take-components
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
+  if (reshaped.length > 0) throw new Error(`${barrelPath} re-exports ${reshaped.join(', ')} outside the './components/<name>/public.js' form: the kit's barrel changed shape, so the check cannot list its components`);
   if (components.length === 0) throw new Error(`${barrelPath} re-exports no ./components/<name>/public.js: the kit's barrel changed shape, so the check cannot list its components`);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-refuse-empty
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-coverage-list-kit-components:p1:inst-return-components
