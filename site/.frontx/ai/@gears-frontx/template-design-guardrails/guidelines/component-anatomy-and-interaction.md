@@ -22,12 +22,12 @@ Every interactive component requires:
 6. token mapping;
 7. density and responsive behavior.
 
-Use `component-state-matrix.json` as the minimum inventory. Keyboard and focus mechanics of kit components (composite-widget key models, focus trap and return, Escape, `aria-expanded` wiring) are kit-guaranteed while the component is used unmodified - do not restate or reimplement them; `verify-interface` observes the rendered result.
+Use `component-state-matrix.json` as the minimum inventory. Keyboard and focus mechanics of kit components (composite-widget key models, focus trap and return, Escape, `aria-expanded` wiring) are kit-guaranteed while the component is used unmodified — do not restate or reimplement them; `verify-interface` observes the rendered result.
 
 ## Buttons and links
 
 - Use a button for an action and a link for navigation.
-- One region has at most one primary button - the foundations guideline's one-dominant-action rule applied to buttons.
+- One region has at most one primary button — the foundations guideline's one-dominant-action rule applied to buttons.
 - Destructive actions **MUST** use danger semantics and confirmation proportional to consequence.
 - Loading buttons preserve width, accessible name and status.
 - Disabled controls **SHOULD** explain why when the reason is not obvious.

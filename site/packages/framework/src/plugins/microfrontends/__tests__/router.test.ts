@@ -1,5 +1,5 @@
 /**
- * `FrameworkRouter` - the concrete implementation of the `mfes` runtime's
+ * `FrameworkRouter` — the concrete implementation of the `mfes` runtime's
  * `RouterPort` (`cpt-frontx-adr-extension-routing-port`). Verifies the
  * router's own obligations against ADR 0036 and the route-ownership-signal
  * FEATURE's Binding obligation (packages/routing/architecture/features/
@@ -11,12 +11,12 @@
  * admission, and unregistration writes nothing.
  *
  * Uses the REAL `@gears-frontx/routing` navigation substrate (shared
- * history, grammar codec) rather than a fake one - the substrate's own
+ * history, grammar codec) rather than a fake one — the substrate's own
  * parse/serialize/fan-out correctness is Global Constraints here (covered by
  * that package's own suite); this file is about what `FrameworkRouter` does
  * with it. `MfeRegistry` is a minimal hand-rolled double: `FrameworkRouter`
  * only ever reads `getMountedExtensions`/`getExtension`/
- * `getExtensionsForDomain` and calls `executeActionsChain` on it - real
+ * `getExtensionsForDomain` and calls `executeActionsChain` on it — real
  * `mfes` dispatch/mounter machinery is Global Constraints too (`mfes` is not
  * under test here).
  *
@@ -37,7 +37,7 @@ import {
 const MOUNT = 'mount_ext';
 const UNMOUNT = 'unmount_ext';
 
-/** `isTypeOf` does plain equality - this file never exercises GTS subtyping, only which of a domain's declared `actions` the router treats as its mount/unmount action type. */
+/** `isTypeOf` does plain equality — this file never exercises GTS subtyping, only which of a domain's declared `actions` the router treats as its mount/unmount action type. */
 const fakeTypeSystem: TypeSystemPlugin = {
   isTypeOf: (a: string, b: string) => a === b,
   resolveMountExtActionId: () => MOUNT,
@@ -46,7 +46,7 @@ const fakeTypeSystem: TypeSystemPlugin = {
 
 type Chain = { action: { type: string; target: string; payload?: { subject?: string; history?: string } } };
 
-/** A minimal `MfeRegistry` double - see this file's own doc comment for why it is sufficient. */
+/** A minimal `MfeRegistry` double — see this file's own doc comment for why it is sufficient. */
 class FakeRegistry {
   readonly extensions = new Map<string, Extension>();
   readonly mounted = new Set<string>();
@@ -60,7 +60,7 @@ class FakeRegistry {
   });
 
   /**
-   * Resolves on this registry's next `executeActionsChain` call - the gate a
+   * Resolves on this registry's next `executeActionsChain` call — the gate a
    * test awaits for the router's observer-driven dispatch instead of an
    * `await Promise.resolve()` assuming a fixed scheduling depth. Armed
    * BEFORE the navigation that is expected to trigger the dispatch, since
@@ -97,7 +97,7 @@ function extension(id: string, domainId: string, route: string): Extension {
 }
 
 let uniq = 0;
-/** A fresh domain id/route pair per test - the router's route-admission map is a realm-global singleton, shared across every instance this suite constructs, so reusing a literal route string across tests would collide. */
+/** A fresh domain id/route pair per test — the router's route-admission map is a realm-global singleton, shared across every instance this suite constructs, so reusing a literal route string across tests would collide. */
 function freshRoute(): string {
   uniq += 1;
   return `router-test-route-${uniq}`;
@@ -118,7 +118,7 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('FrameworkRouter - admission', () => {
+describe('FrameworkRouter — admission', () => {
   it('rejects a domain route that collides with another routed domain live in the page', () => {
     const route = freshRoute();
     const routerA = buildRouter();
@@ -152,8 +152,8 @@ describe('FrameworkRouter - admission', () => {
     routerA.registerDomain(domain('domA', route));
     routersToRelease.push({ router: routerA, domainId: 'domA' });
 
-    // A second, independent router instance - e.g. a second independently
-    // loaded framework copy - must never be accepted as an owner just
+    // A second, independent router instance — e.g. a second independently
+    // loaded framework copy — must never be accepted as an owner just
     // because it happens to present the identical domain id.
     const routerB = buildRouter();
     const registryB = new FakeRegistry();
@@ -161,7 +161,7 @@ describe('FrameworkRouter - admission', () => {
     expect(() => routerB.registerDomain(domain('domA', route))).toThrow(/distinct router instance/);
   });
 
-  it('only the owning router instance may release a route it holds - a distinct instance releasing it is a no-op', () => {
+  it('only the owning router instance may release a route it holds — a distinct instance releasing it is a no-op', () => {
     const route = freshRoute();
     const routerA = buildRouter();
     const registryA = new FakeRegistry();
@@ -175,13 +175,13 @@ describe('FrameworkRouter - admission', () => {
     // `routerB` never registered `domA` itself (the attempt above throws),
     // so it has no bookkeeping for it; releasing a domain id it never held
     // is already a no-op through `domainsById`, independent of route
-    // ownership - this asserts the route stays held afterward regardless.
+    // ownership — this asserts the route stays held afterward regardless.
     routerB.releaseDomain('domA');
 
     // Proof the reservation itself survived routerB's no-op release, not
     // just that the owner can still re-present it (which would succeed even
     // if the reservation had been wrongly cleared, since re-presenting your
-    // own held route is always a no-op - see the test above): a THIRD,
+    // own held route is always a no-op — see the test above): a THIRD,
     // independent router instance presenting the same route must still
     // collide.
     const routerC = buildRouter();
@@ -198,7 +198,7 @@ describe('FrameworkRouter - admission', () => {
   });
 });
 
-describe('FrameworkRouter - reportSettled, history intent', () => {
+describe('FrameworkRouter — reportSettled, history intent', () => {
   it('writes nothing to the URL for a settled action carrying history intent "none" (restore chains)', () => {
     const route = freshRoute();
     const router = buildRouter();
@@ -280,7 +280,7 @@ describe('FrameworkRouter - reportSettled, history intent', () => {
     // An Exclusive domain's own mount strategy has already evicted A and
     // admitted B by the time this single settled-action report runs (ADR
     // 0036: "an Exclusive domain's strategy has already evicted the prior
-    // occupant by the time this runs" - router.ts's own design note #2).
+    // occupant by the time this runs" — router.ts's own design note #2).
     registry.mounted.delete('extA');
     registry.mounted.add('extB');
     router.reportSettled({ actionTypeId: MOUNT, domainId: 'domA', payload: { subject: 'extB', history: 'push' }, succeeded: true });
@@ -292,7 +292,7 @@ describe('FrameworkRouter - reportSettled, history intent', () => {
   });
 });
 
-describe('FrameworkRouter - settled-mount subscription', () => {
+describe('FrameworkRouter — settled-mount subscription', () => {
   it('notifies a listener after every settled report, failed or history "none" included, until released', () => {
     const router = buildRouter();
     const registry = new FakeRegistry();
@@ -310,7 +310,7 @@ describe('FrameworkRouter - settled-mount subscription', () => {
   });
 });
 
-describe('FrameworkRouter - a settle touches only its own subject entry', () => {
+describe('FrameworkRouter — a settle touches only its own subject entry', () => {
   function setup(): { router: FrameworkRouter; registry: FakeRegistry; route: string } {
     const route = freshRoute();
     const router = buildRouter();
@@ -358,7 +358,7 @@ describe('FrameworkRouter - a settle touches only its own subject entry', () => 
   });
 });
 
-describe('FrameworkRouter - nested teardown (O7, structural reset)', () => {
+describe('FrameworkRouter — nested teardown (O7, structural reset)', () => {
   it("clears a departing host's own nested domain entries in the host's own single settled-action write", () => {
     const hostRoute = freshRoute();
     const hostRouter = buildRouter();
@@ -392,7 +392,7 @@ describe('FrameworkRouter - nested teardown (O7, structural reset)', () => {
     // The host's own teardown: the enclosing router unmounts `hostExt`.
     // Nested-domain release (`releaseDomain`/`releaseExtension`) is
     // unregistration/disposal bookkeeping (ADR 0036, "Unregistration and
-    // disposal"), separate from this ordinary chain teardown - a domain
+    // disposal"), separate from this ordinary chain teardown — a domain
     // registration outlives one mount/unmount cycle of its own host (it is
     // `MfeRegistry`-level, per `cpt-frontx-routing-route-ownership-signal`
     // FEATURE §1.4 point 8's own "teardown ... releases that nested domain's
@@ -435,7 +435,7 @@ describe('FrameworkRouter - nested teardown (O7, structural reset)', () => {
     midRouter.reportSettled({ actionTypeId: MOUNT, domainId: 'midDom3', payload: { subject: 'midExt3', history: 'replace' }, succeeded: true });
 
     // Level 3 ("leaf"): mounted inside "mid", registers its own routed domain,
-    // two levels beneath the host - the case direct-children-only collection missed.
+    // two levels beneath the host — the case direct-children-only collection missed.
     const leafRoute = freshRoute();
     const midEntryAddress = { domainKey: midRoute, extension: 'mid-widget-3' };
     const leafRouter = buildRouter();
@@ -453,7 +453,7 @@ describe('FrameworkRouter - nested teardown (O7, structural reset)', () => {
     expect(window.location.search).toContain(`${leafRoute}=leaf-widget-3`);
 
     // The host's own teardown must clear its own entry AND every descendant
-    // nested two levels down - "mid" and "leaf" alike - in this ONE write.
+    // nested two levels down — "mid" and "leaf" alike — in this ONE write.
     hostRegistry.mounted.delete('hostExt3');
     const pushSpy = vi.spyOn(window.history, 'pushState');
     const replaceSpy = vi.spyOn(window.history, 'replaceState');
@@ -467,7 +467,7 @@ describe('FrameworkRouter - nested teardown (O7, structural reset)', () => {
   });
 });
 
-describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts before the enclosing entry lands)', () => {
+describe('FrameworkRouter — deferred write collapse (B1, D11 opening mounts before the enclosing entry lands)', () => {
   it('collapses 3 opening settles (history "replace") into exactly one write, with no duplicates, once the absent enclosing entry lands', () => {
     const hostRoute = freshRoute();
     const hostRouter = buildRouter();
@@ -478,7 +478,7 @@ describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts befo
     hostRegistry.register(extension('hostExtB1', 'hostDomB1', 'host-widget-b1'));
 
     // The nested domain's own router supplies the host's occupant value as
-    // its enclosing address - mirrors a real nested MFE (Widgets Host)
+    // its enclosing address — mirrors a real nested MFE (Widgets Host)
     // mounted inside a host extension whose own entry has not yet landed.
     const nestedRoute = freshRoute();
     const hostEntryAddress = { domainKey: hostRoute, extension: 'host-widget-b1' };
@@ -498,7 +498,7 @@ describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts befo
     const replaceSpy = vi.spyOn(window.history, 'replaceState');
 
     // 3 opening mounts settle, in sequence, while the host's own entry is
-    // still absent from the URL - a naive one-listener-per-settle
+    // still absent from the URL — a naive one-listener-per-settle
     // implementation would arm its OWN `history().subscribe()` for each,
     // each closing over a diff computed against the (still-empty) URL at
     // ITS OWN call time; `writeFromMountedSet` instead re-arms a single
@@ -511,17 +511,17 @@ describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts befo
     nestedRegistry.mounted.add('gamma');
     nestedRouter.reportSettled({ actionTypeId: MOUNT, domainId: 'nestedDomB1', payload: { subject: 'gamma', history: 'replace' }, succeeded: true });
 
-    // Nothing written yet - every settle deferred behind the absent host entry.
+    // Nothing written yet — every settle deferred behind the absent host entry.
     expect(pushSpy).not.toHaveBeenCalled();
     expect(replaceSpy).not.toHaveBeenCalled();
 
     // The host's own entry lands (its own settled-action report, a fresh
-    // history push - history intent defaults to 'push' when unspecified).
+    // history push — history intent defaults to 'push' when unspecified).
     hostRegistry.mounted.add('hostExtB1');
     hostRouter.reportSettled({ actionTypeId: MOUNT, domainId: 'hostDomB1', payload: { subject: 'hostExtB1' }, succeeded: true });
 
     // One write for the host's own entry (push), and exactly ONE collapsed
-    // write for the nested domain (replace - the merged, opening intent) -
+    // write for the nested domain (replace — the merged, opening intent) —
     // not three.
     expect(pushSpy).toHaveBeenCalledTimes(1);
     expect(replaceSpy).toHaveBeenCalledTimes(1);
@@ -555,7 +555,7 @@ describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts befo
     const replaceSpy = vi.spyOn(window.history, 'replaceState');
 
     // The nested domain itself is torn down (e.g. the nested host unmounted)
-    // before its own enclosing entry ever landed - `stopDomain` must drop
+    // before its own enclosing entry ever landed — `stopDomain` must drop
     // the still-pending write rather than leave it armed.
     nestedRouter.stopDomain('nestedDomB2');
 
@@ -571,7 +571,7 @@ describe('FrameworkRouter - deferred write collapse (B1, D11 opening mounts befo
   });
 });
 
-describe('FrameworkRouter - observer-driven restoration (Back after leaving)', () => {
+describe('FrameworkRouter — observer-driven restoration (Back after leaving)', () => {
   it('restores a domain to the URL\'s state via a chain carrying history "none", on a Back step', async () => {
     const route = freshRoute();
     const router = buildRouter();
@@ -588,7 +588,7 @@ describe('FrameworkRouter - observer-driven restoration (Back after leaving)', (
     router.reportSettled({ actionTypeId: MOUNT, domainId: 'domA', payload: { subject: 'extA' }, succeeded: true });
     expect(window.location.search).toContain(`${route}=alpha`);
 
-    // Leave: an unrelated navigation (push) away from this domain's entry -
+    // Leave: an unrelated navigation (push) away from this domain's entry —
     // the observer sees `alpha` removed and the router unmounts it.
     const history = resolveNavigationHistory();
     const leaveDispatched = registry.nextDispatch();
@@ -596,7 +596,7 @@ describe('FrameworkRouter - observer-driven restoration (Back after leaving)', (
     await leaveDispatched;
     expect(registry.mounted.has('extA')).toBe(false);
 
-    // Back: the browser restores the PRIOR entry (carrying `alpha`) - the
+    // Back: the browser restores the PRIOR entry (carrying `alpha`) — the
     // observer reports it as `Added` again, and the router must mount it
     // through a chain carrying history intent `none` (it is already the
     // URL's own state, restoring it must write nothing).
@@ -613,7 +613,7 @@ describe('FrameworkRouter - observer-driven restoration (Back after leaving)', (
   });
 });
 
-describe('FrameworkRouter - an address matching no registered extension', () => {
+describe('FrameworkRouter — an address matching no registered extension', () => {
   function setup(initialUrl: string) {
     const route = freshRoute();
     const router = buildRouter();
@@ -655,7 +655,7 @@ describe('FrameworkRouter - an address matching no registered extension', () => 
   });
 });
 
-describe('FrameworkRouter - re-presenting a held domain', () => {
+describe('FrameworkRouter — re-presenting a held domain', () => {
   it('keeps the running observer, status listeners and release path when the same router registers the domain again', async () => {
     const route = freshRoute();
     const router = buildRouter();
@@ -755,7 +755,7 @@ describe('FrameworkRouter - re-presenting a held domain', () => {
   });
 });
 
-describe('FrameworkRouter - unregistration', () => {
+describe('FrameworkRouter — unregistration', () => {
   it('writes nothing to the URL when an extension or a domain is unregistered', () => {
     const route = freshRoute();
     const router = buildRouter();
@@ -777,8 +777,8 @@ describe('FrameworkRouter - unregistration', () => {
   });
 });
 
-describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
-  it('navigation() exposes exactly {location, navigate, replace} - no router, occupant value, or raw history', () => {
+describe('FrameworkRouter — navigation facade (ADR 0036)', () => {
+  it('navigation() exposes exactly {location, navigate, replace} — no router, occupant value, or raw history', () => {
     const router = buildRouter();
     const facade = router.navigation();
     expect(Object.keys(facade).sort()).toEqual(['location', 'navigate', 'replace']);
@@ -787,9 +787,9 @@ describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
     expect(typeof facade.replace).toBe('function');
   });
 
-  it('exposes no URL writer for a runtime with no occupant value - the shell/root app object, or an MFE previewed with nothing mounting it', () => {
+  it('exposes no URL writer for a runtime with no occupant value — the shell/root app object, or an MFE previewed with nothing mounting it', () => {
     // `app.mfeRouter` as published by `microfrontends()` for EVERY app,
-    // including the root shell - no `supplyNavigation` call ever runs for a
+    // including the root shell — no `supplyNavigation` call ever runs for a
     // runtime nothing ever mounts as an extension.
     const shellRouter = buildRouter();
     const shellAppObject = shellRouter.asHandle();
@@ -839,7 +839,7 @@ describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
     expect(aLocation.search).toContain('own=1');
 
     // `mfeB` never wrote, and reading through its OWN facade must not show
-    // `mfeA`'s write - only its own entry, at its own default path.
+    // `mfeA`'s write — only its own entry, at its own default path.
     const bLocation = occupantB.navigation().location();
     expect(bLocation.search).not.toContain('own=1');
   });
@@ -854,7 +854,7 @@ describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
     registry.register(extension('mfeA', 'sharedDom', 'mfe-a'));
     registry.register(extension('mfeB', 'sharedDom', 'mfe-b'));
 
-    // Both occupants mounted concurrently (a Concurrent-cardinality domain) -
+    // Both occupants mounted concurrently (a Concurrent-cardinality domain) —
     // one settled report carries both into the URL.
     registry.mounted.add('mfeA');
     registry.mounted.add('mfeB');
@@ -871,7 +871,7 @@ describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
     expect(siblingEntrySegment).toBeDefined();
 
     // `mfeA`'s own occupant-local router, scoped to its own entry via the
-    // occupant value (ADR 0036) - the SAME mechanism a real nested MFE's
+    // occupant value (ADR 0036) — the SAME mechanism a real nested MFE's
     // own `FrameworkRouter` copy uses, obtained through `supplyNavigation`.
     const occupantRouter = buildRouter();
     occupantRouter.supplyNavigation(() => ({ domainKey: route, extension: 'mfe-a' }));
@@ -881,13 +881,13 @@ describe('FrameworkRouter - navigation facade (ADR 0036)', () => {
     const afterSearch = window.location.search;
     expect(afterSearch).not.toBe(beforeSearch);
     expect(afterSearch).toContain('mfe-a');
-    // The sibling's own entry - under the SAME domain key - is untouched.
+    // The sibling's own entry — under the SAME domain key — is untouched.
     const siblingEntryAfter = afterSearch.split('&').find((segment) => segment.includes('mfe-b'));
     expect(siblingEntryAfter).toBe(siblingEntrySegment);
   });
 });
 
-describe('FrameworkRouter - registry-keyed reach-through (D10)', () => {
+describe('FrameworkRouter — registry-keyed reach-through (D10)', () => {
   it('starts/stops/reads a routed domain\'s own status through the registry it is attached to, not through app.mfeRouter', () => {
     const route = freshRoute();
     const router = buildRouter();
@@ -921,27 +921,27 @@ describe('FrameworkRouter - registry-keyed reach-through (D10)', () => {
 });
 
 /**
- * `routersByRegistry` realm-global rendezvous - the MFE build pipeline that
+ * `routersByRegistry` realm-global rendezvous — the MFE build pipeline that
  * mints `@gears-frontx/react` as its own standalone shared-dependency chunk
  * inlines this WHOLE module's graph a second time (its exact-specifier-only
  * externalization does not recognize `@gears-frontx/framework/internal`,
  * the subpath `@gears-frontx/react`'s own components import these
- * functions through, as the same shared package - see this file's "Realm-
+ * functions through, as the same shared package — see this file's "Realm-
  * global rendezvous #3" comment above `ROUTERS_BY_REGISTRY_SLOT`). A
  * module-scoped `WeakMap` would then diverge between the two independently
  * bundled copies: `attachRegistry` (called where `@gears-frontx/framework`
  * is loaded) would populate a DIFFERENT map than the one
  * `buildExtensionHistory`/`startRoutedDomain`/etc. (called from the copy
- * inlined into `@gears-frontx/react`) reads - reproducing the
+ * inlined into `@gears-frontx/react`) reads — reproducing the
  * `[ExtensionRouter] the given registry has no FrameworkRouter attached`
  * failure a real app hits. `vi.resetModules()` plus a fresh dynamic
  * `import('../router')` stands in for that second, independently bundled
  * copy: it is a genuinely separate module instance (fresh top-level state),
  * the same relationship two esbuild-minted chunks have to each other, while
- * `globalThis` - the realm - stays the one thing both copies share, exactly
+ * `globalThis` — the realm — stays the one thing both copies share, exactly
  * as it does for two MF-minted chunks in the same page.
  */
-describe('routersByRegistry - realm-global rendezvous across independently bundled copies', () => {
+describe('routersByRegistry — realm-global rendezvous across independently bundled copies', () => {
   it('a router attached via one loaded copy of this module is found by buildExtensionHistory() on another', async () => {
     vi.resetModules();
     const copyA = await import('../router');
@@ -953,7 +953,7 @@ describe('routersByRegistry - realm-global rendezvous across independently bundl
     router.attachRegistry(registry);
 
     // The registry has no `FrameworkRouter` attached from copy B's own
-    // (independent) module-scope perspective - only the realm-global
+    // (independent) module-scope perspective — only the realm-global
     // rendezvous makes this resolve, proving the lookup is not
     // module-scoped.
     expect(copyB.buildExtensionHistory(registry)).toBeDefined();

@@ -91,7 +91,7 @@ The plugin:
 - Creates or joins a shared `QueryClient` with configurable defaults (`staleTime`, `gcTime`, `retry: 0`, `refetchOnWindowFocus`)
 - Calls `retainSharedFetchCache()` on init and `releaseSharedFetchCache()` after teardown on destroy (balances in-flight shared fetch retention)
 - On mock toggle: cancels queries, clears the shared `QueryClient`, then clears `peekSharedFetchCache()` when present
-- Subscribes to `cache/invalidate`, `cache/set`, and `cache/remove` - updates the shared `QueryClient` **and** mirrors invalidation to `sharedFetchCache` for matching keys (avoiding stale transport dedup vs React observers)
+- Subscribes to `cache/invalidate`, `cache/set`, and `cache/remove` — updates the shared `QueryClient` **and** mirrors invalidation to `sharedFetchCache` for matching keys (avoiding stale transport dedup vs React observers)
 - Attaches the shared `QueryClient` to each app instance so `@gears-frontx/react` can resolve it internally
 - On destroy: unsubscribes listeners, cancels and clears the client when the last retainer is released, then releases shared-fetch retention
 
@@ -352,7 +352,7 @@ const menu = useAppSelector((state: RootStateWithLayout) => state.layout.menu);
 
 ## Testing Subpath (`@gears-frontx/framework/testing`)
 
-The `./testing` subpath exposes Vitest-based helpers - `TestContainerProvider` (factory adapter for MFE domain registration in tests), shared `QueryClient` peek hooks, and `resetSharedQueryClient` for inter-test teardown.
+The `./testing` subpath exposes Vitest-based helpers — `TestContainerProvider` (factory adapter for MFE domain registration in tests), shared `QueryClient` peek hooks, and `resetSharedQueryClient` for inter-test teardown.
 
 - `vitest` is an **optional** peer dependency. Production apps that never import `@gears-frontx/framework/testing` do **not** need to install or pin `vitest`.
 - Projects that import from `@gears-frontx/framework/testing` **must** install `vitest` at a version compatible with the range declared in this package's `peerDependencies` (currently pinned to `4.1.4`).

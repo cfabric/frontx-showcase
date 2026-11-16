@@ -66,7 +66,7 @@ describe('mockEffects', () => {
       try {
         fn?.();
       } catch {
-        // Swallow - we still want the remaining cleanups to run, and the
+        // Swallow — we still want the remaining cleanups to run, and the
         // underlying failure is already represented by the original test error.
       }
     }
@@ -117,7 +117,7 @@ describe('mockEffects', () => {
 
       toggleMockMode(true);
 
-      // No listener left - plugin must not have been added.
+      // No listener left — plugin must not have been added.
       expect(service.restProtocol.plugins.getAll()).not.toContain(service.mockPlugin);
     });
 

@@ -9,7 +9,7 @@
  * ```tsx
  * const { data, events, status, error } = useApiStream(
  *   service.messageStream,
- *   { mode: 'latest' }   // default - data holds last event
+ *   { mode: 'latest' }   // default — data holds last event
  * );
  *
  * // Accumulate all events
@@ -24,8 +24,8 @@ import { useLatest } from './useLatest';
 /** Configuration options for useApiStream. */
 export interface ApiStreamOptions {
   /**
-   * `'latest'` (default) - `data` holds the most recent event.
-   * `'accumulate'` - `events` holds all received events in order.
+   * `'latest'` (default) — `data` holds the most recent event.
+   * `'accumulate'` — `events` holds all received events in order.
    */
   mode?: 'latest' | 'accumulate';
   /** When false the connection is deferred (no connect on mount). Default true. */
@@ -34,13 +34,13 @@ export interface ApiStreamOptions {
 
 /** Return type of useApiStream. */
 export interface ApiStreamResult<TEvent> {
-  /** Latest event payload, set in both modes - `undefined` until the first event and after each connect attempt resets it. */
+  /** Latest event payload, set in both modes — `undefined` until the first event and after each connect attempt resets it. */
   data: TEvent | undefined;
   /** All received events when `mode: 'accumulate'`; empty array in `'latest'` mode. */
   events: TEvent[];
   /** Connection lifecycle status. */
   status: StreamStatus;
-  /** Last connect error - set when a connect attempt rejects, cleared when the next attempt starts. */
+  /** Last connect error — set when a connect attempt rejects, cleared when the next attempt starts. */
   error: Error | null;
   /** Manually close the connection. */
   disconnect: () => void;
@@ -50,28 +50,28 @@ export interface ApiStreamResult<TEvent> {
  * Manages the status lifecycle for a single SSE stream connection.
  *
  * **Status values**
- * - `'idle'` - no connection is being attempted. This is the status whenever
+ * - `'idle'` — no connection is being attempted. This is the status whenever
  *   `enabled` is `false`, including on mount: a hook that mounts disabled
  *   never reports anything but `'idle'` until `enabled` flips to `true`. A
- *   hook that mounts enabled skips `'idle'` entirely - the status is set
+ *   hook that mounts enabled skips `'idle'` entirely — the status is set
  *   during render, so its very first render already reports `'connecting'`.
  *   Consumers must not assume `'idle'` means "never
- *   connected" - a stream that is disabled after having connected returns to
+ *   connected" — a stream that is disabled after having connected returns to
  *   `'idle'` too, and `data`/`events` from the earlier connection are not
  *   cleared by that transition alone (they are cleared by mode/key changes,
  *   see below).
- * - `'connecting'` - a connection attempt is committed to but has not settled.
+ * - `'connecting'` — a connection attempt is committed to but has not settled.
  *   It is published during the render that turns the stream on, which is
  *   before `descriptor.connect()` runs: the call is made from an effect after
  *   that render commits. So `'connecting'` means "this stream is being
- *   opened", not "the connect promise is pending" - for one render the two
+ *   opened", not "the connect promise is pending" — for one render the two
  *   differ, and a consumer that reads the status as proof a request is already
  *   in flight is reading it too strongly.
- * - `'connected'` - set both when `connect()` resolves (unless a disconnect
+ * - `'connected'` — set both when `connect()` resolves (unless a disconnect
  *   was requested while it was pending) and, independently, whenever the
  *   `onEvent` callback delivers a new event. Because every event re-asserts
  *   `'connected'`, this status also serves as "still receiving events."
- * - `'disconnected'` - reached via any of: the descriptor's `onComplete`
+ * - `'disconnected'` — reached via any of: the descriptor's `onComplete`
  *   callback firing (the stream ended normally), `connect()` rejecting while
  *   a disconnect was requested concurrently, or the manual `disconnect()`
  *   function being called. `disconnect()` has no `enabled` guard, but calling
@@ -79,7 +79,7 @@ export interface ApiStreamResult<TEvent> {
  *   to `'disconnected'` while the published one stays `'idle'`, and flipping
  *   `enabled` back to `true` sets `'connecting'` during that render, so the
  *   stored `'disconnected'` is overwritten before it is ever returned.
- * - `'error'` - `connect()` rejected and no disconnect was requested while it
+ * - `'error'` — `connect()` rejected and no disconnect was requested while it
  *   was pending. `error` holds the rejection, coerced to an `Error` if it
  *   wasn't one already.
  *
@@ -97,9 +97,9 @@ export interface ApiStreamResult<TEvent> {
  *   it happens, so what publishes `'connecting'` is the subsequent flip of
  *   `enabled` to `true`, once, for whichever key and mode are in force by then.
  * - `enabled` becomes `false` (or starts `false`): the published status is
- *   `'idle'` for as long as `enabled` stays `false` - it is derived from
+ *   `'idle'` for as long as `enabled` stays `false` — it is derived from
  *   `enabled` rather than written, so nothing a prior connection stored can
- *   surface through it - and `connect()` is never called; no other field is
+ *   surface through it — and `connect()` is never called; no other field is
  *   reset by this transition alone.
  * - Unmount, `descriptor.key` change, `mode` change, or `enabled` flipping to
  *   `false` while connected or connecting: the previous connection is torn
@@ -109,10 +109,10 @@ export interface ApiStreamResult<TEvent> {
  * - Calling `disconnect()`: if a connection id is already resolved, it is
  *   disconnected immediately and status becomes `'disconnected'`. If
  *   `connect()` is still pending, the request is recorded and honored when
- *   the promise settles - the newly resolved connection is torn down instead
+ *   the promise settles — the newly resolved connection is torn down instead
  *   of being adopted, and status is `'disconnected'`. One caveat:
  *   `disconnect()` does not cancel the event callback, so a buffered or
- *   in-flight event landing after the call re-asserts `'connected'` - and in
+ *   in-flight event landing after the call re-asserts `'connected'` — and in
  *   the pending-connect case the settle handler tears the connection down
  *   without touching status, so that stray `'connected'` persists.
  * - Stream completion while `connect()` is still pending: the current
@@ -135,7 +135,7 @@ export function useApiStream<TEvent>(
   const [data, setData] = useState<TEvent | undefined>(undefined);
   const [events, setEvents] = useState<TEvent[]>([]);
   // Lazy initializer mirrors what the "connecting" render-adjustment below would set on
-  // a later (descriptorKey, mode, enabled) change - the adjustment's before/after
+  // a later (descriptorKey, mode, enabled) change — the adjustment's before/after
   // comparison can't itself detect "this is the very first render", since its own
   // `prevConnectKey` state is seeded from the same initial connectKey.
   const [status, setStatus] = useState<StreamStatus>(() => (enabled ? 'connecting' : 'idle'));
@@ -150,7 +150,7 @@ export function useApiStream<TEvent>(
   // Latest descriptor for connect/disconnect without tying effect or callbacks to object identity.
   const descriptorRef = useLatest(descriptor);
 
-  // Stable identity derived from descriptor key - used as effect dependency.
+  // Stable identity derived from descriptor key — used as effect dependency.
   // JSON.stringify avoids join('/') collisions when a segment contains '/'.
   const descriptorKey = useMemo(() => JSON.stringify(descriptor.key), [descriptor.key]);
 
@@ -169,8 +169,8 @@ export function useApiStream<TEvent>(
 
   // Same pattern, scoped to when the connect effect below is about to (re)start a
   // connection: also flips `status` to 'connecting' up front, exactly once per
-  // (descriptorKey, mode, enabled) combination - matching the effect's dependency list
-  // - instead of the effect setting it synchronously on every run.
+  // (descriptorKey, mode, enabled) combination — matching the effect's dependency list
+  // — instead of the effect setting it synchronously on every run.
   const connectKey = `${resetKey}:${enabled}`;
   const [prevConnectKey, setPrevConnectKey] = useState(connectKey);
   if (connectKey !== prevConnectKey) {
@@ -192,13 +192,13 @@ export function useApiStream<TEvent>(
     }
     setStatus('disconnected');
     // descriptorRef's identity never changes (useLatest returns a stable ref
-    // object) - listing it here satisfies exhaustive-deps without altering
+    // object) — listing it here satisfies exhaustive-deps without altering
     // when this callback is recreated.
   }, [descriptorRef]);
 
   useEffect(() => {
     // Disabled: no connection attempt. `status` is displayed as 'idle' via the
-    // derived value below instead of writing it here - the stored `status` from a
+    // derived value below instead of writing it here — the stored `status` from a
     // prior connection is left untouched so a later re-enable has nothing stale to
     // clean up, and no synchronous setState is needed in this effect.
     if (!enabled) {
@@ -257,13 +257,13 @@ export function useApiStream<TEvent>(
       cancelled = true;
       connectPromise.then(
         (id) => d.disconnect(id),
-        () => { /* connect failed - nothing to disconnect */ },
+        () => { /* connect failed — nothing to disconnect */ },
       );
       connectPromiseRef.current = null;
       connectionIdRef.current = null;
     };
     // descriptorRef's identity never changes (useLatest returns a stable ref
-    // object) - listing it here satisfies exhaustive-deps without causing
+    // object) — listing it here satisfies exhaustive-deps without causing
     // this effect to re-run on every render.
   }, [descriptorKey, enabled, mode, descriptorRef]);
 

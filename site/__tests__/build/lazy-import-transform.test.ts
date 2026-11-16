@@ -105,7 +105,7 @@ describe('transformLazyImports (ADR-0022 plugin half)', () => {
     expect(result!.count).toBe(1);
   });
 
-  it('is idempotent - running the transform on its own output is a no-op', () => {
+  it('is idempotent — running the transform on its own output is a no-op', () => {
     const code = `const x = import('./X.js');`;
     const first = transformLazyImports(code, parse, neverError, 'chunk.js');
     expect(first).not.toBeNull();

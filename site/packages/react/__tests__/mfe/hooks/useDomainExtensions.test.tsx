@@ -106,7 +106,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     // Store registered extensions for getExtensionsForDomain mock
     const registeredExtensions = new Map<string, Extension>();
 
-    // Pass-through registerDomain (no mocking - the test exercises the
+    // Pass-through registerDomain (no mocking — the test exercises the
     // post-registration extension list, not the registration call itself).
     const origRegisterDomain = mfeRegistry.registerDomain.bind(mfeRegistry);
     mfeRegistry.registerDomain = ((

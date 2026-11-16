@@ -1,7 +1,7 @@
 //
 // Unit tests for the pure rule logic of the dev-only runtime design-defect
 // checker (src/designDefects.ts). The DOM walk, axe run, and
-// layout-dependent measurements need a real browser (jsdom has no layout -
+// layout-dependent measurements need a real browser (jsdom has no layout —
 // scrollWidth is always 0 and there is no paint for contrast), so what lives
 // here is the rule maths those measurements feed: the predicates and the
 // heading-sequence rule. The live half is exercised by opening the app in
@@ -76,7 +76,7 @@ describe('isTinyText', () => {
     expect(isTinyText(16)).toBe(false);
   });
 
-  it('ignores zero - jsdom and detached elements report 0, not tiny text', () => {
+  it('ignores zero — jsdom and detached elements report 0, not tiny text', () => {
     expect(isTinyText(0)).toBe(false);
   });
 });
@@ -249,7 +249,7 @@ describe('findHeadingSkips', () => {
     expect(findHeadingSkips([3, 1, 2])).toEqual([]);
   });
 
-  it('lets the first heading start at any level - screens inside a host begin below h1', () => {
+  it('lets the first heading start at any level — screens inside a host begin below h1', () => {
     expect(findHeadingSkips([3])).toEqual([]);
     expect(findHeadingSkips([])).toEqual([]);
   });

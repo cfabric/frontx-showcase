@@ -1,12 +1,12 @@
 /**
- * Framework Router - the concrete implementation of the `mfes` runtime's
+ * Framework Router — the concrete implementation of the `mfes` runtime's
  * `RouterPort` (`cpt-frontx-adr-extension-routing-port`). Template territory:
  * no `@cpt-` marker in this file binds anything upstream.
  *
  * Owns, per routed domain registered on the `MfeRegistry` it is injected
  * into: admission (route validity and page-wide route uniqueness among the
  * routed domains live in the page, shared across independently loaded
- * framework copies through a realm-global rendezvous - ADR 0036's own
+ * framework copies through a realm-global rendezvous — ADR 0036's own
  * "realm-private mechanism ONLY if needed"), the opaque occupant value
  * (an `EntryAddress`) handed to an extension at mount, observing the URL for
  * that domain (`@gears-frontx/routing`'s route-ownership signal) and
@@ -24,7 +24,7 @@
  *    immediately after `mfeRegistryFactory.build({ ..., router })` returns,
  *    before any domain or extension registers.
  * 2. A domain's cardinality (how many occupants its own URL entry admits at
- *    once) is never modelled separately - `reportSettled` reads
+ *    once) is never modelled separately — `reportSettled` reads
  *    `registry.getMountedExtensions(domainId)` as ground truth after the
  *    settled action and diffs it against the URL's current entries for that
  *    domain key. This needs no cardinality flag at all: an Exclusive or
@@ -33,7 +33,7 @@
  *    URL should show.
  * 3. A domain's mount action is `resolveMountExtActionId()` and its unmount
  *    action is `resolveUnmountExtActionId()` when the domain declares it in
- *    `actions`, via the injected `TypeSystemPlugin` - rather than a second,
+ *    `actions`, via the injected `TypeSystemPlugin` — rather than a second,
  *    host-supplied action-type field.
  * 4. The nested-domain-keys a departing host's teardown must clear from the
  *    URL in the same write (O7) are tracked in a second realm-global
@@ -48,7 +48,7 @@
  *    registers before its own DOM slot has attached a root, and dispatching
  *    a mount before that would only fail and log noise. `startDomain`/
  *    `stopDomain` are the template-only lifecycle driven from a slot's own
- *    attach/detach - `ExtensionDomainSlot` (`@gears-frontx/react`) calls
+ *    attach/detach — `ExtensionDomainSlot` (`@gears-frontx/react`) calls
  *    `startRoutedDomain`/`stopRoutedDomain` (below) itself, through
  *    `@gears-frontx/framework`'s `./internal` subpath, so neither function
  *    is MFE-reachable.
@@ -94,7 +94,7 @@ const NO_DOMAIN_STATUS: RouteObservationStatus = { entries: 0, unresolved: 0 };
 
 /**
  * The narrow, app-facing router surface (`app.mfeRouter`, ADR 0036). A host
- * or MFE reaches only the extension-local navigation facade - never the
+ * or MFE reaches only the extension-local navigation facade — never the
  * occupant value, never raw history, never a router instance. Every other
  * concern this router owns (building/rendering an extension's own router
  * tree, starting/stopping a routed domain's URL observer, that domain's own
@@ -104,7 +104,7 @@ const NO_DOMAIN_STATUS: RouteObservationStatus = { entries: 0, unresolved: 0 };
  * `ExtensionDomainSlot` drives `startRoutedDomain`/`stopRoutedDomain`
  * itself from its own attach/detach. Deliberately excludes every
  * `RouterPort` member (`registerDomain`, `assignOccupantValue`,
- * `reportSettled`, ...) and `attachRegistry` - those are `mfes`' own
+ * `reportSettled`, ...) and `attachRegistry` — those are `mfes`' own
  * consumer-side wiring, reached only by the registry this router is
  * injected into, never by app or extension code. `FrameworkRouter` itself
  * is never exported past this package's own plugin wiring; `microfrontends()`
@@ -134,12 +134,12 @@ interface RoutedDomainState {
    * At most ONE deferred write armed per domain: while this domain's own
    * enclosing entry has not yet landed, a settle re-arms this single
    * subscription instead of stacking a new one alongside whatever is
-   * already pending - `writeSettledEntry` cancels and replaces it, never
+   * already pending — `writeSettledEntry` cancels and replaces it, never
    * stacks. The release is what `stopDomain`/`releaseDomain` call to drop a
    * still-pending write for a domain that is itself going away.
    */
   pendingWrite: ReleaseFunction | undefined;
-  /** The history intent the next collapsed write runs with - 'replace' wins over 'push' once something is pending (see `writeSettledEntry`'s own doc comment). */
+  /** The history intent the next collapsed write runs with — 'replace' wins over 'push' once something is pending (see `writeSettledEntry`'s own doc comment). */
   pendingVerb: 'push' | 'replace' | undefined;
   /** Each subject entry the deferred write still owes the URL; the latest settle for a token wins. */
   readonly pendingChanges: Map<ExtensionToken, EntryChange>;
@@ -165,7 +165,7 @@ const ROUTED_ROUTES_SLOT = Symbol.for('@gears-frontx/framework:routed-domain-rou
  * declaration) is a no-op rather than a collision against itself. A
  * different domain id claiming an already-held route is always rejected
  * (O1); the same domain id claiming it from a DIFFERENT router instance is
- * rejected too - two distinct live router instances (e.g. two independently
+ * rejected too — two distinct live router instances (e.g. two independently
  * loaded framework copies) never share ownership of one route merely
  * because they happen to declare the same domain id, and only the
  * instance that holds a route may ever release it.
@@ -248,7 +248,7 @@ function ownerKey(address: EntryAddress): string {
 }
 
 // ---------------------------------------------------------------------------
-// Extension route extraction - the router's own: the runtime keeps no
+// Extension route extraction — the router's own: the runtime keeps no
 // routing grammar itself, so this reads an extension's own declared `route`
 // with one leading `/` stripped.
 // ---------------------------------------------------------------------------
@@ -287,7 +287,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     | undefined;
   private cachedHandle: MfeRouterHandle | undefined;
   private readonly settledListeners = new Set<() => void>();
-  /** This instance's own identity in the realm-global routed-routes rendezvous (O1) - an opaque, unforgeable value compared only by reference, so ownership checks hold even across independently loaded copies of this class. */
+  /** This instance's own identity in the realm-global routed-routes rendezvous (O1) — an opaque, unforgeable value compared only by reference, so ownership checks hold even across independently loaded copies of this class. */
   private readonly instanceId: symbol = Symbol('frontx-router-instance');
 
   constructor(private readonly options: FrameworkRouterOptions) {}
@@ -304,12 +304,12 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   /**
    * Builds a fresh `RouterHistory` adapted over this copy's own occupant
-   * value (or standalone, when this copy has none) - the input the
+   * value (or standalone, when this copy has none) — the input the
    * ecosystem's default engine-provider package's `createProviderRouter`/
    * `EngineProvider` consume to build and render this extension's own
    * router (ADR 0036, "An MFE ... supplies its route tree to its own
    * framework instance ... which builds and renders that extension's one
-   * router"). Never exposes the occupant value itself - only the
+   * router"). Never exposes the occupant value itself — only the
    * already-scoped history object a conforming engine provider needs.
    */
   adaptHistory(): RouterHistory {
@@ -320,41 +320,41 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
    * The extension-local navigation facade (ADR 0036, "The navigation
    * facade"): confined to this occupant's own pathname and search
    * parameters, usable outside React and before any `EngineProvider`
-   * rendered over `adaptHistory()` has attached - built against its own,
+   * rendered over `adaptHistory()` has attached — built against its own,
    * separate adapted-history instance so it works independently of
    * whichever render uses `adaptHistory()` for its own router. Exposes
    * neither the router, the occupant value, nor raw history.
    *
-   * `location()` (D21 - each runtime reads AND writes only its own entry's
-   * parameters) reads this occupant's own current `{pathname, search}` -
-   * never a sibling occupant's or the composed page's own - so a caller
+   * `location()` (D21 — each runtime reads AND writes only its own entry's
+   * parameters) reads this occupant's own current `{pathname, search}` —
+   * never a sibling occupant's or the composed page's own — so a caller
    * outside React (an `ActionHandler`, not a rendered route) can merge its
    * own existing params into a write instead of overwriting them. Rebuilds
    * a FRESH `adaptProviderHistory` on every call rather than reading off the
    * one cached below: an adapted history's own `.location` only tracks
    * live changes once something calls routing-tanstack's own
    * `attachAdaptedHistory` on it (`EngineProvider`'s own mount effect does
-   * that for the RENDERED router) - this facade deliberately never attaches
+   * that for the RENDERED router) — this facade deliberately never attaches
    * its own instance, so it would otherwise read back whatever was current
    * at its first construction forever, including never seeing its own
    * earlier `navigate`/`replace` calls. Construction itself, though, always
-   * projects from the live, current params for this occupant's own entry -
+   * projects from the live, current params for this occupant's own entry —
    * so a throwaway instance read immediately after building it is exactly
    * as current as the write path that already ran through the SAME
    * underlying `NavigationHistory`.
    *
-   * With no occupant value (`ownEntryAddress()` undefined - a registry never
+   * With no occupant value (`ownEntryAddress()` undefined — a registry never
    * supplied one, which is true of every root/shell runtime and of an MFE
    * previewed on its own with nothing mounting it), this runtime owns no
    * private subroute of its own (D21) to read or write through this facade.
    * `navigate`/`replace` therefore refuse rather than falling back to
    * `adaptProviderHistory`'s own page-address mode, which would otherwise
    * hand host code (or, for the shell, application code) an unscoped writer
-   * onto the composed page's raw URL - exactly the write D21 reserves for
+   * onto the composed page's raw URL — exactly the write D21 reserves for
    * occupancy changes made only as a byproduct of `mount_ext`/`unmount_ext`.
    * An MFE rendered standalone still navigates: its own rendered route tree
    * (`EngineProvider` over `adaptHistory()`/`buildExtensionHistory`) already
-   * runs in this same page-address mode - a framework-owned path, not this
+   * runs in this same page-address mode — a framework-owned path, not this
    * imperative facade.
    */
   navigation(): {
@@ -382,7 +382,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   /**
    * The facade `navigation()` returns for a runtime with no occupant value
-   * (no private subroute of its own, D21) - `location()` still reads the
+   * (no private subroute of its own, D21) — `location()` still reads the
    * composed page's current pathname/search (a read exposes nothing
    * `navigation()`'s own SEC guarantee does not already accept, same ground
    * as the realm rendezvous slot and the raw URL being readable by any
@@ -390,7 +390,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
    * entry of its own to confine a write to, and the composed page's entries
    * change only as a byproduct of `mount_ext`/`unmount_ext` (D21), never by
    * a direct call through this facade. Built fresh on every `navigation()`
-   * call (never cached) - whether an occupant value is present can change
+   * call (never cached) — whether an occupant value is present can change
    * once `supplyNavigation` runs, and a cached refusal must not survive that.
    */
   private unscopedNavigationFacade(): {
@@ -400,7 +400,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
   } {
     const refuse = (): never => {
       throw new Error(
-        '[router] navigation().navigate()/.replace() refused: this runtime has no occupant value of its own - ' +
+        '[router] navigation().navigate()/.replace() refused: this runtime has no occupant value of its own — ' +
           'a root/shell runtime, or an MFE previewed with nothing mounting it, owns no private subroute to write ' +
           'through this facade. A standalone MFE still navigates through its own rendered route tree ' +
           '(adaptHistory()/EngineProvider), never through app.mfeRouter.navigation().',
@@ -418,7 +418,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   /**
    * The narrow, app-facing handle `microfrontends()` publishes as
-   * `app.mfeRouter` (ADR 0036) - a fresh plain object delegating to this
+   * `app.mfeRouter` (ADR 0036) — a fresh plain object delegating to this
    * same instance, carrying none of `RouterPort`'s members or
    * `attachRegistry`, so this class itself is never reachable from an app
    * object. Memoized: every caller across one build receives referentially
@@ -436,7 +436,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
   /**
    * Template-only wiring call. The registry is this router's own consumer
    * (it is `MfeRegistryConfig.router`), so it cannot be supplied at
-   * construction - call once, immediately after
+   * construction — call once, immediately after
    * `mfeRegistryFactory.build({ ..., router: this })` returns, before any
    * domain or extension registers.
    */
@@ -452,7 +452,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     return this.registry;
   }
 
-  /** This router's own occupant's entry address - set once `supplyNavigation` runs; `undefined` for a root (shell) registry, a standalone mount, or a copy that backed away from the occupant-value rendezvous. */
+  /** This router's own occupant's entry address — set once `supplyNavigation` runs; `undefined` for a root (shell) registry, a standalone mount, or a copy that backed away from the occupant-value rendezvous. */
   private ownEntryAddress(): EntryAddress | undefined {
     const value = this.ownEntryAddressReader?.();
     return isEntryAddress(value) ? value : undefined;
@@ -464,7 +464,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   registerDomain(domain: ExtensionDomain): void {
     const route = domain.route;
-    if (route === undefined) return; // not a routed domain - nothing to admit
+    if (route === undefined) return; // not a routed domain — nothing to admit
     if (!validateName(route)) {
       throw new Error(`[router] domain "${domain.id}" declares an invalid route "${route}"`);
     }
@@ -529,7 +529,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     state.release?.();
     this.cancelPendingWrite(state);
     this.domainsById.delete(domainId);
-    // Only the owning instance may release a route it holds (O1) - a
+    // Only the owning instance may release a route it holds (O1) — a
     // distinct router instance that merely shares this domain id never
     // registered it here, so it must never clear another instance's hold.
     const holder = this.routedRoutes.get(state.domainKey);
@@ -622,10 +622,10 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
   }
 
   // ------------------------------------------------------------------
-  // Template-only surface - not part of `RouterPort`.
+  // Template-only surface — not part of `RouterPort`.
   // ------------------------------------------------------------------
 
-  /** Starts observing a routed domain's own URL entries. Call once that domain's own DOM slot has attached a root (D11 - dispatching before that would only fail). A second call while the domain is already observed reuses the running observer. */
+  /** Starts observing a routed domain's own URL entries. Call once that domain's own DOM slot has attached a root (D11 — dispatching before that would only fail). A second call while the domain is already observed reuses the running observer. */
   startDomain(domainId: string): void {
     const state = this.domainsById.get(domainId);
     if (!state || state.release) return;
@@ -641,7 +641,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     state.release?.();
     state.release = undefined;
     state.initialObserved = false;
-    // A domain going away must not leave a deferred write armed behind it -
+    // A domain going away must not leave a deferred write armed behind it —
     // it would otherwise fire later against a domain that is not observed
     // (or, worse, a different domain re-registered on the same id).
     this.cancelPendingWrite(state);
@@ -712,7 +712,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     state.initialObserved = true;
   }
 
-  /** The routed domain's own current URL-entry status (entry count, unresolved count) - `{entries: 0, unresolved: 0}` for a domain this router does not know or has not started observing. */
+  /** The routed domain's own current URL-entry status (entry count, unresolved count) — `{entries: 0, unresolved: 0}` for a domain this router does not know or has not started observing. */
   domainStatus(domainId: string): RouteObservationStatus {
     return this.domainsById.get(domainId)?.status ?? NO_DOMAIN_STATUS;
   }
@@ -741,11 +741,11 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
    * O5/O7: a settled `mount_ext` adds only its own subject's entry and a
    * settled `unmount_ext` removes only its own subject's entry, clearing in
    * the same write every nested domain key the departing token is known to
-   * own. The domain's other entries - mounted, still mounting, or unresolved
-   * - are never rewritten: a URL-initiated mount that is still in flight has
+   * own. The domain's other entries — mounted, still mounting, or unresolved
+   * — are never rewritten: a URL-initiated mount that is still in flight has
    * its entry in the URL already, and only its own settle may touch it.
    *
-   * When this domain's own enclosing entry has not yet landed (D11 - e.g.
+   * When this domain's own enclosing entry has not yet landed (D11 — e.g.
    * Widgets Host auto-mounts before its own screen entry lands), the write
    * is DEFERRED behind a single `history().subscribe()` armed once per
    * domain, not once per settle: several settles arriving before the
@@ -754,12 +754,12 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
    * re-use the SAME pending subscription instead of stacking one listener
    * per settle. Whether each entry is actually missing or present is
    * decided against the LIVE `ownEntries(domainKey)` only once the write
-   * runs (`writeNow`) - never from values captured when it was armed.
+   * runs (`writeNow`) — never from values captured when it was armed.
    *
    * Collapsed history intent: 'replace' wins over 'push'. The opening case
    * this collapses is auto-mount-on-attach, which always carries 'replace'
    * (amend the enclosing entry once it exists, not push a new history
-   * entry per occupant) - a 'push' arriving while a 'replace' is already
+   * entry per occupant) — a 'push' arriving while a 'replace' is already
    * pending must not downgrade the eventual write to 'push', so the merge
    * is a one-way ratchet toward 'replace'.
    */
@@ -768,7 +768,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     if (enclosing && !this.enclosingPresent(enclosing)) {
       state.pendingChanges.set(token, change);
       state.pendingVerb = state.pendingVerb === 'replace' || verb === 'replace' ? 'replace' : 'push';
-      if (state.pendingWrite) return; // already armed - the merged change and verb above are all this settle contributes
+      if (state.pendingWrite) return; // already armed — the merged change and verb above are all this settle contributes
       const release = this.history().subscribe(() => {
         if (!this.enclosingPresent(enclosing)) return;
         state.pendingWrite = undefined;
@@ -785,7 +785,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     this.writeNow(state, new Map([[token, change]]), verb);
   }
 
-  /** Applies the given per-token changes against the LIVE `ownEntries(domainKey)` and performs the back-projection - the one place `writeSettledEntry` actually writes, whether called directly or from a collapsed deferred write. */
+  /** Applies the given per-token changes against the LIVE `ownEntries(domainKey)` and performs the back-projection — the one place `writeSettledEntry` actually writes, whether called directly or from a collapsed deferred write. */
   private writeNow(state: RoutedDomainState, changes: ReadonlyMap<ExtensionToken, EntryChange>, verb: 'push' | 'replace'): void {
     const ownTokens = this.ownEntries(state.domainKey);
     const added = [...changes].filter(([t, c]) => c === 'add' && !ownTokens.includes(t)).map(([t]) => t);
@@ -796,7 +796,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     if (state.unmountActionType === undefined && added.length > 0) {
       removedTokens.push(...ownTokens.filter((t) => !added.includes(t) && !removedTokens.includes(t)));
     }
-    if (added.length === 0 && removedTokens.length === 0) return; // nothing changed - no write
+    if (added.length === 0 && removedTokens.length === 0) return; // nothing changed — no write
 
     const departingOwnerKeys = removedTokens.map((token) => ownerKey({ domainKey: state.domainKey, extension: token }));
     const clearedDomainKeys = this.collectNestedDomainKeysRecursive(departingOwnerKeys);
@@ -825,8 +825,8 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   /**
    * O7: collects every domain key nested transitively beneath the given
-   * departing owners - the domains they registered directly, the domains
-   * THOSE domains' own occupants registered, and so on to any depth - so a
+   * departing owners — the domains they registered directly, the domains
+   * THOSE domains' own occupants registered, and so on to any depth — so a
    * departing host's structural reset clears the complete set in the same
    * write, not just its own direct children. `nestedDomainKeys` is keyed by
    * owner (`domainKey` + extension token), so descending one level from an
@@ -864,7 +864,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
     return collected;
   }
 
-  /** Drops a deferred write armed for this domain, if any - called from `stopDomain`/`releaseDomain` so a domain going away never fires a write later against a domain that is not observed. */
+  /** Drops a deferred write armed for this domain, if any — called from `stopDomain`/`releaseDomain` so a domain going away never fires a write later against a domain that is not observed. */
   private cancelPendingWrite(state: RoutedDomainState): void {
     state.pendingWrite?.();
     state.pendingWrite = undefined;
@@ -874,7 +874,7 @@ export class FrameworkRouter implements RouterPort, MfeRouterHandle {
 
   private ownEntries(domainKey: DomainKey): ExtensionToken[] {
     const { path, search, hash } = this.history().location;
-    // Re-parsed from the live location on every call - this router keeps no
+    // Re-parsed from the live location on every call — this router keeps no
     // cached copy of the URL's own entries. `parseGrammar` is re-exported by
     // `@gears-frontx/routing`.
     return parseEntries(path, search, hash)
@@ -902,11 +902,11 @@ function isEntryAddress(value: unknown): value is EntryAddress {
 // ---------------------------------------------------------------------------
 // Framework-internal reach-through, keyed by the `MfeRegistry` a caller
 // already holds (every `FrameworkRouter` this plugin builds attaches to
-// exactly one registry - see `attachRegistry` above). Not part of
+// exactly one registry — see `attachRegistry` above). Not part of
 // `app.mfeRouter` (D5/D10): the app-facing handle carries only the
 // navigation facade; building/rendering an extension's own router tree,
 // starting/stopping a routed domain's URL observer, and its own status are
-// reached only through these functions - never re-exported from either
+// reached only through these functions — never re-exported from either
 // package's PUBLIC entry, only through `@gears-frontx/framework`'s own
 // `./internal` subpath, consumed by `@gears-frontx/react`'s own components
 // (`ExtensionDomainSlot`, `ExtensionRouter`, `useDomainRouteStatus`).
@@ -920,15 +920,15 @@ function isEntryAddress(value: unknown): value is EntryAddress {
 // import (e.g. `react/jsx-runtime`) gets inlined rather than treated as its
 // own shared entity. `@gears-frontx/react`'s own components reach this
 // file's exports through `@gears-frontx/framework`'s `./internal` subpath
-// (design decision 5 above) - a DIFFERENT specifier string than
-// `@gears-frontx/framework` itself - so that exact-match externalization
+// (design decision 5 above) — a DIFFERENT specifier string than
+// `@gears-frontx/framework` itself — so that exact-match externalization
 // does not recognize it as the same shared package and inlines this
 // module's whole graph into react's chunk too. The result is two
 // independently bundled copies of this file in the same realm: the one
 // `@gears-frontx/framework`'s own chunk evaluates (which `attachRegistry`
 // populates) and the one inlined into `@gears-frontx/react`'s chunk (which
 // `buildExtensionHistory`/`startRoutedDomain`/etc. would otherwise read from)
-// - a module-scoped `WeakMap` would silently diverge between them. This
+// — a module-scoped `WeakMap` would silently diverge between them. This
 // duplication is inherent to that build pipeline's narrow-by-design
 // externalization, not a defect to route around at the call site, so the
 // lookup itself is made realm-global instead, exactly like rendezvous #1/#2.
@@ -955,12 +955,12 @@ function sharedRoutersByRegistry(): WeakMap<MfeRegistry, FrameworkRouter> {
 
 const routersByRegistry = sharedRoutersByRegistry();
 
-/** The `RouterHistory` an extension's own `<ExtensionRouter>` render builds its route tree's provider router over (ADR 0036, D5) - `undefined` for a registry with no `FrameworkRouter` attached. */
+/** The `RouterHistory` an extension's own `<ExtensionRouter>` render builds its route tree's provider router over (ADR 0036, D5) — `undefined` for a registry with no `FrameworkRouter` attached. */
 export function buildExtensionHistory(registry: MfeRegistry): RouterHistory | undefined {
   return routersByRegistry.get(registry)?.adaptHistory();
 }
 
-/** Starts the given routed domain's own URL observer (D10/D11) - a no-op for a registry with no `FrameworkRouter` attached, or an unrouted/unknown domain. Safe to call more than once for the same domain (`FrameworkRouter.startDomain`'s own doc comment). */
+/** Starts the given routed domain's own URL observer (D10/D11) — a no-op for a registry with no `FrameworkRouter` attached, or an unrouted/unknown domain. Safe to call more than once for the same domain (`FrameworkRouter.startDomain`'s own doc comment). */
 export function startRoutedDomain(registry: MfeRegistry, domainId: string): void {
   routersByRegistry.get(registry)?.startDomain(domainId);
 }
@@ -970,7 +970,7 @@ export function stopRoutedDomain(registry: MfeRegistry, domainId: string): void 
   routersByRegistry.get(registry)?.stopDomain(domainId);
 }
 
-/** The given routed domain's own current URL-entry status - `{entries: 0, unresolved: 0}` for a registry with no `FrameworkRouter` attached, or an unrouted/unknown/not-yet-started domain. */
+/** The given routed domain's own current URL-entry status — `{entries: 0, unresolved: 0}` for a registry with no `FrameworkRouter` attached, or an unrouted/unknown/not-yet-started domain. */
 export function routedDomainStatus(registry: MfeRegistry, domainId: string): RouteObservationStatus {
   return routersByRegistry.get(registry)?.domainStatus(domainId) ?? NO_DOMAIN_STATUS;
 }
@@ -989,7 +989,7 @@ export function subscribeSettledMounts(registry: MfeRegistry, listener: () => vo
   return routersByRegistry.get(registry)?.subscribeSettled(listener) ?? (() => {});
 }
 
-// Thin indirection so this file's own imports stay the grouped list above -
+// Thin indirection so this file's own imports stay the grouped list above —
 // `parseGrammar` is re-exported by `@gears-frontx/routing`'s grammar codec.
 import { parseGrammar } from '@gears-frontx/routing';
 function parseEntries(shellSubroute: string, search: string, hash: string) {

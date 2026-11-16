@@ -6,7 +6,7 @@
  * z-index values, opacity modifiers, etc.) must be provided here.
  *
  * Standard Tailwind utilities (flex, items-center, text-sm, etc.) are
- * intentionally duplicated for resilience - the studio must render correctly
+ * intentionally duplicated for resilience — the studio must render correctly
  * regardless of the host app's styling setup.
  */
 
@@ -14,7 +14,7 @@ const STUDIO_STYLE_ID = 'frontx-studio-styles';
 
 export const STUDIO_CSS = /* css */ `
 /* ============================================================
-   Gears FrontX Studio - Self-contained utility styles
+   Gears FrontX Studio — Self-contained utility styles
    ============================================================ */
 
 /* --- Base normalization (Preflight may be absent in no-uikit hosts) ---
@@ -49,7 +49,7 @@ export const STUDIO_CSS = /* css */ `
 .flex { display: flex; }
 .inline-flex { display: inline-flex; }
 .block { display: block; }
-.peer { /* Radix peer marker - no CSS needed */ }
+.peer { /* Radix peer marker — no CSS needed */ }
 .flex-col { flex-direction: column; }
 .flex-1 { flex: 1 1 0%; }
 .shrink-0 { flex-shrink: 0; }

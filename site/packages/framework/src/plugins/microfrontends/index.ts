@@ -111,7 +111,7 @@ function sharedFrameworkRouter(typeSystem: TypeSystemPlugin): FrameworkRouter {
 // @cpt-begin:cpt-frontx-dod-framework-composition-mfe-plugin:p1:inst-1
 export function microfrontends(config: MicrofrontendsConfig): FrontXPlugin {
   // The framework router implementing the runtime's router port
-  // (`cpt-frontx-adr-extension-routing-port`) - injected into the registry
+  // (`cpt-frontx-adr-extension-routing-port`) — injected into the registry
   // this plugin builds. `mfeRegistryFactory`'s own cache compares a repeated
   // build's router by identity (`cpt-frontx-dod-mfe-registry-router-configuration`),
   // so every `microfrontends()` call in this loaded copy shares one router.
@@ -121,8 +121,8 @@ export function microfrontends(config: MicrofrontendsConfig): FrontXPlugin {
   // nested runtime (an MFE extension's own bundle copy) must build its
   // registry inside its first mount window so the host links it; building it
   // at `build()` time would happen outside any window and make it a root. Every
-  // consumer - the `app.mfeRegistry` accessor, lifecycle actions, effects and
-  // `ThemeAwareReactLifecycle.mount` - goes through this one initializer, so
+  // consumer — the `app.mfeRegistry` accessor, lifecycle actions, effects and
+  // `ThemeAwareReactLifecycle.mount` — goes through this one initializer, so
   // reading the registry is what materializes it.
   // The router is this registry's consumer-side wiring, attached right after
   // the build and before any domain or extension registers (see
@@ -182,7 +182,7 @@ export function microfrontends(config: MicrofrontendsConfig): FrontXPlugin {
           return initializeRegistry();
         },
       },
-      // `app.mfeRouter` - the module-augmentation surface (see
+      // `app.mfeRouter` — the module-augmentation surface (see
       // `FrontXAppRuntimeExtensions`) exposing only `navigation()`, the
       // extension-local navigation facade an MFE reads/drives its own route
       // through (ADR 0036, D5; see `MfeRouterHandle`'s own doc comment for
@@ -300,11 +300,11 @@ export {
   MfeEvents,
 } from './constants';
 
-// `FrameworkRouter` itself stays internal to this plugin - only the narrow
+// `FrameworkRouter` itself stays internal to this plugin — only the narrow
 // `app.mfeRouter` handle type is exported (ADR 0036; the class is never
 // reachable from an app object, see `router.ts`'s own doc comment). The
 // framework-internal reach-through functions below are NOT re-exported from
-// this package's public entry (`src/index.ts`) - only from its `./internal`
+// this package's public entry (`src/index.ts`) — only from its `./internal`
 // subpath (`src/internal.ts`), consumed by `@gears-frontx/react`'s own
 // `ExtensionDomainSlot`/`ExtensionRouter`/`useDomainRouteStatus`.
 // Never part of `app.mfeRouter` itself.

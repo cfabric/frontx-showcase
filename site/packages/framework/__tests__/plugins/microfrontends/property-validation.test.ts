@@ -9,7 +9,7 @@
  *
  * These tests live at L2 (framework) because the derived schemas encode
  * application-level decisions. The core GTS type system at L1 (@gears-frontx/mfes)
- * only knows about the base shared_property schema - it does not constrain
+ * only knows about the base shared_property schema — it does not constrain
  * which specific themes or languages are valid.
  *
  * @packageDocumentation

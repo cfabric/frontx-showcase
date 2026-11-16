@@ -132,7 +132,7 @@ describe('Theme and Language Propagation - decouple-domain-contracts', () => {
         throw new Error('GTS validation failed');
       });
 
-      // Theme registry apply should still be called - propagation failure must not prevent it
+      // Theme registry apply should still be called — propagation failure must not prevent it
       const applySpy = vi.spyOn(app.themeRegistry, 'apply');
 
       expect(() => {
@@ -271,7 +271,7 @@ describe('Theme and Language Propagation - decouple-domain-contracts', () => {
 
   describe('soft dependency: mfeRegistry undefined (no microfrontends plugin)', () => {
     it('themes() plugin works correctly and applies theme when mfeRegistry is absent', () => {
-      // Build without microfrontends plugin - mfeRegistry will be undefined
+      // Build without microfrontends plugin — mfeRegistry will be undefined
       const app = createFrontX()
         .use(effects())
         .use(themes())
@@ -284,7 +284,7 @@ describe('Theme and Language Propagation - decouple-domain-contracts', () => {
       app.themeRegistry.register({ id: 'dark', name: 'Dark', variables: {} });
       const applySpy = vi.spyOn(app.themeRegistry, 'apply');
 
-      // Must not throw - optional chaining skips updateSharedProperty silently
+      // Must not throw — optional chaining skips updateSharedProperty silently
       expect(() => {
         eventBus.emit('theme/changed', { themeId: 'dark' });
       }).not.toThrow();
@@ -294,7 +294,7 @@ describe('Theme and Language Propagation - decouple-domain-contracts', () => {
     });
 
     it('i18n() plugin works correctly and sets language when mfeRegistry is absent', async () => {
-      // Build without microfrontends plugin - mfeRegistry will be undefined
+      // Build without microfrontends plugin — mfeRegistry will be undefined
       const app = createFrontX()
         .use(effects())
         .use(i18n())

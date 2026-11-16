@@ -1,7 +1,7 @@
 /**
  * Pure configuration layer for the design-verify runner: CLI argument
  * parsing, verification-matrix expansion, and the screenshot naming
- * convention. No I/O - everything here is unit-testable without a browser.
+ * convention. No I/O — everything here is unit-testable without a browser.
  */
 
 export const DEFAULTS = Object.freeze({

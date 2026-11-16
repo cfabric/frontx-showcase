@@ -6,7 +6,7 @@
  * package-manager-layout differences esbuild bakes into a shared chunk's
  * bytes, and `computeContentHash` hashes those (already-normalized) bytes.
  * If normalization misses a shape, two builds of the same dependency hash
- * differently and cross-MFE chunk reuse silently never happens - so the
+ * differently and cross-MFE chunk reuse silently never happens — so the
  * case that matters most here is `computeContentHash` agreeing across two
  * inputs that only differ in the shapes normalization is meant to handle.
  *
@@ -79,7 +79,7 @@ describe('normalizeEmbeddedModulePathsInSource', () => {
   it('leaves a workspace-linked path with no node_modules segment untouched', () => {
     // Measured counter-example: a workspace-linked dependency emits a path
     // like this, with neither the pnpm-store nor the depth-hop shape this
-    // function handles - it must pass through unchanged rather than being
+    // function handles — it must pass through unchanged rather than being
     // silently mis-normalized.
     const linked = '// ../packages/mfes/dist/index.js\n';
     expect(normalizeEmbeddedModulePathsInSource(linked)).toBe(linked);
@@ -131,8 +131,8 @@ describe('computeContentHash', () => {
   });
 
   it('two-builds-same-hash: inputs differing only in normalized path shapes hash identically', () => {
-    // Simulates the same dependency built twice - once under pnpm at one
-    // cwd depth, once under pnpm at another - going through the full
+    // Simulates the same dependency built twice — once under pnpm at one
+    // cwd depth, once under pnpm at another — going through the full
     // pipeline (normalize, then hash) the plugin actually runs.
     const pnpmBuildA =
       '// node_modules/.pnpm/react-dom@19.2.8/node_modules/react-dom/cjs/react-dom.development.js\n' +

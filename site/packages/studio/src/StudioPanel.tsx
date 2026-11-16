@@ -40,7 +40,7 @@ export const StudioPanel: React.FC = () => {
       <div
         className="studio-panel fixed z-[10000]"
         // The floating panel is page content outside <header>/<main>, so it
-        // carries its own landmark (axe: region) - complementary fits a
+        // carries its own landmark (axe: region) — complementary fits a
         // supporting dev tool that is not part of the page's main flow.
         role="complementary"
         aria-label={t('studio:title')}

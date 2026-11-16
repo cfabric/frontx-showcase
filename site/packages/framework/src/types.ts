@@ -371,13 +371,13 @@ export interface ThemeRegistry {
  *
  * The private `__frontxPluginExtensible` marker keeps the interface
  * non-empty (satisfies `no-empty-interface` / `no-empty-object-type`)
- * without affecting consumers - it is optional and typed as `never`.
+ * without affecting consumers — it is optional and typed as `never`.
  */
 export interface FrontXAppRuntimeExtensions {
   readonly __frontxPluginExtensible?: never;
   /**
    * The narrow, app-facing router handle (ADR 0036, "The navigation
-   * facade") that this app's `microfrontends()` plugin publishes - present
+   * facade") that this app's `microfrontends()` plugin publishes — present
    * only when that plugin was used. This is `FrameworkRouter.asHandle()`'s
    * return value, never the concrete `FrameworkRouter` instance: the class
    * implementing the runtime's router port
@@ -424,7 +424,7 @@ export interface FrontXAppRuntimeExtensions {
  *
  * The cost: nothing verifies the declaration against the plugins an app
  * actually composes, so an app that declares `mfeRegistry: true` but builds
- * without the `microfrontends()` plugin gets a type that lies - and the
+ * without the `microfrontends()` plugin gets a type that lies — and the
  * framework's own composition is the first place that becomes unsound, since
  * `createFrontX` leaves `mfeRegistry` undefined on an app built without the
  * plugin. This is an opt-in assertion by

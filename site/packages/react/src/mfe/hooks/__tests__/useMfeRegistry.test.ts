@@ -1,7 +1,7 @@
 /**
  * Unit tests for useMfeRegistry hook.
  *
- * Uses a minimal mock app - no real framework build - so tests run fast and
+ * Uses a minimal mock app — no real framework build — so tests run fast and
  * don't depend on the GTS singleton state. The hook only accesses
  * app.mfeRegistry.
  */

@@ -258,7 +258,7 @@ export type {
   FrontXPlugin,
   FrontXAppBuilder,
   FrontXApp,
-  // Endpoint descriptors - L3 components import from @gears-frontx/react
+  // Endpoint descriptors — L3 components import from @gears-frontx/react
   EndpointOptions,
   EndpointDescriptor,
   ParameterizedEndpointDescriptor,
@@ -436,14 +436,14 @@ export {
 // re-exported here so app-layer hosts preserve the L3 import boundary.
 // `FrameworkRouter`, the class implementing the runtime's router port
 // (`cpt-frontx-adr-extension-routing-port`), stays internal to the
-// framework package - never reachable from this package or any app object.
+// framework package — never reachable from this package or any app object.
 export type { MfeRouterHandle } from '@gears-frontx/framework';
 
 // `startRoutedDomain`/`stopRoutedDomain`/
 // `routedDomainStatus`/`subscribeRoutedDomainStatus` are NOT re-exported
 // here (D10): they are reached only through `@gears-frontx/framework/internal`,
 // by this package's OWN components (`ExtensionDomainSlot`, `ExtensionRouter`,
-// `useDomainRouteStatus` - keep using the hook above for status reads). Every
+// `useDomainRouteStatus` — keep using the hook above for status reads). Every
 // host's own teardown (e.g. Widgets Host) relies entirely on
 // `ExtensionDomainSlot`'s own attach/detach ordering, so this package keeps
 // no public exception for an L4 host to release a routed domain's own
@@ -510,7 +510,7 @@ export { MfeHandlerMF, gtsPlugin } from '@gears-frontx/framework';
 // GTS derived schemas (themeSchema, languageSchema, extensionScreenSchema) and the
 // protocol-specific mock plugins (RestMockPlugin, SseMockPlugin, MockEventSource)
 // are application-layer symbols owned by @gears-frontx/frontx-template-shell and
-// are no longer re-exported here - import them from the template package (#601).
+// are no longer re-exported here — import them from the template package (#601).
 
 // MFE Utilities
 export {

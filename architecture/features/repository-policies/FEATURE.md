@@ -255,17 +255,18 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 - [x] `p3` - **ID**: `cpt-site-algo-repository-policies-check-text`
 
-**Input**: The repository root, the applied files the ledger lists as changed or added.
+**Input**: The repository root, the applied files the ledger lists as changed or added, and the applied files the site left as they ship (`cpt-site-algo-shell-change-ledger-applied-files`).
 
-**Output**: Every text finding and the number of files checked.
+**Output**: Every text finding, the number of files checked and the number of applied files left out.
 
 **Steps**:
 1. [x] - `p3` - List the files git would record, tracked and new but not ignored; outside a git checkout walk the tree without the excluded directories - `inst-list-files`
 2. [x] - `p3` - **IF** a file lies in installs or build output, skip it - `inst-if-out-of-dash-scope`
-3. [x] - `p3` - **IF** a file is out of the owned scope (Studio's folder, the policy's own rule and test files, or a file under `site/` the project does not own) check it against the long-dash rules only - `inst-if-out-of-scope`
-4. [x] - `p3` - **IF** the file is missing, not a regular file or binary, skip it - `inst-if-binary`
-5. [x] - `p3` - Check every line against the file's rules (long dashes everywhere; the design-tool vendor name, the internal company domains and workspace name and the former product name in the owned scope), skipping a lock file's integrity and resolved lines - `inst-check-lines`
-6. [x] - `p3` - **RETURN** the findings and the number of files checked - `inst-return-text-result`
+3. [x] - `p3` - **IF** a file is an applied template file the site left as it ships (a file of a template `site/.frontx/provenance.json` records that its ledger does not list as changed), skip it: it is not the site's and keeps its template's bytes - `inst-if-applied`
+4. [x] - `p3` - **IF** a file is out of the owned scope (Studio's folder, the policy's own rule and test files, or a file under `site/` the project does not own) check it against the long-dash rules only - `inst-if-out-of-scope`
+5. [x] - `p3` - **IF** the file is missing, not a regular file or binary, skip it - `inst-if-binary`
+6. [x] - `p3` - Check every line against the file's rules (long dashes everywhere; the design-tool vendor name, the internal company domains and workspace name and the former product name in the owned scope), skipping a lock file's integrity and resolved lines - `inst-check-lines`
+7. [x] - `p3` - **RETURN** the findings, the number of files checked and the number of applied files left out - `inst-return-text-result`
 
 ## 4. States (CDSL)
 
@@ -334,7 +335,7 @@ The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `cl
 
 - [x] `p3` - **ID**: `cpt-site-dod-repository-policies-text-rules`
 
-The system **MUST** fail on a long dash in any text file git would record outside installs and build output, and on a design-tool vendor name, an internal company domain (any mail address, subdomain or address on it, the company's public homepage written exactly as `https://constructor.tech/` excepted), the company-specific workspace name or the former product name in any such file outside Studio's folder and the applied files the site left as they ship, while allowing the Constructor Fabric brand.
+The system **MUST** fail on a long dash in any text file git would record outside installs, build output and the applied template files the site left as they ship, and on a design-tool vendor name, an internal company domain (any mail address, subdomain or address on it, the company's public homepage written exactly as `https://constructor.tech/` excepted), the company-specific workspace name or the former product name in any such file outside Studio's folder and the applied files the site left as they ship, while allowing the Constructor Fabric brand.
 
 **Implements**:
 - `cpt-site-flow-repository-policies-run-policy`
@@ -351,5 +352,5 @@ The system **MUST** fail on a long dash in any text file git would record outsid
 - [x] `npm run policy:pins` passes on the repository and fails on a differing pin, a range, an ecosystem package outside the set, a `file:` spec in the site application and any other dependency that differs from the site lock's nested or root resolution, across screen and non-screen packages; it pins a `@gears-frontx/*` package a template delivers under `src-app/verify_packages/` at that package's own version, for other template packages and for the site application, and refuses a template package under the shell's or a workspace's name (`scripts/policy-pins.test.mjs`).
 - [x] `npm run policy:own-styles` passes on the repository and fails on string-literal class names, utility strings passed to class name helpers, Tailwind imports, directives, `@apply`, configs and packages, in templates, in the site-owned shell files and in the shell's build, while exempting by path only the catalogue's example sources and the shell build plugin's test fixtures, which keep the Tailwind ban (`scripts/policy-own-styles.test.mjs`).
 - [x] `npm run policy:own-styles` holds the layer rule: it classifies every styled file, fails on a stylesheet import, `style` prop or foreign `className` in a composition while accepting the anchored kit theme and the shell's document entries, fails on a non-layout or literal-valued declaration no ledger row covers in a block, frame or chrome stylesheet while accepting layout tokens, block-local custom properties and the kit Card's spacing hook, fails on a stale or unreasoned ledger row in every ledger shape, and fails on a hex colour outside the brand while accepting brand.json, its generated files, art palettes, mask stops, id selectors, order numbers and comments (`scripts/style-rules.test.mjs`, `scripts/policy-own-styles.test.mjs`).
-- [x] `npm run policy:text` passes on the repository, names file and line of every finding, accepts the Constructor Fabric brand and the company homepage `https://constructor.tech/` while refusing a mail address, a subdomain or another address on that domain, refuses a long dash in a Studio file and in an applied file the site left as it ships, and skips lock file hash lines, installs, build output, other rules' out-of-scope paths and binary files (`scripts/policy-text.test.mjs`).
+- [x] `npm run policy:text` passes on the repository, names file and line of every finding, accepts the Constructor Fabric brand and the company homepage `https://constructor.tech/` while refusing a mail address, a subdomain or another address on that domain, refuses a long dash in a Studio file and in a site file no template applied, leaves out an applied file the ledger does not list as changed and keeps every rule on one the site changed, and skips lock file hash lines, installs, build output, other rules' out-of-scope paths and binary files (`scripts/policy-text.test.mjs`).
 - [x] The cross-template repository tests pass: twin paths, mock plugin order, kit theme helpers, site languages (`scripts/twin-paths.test.mjs`, `scripts/mock-plugin-order.test.mjs`, `scripts/kit-theme-helpers.test.mjs`, `scripts/site-languages.test.mjs`); the helpers test reports a copy whose code drifted from template-mfe's and fails with a hint when template-mfe is not in the inventory.

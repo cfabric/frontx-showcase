@@ -19,11 +19,11 @@ import globals from 'globals';
 
 // Lint fragments contributed by installed verify packages
 // (src-app/verify_packages/*/eslint.config.mjs). The shell defines only the
-// convention - it names no template and no package; which rules arrive, if
+// convention — it names no template and no package; which rules arrive, if
 // any, is the installing template's business. A shell with no verify
 // packages lints without them instead of failing to resolve plugins it does
 // not carry. A fragment that IS present but fails to import fails the lint
-// run loudly - an installed-but-broken package is an error, not an absence.
+// run loudly — an installed-but-broken package is an error, not an absence.
 const verifyPackagesDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   'src-app',
@@ -132,7 +132,7 @@ export default [
   // verify package supplies that plugin: onMouseDown starts a pointer-only
   // panel drag, and the header's real controls (collapse button) are native
   // and keyboard-reachable. It lives here rather than as an inline directive
-  // because the plugin is optional - a named directive errors when the rule
+  // because the plugin is optional — a named directive errors when the rule
   // is undefined, an unnamed one is an unused directive when it never fires.
   ...verifyLintConfigs,
   ...(verifyLintConfigs.some((c) => c.plugins?.['jsx-a11y'])
@@ -389,7 +389,7 @@ export default [
 
   // ============ @gears-frontx/frontx-template-shell (package root, src/) ============
   // Allow unknown/object types: build utilities (mf-gts.ts AST transforms, lazy-import-transform)
-  // use unknown for dynamic module shapes and generic AST node types - architecturally required.
+  // use unknown for dynamic module shapes and generic AST node types — architecturally required.
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
     rules: {
@@ -413,7 +413,7 @@ export default [
     },
   },
 
-  // MFE packages: Each MFE is fully self-contained - no imports from host or other MFEs
+  // MFE packages: Each MFE is fully self-contained — no imports from host or other MFEs
   {
     files: ['src-app/mfe_packages/**/*.{ts,tsx}'],
     rules: {

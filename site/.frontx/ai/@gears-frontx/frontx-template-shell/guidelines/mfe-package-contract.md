@@ -1,14 +1,14 @@
 # Guideline: The `src-app/mfe_packages/*` Contract
 
 template-shell discovers, builds, and aggregates MFE packages under
-`src-app/mfe_packages/*` **by convention, not by name** - none of the shell's
+`src-app/mfe_packages/*` **by convention, not by name** — none of the shell's
 scripts or configs reference a specific MFE package name (only glob/scan). This
 is the concrete, code-verified shape every directory under that path must have
 to be picked up. It is the same shape `template-mfe` ships (`demo-mfe`,
 `_blank-mfe`, `widgets-fixture-a`, `widgets-fixture-b`); any other source of MFE
 packages (hand-authored, generated, a different template) must match it too.
 
-This guideline is a snapshot of what the shell-owned scanners actually check -
+This guideline is a snapshot of what the shell-owned scanners actually check —
 not a separate spec. If the scanners change, this file must be updated to match
 (`scripts/lib/mfe-tools.ts`, `scripts/generate-mfe-manifests.ts`).
 
@@ -21,7 +21,7 @@ Three scanners read this directory: manifest generation
 `dev:all` and `build:mfes`), and `type-check:mfe`. Every rule below holds in all
 three, on one shared predicate per rule rather than a copy each.
 
-- `<name>` must not start with `.` and must not be `shared` - all three exclude
+- `<name>` must not start with `.` and must not be `shared` — all three exclude
   these (`shared` is reserved for cross-MFE helper code the isolation boundary
   still applies to; it is never itself an MFE).
 - A package whose `mfe.json` declares `"templateExample": true` is excluded by
@@ -46,10 +46,10 @@ three, on one shared predicate per rule rather than a copy each.
    `--port <N>` flag (e.g. `"preview": "vite preview --port 3010"`).
    `scripts/lib/mfe-tools.ts`'s `getMFEPackages()` (used by `dev-all.ts` and
    `build-mfes.ts`) tries `preview` first, falls back to `dev`, and extracts the
-   port with `/--port\s+(\d+)/` - a differently-spelled flag (`--port=3010`, no
+   port with `/--port\s+(\d+)/` — a differently-spelled flag (`--port=3010`, no
    space) will not match and the package is silently skipped with a warning.
 2. **`mfe.json`** at the package root. This is the actual discovery predicate
-   `scripts/generate-mfe-manifests.ts`'s `discoverPackages()` checks for - a
+   `scripts/generate-mfe-manifests.ts`'s `discoverPackages()` checks for — a
    directory without it is invisible to manifest generation even if it has a
    valid `package.json`. Declares `manifest` (this package's own MF manifest
    ID), `entries[]` (exposed modules + required/optional shared properties +
@@ -65,9 +65,9 @@ three, on one shared predicate per rule rather than a copy each.
 
 ## Build-output contract (produced by `vite build`, consumed by the shell)
 
-- `dist/mf-manifest.json` - the raw Module Federation manifest, written by
+- `dist/mf-manifest.json` — the raw Module Federation manifest, written by
   `@module-federation/vite` itself.
-- `dist/mfe-manifest.json` - the **enriched** manifest `frontxMfGts()` writes in
+- `dist/mfe-manifest.json` — the **enriched** manifest `frontxMfGts()` writes in
   its `closeBundle` hook: `mfe.json` merged with `dist/mf-manifest.json`'s
   `metaData`/`exposes`, plus resolved shared-dependency versions and standalone
   ESM chunk paths. `scripts/generate-mfe-manifests.ts` reads **this** file, not
@@ -90,27 +90,27 @@ what the package owns:
    and append it in an `initializeStyles(container)` override (the
    `ThemeAwareReactLifecycle` hook) via a `<style>` element. Delivery then
    travels with the lifecycle chunk itself and cannot be lost.
-3. **Manifest-attributed CSS (fragile - guarded).** A plain
+3. **Manifest-attributed CSS (fragile — guarded).** A plain
    `import './styles.css'` works only while the federation build keeps the
    extracted CSS attributed to the expose in `mf-manifest.json`
    (`exposeAssets.css`); the host injects exactly those files. Rollup may
    instead hoist the CSS into a chunk shared across exposes, the attribution
    list comes out empty, and the screen renders unstyled with no error
    anywhere. `frontxMfGts()` now fails the build when an expose that declares
-   no CSS at all has package-own stylesheets in its chunk graph - the fix it
+   no CSS at all has package-own stylesheets in its chunk graph — the fix it
    prescribes is path 2. (UI-kit CSS-modules from `node_modules` are exempt:
    the host delivers those by style adoption, path 1.)
 
 **Package-owned CSS must never carry Tailwind's preflight (`@tailwind base` /
 the `@import "tailwindcss"` base layer).** A second preflight inside the shadow
-root - one the package compiled itself - lands after the UI-kit component CSS
+root — one the package compiled itself — lands after the UI-kit component CSS
 and its element resets (`button { background: transparent }` and friends)
 visibly break kit controls. A package-owned stylesheet destined for
 `initializeStyles()` must contain the utilities and components layers only;
 `injectBaseResets()` already provides the box-model resets a shadow root needs.
 This rule is about path 2 and 3 stylesheets. The shell's own preflight does
 reach the shadow root through path 1 (`adoptHostStylesIntoShadowRoot()` clones
-every host stylesheet), and the lifecycle deliberately neutralises it - see the
+every host stylesheet), and the lifecycle deliberately neutralises it — see the
 counter-declarations in `ThemeAwareReactLifecycle`.
 
 ## What the shell does with a conforming package
@@ -118,7 +118,7 @@ counter-declarations in `ThemeAwareReactLifecycle`.
 - `npm run dev:all` (`scripts/dev-all.ts`) builds every conforming package,
   starts its preview server on the port read from step 1, and runs the host.
 - `npm run build:mfes` (`scripts/build-mfes.ts`) builds every conforming
-  package with zero MFEs present, printing "skipping" and exiting 0 - the
+  package with zero MFEs present, printing "skipping" and exiting 0 — the
   shell-only seed (no `template-mfe` applied) must stay green.
 - `npm run generate:mfe-manifests` aggregates every package's
   `dist/mfe-manifest.json` into `public/generated-mfe-manifests.json`, the file
@@ -131,11 +131,11 @@ counter-declarations in `ThemeAwareReactLifecycle`.
 
 ## Non-requirements
 
-- No MFE package name is ever referenced by shell code, config, or scripts -
+- No MFE package name is ever referenced by shell code, config, or scripts —
   every shell-side consumer of this directory (`dev-all.ts`, `build-mfes.ts`,
   `generate-mfe-manifests.ts`, `run-mfe-type-checks.ts`, the `workspaces` glob,
   the `eslint.config.js`/`tsconfig.app.json`/`vitest.config.ts` overrides) reads
   it by glob/scan. Comments in `src-app/app/mfe/bootstrap.ts` may mention example
-  MFE names for illustration only - that is documentation, not a dependency.
+  MFE names for illustration only — that is documentation, not a dependency.
 - The shell does not care how many packages exist under `src-app/mfe_packages/`,
   including zero.

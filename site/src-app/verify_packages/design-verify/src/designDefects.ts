@@ -2,11 +2,11 @@
  * Dev-only runtime design-defect checker.
  *
  * Runs objective, layout-dependent checks that jsdom cannot perform (the
- * static half lives in eslint-plugin-jsx-a11y and the jsdom axe suite -
+ * static half lives in eslint-plugin-jsx-a11y and the jsdom axe suite —
  * see src-app/__tests__/a11y.test.tsx):
  *
  *   - axe-core over the live document, including the color-contrast rule
- *     (browser-only: it needs real paint) - axe traverses open shadow roots,
+ *     (browser-only: it needs real paint) — axe traverses open shadow roots,
  *     so MFE content is covered;
  *   - page-level horizontal scroll (the layout contract every screen must
  *     keep: wide content scrolls in its own container, never the page);
@@ -15,14 +15,14 @@
  *   - tiny text (visible text below a readable floor);
  *   - skipped heading levels (h1 → h3 with no h2), across shadow roots;
  *   - control-height mismatch (form controls sharing one flex row rendered
- *     at different heights - e.g. a default-size button beside a large
+ *     at different heights — e.g. a default-size button beside a large
  *     input; tops or bottoms can never both align);
- *   - card missing padding (content ink flush against a drawn card edge -
+ *   - card missing padding (content ink flush against a drawn card edge —
  *     bounded containers carry horizontal padding; the one exemption is a
- *     card filled by a full-bleed media child); a negative inset - content
- *     extending past the edge - reports as card-content-overflow instead;
+ *     card filled by a full-bleed media child); a negative inset — content
+ *     extending past the edge — reports as card-content-overflow instead;
  *   - dead spacing class (a Tailwind spacing utility present in the DOM that
- *     no CSS rule defines - e.g. an MFE source outside the host's Tailwind
+ *     no CSS rule defines — e.g. an MFE source outside the host's Tailwind
  *     scan: the source reads correct, the padding renders as nothing).
  *
  * Delivery model: no browser-automation stack. The checker ships inside the
@@ -30,13 +30,13 @@
  * and only when this package is installed, so production builds tree-shake it
  * away and apps without the design-guardrails template never carry it) and runs in whatever real browser
  * the app is open in. Findings go to the console under the `[design-defects]`
- * prefix - a generation agent reading console messages gets them the same
- * way a developer does - and `window.__frontxDesignDefects()` re-runs the
+ * prefix — a generation agent reading console messages gets them the same
+ * way a developer does — and `window.__frontxDesignDefects()` re-runs the
  * sweep on demand (e.g. after switching theme) and resolves with the
  * structured findings.
  *
  * The objective-check selection follows the deterministic detector in
- * pbakaus/impeccable (Apache-2.0) - the checks are reimplemented here, not
+ * pbakaus/impeccable (Apache-2.0) — the checks are reimplemented here, not
  * copied, with axe-core supplying the contrast engine.
  */
 
@@ -153,7 +153,7 @@ export function isClippedText(box: {
 /**
  * Pure heading-sequence rule; exported for unit tests. Takes heading levels
  * in document order, returns the (fromLevel, toLevel) pairs that skip.
- * The first heading may be any level - screens inside a host legitimately
+ * The first heading may be any level — screens inside a host legitimately
  * start below h1.
  */
 export function findHeadingSkips(levels: number[]): Array<{ from: number; to: number }> {
@@ -213,14 +213,14 @@ export function findControlHeightMismatches(
 
 /**
  * Content ink closer than this to a drawn card edge reads as "no padding".
- * One spacing step (4px) is the floor, not a recommendation - cards normally
+ * One spacing step (4px) is the floor, not a recommendation — cards normally
  * carry 12-24px.
  */
 export const MIN_CARD_PADDING_PX = 4;
 
 /**
  * Size floor for the card-padding rule. Below this an element is an inline
- * chip at typography scale - a badge, a pill, a keycap - whose spacing is the
+ * chip at typography scale — a badge, a pill, a keycap — whose spacing is the
  * component's own business, not a content container. Measured against real
  * output: severity badges are ~50×20, the smallest real cards (stat tiles,
  * list rows) start well above 120×24.
@@ -273,7 +273,7 @@ export function findCardEdgeFlush(
 /**
  * Tailwind spacing-utility grammar for the dead-class probe. Bare numeric
  * utilities only: variants (`md:p-8`) and arbitrary values (`p-[13px]`) are
- * out of scope - the failure mode this rule catches is a class the CSS build
+ * out of scope — the failure mode this rule catches is a class the CSS build
  * never emitted at all (e.g. an MFE source outside the host's Tailwind scan),
  * where the element looks styled in the source and renders flush.
  */
@@ -333,7 +333,7 @@ function isSpacingToken(token: string): boolean {
 
 /**
  * Probes each collected token on a hidden element appended to the root it was
- * seen in (a shadow root has its own style context - a class alive in the
+ * seen in (a shadow root has its own style context — a class alive in the
  * document can be dead inside it and vice versa). A probe carries only the
  * token, so specificity and sibling utilities on the real element cannot mask
  * the verdict: zero computed effect means no stylesheet defines the class.
@@ -373,7 +373,7 @@ function probeDeadSpacingTokens(
       if (dead) {
         findings.push({
           id: 'dead-spacing-class',
-          detail: `spacing utility "${token}" is used by ${count} element(s) but no CSS rule defines it - the class silently does nothing (is this source scanned by the host Tailwind build?)`,
+          detail: `spacing utility "${token}" is used by ${count} element(s) but no CSS rule defines it — the class silently does nothing (is this source scanned by the host Tailwind build?)`,
         });
       }
       probe.remove();
@@ -398,7 +398,7 @@ function isSizedFormControl(el: Element): boolean {
 }
 
 /**
- * Nearest ancestor laying its content out as a flex row - the container
+ * Nearest ancestor laying its content out as a flex row — the container
  * whose children are expected to align as one control row. Stays within the
  * element's own DOM tree (does not cross shadow boundaries: a row never
  * spans a shadow root).
@@ -425,7 +425,7 @@ function hasOpaqueBackground(style: CSSStyleDeclaration): boolean {
   const bg = style.backgroundColor;
   if (!bg || bg === 'transparent') return false;
   const rgba = /rgba?\(\s*[\d.]+[\s,]+[\d.]+[\s,]+[\d.]+(?:[\s,/]+([\d.%]+)\s*)?\)/.exec(bg);
-  if (!rgba) return true; // named colors, color(), etc. - assume painted
+  if (!rgba) return true; // named colors, color(), etc. — assume painted
   return rgba[1] === undefined || Number.parseFloat(rgba[1]) > 0;
 }
 
@@ -512,16 +512,16 @@ function collectCardPaddingFindings(card: Element, cardStyle: CSSStyleDeclaratio
     ({ side, insetPx }) =>
       insetPx < 0
         ? {
-            // Negative inset is not thin padding - the content extends past the
+            // Negative inset is not thin padding — the content extends past the
             // card's edge. That is an overflow defect with a different fix
             // (scroll or wrap inside the container), so it gets its own id.
             id: 'card-content-overflow',
-            detail: `content overflows the card's ${side} edge by ${-insetPx}px - wide content scrolls or wraps inside its container, never past a drawn edge`,
+            detail: `content overflows the card's ${side} edge by ${-insetPx}px — wide content scrolls or wraps inside its container, never past a drawn edge`,
             target: describeElement(card),
           }
         : {
             id: 'card-missing-padding',
-            detail: `content sits ${insetPx}px from the card's ${side} edge (minimum ${MIN_CARD_PADDING_PX}px) - bounded containers carry horizontal padding unless a full-width media child fills them`,
+            detail: `content sits ${insetPx}px from the card's ${side} edge (minimum ${MIN_CARD_PADDING_PX}px) — bounded containers carry horizontal padding unless a full-width media child fills them`,
             target: describeElement(card),
           }
   );
@@ -579,7 +579,7 @@ function hasDirectText(el: Element): boolean {
 
 /**
  * Pairs each heading-level skip with the specific heading element that
- * caused it (not the first heading of that level anywhere in the document -
+ * caused it (not the first heading of that level anywhere in the document —
  * a document with repeated levels, e.g. [1, 3, 1, 3], has one skip per h3
  * and each must target its own h3). Exported for unit tests.
  */
@@ -608,7 +608,7 @@ function collectLayoutFindings(): DesignDefectFinding[] {
   if (scroller && scroller.scrollWidth > scroller.clientWidth + OVERFLOW_TOLERANCE_PX) {
     findings.push({
       id: 'page-horizontal-scroll',
-      detail: `page body scrolls horizontally (${scroller.scrollWidth}px content in ${scroller.clientWidth}px viewport) - wide content must scroll inside its own container`,
+      detail: `page body scrolls horizontally (${scroller.scrollWidth}px content in ${scroller.clientWidth}px viewport) — wide content must scroll inside its own container`,
     });
   }
 
@@ -695,7 +695,7 @@ function collectLayoutFindings(): DesignDefectFinding[] {
     for (const { a, b } of findControlHeightMismatches(boxes)) {
       findings.push({
         id: 'control-height-mismatch',
-        detail: `form controls sharing one row render at ${Math.round(boxes[a].height)}px and ${Math.round(boxes[b].height)}px - controls in a row must share a control height (match the size variants)`,
+        detail: `form controls sharing one row render at ${Math.round(boxes[a].height)}px and ${Math.round(boxes[b].height)}px — controls in a row must share a control height (match the size variants)`,
         target: `${describeElement(group[a])} vs ${describeElement(group[b])}`,
       });
     }
@@ -732,7 +732,7 @@ export async function runDesignDefectCheck(): Promise<DesignDefectFinding[]> {
   } else {
     console.warn(`[design-defects] ${findings.length} finding(s):`);
     for (const finding of findings) {
-      console.warn(`[design-defects] ${finding.id}: ${finding.detail}${finding.target ? ` - ${finding.target}` : ''}`);
+      console.warn(`[design-defects] ${finding.id}: ${finding.detail}${finding.target ? ` — ${finding.target}` : ''}`);
     }
   }
   return findings;

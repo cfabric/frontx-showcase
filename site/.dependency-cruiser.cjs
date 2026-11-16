@@ -4,7 +4,7 @@
  * Template-internal layering/isolation rules, relocated here from the
  * ecosystem monorepo root by Phase 11 template-move: MFE vertical-slice
  * isolation, screenset flux architecture, app/package boundary, and the
- * state/i18n -> framework -> react layer purity chain - all fully contained
+ * state/i18n -> framework -> react layer purity chain — all fully contained
  * within this directory. See the ecosystem root's `.dependency-cruiser.cjs`
  * for the rules that still apply to `mfes`, `gts-plugin`, `api`, `cli`,
  * `screensets`.
@@ -14,7 +14,7 @@
  * `.dependency-cruiser.cjs` files it served are deleted: the
  * `arch:deps:sdk|framework|react` scripts that loaded them are gone, which left
  * them as present-but-dead guard config. The two rules that had no survivor
- * here - error-severity `no-circular` and `sdk-no-gears-frontx-imports` - are
+ * here — error-severity `no-circular` and `sdk-no-gears-frontx-imports` — are
  * restored below rather than dropped.
  */
 
@@ -24,12 +24,12 @@
  *
  * 1. Resolved: with `node_modules` installed, `preserveSymlinks` is false, so
  *    `@gears-frontx/state` resolves through the workspace symlink and then
- *    through the package's `exports`/`main` - which every package here points at
+ *    through the package's `exports`/`main` — which every package here points at
  *    `./dist/...`. The resolved path is therefore `packages/state/dist/index.js`,
  *    NOT `packages/state/src/...`, which is why `dist` must stay in the graph
  *    (see `doNotFollow` below, not `exclude`).
- * 2. Unresolvable: with `node_modules` absent - the normal state of this tree,
- *    which is consumed as a template rather than installed - `resolved` falls
+ * 2. Unresolvable: with `node_modules` absent — the normal state of this tree,
+ *    which is consumed as a template rather than installed — `resolved` falls
  *    back to the bare specifier `@gears-frontx/state`.
  *
  * `pkgTargets` covers both, derived from the package directory names, so the
@@ -70,7 +70,7 @@ module.exports = {
     // deleted `arch:deps:sdk|framework|react` scripts used to load. Those
     // scripts were the only consumers of that copy, so dropping them without
     // this rule would have quietly retired error-severity cycle detection over
-    // `packages/` - `no-circular-screenset-deps` below is `warn` and covers
+    // `packages/` — `no-circular-screenset-deps` below is `warn` and covers
     // only `src-app/screensets`.
     {
       name: 'no-circular',
@@ -141,7 +141,7 @@ module.exports = {
       // Deliberately overlaps `sdk-no-framework-import` above. That rule states
       // the layer chain (L1 must not reach up to L2/L3) and is the message you
       // want when the chain is what was broken; this one states the stronger
-      // property the SDK layer actually has - complete isolation from *every*
+      // property the SDK layer actually has — complete isolation from *every*
       // sibling package, including ones no layer rule names (`auth`, `studio`).
       // Restored from the `sdk-no-gears-frontx-imports` rule in the
       // `internal/depcruise-config/sdk.cjs` copy that the deleted
@@ -195,7 +195,7 @@ module.exports = {
     // `exclude` on purpose. `exclude` removes a module from the graph outright,
     // and since every package's `exports`/`main` points at `./dist/...`,
     // excluding it deletes the very node every cross-package layer rule needs as
-    // its `to` - silently making the layer chain unenforceable. `doNotFollow`
+    // its `to` — silently making the layer chain unenforceable. `doNotFollow`
     // keeps the node visible as an un-traversed leaf, which is all the noise
     // reduction that was wanted. A composed MFE overlay builds into
     // `src-app/mfe_packages/*/dist` the same way, and `arch:deps` has no more
@@ -206,7 +206,7 @@ module.exports = {
     // `npm install` nests a node_modules under each src-app/mfe_packages/*
     // workspace whose pins conflict with the shell's. Anchored `^node_modules`
     // misses those, and dependency-cruiser then traverses the entire installed
-    // dependency universe - which is not a rule violation but an OOM. Those same
+    // dependency universe — which is not a rule violation but an OOM. Those same
     // overlaid workspaces build into `src-app/mfe_packages/*/dist`, listed below
     // beside `packages/*/dist` for the same reason: bundled output no rule can
     // fire on, which `tsPreCompilationDeps` would otherwise type-parse in full.
@@ -218,7 +218,7 @@ module.exports = {
       ],
     },
     // Nothing is path-excluded. `exclude` drops modules from the graph outright,
-    // so anything listed here becomes unusable as a rule's `to` - which is how
+    // so anything listed here becomes unusable as a rule's `to` — which is how
     // both `node_modules` (React) and `packages/*/dist` (every cross-package
     // edge) were silently unreachable. Traversal is bounded by `doNotFollow`
     // above instead, which keeps the nodes visible.
@@ -226,8 +226,8 @@ module.exports = {
       dynamic: true,
     },
     // Type-only imports are erased before emit, so without this an
-    // `import type { ReactNode } from 'react'` in a headless package - or any
-    // boundary crossing written as `import type` - is invisible to every rule
+    // `import type { ReactNode } from 'react'` in a headless package — or any
+    // boundary crossing written as `import type` — is invisible to every rule
     // above. The layer contract is about coupling, not about what survives to
     // runtime. Mirrors `internal/depcruise-config/core.cjs`.
     tsPreCompilationDeps: true,

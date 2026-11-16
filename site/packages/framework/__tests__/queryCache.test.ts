@@ -1,11 +1,11 @@
 /**
- * Tests for queryCache() plugin lifecycle - Phase 5 (implement-endpoint-descriptors)
+ * Tests for queryCache() plugin lifecycle — Phase 5 (implement-endpoint-descriptors)
  *
  * Scope: narrow unit tests that exercise the queryCache() / queryCacheShared()
  * lifecycle, event contract, and shared-retainer invariants. Cross-package
  * integration via full service / RestEndpointProtocol descriptors is
  * intentionally out of scope for this feature (see
- * `architecture/features/feature-request-lifecycle/FEATURE.md` - Non-Applicable
+ * `architecture/features/feature-request-lifecycle/FEATURE.md` — Non-Applicable
  * Domains). Plugin wiring with L1 `sharedFetchCache` is asserted only through
  * the plugin's own public bridge (cache/set/remove/invalidate + mock toggle),
  * never through real API services.
@@ -56,7 +56,7 @@ let MockEvents: typeof import('../src/effects/mockEffects').MockEvents;
 // ============================================================================
 
 /**
- * Real minimal app from the builder - queryCache onInit/onDestroy only attach
+ * Real minimal app from the builder — queryCache onInit/onDestroy only attach
  * symbol metadata; no package plugins are registered.
  */
 function stubApp(): FrontXApp {
@@ -200,7 +200,7 @@ afterEach(() => {
 // Plugin shape
 // ============================================================================
 
-describe('queryCache() - plugin shape', () => {
+describe('queryCache() — plugin shape', () => {
   it('returns an object with name "queryCache"', () => {
     const plugin: FrontXPlugin = queryCache();
     expect(plugin.name).toBe('queryCache');
@@ -362,7 +362,7 @@ describe('queryCache() - plugin shape', () => {
 // Runtime default options
 // ============================================================================
 
-describe('queryCache() - runtime default options', () => {
+describe('queryCache() — runtime default options', () => {
   it('creates runtime with staleTime 30_000 by default', () => {
     const plugin = queryCache();
     plugin.onInit!(stubApp());
@@ -404,7 +404,7 @@ describe('queryCache() - runtime default options', () => {
 // Custom config overrides
 // ============================================================================
 
-describe('queryCache(config) - custom config overrides', () => {
+describe('queryCache(config) — custom config overrides', () => {
   it('custom staleTime overrides default', () => {
     const plugin = queryCache({ staleTime: 60_000 });
     plugin.onInit!(stubApp());
@@ -442,10 +442,10 @@ describe('queryCache(config) - custom config overrides', () => {
 });
 
 // ============================================================================
-// onInit - event subscriptions
+// onInit — event subscriptions
 // ============================================================================
 
-describe('queryCache() - onInit subscribes to events', () => {
+describe('queryCache() — onInit subscribes to events', () => {
   it('onInit installs the shared runtime and MockEvents.Toggle listener', async () => {
     const plugin = queryCache();
     const onSpy = vi.spyOn(eventBus, 'on');
@@ -477,7 +477,7 @@ describe('queryCache() - onInit subscribes to events', () => {
     }).not.toThrow();
     await flushQueryCacheClear();
 
-    // Listener is still alive - seeding + firing again still clears.
+    // Listener is still alive — seeding + firing again still clears.
     client.setQueryData(['later'], 'value');
     eventBus.emit(MockEvents.Toggle, { enabled: false });
     await waitForQueryDataGone(client, ['later']);
@@ -492,7 +492,7 @@ describe('queryCache() - onInit subscribes to events', () => {
       eventBus.emit('cache/invalidate', { queryKey: ['someKey'] });
     }).not.toThrow();
 
-    // Seed post-hoc and re-emit - listener still invalidates.
+    // Seed post-hoc and re-emit — listener still invalidates.
     client.setQueryData(['someKey'], 'value');
     eventBus.emit('cache/invalidate', { queryKey: ['someKey'] });
     expect(client.getQueryState(['someKey'])?.isInvalidated).toBe(true);
@@ -507,10 +507,10 @@ describe('queryCache() - onInit subscribes to events', () => {
 });
 
 // ============================================================================
-// MockEvents.Toggle - clears cache
+// MockEvents.Toggle — clears cache
 // ============================================================================
 
-describe('queryCache() - MockEvents.Toggle clears the cache', () => {
+describe('queryCache() — MockEvents.Toggle clears the cache', () => {
   it('clears all cached data when MockEvents.Toggle fires', async () => {
     const plugin = queryCache();
     plugin.onInit!(stubApp());
@@ -615,10 +615,10 @@ describe('queryCache() - MockEvents.Toggle clears the cache', () => {
 });
 
 // ============================================================================
-// cache/invalidate event - marks queries stale
+// cache/invalidate event — marks queries stale
 // ============================================================================
 
-describe('queryCache() - cache/invalidate invalidates query keys', () => {
+describe('queryCache() — cache/invalidate invalidates query keys', () => {
   it('marks the specified query key as invalidated', () => {
     const plugin = queryCache({ gcTime: 300_000 });
     plugin.onInit!(stubApp());
@@ -737,10 +737,10 @@ describe('queryCache() - cache/invalidate invalidates query keys', () => {
 });
 
 // ============================================================================
-// cache/set and cache/remove events - sync sibling runtimes
+// cache/set and cache/remove events — sync sibling runtimes
 // ============================================================================
 
-describe('queryCache() - cache/set and cache/remove synchronize runtimes', () => {
+describe('queryCache() — cache/set and cache/remove synchronize runtimes', () => {
   it('cache/set updates the shared QueryClient once and invalidates shared fetch cache', async () => {
     const pluginA = queryCache({ gcTime: 300_000 });
     const pluginB = queryCache({ gcTime: 300_000 });
@@ -911,10 +911,10 @@ describe('queryCache() - cache/set and cache/remove synchronize runtimes', () =>
 });
 
 // ============================================================================
-// onDestroy - cleanup
+// onDestroy — cleanup
 // ============================================================================
 
-describe('queryCache() - onDestroy cleanup', () => {
+describe('queryCache() — onDestroy cleanup', () => {
   it('onDestroy releases the shared retainer and stops responding to MockEvents.Toggle', async () => {
     const plugin = queryCache();
     plugin.onInit!(stubApp());
@@ -930,7 +930,7 @@ describe('queryCache() - onDestroy cleanup', () => {
 
     // The listener must be gone: seeding the (now-detached) client and
     // emitting MockEvents.Toggle should not purge the reference we still
-    // hold - if the listener were still live and the shared client still
+    // hold — if the listener were still live and the shared client still
     // alive it would have been cleared.
     client.setQueryData(['after-destroy'], 'value');
     eventBus.emit(MockEvents.Toggle, { enabled: true });
@@ -1033,7 +1033,7 @@ describe('queryCache() - onDestroy cleanup', () => {
     expect(peekSharedQueryClient()).toBeUndefined();
   });
 
-  it('two plugin instances have independent cleanup - destroying one does not break the other', async () => {
+  it('two plugin instances have independent cleanup — destroying one does not break the other', async () => {
     const pluginA = queryCache();
     const pluginB = queryCache();
     pluginA.onInit!(stubApp());

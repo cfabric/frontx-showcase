@@ -85,11 +85,11 @@ export {
   sidebarDomain,
   popupDomain,
   overlayDomain,
-  // The app-facing router handle type (ADR 0036) - `FrameworkRouter` itself
+  // The app-facing router handle type (ADR 0036) — `FrameworkRouter` itself
   // stays internal to this package, never exported. The framework-internal
   // reach-through functions (`buildExtensionHistory`, `startRoutedDomain`,
   // `stopRoutedDomain`, `routedDomainStatus`,
-  // `subscribeRoutedDomainStatus`) are NOT part of this public entry - see
+  // `subscribeRoutedDomainStatus`) are NOT part of this public entry — see
   // `./internal.ts` (D5/D10: MFE-reachable surface carries only
   // `app.mfeRouter`'s navigation facade).
   type MfeRouterHandle,
@@ -101,7 +101,7 @@ export {
   FRONTX_MFE_ENTRY_MF,
 } from './mfe/constants';
 
-// MFE Action Constants (re-exported from @gears-frontx/gts-plugin for convenience -
+// MFE Action Constants (re-exported from @gears-frontx/gts-plugin for convenience —
 // these GTS-notation literals are owned by the type-system plugin, not the
 // generic MFE runtime; see @gears-frontx/mfes TypeSystemPlugin.resolve*ActionId()).
 export {
@@ -166,7 +166,7 @@ export {
   ExclusiveMountStrategy,
 } from '@gears-frontx/mfes';
 
-// MFE Registry singleton (app-layer composition root - see ./mfe/registry)
+// MFE Registry singleton (app-layer composition root — see ./mfe/registry)
 export { mfeRegistryFactory } from './mfe/registry';
 
 export type {

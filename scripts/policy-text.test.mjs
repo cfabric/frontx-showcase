@@ -113,10 +113,36 @@ describe('runPolicyText', () => {
     expect(checked).toBe(2);
   });
 
-  it('refuses a long dash in a Studio file and in an applied file the site left as it ships, where the other rules do not look', () => {
+  it('refuses a long dash in a Studio file and in a site file no template applied, where the other rules do not look', () => {
     write('.cf-studio/c.md', `studio-owned ${EM}\nexported from Figma\n`);
     write('site/src-app/app/d.ts', `// applied by the shell ${EN}\n// the ACV workspace\n`);
     const { errors } = runPolicyText(root);
     expect(errors).toEqual(['.cf-studio/c.md:1: an em dash (U+2014); use "-"', 'site/src-app/app/d.ts:1: an en dash (U+2013); use "-"']);
+  });
+  describe('applied template files, by provenance and the shell change ledger', () => {
+    const SHELL = '@gears-frontx/frontx-template-shell';
+    beforeEach(() => {
+      write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: SHELL, sourceSpec: 'github:o/r//template-shell@abc' }]));
+      // The CLI inventory is git-ignored in the repository, as here.
+      write('.gitignore', 'ignored/\n.frontx-inventory/\n');
+      write(`.frontx-inventory/${SHELL}/frontx-template.json`, JSON.stringify({ ownershipBoundaries: { exclusiveSubtrees: ['src-app/app/'] } }));
+    });
+
+    it('leaves out an applied file the ledger does not list as changed, long dashes and all', () => {
+      write(`.frontx-inventory/${SHELL}/src-app/app/api/index.ts`, `// as the template ships it ${EM} exported from Figma\n`);
+      write('site/src-app/app/api/index.ts', `// as the template ships it ${EM} exported from Figma\n`);
+      const { errors, applied } = runPolicyText(root);
+      expect(errors).toEqual([]);
+      expect(applied).toBe(1);
+    });
+
+    it('keeps every rule on an applied file the site changed in substance', () => {
+      // src-app/app/main.tsx is in SHELL_CHANGES.changed.
+      write(`.frontx-inventory/${SHELL}/src-app/app/main.tsx`, 'template\n');
+      write('site/src-app/app/main.tsx', `site ${EM} exported from Figma\n`);
+      const { errors, applied } = runPolicyText(root);
+      expect(errors).toEqual(['site/src-app/app/main.tsx:1: an em dash (U+2014); use "-"', 'site/src-app/app/main.tsx:1: a vendor name; describe the design source neutrally']);
+      expect(applied).toBe(0);
+    });
   });
 });

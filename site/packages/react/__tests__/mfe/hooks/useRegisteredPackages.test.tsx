@@ -34,12 +34,12 @@ beforeEach(async () => {
   TestContainerProvider = defineTestContainerProvider();
 });
 
-// Placeholder factory - never actually called because the test mocks registerDomain.
+// Placeholder factory — never actually called because the test mocks registerDomain.
 // Extends ExtensionDomainImplementationFactory to satisfy the type system.
 function defineTestContainerProvider() {
   return class TestContainerProvider extends ExtensionDomainImplementationFactory {
     build(_ctx: DomainContext): ExtensionDomainImplementation {
-      throw new Error('TestContainerProvider.build: should not be called - registerDomain is mocked');
+      throw new Error('TestContainerProvider.build: should not be called — registerDomain is mocked');
     }
   };
 }
@@ -103,7 +103,7 @@ describe('useRegisteredPackages hook - Phase 39.6', () => {
     // Track packages for mock
     const packageMap = new Map<string, Set<string>>();
 
-    // Mock registerDomain to be a no-op - domain state is not needed for package observation;
+    // Mock registerDomain to be a no-op — domain state is not needed for package observation;
     // getRegisteredPackages is independently mocked below.
     app.mfeRegistry!.registerDomain = vi.fn();
 

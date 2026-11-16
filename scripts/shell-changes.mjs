@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The site's changes to the files the official templates applied under site/ (architecture/DESIGN.md sections 4.3.1 and 4.3.4): for template-shell, template-mfe and template-design-guardrails, every file the site changed, added or removed against the template at the source-spec site/.frontx/provenance.json records. The template-shell list is the candidate for the shell rebuild upstream, and the lists scope the repository policies: a changed or added file is site-owned code, so policy:own-styles and every rule of policy:text cover it. Every other applied file stays as it ships, apart from the adaptations (ADAPTATIONS: long dashes become "-"), which every applied text file carries. `--check` compares the lists and the adaptations with the pristine templates in the FrontX CLI inventory (`npm run site:data` installs them there) and fails on any difference; `--adapt` writes the adapted pristine text over every applied file that still lacks it.
+// The site's changes to the files the official templates applied under site/ (architecture/DESIGN.md sections 4.3.1 and 4.3.4): for template-shell, template-mfe and template-design-guardrails, every file the site changed, added or removed against the template at the source-spec site/.frontx/provenance.json records. The template-shell list is the candidate for the shell rebuild upstream, and the lists scope the repository policies: a changed or added file is site-owned code, so policy:own-styles and every rule of policy:text cover it. Every other applied file is not the site's: it stays byte for byte as its template ships it, long dashes included (architecture/ADR/0003-shell-rebuilt-in-place.md), and the repository policies leave it out (`appliedUnchangedFiles`). `--check` compares the lists with the pristine templates in the FrontX CLI inventory (`npm run site:data` installs them there) and fails on any difference.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -169,31 +169,6 @@ export const APPLIED_TEMPLATES = [
   { identity: '@gears-frontx/template-design-guardrails', name: 'template-design-guardrails', ledger: 'GUARDRAILS_CHANGES', changes: GUARDRAILS_CHANGES },
 ];
 
-/** The text adaptation every applied text file carries, the one rule of the repository's text policy that template text can break: the same long-dash rule the catalogue generator applies. A file that differs from the pristine one by this rule only is adapted, not changed: it is neither recorded nor site-owned. */
-export const ADAPTATIONS = [{ id: 'long-dash', description: 'long dashes become "-"', pattern: /[\u2013\u2014]/g, replace: '-' }];
-
-/** Whether a file's content is binary (a NUL byte in its first 8 KiB, as in `policy-text.mjs`). @param {Buffer} buffer */
-function isBinary(buffer) {
-  return buffer.subarray(0, 8192).includes(0);
-}
-
-// @cpt-algo:cpt-site-algo-shell-change-ledger-adapt:p2
-/**
- * A pristine file's bytes with the adaptations applied; a binary file is returned as it is.
- * @param {Buffer} buffer
- * @returns {Buffer}
- */
-export function adapt(buffer) {
-  // @cpt-begin:cpt-site-algo-shell-change-ledger-adapt:p2:inst-adapt-binary
-  if (isBinary(buffer)) return buffer;
-  // @cpt-end:cpt-site-algo-shell-change-ledger-adapt:p2:inst-adapt-binary
-  // @cpt-begin:cpt-site-algo-shell-change-ledger-adapt:p2:inst-adapt-text
-  let text = buffer.toString('utf8');
-  for (const rule of ADAPTATIONS) text = text.replace(rule.pattern, rule.replace);
-  return Buffer.from(text, 'utf8');
-  // @cpt-end:cpt-site-algo-shell-change-ledger-adapt:p2:inst-adapt-text
-}
-
 // @cpt-algo:cpt-site-algo-shell-change-ledger-owned-files:p2
 // @cpt-dod:cpt-site-dod-shell-change-ledger-policy-scope:p2
 /** The site-owned applied files, relative to the repository root: the changed and added files of every applied template's ledger. */
@@ -252,9 +227,29 @@ function filesUnder(all, subtree) {
  * The actual changes of `site/` against a pristine applied template directory, over the subtrees the template's manifest claims.
  * @param siteDir - `site/`
  * @param templateDir - the template's directory in the CLI inventory
- * @returns {{ changed: string[], added: string[], removed: string[], adapted: string[], unadapted: string[] }} adapted: differ from the pristine file by the adaptations only; unadapted: kept byte for byte although the adaptations change them
+ * @returns {{ changed: string[], added: string[], removed: string[] }}
  */
 export function diffShell(siteDir, templateDir) {
+  const { pristine, current } = claimedFiles(siteDir, templateDir);
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-changed
+  const changed = [...pristine].filter((file) => current.has(file) && !fs.readFileSync(path.join(siteDir, file)).equals(fs.readFileSync(path.join(templateDir, file))));
+  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-changed
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-return-diff
+  return {
+    changed: changed.sort(),
+    added: [...current].filter((file) => !pristine.has(file)).sort(),
+    removed: [...pristine].filter((file) => !current.has(file)).sort(),
+  };
+  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-return-diff
+}
+
+/**
+ * The files of the subtrees a template's manifest claims, in the pristine template and in `site/`, relative to them.
+ * @param {string} siteDir
+ * @param {string} templateDir
+ * @returns {{ pristine: Set<string>, current: Set<string> }}
+ */
+function claimedFiles(siteDir, templateDir) {
   // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-claimed
   const manifest = JSON.parse(fs.readFileSync(path.join(templateDir, 'frontx-template.json'), 'utf8'));
   const claimed = manifest.ownershipBoundaries.exclusiveSubtrees.map((subtree) => subtree.replace(/\/$/, ''));
@@ -269,29 +264,42 @@ export function diffShell(siteDir, templateDir) {
   const pristine = new Set(claimed.flatMap((subtree) => filesUnder(pristineFiles, subtree)).filter((file) => !GENERATED.has(file)));
   const current = new Set(claimed.flatMap((subtree) => filesUnder(currentFiles, subtree)).filter((file) => !GENERATED.has(file)));
   // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-restrict
-  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-changed
-  const changed = [];
-  const adapted = [];
-  const unadapted = [];
-  for (const file of [...pristine].filter((name) => current.has(name))) {
-    const original = fs.readFileSync(path.join(templateDir, file));
-    const site = fs.readFileSync(path.join(siteDir, file));
-    const expected = adapt(original);
-    if (site.equals(original)) {
-      if (!expected.equals(original)) unadapted.push(file);
-    } else if (site.equals(expected)) adapted.push(file);
-    else changed.push(file);
+  return { pristine, current };
+}
+
+/** Where the CLI inventory keeps an applied template: `.frontx-inventory/<identity>` under the repository root. @param {string} root @param {string} identity */
+export function inventoryDir(root, identity) {
+  return path.join(root, '.frontx-inventory', ...identity.split('/'));
+}
+
+// @cpt-algo:cpt-site-algo-shell-change-ledger-applied-files:p2
+/**
+ * The applied files the site left as their templates ship them, relative to the repository root: for every template `site/.frontx/provenance.json` records, the files of its claimed subtrees present in its pristine copy and in `site/`, less the ones its ledger lists as changed. They are not the site's files, so the repository policies leave them out. Without a provenance file nothing was applied and the set is empty.
+ * @param {string} root - the repository root
+ * @returns {Set<string>}
+ */
+export function appliedUnchangedFiles(root) {
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-read-provenance
+  const provenanceFile = path.join(root, 'site', '.frontx', 'provenance.json');
+  if (!fs.existsSync(provenanceFile)) return new Set();
+  const records = JSON.parse(fs.readFileSync(provenanceFile, 'utf8'));
+  // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-read-provenance
+  const files = new Set();
+  for (const { templateIdentity } of records) {
+    // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-match-ledger
+    const template = APPLIED_TEMPLATES.find((candidate) => candidate.identity === templateIdentity);
+    if (!template) throw new Error(`site/.frontx/provenance.json records ${templateIdentity}, which has no ledger in scripts/shell-changes.mjs`);
+    const dir = inventoryDir(root, templateIdentity);
+    if (!fs.existsSync(path.join(dir, 'frontx-template.json'))) throw new Error(`${templateIdentity} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates`);
+    // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-match-ledger
+    // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-collect
+    const { pristine, current } = claimedFiles(path.join(root, 'site'), dir);
+    for (const file of pristine) if (current.has(file) && !template.changes.changed.some((entry) => covers(entry, file))) files.add(`site/${file}`);
+    // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-collect
   }
-  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-changed
-  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-return-diff
-  return {
-    changed: changed.sort(),
-    added: [...current].filter((file) => !pristine.has(file)).sort(),
-    removed: [...pristine].filter((file) => !current.has(file)).sort(),
-    adapted: adapted.sort(),
-    unadapted: unadapted.sort(),
-  };
-  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-return-diff
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-return-applied
+  return files;
+  // @cpt-end:cpt-site-algo-shell-change-ledger-applied-files:p2:inst-return-applied
 }
 
 /** Whether a recorded entry covers a file: the same path, or a folder entry (ending in `/`) the file lies under. */
@@ -316,9 +324,6 @@ export function compareChanges(actual, recorded = SHELL_CHANGES, template = { na
     for (const entry of want) if (!have.some((file) => covers(entry, file))) errors.push(`${template.ledger}.${kind} records site/${entry}, which is not ${kind} against ${template.name}`);
   }
   // @cpt-end:cpt-site-algo-shell-change-ledger-compare:p2:inst-compare-kinds
-  // @cpt-begin:cpt-site-algo-shell-change-ledger-compare:p2:inst-compare-unadapted
-  for (const file of actual.unadapted ?? []) errors.push(`site/${file} keeps text of ${template.name} the adaptations change (${ADAPTATIONS.map((rule) => rule.description).join('; ')}); run npm run shell:changes -- --adapt`);
-  // @cpt-end:cpt-site-algo-shell-change-ledger-compare:p2:inst-compare-unadapted
   // @cpt-begin:cpt-site-algo-shell-change-ledger-compare:p2:inst-return-messages
   return errors;
   // @cpt-end:cpt-site-algo-shell-change-ledger-compare:p2:inst-return-messages
@@ -329,8 +334,8 @@ if (isEntryPoint(import.meta.url)) {
   // @cpt-begin:cpt-site-flow-shell-change-ledger-run:p2:inst-run
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const siteDir = path.join(root, 'site');
-  const templateDir = (/** @type {{ identity: string }} */ template) => path.join(root, '.frontx-inventory', ...template.identity.split('/'));
-  const mode = process.argv.includes('--check') ? 'check' : process.argv.includes('--adapt') ? 'adapt' : 'print';
+  const templateDir = (/** @type {{ identity: string }} */ template) => inventoryDir(root, template.identity);
+  const mode = process.argv.includes('--check') ? 'check' : 'print';
   // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-run
   // @cpt-begin:cpt-site-flow-shell-change-ledger-run:p2:inst-print
   if (mode === 'print') {
@@ -345,19 +350,6 @@ if (isEntryPoint(import.meta.url)) {
     process.exit(1);
   }
   // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-inventory-missing
-  // @cpt-begin:cpt-site-flow-shell-change-ledger-run:p2:inst-adapt
-  if (mode === 'adapt') {
-    let written = 0;
-    for (const template of APPLIED_TEMPLATES) {
-      for (const file of diffShell(siteDir, templateDir(template)).unadapted) {
-        fs.writeFileSync(path.join(siteDir, file), adapt(fs.readFileSync(path.join(templateDir(template), file))));
-        written += 1;
-      }
-    }
-    console.log(`shell:changes: adapted ${written} applied files`);
-    process.exit(0);
-  }
-  // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-adapt
   // @cpt-begin:cpt-site-flow-shell-change-ledger-run:p2:inst-compare
   const errors = APPLIED_TEMPLATES.flatMap((template) => compareChanges(diffShell(siteDir, templateDir(template)), template.changes, template));
   // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-compare
@@ -368,6 +360,6 @@ if (isEntryPoint(import.meta.url)) {
   }
   // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-fail
   // @cpt-begin:cpt-site-flow-shell-change-ledger-run:p2:inst-pass
-  console.log(`shell:changes: the recorded changes and the adaptations match site/ against ${APPLIED_TEMPLATES.map((template) => template.name).join(', ')}`);
+  console.log(`shell:changes: the recorded changes match site/ against ${APPLIED_TEMPLATES.map((template) => template.name).join(', ')}`);
   // @cpt-end:cpt-site-flow-shell-change-ledger-run:p2:inst-pass
 }

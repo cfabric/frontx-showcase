@@ -18,9 +18,9 @@ tier: core
 
 Use three layers:
 
-1. **Foundation** - raw color, dimension, font, radius, shadow and motion values.
-2. **Semantic** - text, surface, border, action, focus, status and layout roles.
-3. **Component** - only when a component requires a stable role not expressible by semantic tokens.
+1. **Foundation** — raw color, dimension, font, radius, shadow and motion values.
+2. **Semantic** — text, surface, border, action, focus, status and layout roles.
+3. **Component** — only when a component requires a stable role not expressible by semantic tokens.
 
 Do not introduce component tokens simply to preserve accidental CSS values.
 
@@ -44,11 +44,11 @@ Use the installed type ramp, mapped to these roles rather than arbitrary sizes:
 The installed ramp is the authority on sizes: the kit's `--text-*-size` tokens (body, label, meta, mono, and the heading and display steps) are the only text sizes, and a screen built from those roles is correctly sized by construction. Floors, stated as roles rather than pixels so they cannot drift from the tokens:
 
 - body copy: the body role, never label or smaller;
-- controls, actions, navigation items and form labels: the label role or larger - the label size is the smallest text the kit ships on anything interactive;
+- controls, actions, navigation items and form labels: the label role or larger — the label size is the smallest text the kit ships on anything interactive;
 - supporting metadata: the meta role, never for primary actions or essential explanations;
 - code and machine metadata: the mono role, and nothing visible is ever smaller than it;
 - line height: at least 1.4 for body copy and 1.2 for headings;
-- paragraph width: approximately 45-75 characters.
+- paragraph width: approximately 45–75 characters.
 
 Roles do not step down at narrow widths: a control that is label-sized at the wide tier is label-sized at 320 px too, and the reduced viewport is met with layout (stacking, wrapping, collapsing auxiliary regions), never with smaller text. The runtime checker enforces the last two floors at every width the verification matrix sweeps: `tiny-text` for visible text below the mono size and `small-control-text` for interactive text below the label size, both read from the installed tokens rather than hard-coded.
 

@@ -1,5 +1,5 @@
 /**
- * Integration tests for useApiQuery - TanStack Query-backed read hook.
+ * Integration tests for useApiQuery — TanStack Query–backed read hook.
  *
  * Covers:
  *   - useApiQuery: accepts EndpointDescriptor, returns ApiQueryResult

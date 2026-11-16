@@ -19,7 +19,7 @@ When sources disagree, use this order:
 6. Local screen request.
 7. Model defaults.
 
-Approved requirements and designs decide how a screen looks; the UI kit documentation decides the component APIs that build it. The installed application ranks below both because it may still carry UI the approved design is replacing - an existing screen is a reference for consistency, not an authority over the design.
+Approved requirements and designs decide how a screen looks; the UI kit documentation decides the component APIs that build it. The installed application ranks below both because it may still carry UI the approved design is replacing — an existing screen is a reference for consistency, not an authority over the design.
 
 design-contract.json's `sourcePrecedence` is the canonical ordering; this list restates it.
 
@@ -53,7 +53,7 @@ Density changes **MUST** use component variants or tokens, never local one-off d
 
 ## Semantic color roles
 
-The role vocabulary (accent, success, warning, danger, info, neutral) is defined once, in the `color-and-theming` guideline - its "Status usage" and "Selection versus status" sections. Apply those definitions; do not restate them.
+The role vocabulary (accent, success, warning, danger, info, neutral) is defined once, in the `color-and-theming` guideline — its "Status usage" and "Selection versus status" sections. Apply those definitions; do not restate them.
 
 ## Definition of done for generated UI
 

@@ -77,7 +77,7 @@ export function useScreenTranslations(
 
   // Track loading state per language to handle language changes. No
   // inst-begin-load marker here: nothing in this state pair signals "load
-  // began" - loading-in-progress is derived as
+  // began" — loading-in-progress is derived as
   // (currentLanguage !== loadedLanguage), see the comment on `isLoaded`.
   // @cpt-begin:cpt-frontx-state-react-bindings-screen-translation:p1:inst-load-success
   // @cpt-begin:cpt-frontx-state-react-bindings-screen-translation:p1:inst-load-error

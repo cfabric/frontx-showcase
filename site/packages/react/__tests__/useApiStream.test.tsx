@@ -1,5 +1,5 @@
 /**
- * Integration tests for useApiStream - StreamDescriptor lifecycle hook.
+ * Integration tests for useApiStream — StreamDescriptor lifecycle hook.
  *
  * Covers:
  *   - useApiStream: StreamDescriptor lifecycle, cancellation, connect/reject paths
@@ -134,7 +134,7 @@ describe('useApiStream', () => {
       return stream;
     });
 
-    // The lazy state initializer starts at 'connecting' when enabled - the
+    // The lazy state initializer starts at 'connecting' when enabled — the
     // first committed frame never shows a transient 'idle'.
     expect(statuses[0]).toBe('connecting');
   });

@@ -23,7 +23,7 @@ export type BootstrapMfeTestSpecOptions = {
    *
    * - With the default resolver, this is a relative specifier (e.g.
    *   `./bootstrap.ts`) that gets resolved against `callerUrl` to an
-   *   absolute filesystem path - which is how Vitest keys its module graph
+   *   absolute filesystem path — which is how Vitest keys its module graph
    *   for file-backed modules.
    * - With a custom `resolveModule`, this may be any string your resolver
    *   understands (absolute path, `file://` URL, Vite alias, virtual id).
@@ -32,7 +32,7 @@ export type BootstrapMfeTestSpecOptions = {
   /**
    * Specifier of the generated manifests module. Must resolve to the exact
    * module key the SUT's `import` statement produces in the test's module
-   * graph - otherwise `vi.doMock` will silently miss and the SUT will load
+   * graph — otherwise `vi.doMock` will silently miss and the SUT will load
    * the real manifest.
    */
   manifestsModulePath: string;

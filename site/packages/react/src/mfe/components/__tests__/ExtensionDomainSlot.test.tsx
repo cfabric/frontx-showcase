@@ -67,7 +67,7 @@ class FakeRegistry extends MfeRegistry {
     return m;
   }
 
-  // Remaining required abstract methods - not under test.
+  // Remaining required abstract methods — not under test.
   registerDomain(_d: ExtensionDomain, _f: ExtensionDomainImplementationFactory): void {}
   async unregisterDomain(_id: string): Promise<void> {}
   async registerExtension(_e: Extension): Promise<void> {}

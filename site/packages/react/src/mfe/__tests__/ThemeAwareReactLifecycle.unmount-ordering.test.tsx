@@ -1,13 +1,13 @@
 /**
  * `ThemeAwareReactLifecycle.unmount()` must not resolve before a nested
  * `ExtensionDomainSlot`'s own teardown (observer stop + `mounter.detach()`)
- * has actually finished - `Root.unmount()` itself is synchronous, but the
+ * has actually finished — `Root.unmount()` itself is synchronous, but the
  * slot's own cleanup fire-and-forgets an async `detach()` that React cleanup
  * cannot await directly (see `ExtensionDomainSlot`'s and
  * `domainTeardownCollector`'s own doc comments).
  *
  * Ordering is proven through an explicit, caller-controlled gate on the
- * fake mounter's own `detach()` - never through a fixed number of
+ * fake mounter's own `detach()` — never through a fixed number of
  * `Promise.resolve()` microtask flushes. The gate's continuation sets a
  * flag synchronously before `detach()`'s own returned promise settles;
  * reading that flag from inside a `.then()` chained off
@@ -61,7 +61,7 @@ function defineFixtures() {
   class GatedMounter extends ExtensionMounter {
     readonly attachCalls: Element[] = [];
     detachCalls = 0;
-    /** Set synchronously the instant `detach()`'s own gate-await resumes - strictly before `detach()`'s returned promise itself settles. */
+    /** Set synchronously the instant `detach()`'s own gate-await resumes — strictly before `detach()`'s returned promise itself settles. */
     detachSettledBeforeResolution = false;
     private openGateFn: (() => void) | undefined;
     private readonly gate = new Promise<void>((resolve) => {
@@ -128,7 +128,7 @@ function defineFixtures() {
     dispose(): void {}
   }
 
-  /** A host lifecycle whose rendered tree is exactly one nested `ExtensionDomainSlot` - standing in for `lifecycle-widgets-host.tsx` without any of its own bootstrap machinery. */
+  /** A host lifecycle whose rendered tree is exactly one nested `ExtensionDomainSlot` — standing in for `lifecycle-widgets-host.tsx` without any of its own bootstrap machinery. */
   class HostLifecycle extends ThemeAwareReactLifecycle {
     constructor(app: FrontXApp, private readonly registry: MfeRegistry) {
       super(app);
@@ -141,7 +141,7 @@ function defineFixtures() {
   return { GatedMounter, FakeRegistry, HostLifecycle };
 }
 
-describe('ThemeAwareReactLifecycle.unmount - nested ExtensionDomainSlot teardown ordering', () => {
+describe('ThemeAwareReactLifecycle.unmount — nested ExtensionDomainSlot teardown ordering', () => {
   it("does not resolve until the nested domain's own gated detach() has settled", async () => {
     const mounter = new fixtures.GatedMounter();
     const registry = new fixtures.FakeRegistry(mounter);
@@ -159,14 +159,14 @@ describe('ThemeAwareReactLifecycle.unmount - nested ExtensionDomainSlot teardown
     act(() => {
       // `unmount()`'s own synchronous prefix (`Root.unmount()`, which runs the
       // nested slot's cleanup synchronously) has already completed by the
-      // time this synchronous `act()` callback returns - only the `await
+      // time this synchronous `act()` callback returns — only the `await
       // Promise.all(...)` after it is still pending.
       unmountPromise = lifecycle.unmount(container);
     });
     expect(mounter.detachCalls).toBe(1);
 
     // Reads the flag from INSIDE a `.then()` chained off the real promise
-    // under test - proves the causal ordering without timing a flush.
+    // under test — proves the causal ordering without timing a flush.
     const detachAlreadySettledWhenUnmountResolved = unmountPromise.then(
       () => mounter.detachSettledBeforeResolution,
     );

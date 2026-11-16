@@ -23,7 +23,7 @@ tier: core
 
 ## Keyboard and focus
 
-Kit components deliver their own keyboard mechanics - tab/arrow models, modal focus trap and return, Escape handling - while used unmodified (the `kitGuaranteed` boundary from `component-state-matrix.json`). The application owns:
+Kit components deliver their own keyboard mechanics — tab/arrow models, modal focus trap and return, Escape handling — while used unmodified (the `kitGuaranteed` boundary from `component-state-matrix.json`). The application owns:
 
 - All actions **MUST** work without a pointer, including app-composed ones.
 - Focus order **MUST** follow visual and task order.
@@ -75,7 +75,7 @@ Do not generate every state visually at once; implement the state model and repr
 
 ## State behavior
 
-- Loading **SHOULD** preserve final structure - the layout guideline's geometry-reservation rule. Skeletons are for predictable content shapes, not arbitrary waiting decoration.
+- Loading **SHOULD** preserve final structure — the layout guideline's geometry-reservation rule. Skeletons are for predictable content shapes, not arbitrary waiting decoration.
 - Empty states **MUST** state scope and next valid action. A filtered empty state **MUST** preserve and expose the active filters.
 - Stale or partial states **MUST** preserve the last trustworthy value, label its age and identify what failed.
 - Errors **MUST** say what failed, what remains safe or available and how to recover.

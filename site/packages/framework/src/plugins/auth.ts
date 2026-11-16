@@ -152,7 +152,7 @@ function isAccessJsonValue(value: unknown, seen: WeakSet<object> = new WeakSet()
   }
 
   if (typeof value === 'number') {
-    // JSON forbids NaN / ±Infinity - fail closed so meta/constraints stay round-trippable.
+    // JSON forbids NaN / ±Infinity — fail closed so meta/constraints stay round-trippable.
     return Number.isFinite(value);
   }
 
@@ -491,7 +491,7 @@ function shouldIncludeCredentials(url: string, allowedOrigins: readonly string[]
 }
 
 class AuthRestPlugin extends RestPlugin {
-  /** Shared in-flight refresh promise - deduplicates concurrent 401 refresh calls. */
+  /** Shared in-flight refresh promise — deduplicates concurrent 401 refresh calls. */
   private refreshPromise: Promise<AuthSession | null> | null = null;
 
   constructor(private readonly config: AuthPluginConfig) {
@@ -536,7 +536,7 @@ class AuthRestPlugin extends RestPlugin {
     // @cpt-end:cpt-frontx-flow-auth-plugin-session-attach:p1:inst-bearer-header
 
     // @cpt-begin:cpt-frontx-flow-auth-plugin-session-attach:p1:inst-custom-passthrough
-    // Custom sessions: no standard transport mechanism - use a custom transport binder for retry.
+    // Custom sessions: no standard transport mechanism — use a custom transport binder for retry.
     return ctx;
     // @cpt-end:cpt-frontx-flow-auth-plugin-session-attach:p1:inst-custom-passthrough
   }
@@ -560,7 +560,7 @@ class AuthRestPlugin extends RestPlugin {
 
     // @cpt-begin:cpt-frontx-algo-auth-plugin-refresh-dedup:p1:inst-refresh-dedup
     // Dedup concurrent 401 refresh calls into a single in-flight promise.
-    // NOTE: shared refresh must NOT be bound to any single request's AbortSignal -
+    // NOTE: shared refresh must NOT be bound to any single request's AbortSignal —
     // otherwise aborting the first caller would cancel refresh for all concurrent
     // waiters on the same promise. Cancellation of the refresh call itself is the
     // provider's responsibility (timeout / internal lifecycle).
@@ -600,7 +600,7 @@ class AuthRestPlugin extends RestPlugin {
     }
     // @cpt-end:cpt-frontx-flow-auth-plugin-refresh-retry:p1:inst-retry-cookie
 
-    // Custom sessions: no standard retry mechanism - use a custom transport binder.
+    // Custom sessions: no standard retry mechanism — use a custom transport binder.
     return ctx.error;
   }
 }

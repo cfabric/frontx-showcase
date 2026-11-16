@@ -1,7 +1,7 @@
 /**
  * Phase 8, AC8.3 (`cpt-frontx-adr-extension-routing-port`, "URL ownership";
  * `cpt-frontx-routing-fr-route-ownership-signal` FEATURE's Binding
- * obligation): shell, MFE, and host code never write the URL - every
+ * obligation): shell, MFE, and host code never write the URL — every
  * occupancy change is a byproduct of an executed `mount_ext`/`unmount_ext`,
  * and no interface FrontX hands to extension or host code exposes an
  * occupant's address or raw history. This file is the direct test the
@@ -14,12 +14,12 @@
  *  2. Confirm neither package exports the `FrameworkRouter` class, and that
  *     the app-facing handle `app.mfeRouter` publishes (ADR 0036) carries
  *     none of `RouterPort`'s members, `attachRegistry`, or anything else
- *     that would yield the router instance or an occupant value - only the
+ *     that would yield the router instance or an occupant value — only the
  *     navigation facade (D5/D10: building/rendering an extension's own
  *     router, and a routed domain's own start/stop/status, are reached
- *     through framework-internal paths instead - `<ExtensionRouter>` and
+ *     through framework-internal paths instead — `<ExtensionRouter>` and
  *     `ExtensionDomainSlot`, never through `app.mfeRouter`).
- *  3. Confirm the navigation facade (`app.mfeRouter.navigation()` - ADR
+ *  3. Confirm the navigation facade (`app.mfeRouter.navigation()` — ADR
  *     0036, "The navigation facade") exposes exactly `{navigate, replace}`
  *     and nothing else: no router, no occupant value, no raw history object
  *     a caller could read `.go()`/`.location` off of.
@@ -28,7 +28,7 @@
  * write leaves a sibling occupant's entry untouched) is `FrameworkRouter`'s
  * own obligation, white-box tested against the class directly in
  * `packages/framework/src/plugins/microfrontends/__tests__/router.test.ts`
- * - this file only tests what the PUBLIC surface exposes.
+ * — this file only tests what the PUBLIC surface exposes.
  *
  * @vitest-environment jsdom
  */
@@ -47,7 +47,7 @@ async function buildMfeApp() {
   return fresh.createFrontX().use(fresh.microfrontends({ typeSystem: fresh.gtsPlugin })).build();
 }
 
-/** Own-key, enumerable members of `value`, one level deep - enough to catch a flattened re-export of `window.history` itself or a bound `pushState`/`replaceState`. */
+/** Own-key, enumerable members of `value`, one level deep — enough to catch a flattened re-export of `window.history` itself or a bound `pushState`/`replaceState`. */
 function ownMemberNames(value: unknown): string[] {
   if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return [];
   try {
@@ -57,7 +57,7 @@ function ownMemberNames(value: unknown): string[] {
   }
 }
 
-/** Every own-named member reachable off `value`, walking its prototype chain (stopping before `Object.prototype`) - unlike `ownMemberNames`, this also surfaces class methods (which live on the prototype, not the instance), so it can confirm a published handle carries ONLY the members it is supposed to. */
+/** Every own-named member reachable off `value`, walking its prototype chain (stopping before `Object.prototype`) — unlike `ownMemberNames`, this also surfaces class methods (which live on the prototype, not the instance), so it can confirm a published handle carries ONLY the members it is supposed to. */
 function allReachableMemberNames(value: unknown): string[] {
   if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return [];
   const names = new Set<string>();
@@ -72,7 +72,7 @@ function allReachableMemberNames(value: unknown): string[] {
   return [...names];
 }
 
-describe('AC8.3 - no exported surface writes the raw URL', () => {
+describe('AC8.3 — no exported surface writes the raw URL', () => {
   it('no export of @gears-frontx/framework or @gears-frontx/react IS, or exposes, the raw history object or its push/replace methods', () => {
     for (const [moduleName, mod] of [
       ['@gears-frontx/framework', framework],
@@ -95,7 +95,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
       for (const value of Object.values(mod)) {
         if (typeof value !== 'function') continue;
         // Skip classes (constructable with `new`) and anything declaring
-        // parameters - this check is for the plain factory/helper functions
+        // parameters — this check is for the plain factory/helper functions
         // this package exports (e.g. `effects()`, `createFrontX()`), not for
         // React components (which need a render tree, not a bare call) or
         // classes (which need `new` and usually constructor arguments).
@@ -105,7 +105,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
         try {
           (value as () => unknown)();
         } catch {
-          // A bare call failing its own precondition is fine - the
+          // A bare call failing its own precondition is fine — the
           // assertion is about what it does before/if it throws, not
           // whether it succeeds standalone.
         }
@@ -121,7 +121,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
     expect((reactPkg as Record<string, unknown>).FrameworkRouter).toBeUndefined();
   });
 
-  it('app.mfeRouter exposes only the navigation facade - no RouterPort member, attachRegistry, domain-lifecycle/status call, or anything else that would yield the router instance or an occupant value', async () => {
+  it('app.mfeRouter exposes only the navigation facade — no RouterPort member, attachRegistry, domain-lifecycle/status call, or anything else that would yield the router instance or an occupant value', async () => {
     const app = await buildMfeApp();
     try {
       const router = app.mfeRouter;
@@ -129,7 +129,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
       const members = allReachableMemberNames(router).sort();
       expect(members).toEqual(['navigation']);
       // RouterPort's own members, the template-only `attachRegistry` wiring
-      // call, and the domain-lifecycle/status calls - all reached only
+      // call, and the domain-lifecycle/status calls — all reached only
       // through framework-internal paths (`<ExtensionRouter>`,
       // `ExtensionDomainSlot`), never through an app object.
       for (const forbidden of [
@@ -154,7 +154,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
     }
   });
 
-  it('app.mfeRouter.navigation() exposes exactly {location, navigate, replace} - no router, occupant value, or raw history', async () => {
+  it('app.mfeRouter.navigation() exposes exactly {location, navigate, replace} — no router, occupant value, or raw history', async () => {
     const app = await buildMfeApp();
     try {
       const facade = app.mfeRouter!.navigation();
@@ -162,7 +162,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
       expect(typeof facade.location).toBe('function');
       expect(typeof facade.navigate).toBe('function');
       expect(typeof facade.replace).toBe('function');
-      // D21: a read returns only {pathname, search} - no router, occupant
+      // D21: a read returns only {pathname, search} — no router, occupant
       // value, or raw history object reachable off it.
       const here = facade.location();
       expect(Object.keys(here).sort()).toEqual(['pathname', 'search']);
@@ -173,7 +173,7 @@ describe('AC8.3 - no exported surface writes the raw URL', () => {
     }
   });
 
-  it('no internal routing function is exported from @gears-frontx/framework or @gears-frontx/react public entries - only `@gears-frontx/framework/internal` carries them', () => {
+  it('no internal routing function is exported from @gears-frontx/framework or @gears-frontx/react public entries — only `@gears-frontx/framework/internal` carries them', () => {
     for (const [moduleName, mod] of [
       ['@gears-frontx/framework', framework],
       ['@gears-frontx/react', reactPkg],

@@ -9,7 +9,7 @@
  *
  * The slot is uniform across all cardinalities (Exclusive / Optional / Concurrent).
  * Mount and unmount actions are dispatched by the host application via
- * registry.executeActionsChain - NOT by this component.
+ * registry.executeActionsChain — NOT by this component.
  *
  * @packageDocumentation
  */
@@ -19,7 +19,7 @@
 
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { MfeRegistry } from '@gears-frontx/framework';
-// Framework-internal reach-through (never MFE-reachable) - this component's
+// Framework-internal reach-through (never MFE-reachable) — this component's
 // own attach/detach is the one place this routed domain's observer starts
 // and stops; a host never reaches this directly.
 import { startRoutedDomain, stopRoutedDomain } from '@gears-frontx/framework/internal';
@@ -94,7 +94,7 @@ export function ExtensionDomainSlot(props: ExtensionDomainSlotProps): React.Reac
 
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  // Effect events so effect deps stay minimal - inline parent handlers do not
+  // Effect events so effect deps stay minimal — inline parent handlers do not
   // re-run the attach/detach effect on every parent render, yet each call
   // sees the latest committed onAttached/onDetached prop.
   const emitAttached = useEffectEvent((root: Element) => {
@@ -122,7 +122,7 @@ export function ExtensionDomainSlot(props: ExtensionDomainSlotProps): React.Reac
     const mounter = registry.getMounter(domainId);
     mounter.attach(root);
     // D10/D11: a routed domain's own URL observer starts once its slot has
-    // somewhere to mount into - a no-op for an unrouted domain, or a
+    // somewhere to mount into — a no-op for an unrouted domain, or a
     // registry with no `FrameworkRouter` attached (e.g. a test double).
     startRoutedDomain(registry, domainId);
     // @cpt-end:cpt-frontx-flow-react-bindings-extension-domain-slot:p1:inst-attach-root
@@ -149,7 +149,7 @@ export function ExtensionDomainSlot(props: ExtensionDomainSlotProps): React.Reac
       // currently unmounting this root (or any ancestor root, for a nested
       // domain slot) is what lets that lifecycle's own unmount resolve only
       // once this domain's own teardown has actually finished, instead of
-      // the moment `Root.unmount()` returns synchronously - see
+      // the moment `Root.unmount()` returns synchronously — see
       // `domainTeardownCollector`'s own doc comment.
       const detachPromise = mounter.detach();
       registerDomainTeardown(detachPromise);
@@ -167,7 +167,7 @@ export function ExtensionDomainSlot(props: ExtensionDomainSlotProps): React.Reac
     // @cpt-begin:cpt-frontx-state-react-bindings-extension-slot:p2:inst-slot-stable-rerender
     // ATTACHED → ATTACHED (no-op) when parent supplies the same domainId and
     // registry on re-render: useEffect dep equality short-circuits the attach/detach pair.
-    // emitAttached/emitDetached are effect events - non-reactive by contract,
+    // emitAttached/emitDetached are effect events — non-reactive by contract,
     // so they are excluded from deps and the effect does not re-run when the
     // parent passes new inline handlers.
   }, [registry, domainId]);
@@ -175,7 +175,7 @@ export function ExtensionDomainSlot(props: ExtensionDomainSlotProps): React.Reac
 
   // @cpt-begin:cpt-frontx-flow-react-bindings-extension-domain-slot:p1:inst-show-loading
   // Render the loading placeholder until the mounter has been attached.
-  // Once attached, render the root div with null children - multi-mount children
+  // Once attached, render the root div with null children — multi-mount children
   // are placed imperatively under this root by the per-domain mounter.
   return (
     <div

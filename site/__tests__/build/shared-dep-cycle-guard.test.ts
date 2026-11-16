@@ -8,7 +8,7 @@
  * chunk that dep's emitted file actually imports (read from esbuild's
  * metafile, not from the declared externals). Rollup's own CIRCULAR_CHUNK
  * check never sees these files, and esbuild has no equivalent, so a cycle
- * here would reach runtime - where per-load isolation makes the cycle-closing
+ * here would reach runtime — where per-load isolation makes the cycle-closing
  * import unresolvable and every MFE fails to mount, all of them at once.
  */
 
@@ -41,8 +41,8 @@ describe('findSharedDepCycle', () => {
     // importing inward onto it, plus the react-dom/client subpath edge onto
     // its parent package. @gears-frontx/mfes and @gears-frontx/gts-plugin
     // declare each other in package.json and are mutually external, yet
-    // neither minted chunk imports the other - every cross-reference is
-    // `import type` or JSDoc - so neither has an edge here.
+    // neither minted chunk imports the other — every cross-reference is
+    // `import type` or JSDoc — so neither has an edge here.
     const real: SharedChunkNode[] = [
       chunk('react'),
       chunk('react-dom', ['react']),
@@ -65,7 +65,7 @@ describe('findSharedDepCycle', () => {
   it('does not flag mutually-external packages that import nothing of each other', () => {
     // The live near-miss: @gears-frontx/mfes and @gears-frontx/gts-plugin
     // each declare the other as a dependency, so each is external to the
-    // other's esbuild run - but the emitted chunks carry no import edge, and
+    // other's esbuild run — but the emitted chunks carry no import edge, and
     // a guard keyed on declared externals rather than emitted imports would
     // fail this healthy build.
     expect(

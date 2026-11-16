@@ -2,7 +2,7 @@
  * Covers the admission half of the chrome contract: which domain a
  * microfrontend may aim a chrome action at. Exercised against the real type
  * system rather than a double, because the behaviour under test is `x-gts-ref`
- * resolution inside gts-ts - the same call the mediator makes on every action
+ * resolution inside gts-ts — the same call the mediator makes on every action
  * of a chain before any handler is looked up.
  */
 
@@ -87,7 +87,7 @@ describe('CHROME_ACTION_SCHEMAS', () => {
   it.each(CHROME_ACTIONS)(
     'refuses $type aimed at a domain that opts into no chrome handler, naming the domain it needed',
     ({ type, payload }) => {
-      // The sidebar domain is registered and valid - it simply is not the
+      // The sidebar domain is registered and valid — it simply is not the
       // domain these actions are declared against. The refusal has to come from
       // the target ref here, at admission, rather than from the mediator finding
       // no handler two layers further in, which would name a missing handler

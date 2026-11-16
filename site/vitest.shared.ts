@@ -71,7 +71,7 @@ export const VITE_RESOLVE_DEDUPE: readonly string[] = [
 ];
 
 /**
- * Vitest `server.deps.inline` - see {@link VITE_RESOLVE_DEDUPE} (pnpm + vi.doMock).
+ * Vitest `server.deps.inline` — see {@link VITE_RESOLVE_DEDUPE} (pnpm + vi.doMock).
  * `@gears-frontx/ui-kit` is inlined for a different reason: its dist chunks
  * import their component CSS as sibling files, which Node's ESM loader rejects
  * ("Unknown file extension .css") unless Vite processes the package.
@@ -149,7 +149,7 @@ const STANDALONE_VITEST_NODE_WORKER_EXEC_ARGV_FN = `function vitestNodeWorkerExe
 const SHARED_SHARED_FILE_PATH = resolveSharedModulePath(import.meta.url);
 const REPO_ROOT = path.dirname(SHARED_SHARED_FILE_PATH);
 // `vitest.setup.ts` lives INSIDE template-shell (a deliberate copy of the
-// ecosystem's own root-level setup file - see the comment in that file).
+// ecosystem's own root-level setup file — see the comment in that file).
 // template-shell is a self-contained, out-of-workspace directory whose
 // `server.fs.allow` is scoped to its own root, so this module must not
 // resolve any path outside `REPO_ROOT`, including for ecosystem packages
@@ -243,7 +243,7 @@ export default defineConfig({
 
 // Per-package vitest-config options. JSDoc blocks below avoid the "*/"
 // sequence (closes the block comment) by pairing backticks with inline
-// descriptions only - the glob explanation lives in line comments here.
+// descriptions only — the glob explanation lives in line comments here.
 //
 // `rootDir`: absolute path to the package root. Pass __dirname computed from
 //   the caller's import.meta.url so Vitest resolves relative globs against
@@ -255,11 +255,11 @@ export default defineConfig({
 // `testInclude`: 'ts' for TypeScript-only packages (SDK, framework, CLI),
 //   'tsx' for packages that ship React/JSX. Controls whether .tsx test
 //   files are picked up. Defaults based on environment.
-// `plugins`: extra Vite plugins - in practice this is `[react()]` for
+// `plugins`: extra Vite plugins — in practice this is `[react()]` for
 //   React-owning packages. Defaults to an empty list so node-only packages
 //   don't pay the plugin cost.
 // `alias`: extra `resolve.alias` entries. A package needs these when its own
-//   public entry must resolve to source for tests - otherwise a test importing
+//   public entry must resolve to source for tests — otherwise a test importing
 //   by package name and a test importing by relative path get two module
 //   instances of the same file, and context published through one is invisible
 //   through the other. Passing them here is what keeps such a package on this

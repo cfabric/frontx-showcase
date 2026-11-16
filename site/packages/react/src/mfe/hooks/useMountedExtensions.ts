@@ -12,7 +12,7 @@ import { useSyncExternalStore, useCallback, useRef } from 'react';
 import { useFrontX } from '../../FrontXContext';
 import { resolveMfeRegistry } from './useMfeRegistry';
 import type { Extension } from '@gears-frontx/framework';
-// Framework-internal reach-through (never MFE-reachable) - the same path
+// Framework-internal reach-through (never MFE-reachable) — the same path
 // `useDomainRouteStatus` reads the router's own signals through.
 import { subscribeSettledMounts } from '@gears-frontx/framework/internal';
 

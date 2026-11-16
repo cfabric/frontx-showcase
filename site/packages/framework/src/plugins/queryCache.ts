@@ -11,7 +11,7 @@
  *
  * Owns the shared QueryClient lifecycle, cache invalidation via Flux events,
  * cache clearing on mock toggle, and cleanup on destroy.
- * Zero React imports - this plugin is headless.
+ * Zero React imports — this plugin is headless.
  */
 
 import {

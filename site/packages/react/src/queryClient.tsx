@@ -485,7 +485,7 @@ export function useFrontXMutation<
         fetchAbortControllersRef.current.delete(controller);
       });
     // latestRef's identity never changes (useLatest returns a stable ref
-    // object) - listing it satisfies exhaustive-deps without recreating this
+    // object) — listing it satisfies exhaustive-deps without recreating this
     // callback on every render.
   }, [latestRef]);
 
@@ -496,19 +496,19 @@ export function useFrontXMutation<
     }
 
     return current.options.onMutate(variables, current.callbackCtx);
-    // latestRef's identity never changes - see mutationFn above.
+    // latestRef's identity never changes — see mutationFn above.
   }, [latestRef]);
 
   const onSuccess = React.useCallback((data: TData, variables: TVariables, context: TContext | undefined) => {
     const current = latestRef.current;
     return current.options.onSuccess?.(data, variables, context, current.callbackCtx);
-    // latestRef's identity never changes - see mutationFn above.
+    // latestRef's identity never changes — see mutationFn above.
   }, [latestRef]);
 
   const onError = React.useCallback((error: TError, variables: TVariables, context: TContext | undefined) => {
     const current = latestRef.current;
     return current.options.onError?.(error, variables, context, current.callbackCtx);
-    // latestRef's identity never changes - see mutationFn above.
+    // latestRef's identity never changes — see mutationFn above.
   }, [latestRef]);
 
   const onSettled = React.useCallback((
@@ -525,7 +525,7 @@ export function useFrontXMutation<
       context,
       current.callbackCtx
     );
-    // latestRef's identity never changes - see mutationFn above.
+    // latestRef's identity never changes — see mutationFn above.
   }, [latestRef]);
 
   const mutation = useMutation<TData, TError, TVariables, TContext>({

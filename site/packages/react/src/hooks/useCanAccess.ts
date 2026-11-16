@@ -47,7 +47,7 @@ function getAuthRuntime(app: FrontXApp): AuthRuntime | null {
 }
 
 // Module-level constant so the no-auth-runtime denial keeps a stable identity
-// across renders - consumers can put the hook result in dependency lists
+// across renders — consumers can put the hook result in dependency lists
 // without re-firing every render.
 const DENIED_NO_AUTH: UseCanAccessResult = { allow: false, isResolving: false };
 
@@ -79,11 +79,11 @@ export function useCanAccess<TRecord extends AccessRecord = AccessRecord>(
 
   // Derived state: store the query value whose key matches `stableKey`. We
   // refresh it during render whenever `stableKey` changes (React derived-state
-  // pattern) so the effect can depend on the stored value directly - its
+  // pattern) so the effect can depend on the stored value directly — its
   // referential identity tracks the access intent, not the parent render cycle.
   const [stableQuery, setStableQuery] = useState<AccessQuery>(() => query as AccessQuery);
-  // Tracks the (auth, stableKey) combination the effect below was last run for -
-  // exactly its dependency list - so every input that would restart the access check
+  // Tracks the (auth, stableKey) combination the effect below was last run for —
+  // exactly its dependency list — so every input that would restart the access check
   // also re-pessimizes `result` here, during render, instead of via a setState call
   // inside the effect.
   //
@@ -111,7 +111,7 @@ export function useCanAccess<TRecord extends AccessRecord = AccessRecord>(
     }
 
     // `result` is re-pessimized during render above for every
-    // (auth, stableKey) combination this effect runs for - no setState needed
+    // (auth, stableKey) combination this effect runs for — no setState needed
     // here before starting the async decision.
     let alive = true;
     const controller = new AbortController();

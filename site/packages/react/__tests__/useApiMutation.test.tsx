@@ -185,7 +185,7 @@ describe('useApiMutation', () => {
         useApiMutation<void, Error, void>({
           endpoint: mutationEndpoint,
           onMutate: async (_vars, { queryCache }) => {
-            // Pass EndpointDescriptor - resolveKey extracts .key automatically
+            // Pass EndpointDescriptor — resolveKey extracts .key automatically
             capturedViaDescriptor = queryCache.get<{ v: number }>(queryDescriptor);
             queryCache.set(queryDescriptor, { v: 42 });
           },

@@ -41,7 +41,7 @@ const app = createFrontX().use(effects()).use(queryCacheShared()).use(mock()).bu
 ```
 
 The shared `QueryClient` is created and owned by the `queryCache()` framework plugin at L2.
-`FrontXProvider` resolves that client from the app instance - it does not create its own `QueryClient`.
+`FrontXProvider` resolves that client from the app instance — it does not create its own `QueryClient`.
 
 When the host uses `queryCache()` and the child MFE app uses `queryCacheShared()` (with `effects()` and `mock()` on the same chain as in repo MFE inits), both roots join the same shared `QueryClient` while keeping separate React trees. `ThemeAwareReactLifecycle` relies on that shared plugin-owned client through the app instance. If the shared client is missing for a mounted MFE, the lifecycle fails explicitly instead of silently falling back.
 
@@ -58,7 +58,7 @@ import { AccountsApiService } from '../api/AccountsApiService';
 function ProfileScreen() {
   const service = apiRegistry.getService(AccountsApiService);
 
-  // Read - pass descriptor directly
+  // Read — pass descriptor directly
   const { data, isLoading, error } = useApiQuery(service.getCurrentUser);
 
   // Read with params
@@ -90,7 +90,7 @@ function ProfileScreen() {
 }
 ```
 
-Cache keys are derived automatically by the service - `QueryCache` methods accept
+Cache keys are derived automatically by the service — `QueryCache` methods accept
 endpoint descriptors directly (e.g., `queryCache.get(service.getCurrentUser)`).
 
 ### SSE Streaming with Stream Descriptors
@@ -128,11 +128,11 @@ function ChatStream() {
 ```
 
 `useApiStream` returns `{ data, events, status, error, disconnect }`:
-- `data` - latest event payload (set in both modes)
-- `events` - all received events when `mode: 'accumulate'`; empty array in `'latest'` mode
-- `status` - connection lifecycle state, `StreamStatus` (see below)
-- `error` - the last connect attempt's error; retained until the next connect attempt resets it, so check `status` rather than `error` truthiness
-- `disconnect()` - close the connection manually
+- `data` — latest event payload (set in both modes)
+- `events` — all received events when `mode: 'accumulate'`; empty array in `'latest'` mode
+- `status` — connection lifecycle state, `StreamStatus` (see below)
+- `error` — the last connect attempt's error; retained until the next connect attempt resets it, so check `status` rather than `error` truthiness
+- `disconnect()` — close the connection manually
 
 #### Status lifecycle
 
@@ -144,9 +144,9 @@ The TSDoc block on `useApiStream` in `src/hooks/useApiStream.ts` is the detailed
 
 #### The `enabled` option
 
-`enabled` (default `true`) gates whether the hook connects at all. While it is false the hook never calls the descriptor's `connect()` and ordinarily holds `status: 'idle'` (calling `disconnect()` while disabled is the one exception - see the TSDoc). Flipping it to true re-runs the connect effect and starts a fresh connection; flipping it back to false tears the connection down and returns `status` to `'idle'`.
+`enabled` (default `true`) gates whether the hook connects at all. While it is false the hook never calls the descriptor's `connect()` and ordinarily holds `status: 'idle'` (calling `disconnect()` while disabled is the one exception — see the TSDoc). Flipping it to true re-runs the connect effect and starts a fresh connection; flipping it back to false tears the connection down and returns `status` to `'idle'`.
 
-Tearing down via `enabled` does not clear `data` or `events` - a descriptor-key or `mode` change, or re-enabling, does. A component reading `data` while the stream is disabled still sees the last event from the previous connection.
+Tearing down via `enabled` does not clear `data` or `events` — a descriptor-key or `mode` change, or re-enabling, does. A component reading `data` while the stream is disabled still sees the last event from the previous connection.
 
 Gating advice, since `'idle'` covers both "not started yet" and "deferred by `enabled`":
 
@@ -169,7 +169,7 @@ function MyComponent() {
   // Access MFE-enabled registry
   const extensions = app.mfeRegistry.getExtensionsForDomain('screen');
 
-  // Access MFE actions - fire-and-forget: each dispatches an actions chain
+  // Access MFE actions — fire-and-forget: each dispatches an actions chain
   // through the acceptance-only registry surface and returns nothing to
   // await.
   app.actions.loadExtension('home');
@@ -282,7 +282,7 @@ function MyExtension() {
 
 Subscribe to shared property changes. Two forms: the context form reads the bridge from `MfeContext`, and the options form accepts an explicit bridge and a fallback.
 
-**Context form** - `useSharedProperty(propertyTypeId)`. Reads the bridge from `MfeContext` and throws if no `MfeProvider` is mounted. Returns the value (or `undefined` if the host has not published it), updating on every host publish.
+**Context form** — `useSharedProperty(propertyTypeId)`. Reads the bridge from `MfeContext` and throws if no `MfeProvider` is mounted. Returns the value (or `undefined` if the host has not published it), updating on every host publish.
 
 ```tsx
 import { useSharedProperty, FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
@@ -294,7 +294,7 @@ function ThemedComponent() {
 }
 ```
 
-**Options form** - `useSharedProperty(propertyTypeId, { bridge, fallback })`. Use it for components that never mount `MfeProvider`, or to show a value until the host publishes one.
+**Options form** — `useSharedProperty(propertyTypeId, { bridge, fallback })`. Use it for components that never mount `MfeProvider`, or to show a value until the host publishes one.
 
 ```tsx
 import { useSharedProperty } from '@gears-frontx/react';
@@ -312,8 +312,8 @@ function StandaloneComponent({ bridge }: { bridge: ChildMfeBridge }) {
 
 `UseSharedPropertyOptions<T>` fields:
 
-- `bridge` - bridge to read the property from, bypassing `MfeContext`. Pass it when the calling component never mounts `MfeProvider` (for example, a component that receives its bridge as a prop or from a non-React entry point). When omitted, the hook falls back to the bridge from `MfeContext` and throws if no `MfeProvider` is mounted. Changing `bridge` or `propertyTypeId` moves the subscription to the new source and the returned value follows on the same render.
-- `fallback` - value returned while the host has not published the property yet. Only `undefined` is substituted; a published `null` is a real value and comes through as-is. With `fallback` set the hook returns `T` rather than `T | undefined`. It may be passed inline on every render without affecting the subscription.
+- `bridge` — bridge to read the property from, bypassing `MfeContext`. Pass it when the calling component never mounts `MfeProvider` (for example, a component that receives its bridge as a prop or from a non-React entry point). When omitted, the hook falls back to the bridge from `MfeContext` and throws if no `MfeProvider` is mounted. Changing `bridge` or `propertyTypeId` moves the subscription to the new source and the returned value follows on the same render.
+- `fallback` — value returned while the host has not published the property yet. Only `undefined` is substituted; a published `null` is a real value and comes through as-is. With `fallback` set the hook returns `T` rather than `T | undefined`. It may be passed inline on every render without affecting the subscription.
 
 There is no consumer-side validation option on purpose: the host validates every published value against the property's schema before it reaches any MFE (`TypeSystemPlugin.register()` throws on a mismatch and the update is never stored or delivered). `T` is the caller's declaration of that schema, as with `useState<T>`.
 
@@ -466,7 +466,7 @@ function Layout() {
 
 1. **Wrap with FrontXProvider** - Required for all hooks to work
 2. **Use hooks for state access** - Don't import selectors directly from @gears-frontx/framework
-3. **Use endpoint descriptors for data** - `useApiQuery(service.endpoint)` for REST, `useApiStream(service.stream)` for SSE - not `queryOptions()` or manual key factories
+3. **Use endpoint descriptors for data** - `useApiQuery(service.endpoint)` for REST, `useApiStream(service.stream)` for SSE — not `queryOptions()` or manual key factories
 4. **Service is the cache contract** - The service IS the data layer; cache keys are derived automatically
 5. **QueryCache uses descriptors** - `queryCache.get(service.endpoint)`, not raw key arrays
 6. **Lazy load translations** - Use `useScreenTranslations` for screen-level i18n

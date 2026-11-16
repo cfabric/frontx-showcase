@@ -25,7 +25,7 @@
 
 import type { ExtensionDomain } from '@gears-frontx/mfes';
 // FRONTX_ACTION_* are GTS-notation lifecycle-action literals owned by the
-// type-system plugin (moved out of @gears-frontx/mfes - the generic runtime
+// type-system plugin (moved out of @gears-frontx/mfes — the generic runtime
 // resolves them dynamically via TypeSystemPlugin.resolve*ActionId() and never
 // hardcodes a concrete format). This template commits to GTS notation for its
 // static domain declarations, so it imports the literals from their new owner.

@@ -4,7 +4,7 @@
  * The now-deleted screensets assembly package used to own this singleton
  * (its old `mfe/runtime/index.ts`) as a "backward compatibility" re-export
  * shim over `@gears-frontx/mfes`. That package has been deleted with no
- * surviving shim (Stage 2b) - the singleton wiring is app-layer
+ * surviving shim (Stage 2b) — the singleton wiring is app-layer
  * composition, so it now lives here, in the template's framework package,
  * rather than in a core SDK package.
  *

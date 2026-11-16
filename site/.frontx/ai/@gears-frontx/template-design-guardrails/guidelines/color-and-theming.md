@@ -27,13 +27,13 @@ If a color has no named job, remove it.
 - Primary text carries essential meaning.
 - Secondary text carries supporting metadata.
 - Muted text **MUST NOT** contain the only explanation of an error, action or state.
-- Surfaces establish hierarchy with small luminance steps - adjacent surfaces in the same hierarchy differ by at most one step of the installed surface-token scale (e.g. background → surface → surface-elevated); avoid a patchwork of tinted cards.
+- Surfaces establish hierarchy with small luminance steps — adjacent surfaces in the same hierarchy differ by at most one step of the installed surface-token scale (e.g. background → surface → surface-elevated); avoid a patchwork of tinted cards.
 - Borders should be quieter than text but still meet non-text contrast when they define a control or state.
 - Accent is scarce. One selected item plus one primary action should not create five competing purple regions.
 
 ## Status usage
 
-- success: completed, passed, synced or healthy - not merely enabled;
+- success: completed, passed, synced or healthy — not merely enabled;
 - warning: degraded, waiting or needs review;
 - danger: failed, blocked, destructive or unsafe;
 - info: detected, neutral progress or external observation;

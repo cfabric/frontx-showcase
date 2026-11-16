@@ -1,5 +1,5 @@
 /**
- * Integration tests for useApiSuspenseQuery - suspense-driven read hook.
+ * Integration tests for useApiSuspenseQuery — suspense-driven read hook.
  *
  * Covers:
  *   - useApiSuspenseQuery: supports suspense-driven descriptor reads

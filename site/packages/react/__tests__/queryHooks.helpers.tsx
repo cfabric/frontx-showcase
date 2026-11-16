@@ -39,8 +39,8 @@ export const ownedApps: import('@gears-frontx/framework').FrontXApp[] = [];
 
 /**
  * Build a fresh QueryClient with settings that prevent test interference:
- *   retry: 0  - avoids slow retry backoffs on intentional failures
- *   gcTime: 0 - drops cache entries immediately after a query becomes inactive
+ *   retry: 0  — avoids slow retry backoffs on intentional failures
+ *   gcTime: 0 — drops cache entries immediately after a query becomes inactive
  */
 export function buildTestQueryClient(): QueryClient {
   return new QueryClient({
@@ -247,7 +247,7 @@ export function makeStreamDescriptor<TEvent>(config: {
 // ============================================================================
 
 /**
- * Minimal ChildMfeBridge stub - only the fields that MfeContext types require.
+ * Minimal ChildMfeBridge stub — only the fields that MfeContext types require.
  */
 export function makeMockBridge(): ChildMfeBridge {
   return {

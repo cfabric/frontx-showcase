@@ -3,7 +3,7 @@
  *
  * Shell-scoped, not app-wide: a host that renders its own fallback UI for an
  * unresolved address (e.g. "no screen matches this address") reads a routed
- * domain's own status this way instead of through `app.mfeRouter` - ADR
+ * domain's own status this way instead of through `app.mfeRouter` — ADR
  * 0036/D10 keep that handle to the navigation facade alone, so this status
  * is reached through the same framework-internal path `ExtensionDomainSlot`
  * itself uses to start/stop the domain's observer, not through the app
@@ -14,7 +14,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import type { MfeRegistry } from '@gears-frontx/framework';
-// Framework-internal reach-through (never MFE-reachable) - the same path
+// Framework-internal reach-through (never MFE-reachable) — the same path
 // `ExtensionDomainSlot` itself uses to start/stop the domain's observer.
 import { routedDomainStatus, subscribeRoutedDomainStatus } from '@gears-frontx/framework/internal';
 
