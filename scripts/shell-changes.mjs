@@ -188,6 +188,7 @@ const GENERATED = new Set(['public/generated-mfe-manifests.json', 'src-app/app/m
  * @returns {string[]}
  */
 function walkedFiles(dir) {
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-pristine-files
   const files = [];
   const walk = (current) => {
     for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
@@ -199,6 +200,7 @@ function walkedFiles(dir) {
   };
   walk(dir);
   return files;
+  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-pristine-files
 }
 
 /**
@@ -207,6 +209,7 @@ function walkedFiles(dir) {
  * @returns {string[]}
  */
 function recordedFiles(dir) {
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-current-files
   try {
     const out = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
     // An index entry can outlive its file; a file that is not on disk is not part of the tree.
@@ -214,11 +217,14 @@ function recordedFiles(dir) {
   } catch {
     return walkedFiles(dir);
   }
+  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-current-files
 }
 
 /** The files of `all` that lie in a subtree: the subtree itself when it is a file, or everything below it. */
 function filesUnder(all, subtree) {
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-diff:p2:inst-restrict
   return all.filter((file) => file === subtree || file.startsWith(`${subtree}/`)).filter((file) => !file.split('/').some((part) => SKIP_DIRS.has(part)));
+  // @cpt-end:cpt-site-algo-shell-change-ledger-diff:p2:inst-restrict
 }
 
 // @cpt-algo:cpt-site-algo-shell-change-ledger-diff:p2
@@ -315,7 +321,9 @@ function setupError(code, message) {
 
 /** Whether a recorded entry covers a file: the same path, or a folder entry (ending in `/`) the file lies under. */
 function covers(entry, file) {
+  // @cpt-begin:cpt-site-algo-shell-change-ledger-compare:p2:inst-compare-kinds
   return entry.endsWith('/') ? file.startsWith(entry) : entry === file;
+  // @cpt-end:cpt-site-algo-shell-change-ledger-compare:p2:inst-compare-kinds
 }
 
 // @cpt-algo:cpt-site-algo-shell-change-ledger-compare:p2
