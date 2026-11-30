@@ -1,4 +1,4 @@
-import { Component, useEffect, useState, type ReactNode } from 'react';
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ExpandIcon, RotateCwIcon, Table2Icon, XIcon } from 'lucide-react';
 import {
   Button,
@@ -244,7 +244,8 @@ export function WidgetCell({ cell, handlers, params }: { cell: DashboardCell; ha
   // The dialog portals next to the cell's own root: inside the catalogue's shadow root the kit styles and theme reach it, on <body> they do not.
   const [portalRoot, setPortalRoot] = useState<ShadowRoot | undefined>(undefined);
   const state = useCellData(cell, handlers, params, attempt);
-  const table = state.status === 'ready' ? dataTableOf(cell, state.data) : null;
+  // The table behind the data dialogs, built once per answer instead of on every render. A throw while it builds still lands in this cell's own failure frame: the cell's boundary sits in Dashboard around the whole WidgetCell, so anything this component throws while it draws, the table build included, is caught there and shown in the cell's place.
+  const table = useMemo(() => (state.status === 'ready' ? dataTableOf(cell, state.data) : null), [cell, state]);
   const findRoot = (element: HTMLDivElement | null) => {
     const root = element?.getRootNode();
     if (root instanceof ShadowRoot && root !== portalRoot) setPortalRoot(root);

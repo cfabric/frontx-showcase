@@ -2,10 +2,11 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { defaultGridConfig } from '@gears-frontx/ui-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DASHBOARDS } from './pages/widgets/cells';
-import type { CartesianData, DashboardCell, DashboardConfig, DashboardParams, DataHandlers, MetricCardData, PieData, RowsData, WidgetType } from './pages/widgets/contract';
+import type { CartesianData, DashboardCell, DashboardConfig, DashboardParams, DataHandlers, GridCellValue, GridColumn, MetricCardData, PieData, RowsData, WidgetType } from './pages/widgets/contract';
 import { Dashboard } from './pages/widgets/Dashboard';
+import { dataTableOf } from './pages/widgets/WidgetDataDialog';
 import { MOCK_HANDLERS, mockHandlers } from './pages/widgets/mockHandlers';
-import { Heatmap, renderWidget } from './pages/widgets/widgets';
+import { GridWidget, Heatmap, renderWidget } from './pages/widgets/widgets';
 import en from './screens/catalogue/i18n/en.json';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
 
@@ -378,5 +379,93 @@ describe('widget pages', () => {
     expect(calls).toBe(2);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByText('Last 7 days')).toBeTruthy();
+  });
+});
+
+/**
+ * The handler's answer is untrusted input: a chart with more points than a
+ * page can afford to join by scanning, a link whose address the reader's page
+ * must not follow, a status string that collides with an inherited key of an
+ * ordinary object, and a heatmap whose distinct columns or rows outgrow what
+ * its cell can draw.
+ */
+describe('widget pages, untrusted handler data', () => {
+  const joinCell: DashboardCell = {
+    id: 'join',
+    title: 'Join',
+    size: 'medium',
+    widget: 'cartesian_chart',
+    render: { series: [{ name: 'Orders', type: 'bar' }, { name: 'Visits', type: 'line' }], x_axis: { type: 'category' } },
+    handler: 'join',
+  };
+
+  it('joins the series of a cartesian chart on x and puts a null where a series has no point', () => {
+    // The rows follow the x values of the first series: an x only a later series has draws no row of its own.
+    const data: CartesianData = {
+      series: [
+        { name: 'Orders', points: [{ x: 'Mon', y: 1 }, { x: 'Tue', y: 2 }, { x: 'Wed', y: 3 }] },
+        { name: 'Visits', points: [{ x: 'Tue', y: 20 }, { x: 'Thu', y: 40 }] },
+      ],
+    };
+    expect(dataTableOf(joinCell, data)).toEqual({
+      columns: ['x', 'Orders', 'Visits'],
+      rows: [
+        ['Mon', 1, null],
+        ['Tue', 2, 20],
+        ['Wed', 3, null],
+      ],
+    });
+  });
+
+  it('builds the data table of series of 20000 points without a test timeout', () => {
+    // The MFE suite's own test timeout is 120 s (a cold start budget), so this test pins a tighter one: a join that rescans every series for every x of the first blows past it, a join that reads each series once does not.
+    const left = Array.from({ length: 20000 }, (_, index) => ({ x: index, y: index % 7 }));
+    const rest = Array.from({ length: 19 }, (_, seriesIndex) => ({
+      name: `Series ${seriesIndex}`,
+      points: Array.from({ length: 20000 }, (_, index) => ({ x: index + seriesIndex + 0.5, y: index % 5 })),
+    }));
+    const table = dataTableOf(joinCell, { series: [{ name: 'Orders', points: left }, ...rest] });
+    expect(table?.columns).toHaveLength(21);
+    expect(table?.rows).toHaveLength(20000);
+    expect(table?.rows[19999]).toEqual([19999, 19999 % 7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]);
+  }, 2000);
+
+  it('renders a grid link cell whose address the page may follow as a link and the rest as text', () => {
+    const columns: GridColumn[] = [{ key: 'name', title: 'Name' }, { key: 'report', title: 'Report' }];
+    const rows: GridCellValue[][] = [
+      ['data address', { text: 'Data report', href: 'data:text/html,hi' }],
+      ['script address', { text: 'Script report', href: 'javascript:alert(1)' }],
+      ['web address', { text: 'Web report', href: 'https://example.com/runs/1' }],
+      ['relative address', { text: 'Relative report', href: 'reports/monthly' }],
+    ];
+    render(<GridWidget render={{ columns }} data={{ rows }} />);
+    expect(screen.getByText('Data report').closest('a')).toBeNull();
+    expect(screen.getByText('Script report').closest('a')).toBeNull();
+    expect(screen.getByRole('link', { name: /Web report/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Relative report/ })).toBeTruthy();
+  });
+
+  it('renders a status that names an inherited key with the default badge look and no error', () => {
+    render(<GridWidget render={{ columns: [{ key: 'check', title: 'Check', format: 'status' }] }} data={{ rows: [['constructor'], ['Skipped']] }} />);
+    const constructed = screen.getByText('constructor');
+    // The default look is what a status with no entry of its own gets (secondary), and no class of another look leaks in.
+    expect(constructed.className).toBe(screen.getByText('Skipped').className);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('draws a note instead of tiles when the heatmap has more distinct x or y values than the bound', () => {
+    const columns = Array.from({ length: 101 }, (_, index) => `x${index}`);
+    const rows = columns.map((x) => ({ x, y: 'Mon', value: 1 }));
+    const { unmount } = render(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day' }} data={{ rows }} />);
+    expect(screen.getByText('The data has too many columns or rows to draw.')).toBeTruthy();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(document.querySelectorAll('[data-level]')).toHaveLength(0);
+    unmount();
+
+    const lines = Array.from({ length: 61 }, (_, index) => `y${index}`);
+    render(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day' }} data={{ rows: lines.map((y) => ({ x: '09', y, value: 1 })) }} />);
+    expect(screen.getByText('The data has too many columns or rows to draw.')).toBeTruthy();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(document.querySelectorAll('[data-level]')).toHaveLength(0);
   });
 });

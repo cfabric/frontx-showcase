@@ -60,13 +60,23 @@ export interface PieData {
   slices: { label: string; value: number | null }[];
 }
 
+/**
+ * One tile of a heatmap. The heatmap draws at most 100 distinct x values by 60
+ * distinct y values; an answer with more than that shows a note instead of
+ * tiles.
+ */
 export interface HeatmapRow {
   x: string;
   y: string;
   value: number | null;
 }
 
-/** A grid cell drawn as a link that opens in a new tab. */
+/**
+ * A grid cell drawn as a link that opens in a new tab. Only an http or https
+ * address is followed, and the page's relative ones resolved against the
+ * page's own address; any other address renders as the cell's text without a
+ * link.
+ */
 export interface GridLink {
   text: string;
   href: string;
@@ -132,7 +142,9 @@ export type WidgetType = WidgetSpec['type'];
 /**
  * The product's data handler for one cell: the dashboard root calls it with
  * the dashboard's params and hands the result to the widget. Backend calls,
- * mapping and auth live here, in product code.
+ * mapping and auth live here, in product code. A handler's error message is
+ * shown to the reader as text in the cell, so a product passes a message fit
+ * for its users and keeps its internals out of it.
  */
 export type DataHandler<T extends WidgetType = WidgetType> = (
   params: DashboardParams,

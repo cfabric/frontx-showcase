@@ -69,7 +69,13 @@ export function dataTableOf(cell: DashboardCell, data: unknown): DataTable | nul
           rows: series.flatMap((item) => item.points.map((point) => [item.name, point.x, point.y] as Cell[])),
         };
       const xs = series[0]?.points.map((point) => point.x) ?? [];
-      return { columns: ['x', ...series.map((item) => item.name)], rows: xs.map((x) => [x, ...series.map((item) => item.points.find((point) => point.x === x)?.y ?? null)]) };
+      // Each series is read through one Map from x to y, so joining the series on x walks every point once instead of rescanning each series for every x of the first. The first point of an x wins, as the scan it replaces did.
+      const ysOf = series.map((item) => {
+        const ys = new Map<string | number, number | null>();
+        for (const point of item.points) if (!ys.has(point.x)) ys.set(point.x, point.y);
+        return ys;
+      });
+      return { columns: ['x', ...series.map((item) => item.name)], rows: xs.map((x) => [x, ...ysOf.map((ys) => ys.get(x) ?? null)]) };
     }
     case 'pie_chart':
       return fromObjects((data as PieData).slices as unknown as Record<string, unknown>[]);

@@ -446,10 +446,24 @@ export function PieChartWidget({ render, data }: { render: { radius?: 'pie' | 'd
   );
 }
 
+// The heatmap draws one tile per distinct x and y pair: past these bounds of distinct x (columns) and y (rows) it shows its note instead of tiles.
+const MAX_HEATMAP_COLUMNS = 100;
+const MAX_HEATMAP_ROWS = 60;
+
 export function Heatmap({ render, data, options }: { render: { x_axis_label?: string; y_axis_label?: string; show_cell_values?: boolean }; data: RowsData<HeatmapRow>; options?: WidgetOptions }) {
   if (data.rows.length === 0) return <WidgetEmpty />;
   const xs = [...new Set(data.rows.map((row) => row.x))];
   const ys = [...new Set(data.rows.map((row) => row.y))];
+  // The heatmap draws one tile per distinct x and y pair, so an answer with more distinct columns or rows than a cell can draw shows the note instead of tiles.
+  if (xs.length > MAX_HEATMAP_COLUMNS || ys.length > MAX_HEATMAP_ROWS)
+    return (
+      <Empty className={styles.empty}>
+        <EmptyHeader>
+          <EmptyTitle>Too much data to draw</EmptyTitle>
+          <EmptyDescription>The data has too many columns or rows to draw.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
   const max = Math.max(...data.rows.map((row) => row.value ?? 0), 1);
   const at = new Map(data.rows.map((row) => [`${row.x}|${row.y}`, row.value]));
   const pick = options?.onPick;
@@ -508,7 +522,22 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 const STATUS_VARIANT: Record<string, 'success' | 'destructive' | 'secondary'> = { Passed: 'success', Failed: 'destructive' };
 
+// A status is any string the handler sent, so the variant is read only when the table has an entry of its own for it: a name like 'constructor' would otherwise pick up the key every object inherits and hand the badge something that is no variant. Everything else gets the default look.
+function statusVariantOf(status: string): 'success' | 'destructive' | 'secondary' {
+  return Object.prototype.hasOwnProperty.call(STATUS_VARIANT, status) ? STATUS_VARIANT[status] : 'secondary';
+}
+
 const isLink = (value: GridCellValue): value is GridLink => typeof value === 'object' && value !== null;
+
+// The addresses a grid link may follow: http, https and the page's relative ones, resolved against the page's own address. Handler data is untrusted, so any other scheme (a data: or javascript: address) or an address that resolves to nothing draws as the cell's text without a link.
+function linkIsFollowable(href: string): boolean {
+  try {
+    const url = new URL(href, window.location.href);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 /** A grid cell's value as plain text or number: a link gives its text. */
 export function cellValueOf(value: GridCellValue): string | number | null {
@@ -518,11 +547,11 @@ export function cellValueOf(value: GridCellValue): string | number | null {
 function GridValue({ value, column }: { value: GridCellValue; column: GridColumn }) {
   if (column.format === 'status')
     return (
-      <Badge variant={STATUS_VARIANT[String(cellValueOf(value))] ?? 'secondary'} dot>
+      <Badge variant={statusVariantOf(String(cellValueOf(value)))} dot>
         {String(cellValueOf(value))}
       </Badge>
     );
-  if (isLink(value))
+  if (isLink(value) && linkIsFollowable(value.href))
     return (
       <Link href={value.href} external rel="noreferrer">
         <span className={styles.cellText} title={value.text}>
@@ -531,8 +560,10 @@ function GridValue({ value, column }: { value: GridCellValue; column: GridColumn
         <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
       </Link>
     );
-  const text =
-    column.format === 'percent' && typeof value === 'number'
+  // A link whose address the page may not follow draws as its text.
+  const text = isLink(value)
+    ? String(value.text)
+    : column.format === 'percent' && typeof value === 'number'
       ? `${(value * 100).toFixed(1)}%`
       : column.format === 'duration' && typeof value === 'number'
         ? `${Math.floor(value / 60)}m ${value % 60}s`
