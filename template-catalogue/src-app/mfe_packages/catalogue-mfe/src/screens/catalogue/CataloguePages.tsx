@@ -235,7 +235,6 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
 
 /** `/examples/$slug`: one composition of kit components, full width without a stage card. */
 // @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1
-// @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-pages:p1
 export function ExamplePage() {
   const { slug } = useParams({ strict: false }) as { slug?: string };
   const { t, loading } = useCatalogueText();
