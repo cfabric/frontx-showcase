@@ -5,6 +5,7 @@ import { DASHBOARDS } from './pages/widgets/cells';
 import type { CartesianData, DashboardCell, DashboardConfig, DashboardParams, DataHandlers, MetricCardData, PieData, RowsData, WidgetType } from './pages/widgets/contract';
 import { Dashboard } from './pages/widgets/Dashboard';
 import { MOCK_HANDLERS, mockHandlers } from './pages/widgets/mockHandlers';
+import { Heatmap, renderWidget } from './pages/widgets/widgets';
 import en from './screens/catalogue/i18n/en.json';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
 
@@ -233,6 +234,46 @@ describe('widget pages', () => {
     const page = await screen.findByTestId('catalogue-page');
     const grid = await within(page).findByRole('group', { name: 'Day by Week' }, ANSWER_TIMEOUT);
     expect(within(grid).getAllByRole('button').length).toBeGreaterThan(0);
+  });
+
+  it('names every pickable heatmap tile with its value and draws the value, when asked for, apart from the tile itself', () => {
+    const rows = [
+      { x: '09', y: 'Mon', value: 14 },
+      { x: '10', y: 'Mon', value: null },
+    ];
+    const { rerender } = render(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day', show_cell_values: true }} data={{ rows }} options={{ onPick: () => {} }} />);
+    const grid = screen.getByRole('group', { name: 'Day by Hour' });
+    const valued = within(grid).getByRole('button', { name: 'Show the data of Mon 09: 14' });
+    // The value sits in an element of its own, which the stylesheet sizes and hides in a tile too narrow for it; the tile's name keeps it either way.
+    expect(valued.textContent).toBe('14');
+    expect(valued.firstElementChild?.textContent).toBe('14');
+    expect([...valued.childNodes].some((node) => node.nodeType === Node.TEXT_NODE)).toBe(false);
+    expect(within(grid).getByRole('button', { name: 'Show the data of Mon 10: no data' }).textContent).toBe('');
+    // Without show_cell_values no tile carries text.
+    rerender(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day' }} data={{ rows }} options={{ onPick: () => {} }} />);
+    for (const tile of within(screen.getByRole('group', { name: 'Day by Hour' })).getAllByRole('button')) expect(tile.textContent).toBe('');
+  });
+
+  it('makes a list that scrolls inside its cell a named region in the tab order, and leaves a list that fits alone', () => {
+    const cell: DashboardCell = { id: 'glance', title: 'At a glance', size: 'small', widget: 'summary_card', render: {}, handler: 'glance' };
+    const data = { rows: [{ label: 'Period', value: 'Last 30 days' }] };
+    // jsdom lays nothing out, so the box's scroll and client heights are set by hand: first a list taller than its box, then one that fits.
+    const scrollHeight = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+    const clientHeight = vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(120);
+    try {
+      const view = render(<>{renderWidget(cell.widget, cell.render, data, undefined, { label: cell.title })}</>);
+      const region = screen.getByRole('region', { name: 'At a glance' });
+      expect(region.tabIndex).toBe(0);
+      expect(within(region).getByText('Last 30 days')).toBeTruthy();
+      view.unmount();
+      scrollHeight.mockReturnValue(120);
+      render(<>{renderWidget(cell.widget, cell.render, data, undefined, { label: cell.title })}</>);
+      expect(screen.queryByRole('region')).toBeNull();
+      expect(screen.getByText('Last 30 days').closest('[tabindex]')).toBeNull();
+    } finally {
+      scrollHeight.mockRestore();
+      clientHeight.mockRestore();
+    }
   });
 
   it('shows the cell failure and a retry in the larger view when a refresh fails while it is open', async () => {

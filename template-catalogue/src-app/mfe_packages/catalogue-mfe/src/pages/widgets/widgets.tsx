@@ -106,6 +106,8 @@ export interface WidgetOptions {
   valueLabels?: CartesianRender['value_labels'];
   /** Called when the reader clicks a bar, a point or a heatmap tile; a widget without it draws no clickable marks. */
   onPick?: (filter: PointFilter) => void;
+  /** The widget's name (its cell's title), for a list that scrolls inside its cell. */
+  label?: string;
 }
 
 // The width of an element, kept current by a ResizeObserver; 0 until it is laid out.
@@ -119,6 +121,37 @@ function useElementWidth<T extends HTMLElement>() {
     return () => observer.disconnect();
   }, [element]);
   return [setElement, width] as const;
+}
+
+// Whether an element's content outgrows its box, kept current by a ResizeObserver on the box and its content.
+function useOverflows<T extends HTMLElement>() {
+  const [element, setElement] = useState<T | null>(null);
+  const [overflows, setOverflows] = useState(false);
+  useLayoutEffect(() => {
+    if (!element) return;
+    const measure = () => setOverflows(element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    for (const child of Array.from(element.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [element]);
+  return [setElement, overflows] as const;
+}
+
+/**
+ * A list that outgrows its cell (a phone gives a small cell little width, so
+ * rows wrap) scrolls inside the cell instead of running past its edge. While it
+ * scrolls it is a named region in the tab order, so a keyboard reaches what is
+ * below its fold; while everything fits it adds no tab stop.
+ */
+function CellScroll({ label, children }: { label: string; children: ReactNode }) {
+  const [measure, overflows] = useOverflows<HTMLDivElement>();
+  return (
+    <div ref={measure} className={styles.cellScroll} {...(overflows ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})}>
+      {children}
+    </div>
+  );
 }
 
 export function MetricCard({ render, data, value_format }: { render: { value_label?: string }; data: MetricCardData; value_format?: ValueFormat }) {
@@ -154,90 +187,106 @@ export function MetricCard({ render, data, value_format }: { render: { value_lab
   );
 }
 
-export function SummaryCard({ data, value_format }: { data: RowsData<SummaryRow>; value_format?: ValueFormat }) {
+export function SummaryCard({ data, value_format, label = 'Summary' }: { data: RowsData<SummaryRow>; value_format?: ValueFormat; label?: string }) {
   if (data.rows.length === 0) return <WidgetEmpty />;
   return (
-    <dl className={styles.summary}>
-      {data.rows.map((row) => (
-        <div key={row.label} className={styles.summaryRow}>
-          <Text typography="meta" tone="muted" render={<dt />}>
-            {row.label}
-          </Text>
-          <Text typography="label" render={<dd />}>
-            {formatValue(row.value, value_format)}
-          </Text>
-        </div>
-      ))}
-    </dl>
+    <CellScroll label={label}>
+      <dl className={styles.summary}>
+        {data.rows.map((row) => (
+          <div key={row.label} className={styles.summaryRow}>
+            <Text typography="meta" tone="muted" render={<dt />}>
+              {row.label}
+            </Text>
+            <Text typography="label" render={<dd />}>
+              {formatValue(row.value, value_format)}
+            </Text>
+          </div>
+        ))}
+      </dl>
+    </CellScroll>
   );
 }
 
-export function RankedListCard({ render, data, value_format }: { render: { value_label: string; secondary_label?: string }; data: RowsData<RankedRow>; value_format?: ValueFormat }) {
+export function RankedListCard({
+  render,
+  data,
+  value_format,
+  label = render.value_label,
+}: {
+  render: { value_label: string; secondary_label?: string };
+  data: RowsData<RankedRow>;
+  value_format?: ValueFormat;
+  label?: string;
+}) {
   if (data.rows.length === 0) return <WidgetEmpty />;
   const max = Math.max(...data.rows.map((row) => row.value ?? 0), 1);
   return (
-    <ol className={styles.ranked} aria-label={render.value_label}>
-      {data.rows.map((row, index) => (
-        <li key={row.label} className={styles.rankedRow}>
-          <Text typography="mono" tone="muted" render={<span />}>
-            {index + 1}
-          </Text>
-          <div className={styles.rankedBody}>
-            <div className={styles.rankedLine}>
-              <Text typography="label" render={<span />}>
-                {row.label}
-              </Text>
-              <Text typography="label" render={<span />}>
-                {formatValue(row.value, value_format)}
-              </Text>
+    <CellScroll label={label}>
+      <ol className={styles.ranked} aria-label={render.value_label}>
+        {data.rows.map((row, index) => (
+          <li key={row.label} className={styles.rankedRow}>
+            <Text typography="mono" tone="muted" render={<span />}>
+              {index + 1}
+            </Text>
+            <div className={styles.rankedBody}>
+              <div className={styles.rankedLine}>
+                <Text typography="label" render={<span />} className={styles.rankedName}>
+                  {row.label}
+                </Text>
+                <Text typography="label" render={<span />} className={styles.rankedValue}>
+                  {formatValue(row.value, value_format)}
+                </Text>
+              </div>
+              <div className={styles.rankedBar} style={{ inlineSize: `${((row.value ?? 0) / max) * 100}%` }} />
+              {row.secondary ? (
+                <Text typography="meta" tone="muted" render={<span />}>
+                  {row.secondary}
+                </Text>
+              ) : null}
             </div>
-            <div className={styles.rankedBar} style={{ inlineSize: `${((row.value ?? 0) / max) * 100}%` }} />
-            {row.secondary ? (
-              <Text typography="meta" tone="muted" render={<span />}>
-                {row.secondary}
-              </Text>
-            ) : null}
-          </div>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+    </CellScroll>
   );
 }
 
 // Where a row's goal sits on its bar, in percent of the target.
 const goalAt = (row: ProgressRow) => (row.goal ? Math.min(100, Math.max(0, (row.goal.value / row.target) * 100)) : 0);
 
-export function ProgressListCard({ data, value_format }: { data: RowsData<ProgressRow>; value_format?: ValueFormat }) {
+export function ProgressListCard({ data, value_format, label = 'Progress' }: { data: RowsData<ProgressRow>; value_format?: ValueFormat; label?: string }) {
   if (data.rows.length === 0) return <WidgetEmpty />;
   return (
-    <div className={styles.progressList}>
-      {data.rows.map((row) => {
-        const share = row.current === null ? 0 : Math.min(100, Math.round((row.current / row.target) * 100));
-        return (
-          <div key={row.label} className={styles.progressRow}>
-            <div className={styles.rankedLine}>
-              <Text typography="label" render={<span />}>
-                {row.label}
-              </Text>
-              <Text typography="meta" tone="muted" render={<span />}>
-                {formatValue(row.current, value_format)} of {formatValue(row.target, value_format)} · {share}%
-              </Text>
-            </div>
-            {row.goal ? (
-              <div className={styles.goalBar}>
-                <Progress value={share} aria-label={row.label} />
-                <span className={styles.goalMark} style={{ insetInlineStart: `${goalAt(row)}%` }} aria-hidden="true" />
-                <Text typography="micro" tone="muted" render={<span />} className={styles.goalLabel} style={{ insetInlineStart: `${goalAt(row)}%` }}>
-                  {row.goal.label} {formatValue(row.goal.value, value_format)}
+    <CellScroll label={label}>
+      <div className={styles.progressList}>
+        {data.rows.map((row) => {
+          const share = row.current === null ? 0 : Math.min(100, Math.round((row.current / row.target) * 100));
+          return (
+            <div key={row.label} className={styles.progressRow}>
+              <div className={styles.rankedLine}>
+                <Text typography="label" render={<span />}>
+                  {row.label}
+                </Text>
+                <Text typography="meta" tone="muted" render={<span />}>
+                  {formatValue(row.current, value_format)} of {formatValue(row.target, value_format)} · {share}%
                 </Text>
               </div>
-            ) : (
-              <Progress value={share} aria-label={row.label} />
-            )}
-          </div>
-        );
-      })}
-    </div>
+              {row.goal ? (
+                <div className={styles.goalBar}>
+                  <Progress value={share} aria-label={row.label} />
+                  <span className={styles.goalMark} style={{ insetInlineStart: `${goalAt(row)}%` }} aria-hidden="true" />
+                  <Text typography="micro" tone="muted" render={<span />} className={styles.goalLabel} style={{ insetInlineStart: `${goalAt(row)}%` }}>
+                    {row.goal.label} {formatValue(row.goal.value, value_format)}
+                  </Text>
+                </div>
+              ) : (
+                <Progress value={share} aria-label={row.label} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </CellScroll>
   );
 }
 
@@ -416,7 +465,8 @@ export function Heatmap({ render, data, options }: { render: { x_axis_label?: st
               const value = at.get(`${x}|${y}`) ?? null;
               const level = value === null ? 0 : Math.ceil((value / max) * 4);
               const text = `${y} ${x}: ${value ?? 'no data'}`;
-              const shown = render.show_cell_values && value !== null ? value : null;
+              // The value is drawn at the kit's label size and only in a tile wide enough for it (see .heatValue); the title and the button's name always carry it.
+              const shown = render.show_cell_values && value !== null ? <span className={styles.heatValue}>{value}</span> : null;
               return pick ? (
                 <button key={x} type="button" className={`${styles.heatCell} ${styles.heatButton}`} data-level={level} title={text} aria-label={`Show the data of ${text}`} onClick={() => pick({ x, y })}>
                   {shown}
@@ -501,6 +551,12 @@ export function GridWidget({ render, data }: { render: { columns: GridColumn[]; 
   return (
     <div className={styles.table}>
       <Table>
+        {/* The table fits its cell: a status badge and a number keep the width they need, the text columns share the rest and end in an ellipsis. */}
+        <colgroup>
+          {render.columns.map((column) => (
+            <col key={column.key} className={column.format === 'status' ? styles.statusColumn : column.align === 'end' ? styles.numberColumn : undefined} />
+          ))}
+        </colgroup>
         <TableHeader>
           <TableRow>
             {render.columns.map((column) => (
@@ -526,15 +582,17 @@ export function GridWidget({ render, data }: { render: { columns: GridColumn[]; 
   );
 }
 
-export function MarkdownCard({ render }: { render: { body: string } }) {
+export function MarkdownCard({ render, label = 'Note' }: { render: { body: string }; label?: string }) {
   return (
-    <div className={styles.markdown}>
-      {render.body.split(/\n{2,}/).map((paragraph) => (
-        <Text key={paragraph} render={<p />}>
-          {paragraph}
-        </Text>
-      ))}
-    </div>
+    <CellScroll label={label}>
+      <div className={styles.markdown}>
+        {render.body.split(/\n{2,}/).map((paragraph) => (
+          <Text key={paragraph} render={<p />}>
+            {paragraph}
+          </Text>
+        ))}
+      </div>
+    </CellScroll>
   );
 }
 
@@ -546,11 +604,11 @@ export function renderWidget(type: WidgetType, render: unknown, data: unknown, v
     case 'metric_card':
       return <MetricCard render={r} data={d} value_format={valueFormat} />;
     case 'summary_card':
-      return <SummaryCard data={d} value_format={valueFormat} />;
+      return <SummaryCard data={d} value_format={valueFormat} label={options?.label} />;
     case 'ranked_list_card':
-      return <RankedListCard render={r} data={d} value_format={valueFormat} />;
+      return <RankedListCard render={r} data={d} value_format={valueFormat} label={options?.label} />;
     case 'progress_list_card':
-      return <ProgressListCard data={d} value_format={valueFormat} />;
+      return <ProgressListCard data={d} value_format={valueFormat} label={options?.label} />;
     case 'cartesian_chart':
       return <CartesianChart render={r} data={d} valueFormat={valueFormat} options={options} />;
     case 'pie_chart':
@@ -560,7 +618,7 @@ export function renderWidget(type: WidgetType, render: unknown, data: unknown, v
     case 'grid':
       return <GridWidget render={r} data={d} />;
     case 'markdown_card':
-      return <MarkdownCard render={r} />;
+      return <MarkdownCard render={r} label={options?.label} />;
   }
 }
 

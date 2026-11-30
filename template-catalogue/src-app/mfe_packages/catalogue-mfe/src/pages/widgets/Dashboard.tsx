@@ -173,6 +173,7 @@ function WidgetExpandDialog({
   const [showData, setShowData] = useState(false);
   const [picked, setPicked] = useState<PointFilter | null>(null);
   const options: WidgetOptions = {
+    label: cell.title,
     valueLabels: cell.widget === 'cartesian_chart' && cell.render.value_labels === 'always' ? 'always' : 'auto',
     onPick: (mark) => {
       setPicked(mark);
@@ -270,6 +271,7 @@ export function WidgetCell({ cell, handlers, params }: { cell: DashboardCell; ha
           <CellFailure message={state.message} onRetry={() => setAttempt((value) => value + 1)} />
         ) : (
           renderWidget(cell.widget, cell.render, state.data, cell.value_format, {
+            label: cell.title,
             onPick: (mark) => {
               setPicked(mark);
               setDataOpen(true);

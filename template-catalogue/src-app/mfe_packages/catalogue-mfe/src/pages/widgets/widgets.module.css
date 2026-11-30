@@ -151,6 +151,7 @@
 
 .rankedBody {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-inline-size: 0;
 }
@@ -159,6 +160,16 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+/* In a narrow cell a long name wraps (anywhere, for a path without spaces) and the value keeps its width, so the line never runs past the cell. */
+.rankedName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.rankedValue {
+  flex-shrink: 0;
 }
 
 .rankedBar {
@@ -215,7 +226,8 @@
 
 .heatCell[data-level='1'] { background: color-mix(in srgb, var(--chart-5) 25%, var(--muted)); }
 .heatCell[data-level='2'] { background: color-mix(in srgb, var(--chart-5) 50%, var(--muted)); }
-.heatCell[data-level='3'] { background: color-mix(in srgb, var(--chart-5) 75%, var(--muted)); }
+/* Step 3 stops at 65%: a darker step leaves no kit text colour at 4.5:1 on it in the dark theme, where a value tile needs one. */
+.heatCell[data-level='3'] { background: color-mix(in srgb, var(--chart-5) 65%, var(--muted)); }
 .heatCell[data-level='4'] { background: var(--chart-5); }
 
 .heatLegend {
@@ -232,6 +244,39 @@
 .table {
   min-inline-size: 0;
   overflow: auto;
+}
+
+/* The widget's table fits its cell at every width instead of running past it: fixed columns, the text cells ending in an ellipsis, a tighter inline padding than the kit's full-page tables. */
+.table table {
+  table-layout: fixed;
+  inline-size: 100%;
+}
+
+.table th,
+.table td {
+  padding-inline: var(--space-2);
+}
+
+.table th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusColumn {
+  inline-size: 7rem;
+}
+
+.numberColumn {
+  inline-size: 5.5rem;
+}
+
+.table .cellText {
+  max-inline-size: 100%;
+}
+
+/* A link's text leaves room for the link's own new-tab arrow. */
+.table a .cellText {
+  max-inline-size: calc(100% - 1.25em);
 }
 
 .markdown {
@@ -319,11 +364,13 @@
   gap: 3px;
 }
 
+/* Each tile is a size container of its own, so its value shows only where the tile is wide enough for it at the kit's label size (the smallest text the kit puts on a control); a narrower tile is a plain colour, its value in its title and its button's name. */
 .heatValues .heatCell {
   display: grid;
   place-items: center;
   block-size: 1.25rem;
-  font-size: var(--text-micro-size);
+  container-type: inline-size;
+  font-size: var(--text-label-size);
   line-height: 1;
 }
 
@@ -331,9 +378,23 @@
   line-height: 1.25rem;
 }
 
-.heatValues .heatCell[data-level='3'],
+.heatValue {
+  display: none;
+}
+
+@container (min-width: 1.5rem) {
+  .heatValue {
+    display: block;
+  }
+}
+
+/* The value colour is paired with its fill step: the foreground on the light steps, the card colour (white in light, deep navy in dark) on the full colour. Each pair clears 4.5:1 in both themes. */
+.heatValues .heatCell {
+  color: var(--foreground);
+}
+
 .heatValues .heatCell[data-level='4'] {
-  color: var(--primary-foreground);
+  color: var(--card);
 }
 
 /* Values above the bars and the name at the end of a line: small chart text, the value muted. */
@@ -464,15 +525,23 @@
   inline-size: 11rem;
 }
 
-/* Lists that outgrow their cell (a phone gives a small cell little width, so rows wrap) scroll inside the cell instead of running past its edge. */
+/* Lists that outgrow their cell (a phone gives a small cell little width, so rows wrap) scroll inside the cell instead of running past its edge; the scroll box is a named, focusable region while it scrolls. */
+.cellScroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.cellScroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 .summary,
 .ranked,
 .progressList,
 .markdown {
-  flex: 1;
   align-content: start;
-  min-block-size: 0;
-  overflow: auto;
 }
 
 /* Kept last so it wins over .heatLegend above: a low cell with a wrapped title has no room left for the legend under seven rows of tiles, so the legend goes and the tiles stay. */

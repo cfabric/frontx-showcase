@@ -4,8 +4,8 @@
   "baseUrl": "http://localhost:5173/",
   "themeKey": "frontx:studio:theme",
   "summary": {
-    "states": 187,
-    "findings": 734
+    "states": 189,
+    "findings": 736
   },
   "states": [
     {
@@ -5718,6 +5718,32 @@
           "detail": "content overflows the card's right edge by 38px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
+        }
+      ]
+    },
+    {
+      "route": "/?screen=catalogue;route=examples/dashboard",
+      "theme": "light",
+      "width": 390,
+      "findings": [
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge by 638px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
+          "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
+        }
+      ]
+    },
+    {
+      "route": "/?screen=catalogue;route=foundations/widgets",
+      "theme": "light",
+      "width": 390,
+      "findings": [
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge by 412px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "G34 false finding: the widget types table keeps its real width on a phone and scrolls sideways inside its table wrap and the kit table container (overflow: auto); the checker counts the scroll region as the card's overflow"
         }
       ]
     }
