@@ -234,13 +234,20 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
 }
 
 /** `/examples/$slug`: one composition of kit components, full width without a stage card. */
+// @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1
+// @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-pages:p1
 export function ExamplePage() {
   const { slug } = useParams({ strict: false }) as { slug?: string };
   const { t, loading } = useCatalogueText();
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-find-example
   const entry = slug ? findExample(slug) : undefined;
   const trail = useTrail(entry ? t(entry.labelKey) : '');
   if (!entry) return <CatalogueNotFound />;
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-find-example
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
   if (loading) return <PagePlaceholder />;
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-render-example
   const Page = entry.Component;
   return (
     <PageFrame>
@@ -250,6 +257,7 @@ export function ExamplePage() {
       </ExampleErrorBoundary>
     </PageFrame>
   );
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-render-example
 }
 
 /** `/foundations/$slug`: one design-token foundations page, in the kit's Card. */

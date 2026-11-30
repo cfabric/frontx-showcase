@@ -1,6 +1,6 @@
 # SectionTabs
 
-The catalogue's section bar: one link per section (Components, Foundations), centred on a bottom rule, the current section underlined.
+The catalogue's section bar: one link per section (Examples, Components, Foundations), centred on a bottom rule, the current section underlined.
 
 ## When to use
 

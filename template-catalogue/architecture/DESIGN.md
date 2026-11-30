@@ -35,7 +35,7 @@
 
 template-catalogue contributes one screen MFE package, `catalogue-mfe` (`src-app/mfe_packages/catalogue-mfe/`), and its AI bundle. The package is a FrontX screen extension with route token `catalogue`, mounted by the host application built from template-shell inside a shadow root, and rendered by the framework's extension router over the package's own route tree. Every page is a route inside the screen, so every page has its own address in the host's URL grammar, and every navigation entry is a real link to it.
 
-The package has two halves. The example files (one example per kit component, the foundation pages and their shared helper) are the package's own sources, built from the kit's components only, and a check inside the package holds them to the installed kit: a page for every component the kit exports, and no import a kit consumer would not have (`cpt-template-catalogue-adr-catalogue-owns-examples`). The screen around them is the package's own code: a page registry derived from the example files, the route tree and the layout (section bar, navigation panel, page select), the pages (index, component, foundation, not found) composed from the package's own blocks, the frame that brings the host's theme, language and the kit's tokens into the shadow root, and the cross-screen navigation: the catalogue's own `show_component` action, through which another screen opens a component's page.
+The package has two halves. The example files (one example per kit component, the foundation pages and their shared helper) are the package's own sources, built from the kit's components only, and a check inside the package holds them to the installed kit: a page for every component the kit exports, and no import a kit consumer would not have (`cpt-template-catalogue-adr-catalogue-owns-examples`). The screen around them is the package's own code: a page registry derived from the example files, the route tree and the layout (section bar, navigation panel, page select), the pages (index, component, Examples page, foundation, not found) composed from the package's own blocks, the frame that brings the host's theme, language and the kit's tokens into the shadow root, and the cross-screen navigation: the catalogue's own `show_component` action, through which another screen opens a component's page.
 
 The package is self-contained. It references no file outside its own directory, and it knows no other screen of the application: it reads no list of registered screens and links to no other screen; the only contract it offers other screens is its own `show_component` action. The rest of the site, its root design and the other templates, are described in their own trees: the site's [DESIGN](../../architecture/DESIGN.md) for how the templates are composed into the application, and its [ADR directory](../../architecture/ADR/) for the decisions the site owns.
 
@@ -48,7 +48,7 @@ The package is self-contained. It references no file outside its own directory, 
 | Requirement | Design Response |
 |-------------|------------------|
 | `cpt-template-catalogue-fr-component-pages` | The page registry derives one component entry per stored example file, loaded lazily; the route tree has one pattern route over the slugs and a not-found page for anything else |
-| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the four foundation pages; the token foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
+| `cpt-template-catalogue-fr-foundation-pages` | The page registry lists the five foundation pages; the token foundation pages read token values on an element inside the shadow root and re-read them when the theme scope changes |
 | `cpt-template-catalogue-fr-index` | The index groups the registry's components by the fixed family order and filters by the screen-wide search |
 | `cpt-template-catalogue-fr-component-page-content` | The component page renders the example behind its own error boundary, loads the example's source as encoded text for the Code tab and the download, and builds the install line and the type definitions link from the installed kit version |
 | `cpt-template-catalogue-fr-screen-navigation` | The layout renders the section bar, the navigation panel and, below the narrow breakpoint, a page select; rows are router links; the panel scrolls only its own rows to reveal the current one |
@@ -200,7 +200,7 @@ The screen's own code uses the kit's components first (headings, text roles, lin
 |--------|-------------|--------|
 | Catalogue entry | A page of the catalogue: a component (slug, path, label key, icon, family, lazy component, source loader) or a foundation (slug, path, label key, icon, component) | [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts) |
 | Family | One of nine fixed component groups, in display order, each with its card icon | [catalog.ts](../src-app/mfe_packages/catalogue-mfe/src/catalog.ts) |
-| Section | One of the section bar's two sections (components, foundations), derived from the current path | [CatalogueLayout.tsx](../src-app/mfe_packages/catalogue-mfe/src/screens/catalogue/CatalogueLayout.tsx) |
+| Section | One of the section bar's three sections (examples, components, foundations), derived from the current path | [CatalogueLayout.tsx](../src-app/mfe_packages/catalogue-mfe/src/screens/catalogue/CatalogueLayout.tsx) |
 | Page metadata | The screen's title and description and one entry per other page, on the screen extension | [mfe.json](../src-app/mfe_packages/catalogue-mfe/mfe.json) |
 
 **Relationships**:
@@ -297,7 +297,7 @@ The pages must come from the example files, and each page needs its label, famil
 
 ##### Responsibility scope
 
-`src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts` and `src/frame/kitVersion.ts`: one lazy loader and one lazy source loader per example file, the four foundation entries, the family order, each component's family and icon, the index lookups, the paths of every page, the installed kit version and the type definitions address; the build plugin that serves an example's source as base64 and its decoder.
+`src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts` and `src/frame/kitVersion.ts`: one lazy loader and one lazy source loader per example file, the two example entries, the five foundation entries, the family order, each component's family and icon, the index lookups, the paths of every page, the installed kit version and the type definitions address; the build plugin that serves an example's source as base64 and its decoder.
 
 ##### Responsibility boundaries
 
@@ -338,7 +338,7 @@ Each route renders one kind of page with its own content and failure states.
 
 ##### Responsibility scope
 
-`src/screens/catalogue/CataloguePages.tsx` and `src/frame/ExampleErrorBoundary.tsx`: the index (breadcrumb, title, intro, search, family cards with counts, the empty search result), the component page (breadcrumb, back link, title with family, description, Preview and Code tabs, "Use in your app" and "Component contract"), the foundation page in the kit's card, and the not-found page.
+`src/screens/catalogue/CataloguePages.tsx` and `src/frame/ExampleErrorBoundary.tsx`: the index (breadcrumb, title, intro, search, family cards with counts, the empty search result), the component page (breadcrumb, back link, title with family, description, Preview and Code tabs, "Use in your app" and "Component contract"), the Examples section's pages (the composition full width under the entry's title), the foundation page in the kit's card, and the not-found page.
 
 ##### Responsibility boundaries
 
@@ -425,7 +425,8 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 |--------|------|-------------|-----------|
 | `GET` | `/?screen=catalogue` | The index | stable |
 | `GET` | `/?screen=catalogue;route=components/<slug>` | A component page, one per example file | stable |
-| `GET` | `/?screen=catalogue;route=foundations/<slug>` | A foundation page: `semantic-colors`, `typography`, `layout-elevation`, `grid` | stable |
+| `GET` | `/?screen=catalogue;route=examples/<slug>` | A page of the Examples section: `widgets`, `dashboard` | stable |
+| `GET` | `/?screen=catalogue;route=foundations/<slug>` | A foundation page: `semantic-colors`, `typography`, `layout-elevation`, `grid`, `widgets` | stable |
 | `action` | `gts.frontx.mfes.comm.action.v1~frontx.catalogue.nav.show_component.v1~` with payload `{ component }`, targeted at the catalogue's extension | Shows one component's page, replacing the current entry; the host's validation against the schema refuses another target and a slug that is not a component | unstable |
 | `npm` | `catalogue:check`, `catalogue:check -- --kit <dir>` | Checking the catalogue against the installed kit | unstable |
 

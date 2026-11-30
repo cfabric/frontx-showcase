@@ -49,7 +49,7 @@ export function WidgetsPage() {
   return (
     <div className={styles.page}>
       <Text render={<p />} className={styles.note}>
-        Draft widgets for FrontX dashboards, one per widget type of the dashboard design (gears-frontx-templates#27). A widget never
+        Draft widgets for FrontX dashboards, one per widget type of the dashboard design. A widget never
         fetches: the product registers a data handler per cell, the dashboard root calls it and hands the result to the widget. Cells
         name a size class and a height on the UI kit Grid. Data comes from mock handlers.
       </Text>

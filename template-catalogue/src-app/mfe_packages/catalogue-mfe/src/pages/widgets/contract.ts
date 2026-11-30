@@ -6,12 +6,11 @@ type HeightClass = NonNullable<GridItemProps['height']>;
 
 /*
  * Draft widget contract for the dashboard demo. Widget types, `render`
- * fields and data shapes follow the catalog of gears-frontx-templates#27
- * (feature-widget-catalog, head 0743896). Two points follow the widgets
- * topic instead of #27: a cell names a size class and a height class for the
- * ui-kit Grid (no 60-column x/y/w/h), and the data comes from a handler the
- * product registers (no binding the dashboard root runs). Widgets are plain
- * React components here, not one microfrontend per type.
+ * fields and data shapes follow the dashboard widget catalog. Two points
+ * follow the widgets topic instead: a cell names a size class and a height
+ * class for the ui-kit Grid (no 60-column x/y/w/h), and the data comes from
+ * a handler the product registers (no binding the dashboard root runs).
+ * Widgets are plain React components here, not one microfrontend per type.
  */
 
 export interface ValueFormat {

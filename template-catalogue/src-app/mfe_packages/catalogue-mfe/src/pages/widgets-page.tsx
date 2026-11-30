@@ -118,7 +118,7 @@ export function WidgetCatalogPage() {
   return (
     <div className={styles.page}>
       <Text render={<p />} style={NOTE}>
-        Draft dashboard widgets of the nine widget types of the dashboard design (gears-frontx-templates#27), in several render variants and sizes, built from kit
+        Draft dashboard widgets of the nine widget types of the dashboard design, in several render variants and sizes, built from kit
         components and placed on the kit Grid. A widget never fetches: the product registers a data handler for each cell,
         the dashboard root calls it and hands the result to the widget. Here the handlers are mocks.
       </Text>

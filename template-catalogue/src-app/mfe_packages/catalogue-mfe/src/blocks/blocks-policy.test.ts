@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /*
- * The catalogue's styling rules, read from the files themselves: the screen's own stylesheets live in its blocks (`src/blocks/<Block>/`), every other module of the screen is a composition that imports no stylesheet, a block declares layout only, and every other declaration a block keeps is a row of `styles-exemptions.json` naming the kit gap it waits for. The generated demo files (`src/examples/`, `src/pages/`, `src/shared.tsx`) are the kit's own and stay out of these rules.
+ * The catalogue's styling rules, read from the files themselves: the screen's own stylesheets live in its blocks (`src/blocks/<Block>/`), every other module of the screen is a composition that imports no stylesheet, a block declares layout only, and every other declaration a block keeps is a row of `styles-exemptions.json` naming the kit gap it waits for. The generated demo files (`src/examples/`, `src/pages/`, `src/shared.tsx`) are the kit's own and stay out of these rules; the exempt demo zone also holds the catalogue's own widget sources under `src/pages/widgets/`, written in the demo style.
  */
 const blocksDir = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.dirname(blocksDir);

@@ -815,7 +815,7 @@ FrontX addresses screens in the query string, not the pathname (`cpt-site-constr
 |---|---|---|---|
 | `home` | template-site | `/` | `/?screen=home` |
 | `templates` | template-site | `/`, `/<template>` (11) | `/?screen=templates;route=template-shell` |
-| `catalogue` | template-catalogue | `/`, `/components/$slug` (72), `/foundations/$slug` (4) | `/?screen=catalogue;route=components/button` |
+| `catalogue` | template-catalogue | `/`, `/examples/$slug` (2), `/components/$slug` (72), `/foundations/$slug` (5) | `/?screen=catalogue;route=components/button` |
 | `docs` | template-site | `/`, `/get-started`, `/first-change` | `/?screen=docs;route=get-started` |
 | `libs` | template-site | `/`, `/routing`, `/mfes`, `/screen-domain` | `/?screen=libs;route=routing` |
 | `blocks` | template-site-blocks | `/`, `/$block` (31) (noindex) | `/?screen=blocks;route=section-frame` |

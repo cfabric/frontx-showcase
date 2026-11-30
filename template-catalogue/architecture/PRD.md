@@ -50,7 +50,7 @@ A catalogue of hand-written examples drifts from the installed kit without notic
 
 ### 1.3 Goals (Business Outcomes)
 
-- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 72 of 72 component pages and 4 of 4 foundation pages.
+- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 72 of 72 component pages, both pages of the Examples section and 5 of 5 foundation pages.
 - **The catalogue covers the kit**: every component the installed kit exports has a page, and every example is built from the kit alone. Target: zero components without a page and zero refused imports, confirmed by the coverage check on every change.
 - **A visitor can use what they see**: every component page shows the example's source and how to get the component for the installed kit version. Target: 100% of component pages.
 - **Drop-in for a FrontX project**: a project with template-shell and template-mfe applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
@@ -61,7 +61,7 @@ A catalogue of hand-written examples drifts from the installed kit without notic
 |------|------------|
 | catalogue | The screen this template contributes, with route token `catalogue`. |
 | component page | The page of one example file of the catalogue, named by the file's slug, which is the name of the kit component it shows. |
-| foundation page | One of the catalogue's pages about the kit's foundations: the design-token pages (semantic colors, typography, layout and elevation) and the Grid. |
+| foundation page | One of the catalogue's pages about the kit's foundations: the design-token pages (semantic colors, typography, layout and elevation), the Grid and the Widgets page of draft dashboard widgets. |
 | family | The group a component belongs to on the index and in the navigation (actions, forms, data display, feedback, navigation, disclosure, overlay, layout, chat). |
 | example files | The catalogue's own sources that show the kit: one example per kit component, the foundation pages and the helper module they share. |
 | installed kit | The `@gears-frontx/ui-kit` package the application installs, whose barrel `dist/index.d.ts` lists the components it exports. |
@@ -125,10 +125,10 @@ A catalogue of hand-written examples drifts from the installed kit without notic
 
 ### 4.1 In Scope
 
-- One screen with an index, a page per component example (72), a page per foundation (4) and a not-found page.
+- One screen with an index, a page per component example (72), a page per foundation (5), the two pages of the Examples section and a not-found page.
 - The index: the components grouped by family with a count per family and a search over names and descriptions.
 - A component page: the example working in place, its source, the install line for the installed kit version, the theme import, the example file to download and the type definitions of the installed version.
-- Navigation inside the screen: a section bar (Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
+- Navigation inside the screen: a section bar (Examples, Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
 - Showing a component's page when another screen asks for it, through the catalogue's own typed action.
 - Page metadata for every page, declared once.
 - The catalogue's own example files and the check that holds them to the installed kit.
@@ -161,7 +161,7 @@ The catalogue **MUST** give every example file its own page at its own address i
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-foundation-pages`
 
-The catalogue **MUST** give each design-token foundation of the kit (semantic colors, typography, layout and elevation) its own page and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes; it **MUST** also give the kit's Grid a foundations page that draws Grids at chosen container widths over their column guides, with the spans of each size class at every step.
+The catalogue **MUST** give each design-token foundation of the kit (semantic colors, typography, layout and elevation) its own page and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes; it **MUST** also give the kit's Grid a foundations page that draws Grids at chosen container widths over their column guides, with the spans of each size class at every step, and keep the Widgets foundation page, the draft dashboard widgets built from the kit's components on the kit's Grid.
 
 **Rationale**: The foundations are the kit's tokens as a reader sees them; values read from anywhere other than the screen itself show the wrong theme or nothing.
 
@@ -191,7 +191,7 @@ A component page **MUST** show the component's name, family and one-line descrip
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-screen-navigation`
 
-The catalogue **MUST** offer a section bar (Components, Foundations) and a navigation panel listing every page, **MUST** mark the current section and page, **MUST** keep the current page's row in sight in the panel without moving the page, and **MUST** replace the panel with a page select on a narrow screen; every navigation entry **MUST** be a real link to the page's address.
+The catalogue **MUST** offer a section bar (Examples, Components, Foundations) and a navigation panel listing every page, **MUST** mark the current section and page, **MUST** keep the current page's row in sight in the panel without moving the page, and **MUST** replace the panel with a page select on a narrow screen; every navigation entry **MUST** be a real link to the page's address.
 
 **Rationale**: A visitor moves between seventy pages without returning to the index, and real links are crawlable and open in a new tab.
 
@@ -336,7 +336,7 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 **Stability**: stable
 
-**Description**: The screen's route token `catalogue` and its pages: the index, `/components/<slug>` per example file and `/foundations/<slug>` per foundation, addressed as the host's URL grammar addresses a route inside a screen.
+**Description**: The screen's route token `catalogue` and its pages: the index, `/examples/<slug>` per page of the Examples section, `/components/<slug>` per example file and `/foundations/<slug>` per foundation, addressed as the host's URL grammar addresses a route inside a screen.
 
 **Breaking Change Policy**: A slug is never reused for other content; removing a page follows a kit release that removes the example.
 
@@ -452,7 +452,7 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 ## 9. Acceptance Criteria
 
-- [ ] Every example file and every foundation page is reachable at its own address, and an unknown slug shows the not-found page.
+- [ ] Every example file, every foundation page and every page of the Examples section is reachable at its own address, and an unknown slug shows the not-found page.
 - [ ] The coverage check passes on the catalogue and fails on a component the installed kit exports without a page, an example without a kit component and a refused import.
 - [ ] Every component page shows the example, its source, the install line for the installed kit version and the type definitions link.
 - [ ] The catalogue names, lists and reads no other screen of the application.

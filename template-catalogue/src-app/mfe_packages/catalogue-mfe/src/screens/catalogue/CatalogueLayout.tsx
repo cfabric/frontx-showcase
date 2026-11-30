@@ -15,11 +15,11 @@ import { revealRow } from './revealRow';
 /** Below this width the navigation panel gives way to a page select above the page: the frame block's one-column breakpoint. */
 export { NARROW_QUERY };
 
-/** The two sections of the tab bar. */
+/** The sections of the tab bar. */
 export type CatalogueSection = 'examples' | 'components' | 'foundations';
 
 /**
- * The tab bar section a page belongs to: the index and every component page are Components, every foundation page is Foundations.
+ * The tab bar section a page belongs to: every Examples page is Examples, the index and every component page are Components, every foundation page is Foundations.
  * @param pathname - the path inside the screen
  */
 // @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-navigate:p1
@@ -40,7 +40,9 @@ const SECTION_TARGET: Record<CatalogueSection, string> = {
   foundations: FOUNDATIONS[0]?.path ?? '/',
 };
 
+// @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-example-section
 const SECTIONS: readonly CatalogueSection[] = ['examples', 'components', 'foundations'];
+// @cpt-end:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-example-section
 
 function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
@@ -58,7 +60,7 @@ function usePathname(): string {
   return useRouterState({ select: (state) => state.location.pathname });
 }
 
-/** Components, Foundations: one link per section across the top of the screen, the current section underlined. */
+/** Examples, Components, Foundations: one link per section across the top of the screen, the current section underlined. */
 function Sections() {
   const { t } = useCatalogueText();
   const pathname = usePathname();
@@ -101,7 +103,7 @@ function PageRow({ entry, pathname, sectionPage = false, onCurrent }: { entry: C
 }
 
 /**
- * The navigation panel: Components (the index, kept current on every component page), Foundations; then every component under its family's label, and the kit's version at the end.
+ * The navigation panel: Examples, Components (the index, kept current on every component page), Foundations; then every component under its family's label, and the kit's version at the end.
  */
 function Panel() {
   const { t } = useCatalogueText();
@@ -172,7 +174,9 @@ function PageSelect() {
       <NativeSelectOptGroup label={t('components')}>
         <NativeSelectOption value="/">{t('all_components')}</NativeSelectOption>
       </NativeSelectOptGroup>
+      {/* @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-picker-examples */}
       <NativeSelectOptGroup label={t('examples')}>{EXAMPLES.map(option)}</NativeSelectOptGroup>
+      {/* @cpt-end:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-picker-examples */}
       <NativeSelectOptGroup label={t('foundations')}>{FOUNDATIONS.map(option)}</NativeSelectOptGroup>
       {FAMILIES.map((family) => (
         <NativeSelectOptGroup key={family} label={t(`family.${family}`)}>
@@ -206,7 +210,7 @@ function LayoutFrame() {
 }
 
 /**
- * The catalogue's frame, laid out like the reference showcase: a tab bar (Components, Foundations) across the top, then a navigation panel and the current page; on a narrow screen a page select replaces the panel. Navigation rows are routing-tanstack `Link`s, so each page is its own address inside the screen. The toast region is mounted inside the screen, where the toast example sends its toasts.
+ * The catalogue's frame, laid out like the reference showcase: a tab bar (Examples, Components, Foundations) across the top, then a navigation panel and the current page; on a narrow screen a page select replaces the panel. Navigation rows are routing-tanstack `Link`s, so each page is its own address inside the screen. The toast region is mounted inside the screen, where the toast example sends its toasts.
  */
 export function CatalogueLayout() {
   return (

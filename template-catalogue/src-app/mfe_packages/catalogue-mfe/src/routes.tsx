@@ -19,9 +19,11 @@ const foundationRoute = createRoute({ getParentRoute: () => rootRoute, path: '/f
 // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-match-foundation-route
 
 /**
- * The catalogue's routes inside its entry: `/` (index), `/components/<slug>` for each example file and `/foundations/<slug>` for each foundation page. A slug with no page, and any other path, render the catalogue's not-found page.
+ * The catalogue's routes inside its entry: `/` (index), `/examples/<slug>` for each page of the Examples section, `/components/<slug>` for each example file and `/foundations/<slug>` for each foundation page. A slug with no page, and any other path, render the catalogue's not-found page.
  */
 // @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-routes-navigation:p1
+// @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-match-example-route
 const exampleRoute = createRoute({ getParentRoute: () => rootRoute, path: '/examples/$slug', component: ExamplePage });
+// @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-match-example-route
 
 export const catalogueRouteTree = rootRoute.addChildren([indexRoute, exampleRoute, componentRoute, foundationRoute]);
