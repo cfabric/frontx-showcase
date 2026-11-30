@@ -61,6 +61,13 @@ describe('catalogueRouteTree', () => {
     const familyNames = FAMILIES.map((family) => en[`family.${family}` as keyof typeof en]);
     expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(familyNames);
     expect(within(nav).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([en.examples, en.components, en.foundations, ...familyNames]);
+    // Two pages share a slug (the widgets example and the widgets foundation), so a row's test id carries the entry's kind too: no two rows of the panel carry the same test id.
+    const rowIds = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('data-testid'))
+      .filter((id): id is string => id !== null && id.startsWith('nav-'));
+    expect(rowIds.length).toBeGreaterThan(0);
+    expect(new Set(rowIds).size).toBe(rowIds.length);
   });
 
   // A navigation group named like an index section would be a second landmark with the same name.
@@ -120,7 +127,7 @@ describe('catalogueRouteTree', () => {
 
   it.each([
     ['/', 'nav-all-components'],
-    [FOUNDATIONS[0]!.path, `nav-${FOUNDATIONS[0]!.slug}`],
+    [FOUNDATIONS[0]!.path, `nav-${FOUNDATIONS[0]!.kind}-${FOUNDATIONS[0]!.slug}`],
   ])('fills exactly one panel row, the section row of %s', async (path, testId) => {
     renderCatalogueAt(path);
     const nav = await screen.findByRole('navigation', { name: en.nav_label });

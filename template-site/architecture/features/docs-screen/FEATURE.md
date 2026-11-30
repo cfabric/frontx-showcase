@@ -126,14 +126,14 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 
 - [x] `p2` - **ID**: `cpt-template-site-algo-docs-screen-card-icon`
 
-**Input**: The target of a card on a docs page.
+**Input**: The target of a card on a docs page, and the slot that asks: the large figure beside a path card's copy (`picture`), or the small sign beside a start path's text (`icon`).
 
-**Output**: The picture the card shows: an isometric drawing where the card has a picture slot (the overview's path cards, each a 144 x 132 figure beside the copy), an icon where a small sign sits beside text (a guide's start paths).
+**Output**: The picture the card shows: an isometric drawing where the picture slot asks and the card's target has a drawing, the icon set's icon where an icon slot asks.
 
 **Steps**:
 1. [x] - `p2` - **IF** the card jumps to a heading of the page (a guide's start path): **RETURN** the plus icon - `inst-anchor-icon`
-2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the kit drawing, the tray plate with the six component tiles and the picked one highlighted, for the catalogue screen; the braces icon for the libs screen, whose start path keeps its icon; the blocks icon for any other - `inst-screen-icon`
-3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** the change drawing, the ruled sheet with its title line highlighted, for the first-change page and the shell drawing, the host shell plate with its two screens and the opened one highlighted, for any other - `inst-route-icon`
+2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the kit drawing, the tray plate with the six component tiles and the picked one highlighted, for the catalogue screen in the picture slot, and its icon in the icon slot; the braces icon for the libs screen, whose start path keeps its icon; the blocks icon for any other - `inst-screen-icon`
+3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** in the picture slot the change drawing, the ruled sheet with its title line highlighted, for the first-change page and the shell drawing, the host shell plate with its two screens and the opened one highlighted, for any other; in the icon slot the document icon, so a start path into a page never pulls a 400 x 320 drawing into a sign's place - `inst-route-icon`
 4. [x] - `p2` - **RETURN** no picture for any other target - `inst-no-icon`
 
 ## 4. States (CDSL)

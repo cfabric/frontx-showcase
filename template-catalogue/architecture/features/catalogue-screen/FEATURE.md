@@ -202,7 +202,7 @@ Every kit component and foundation gets its own page at its own address inside o
 5. [x] - `p1` - Mark the current page's row; a foundation's row and the section rows take the fill, a component's row takes the current ink while All components keeps the fill - `inst-mark-current-row`
 6. [x] - `p1` - When the current row changes, reveal the current row (Reveal the Current Row) - `inst-reveal-current-row`
 7. [x] - `p1` - Navigate to the page the visitor picks in the page select - `inst-select-page`
-8. [x] - `p1` - Offer the Examples section's pages as their own option group of the page select, beside the foundations and the families - `inst-render-picker-examples`
+8. [x] - `p1` - Offer the Examples section's pages as the page select's first option group, before the components, the foundations and the families, in the section bar's order - `inst-render-picker-examples`
 9. [x] - `p1` - Render the page of the current route in a content area that is not a `main` landmark, and the screen's own named toast region - `inst-render-content`
 10. [x] - `p1` - **IF** the route matches no page, render the not-found page with its `h1` and a link to the index - `inst-render-not-found`
 

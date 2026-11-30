@@ -1,10 +1,17 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
+import { resolveNavigationHistory } from '@gears-frontx/routing';
+import { adaptProviderHistory, createRootRoute, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
+import type { Page } from '@site-shared/content/outline';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import versions from '../../data/versions.generated.json';
 import en from './i18n/en.json';
+import { DocsPage } from './DocsPage';
+import { ScreenFrame } from '../../shared/ScreenFrame';
 import { CATALOGUE_SCREEN_EXTENSION, SITE_SCREEN_EXTENSIONS } from '@site-shared/navigation/siteScreens';
 import { chainOf, openChain } from '@site-shared/test-support/screenLinks';
-import { renderDocsAt } from '../../test-support/renderAt';
+import { DOCS_EXTENSION_ID, renderDocsAt } from '../../test-support/renderAt';
 
 vi.mock('@gears-frontx/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@gears-frontx/react')>();
@@ -25,6 +32,31 @@ afterEach(() => {
 });
 
 describe('DocsPage', () => {
+  /** A start path into a docs page: the shipped outlines start their paths at an anchor or another screen, so the test mounts its own page at the screen root. */
+  const ROUTE_START_PAGE: Page = {
+    route: '/',
+    title: 'Start',
+    lead: 'A page whose start path opens another docs page.',
+    entries: [{ type: 'start-paths', items: [{ title: 'The first change', text: 'A guide of this screen.', href: { route: '/first-change' }, current: true }] }],
+  };
+
+  /** Renders one page at the screen root, inside the screen frame with an English bridge, as the route would mount it. */
+  function renderDocsPage(page: Page) {
+    const root = createRootRoute({ component: () => <DocsPage page={page} /> });
+    const fixture = createMfeBridgeFixture({
+      extDomainId: 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1',
+      extensionId: DOCS_EXTENSION_ID,
+      initialProperties: { [FRONTX_SHARED_PROPERTY_LANGUAGE]: 'en' },
+    });
+    window.history.replaceState(null, '', '/');
+    const history = adaptProviderHistory(resolveNavigationHistory(), undefined);
+    return render(
+      <ScreenFrame bridge={fixture.bridge} languages={['en']}>
+        <EngineProvider routeTree={root} history={history} />
+      </ScreenFrame>
+    );
+  }
+
   it('renders the get-started steps with commands filled from the version data, one h1 and a link to its plain-text twin', async () => {
     renderDocsAt('/get-started');
     expect(await screen.findByRole('heading', { level: 1, name: en['start.title'] })).toBeTruthy();
@@ -165,6 +197,15 @@ describe('DocsPage', () => {
     expect(docs.getAttribute('href')).toBe(versions.vars.aiKitUrl);
     expect(versions.vars.aiKitUrl).toContain('https://github.com/constructorfabric/gears-frontx/blob/');
     expect(versions.vars.aiKitUrl).toMatch(/\/blob\/[0-9a-f]{40}\/packages\/cyber-pilot-kit-frontx\/README\.md$/);
+  });
+
+  it('gives a start path that opens a docs page the icon set icon, not a path card drawing', async () => {
+    renderDocsPage(ROUTE_START_PAGE);
+    const link = await screen.findByRole('link', { name: /The first change/ });
+    // An icon slot takes a small sign: no 400 x 320 drawing of the path cards lands beside the text.
+    const drawings = Array.from(link.querySelectorAll('svg')).filter((svg) => svg.getAttribute('viewBox') === '0 0 400 320');
+    expect(drawings).toEqual([]);
+    expect(link.querySelectorAll('svg').length).toBeGreaterThan(0);
   });
 
   it("opens another screen through the screen domain on a click or on Enter, the link carrying no address, and ignores other keys, a held Enter, an input method's Enter and another button", async () => {

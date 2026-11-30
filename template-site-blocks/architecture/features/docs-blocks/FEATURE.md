@@ -289,6 +289,8 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 8. [x] - `p1` - Build a straight segment as the polyline through its two points - `inst-segment`
 9. [x] - `p1` - Fit the view to the scene's bounds: take the min and max grid coordinates of everything drawn, floor grid included, read the projected extremes of that box at unit one, scale so the box spans nine tenths of the drawing's width unless nine tenths of its height bind, and centre it in the drawing - `inst-fit-view`
 
+The drawings and this helper live in the blocks package and not with the brand art: the helper paints with the UI kit's tokens the blocks are styled on, while the brand's drawings declare palettes of their own beside their shapes, one palette per drawing (`cpt-template-site-brand-adr-art-palettes-in-art`).
+
 ### Isometric Parts
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-iso-parts`

@@ -19,6 +19,8 @@ const CONTRACT_TYPES: WidgetType[] = ['metric_card', 'summary_card', 'ranked_lis
 const GRID_HEIGHTS = ['low', 'high'];
 /** The demo's params, as the pages send them. */
 const PARAMS: DashboardParams = { period: '30d' };
+/** The timeout for a wait that rides out the mock handlers' 600 ms delay, with room to spare over the 1000 ms default. */
+const ANSWER_TIMEOUT = { timeout: 4000 };
 
 /** The one widget type each named handler feeds: built from the demo dashboards' cells. */
 function typeOfHandler(): Map<string, WidgetType> {
@@ -142,11 +144,11 @@ describe('widget examples page', () => {
     renderCatalogueAt('/examples/widgets');
     const page = await screen.findByTestId('catalogue-page');
     expect(await within(page).findByRole('heading', { level: 1, name: en['label.widget-examples'] })).toBeTruthy();
-    // A handler answered: the delivery summary's period row carries the answer of the 30d params.
-    expect(await within(page).findByText('Last 30 days')).toBeTruthy();
+    // A handler answered: the At a glance cell (the product `summary` handler) carries the answer of the 30d params in its period row.
+    expect(await within(page).findByText('Last 30 days', {}, ANSWER_TIMEOUT)).toBeTruthy();
 
     fireEvent.click(within(page).getByRole('button', { name: 'Error' }));
-    const alerts = await within(page).findAllByRole('alert');
+    const alerts = await within(page).findAllByRole('alert', {}, ANSWER_TIMEOUT);
     expect(alerts.length).toBeGreaterThan(0);
     expect(alerts[0].textContent).toContain('This widget cannot be shown');
     expect(within(page).getByRole('heading', { level: 1, name: en['label.widget-examples'] })).toBeTruthy();
@@ -158,7 +160,7 @@ describe('widget examples page', () => {
     expect(await within(page).findByRole('heading', { level: 1, name: en['label.widget-examples'] })).toBeTruthy();
 
     fireEvent.click(within(page).getByRole('button', { name: 'Empty' }));
-    expect((await within(page).findAllByText('No data to show')).length).toBeGreaterThan(0);
+    expect((await within(page).findAllByText('No data to show', {}, ANSWER_TIMEOUT)).length).toBeGreaterThan(0);
     expect(within(page).queryAllByRole('alert')).toEqual([]);
     expect(within(page).getByRole('heading', { level: 1, name: en['label.widget-examples'] })).toBeTruthy();
   });
@@ -171,22 +173,35 @@ describe('widget examples page', () => {
 });
 
 /**
- * One cell of the demo dashboard fed by a test-local handler, so a test can
- * decide when and how the handler settles: the pages' mock handlers always
- * respect the abort signal and never fail a single refresh.
+ * Two cells fed by test-local handlers, so a test can decide when and how each
+ * handler settles and can break one cell while the other keeps its answer: the
+ * pages' mock handlers always respect the abort signal and never fail a single
+ * refresh.
  */
 const PROBE_CELL: DashboardCell = { id: 'probe', title: 'Visits', size: 'small', widget: 'metric_card', render: {}, handler: 'probe' };
 const ONE_CELL_CONFIG: DashboardConfig = { title: 'One cell', cells: [PROBE_CELL] };
+/** The cell next to a failing one: a summary card whose answer arrives at once. */
+const OK_CELL: DashboardCell = { id: 'ok', title: 'Answered', size: 'small', widget: 'summary_card', render: {}, handler: 'good' };
+const GOOD_HANDLERS: DataHandlers = { good: () => Promise.resolve({ rows: [{ label: 'Period', value: 'Last 7 days' }] }) };
+/** A chart cell whose renderer reads `series` off the answer. */
+const CHART_CELL: DashboardCell = {
+  id: 'chart',
+  title: 'Chart',
+  size: 'medium',
+  widget: 'cartesian_chart',
+  render: { series: [{ name: 'Visits', type: 'bar' }], x_axis: { type: 'category' } },
+  handler: 'chart',
+};
 
 describe('widget pages', () => {
   it('pairs every point of a scatter series with its own x in the data dialog', async () => {
     renderCatalogueAt('/examples/dashboard');
     const page = await screen.findByTestId('catalogue-page');
-    fireEvent.click(within(page).getByRole('button', { name: 'Audience insights' }));
+    fireEvent.click(await within(page).findByRole('button', { name: 'Audience insights' }, ANSWER_TIMEOUT));
     // The same deterministic answer the cell's handler draws, so the test knows one point of the second series.
     const data = (await MOCK_HANDLERS.accountActivity(PARAMS, new AbortController().signal)) as CartesianData;
     const { x, y } = data.series[1].points[0];
-    fireEvent.click(await within(page).findByRole('button', { name: 'Show the data of Account activity' }));
+    fireEvent.click(await within(page).findByRole('button', { name: 'Show the data of Account activity' }, ANSWER_TIMEOUT));
     const dialog = screen.getByRole('dialog');
     await waitFor(
       () => {
@@ -205,7 +220,7 @@ describe('widget pages', () => {
   it('shows a progress row goal as its value and its label, and no cell as an object', async () => {
     renderCatalogueAt('/examples/widgets');
     const page = await screen.findByTestId('catalogue-page');
-    expect(await within(page).findByText('Activated accounts')).toBeTruthy();
+    expect(await within(page).findByText('Activated accounts', {}, ANSWER_TIMEOUT)).toBeTruthy();
     fireEvent.click(within(page).getByRole('button', { name: 'Show the data of Monthly goals' }));
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByText('Break-even')).toBeTruthy();
@@ -216,7 +231,7 @@ describe('widget pages', () => {
   it('keeps the pickable heatmap tiles reachable as buttons inside a named group', async () => {
     renderCatalogueAt('/examples/widgets');
     const page = await screen.findByTestId('catalogue-page');
-    const grid = await within(page).findByRole('group', { name: 'Day by Week' });
+    const grid = await within(page).findByRole('group', { name: 'Day by Week' }, ANSWER_TIMEOUT);
     expect(within(grid).getAllByRole('button').length).toBeGreaterThan(0);
   });
 
@@ -260,6 +275,67 @@ describe('widget pages', () => {
 
   it('names the container steps a group on the dashboard page', async () => {
     renderCatalogueAt('/examples/dashboard');
-    expect(await screen.findByRole('group', { name: 'Container steps' })).toBeTruthy();
+    expect(await screen.findByRole('group', { name: 'Container steps' }, ANSWER_TIMEOUT)).toBeTruthy();
+  });
+
+  it('keeps a handler that throws the moment it is called inside its own cell, the other cells drawing on', async () => {
+    const handlers: DataHandlers = {
+      ...GOOD_HANDLERS,
+      probe: () => {
+        throw new Error('probe: the handler threw at once');
+      },
+    };
+    render(<Dashboard config={{ title: 'Two cells', cells: [PROBE_CELL, OK_CELL] }} handlers={handlers} params={PARAMS} />);
+    const failure = await screen.findByRole('alert');
+    expect(failure.textContent).toContain('This widget cannot be shown');
+    expect(failure.textContent).toContain('probe: the handler threw at once');
+    // The cell beside the failed one keeps its answer; the page does not fall over.
+    expect(screen.getByText('Last 7 days')).toBeTruthy();
+  });
+
+  it('keeps an answer of the wrong shape inside its own cell, the other cells drawing on', async () => {
+    let chartCalls = 0;
+    const handlers: DataHandlers = {
+      ...GOOD_HANDLERS,
+      // An empty object is no chart answer: the renderer and the data table read `series` off it. The second call answers well.
+      chart: () => {
+        chartCalls += 1;
+        return Promise.resolve(chartCalls === 1 ? ({} as unknown as MetricCardData) : { series: [{ name: 'Visits', points: [{ x: 'Mon', y: 3 }] }] });
+      },
+      // No metric at all: the metric card reads `value` off its answer.
+      probe: () => Promise.resolve(null as unknown as MetricCardData),
+    };
+    render(<Dashboard config={{ title: 'Three cells', cells: [CHART_CELL, PROBE_CELL, OK_CELL] }} handlers={handlers} params={PARAMS} />);
+    const failures = await screen.findAllByRole('alert', {}, ANSWER_TIMEOUT);
+    expect(failures).toHaveLength(2);
+    for (const failure of failures) expect(failure.textContent).toContain('This widget cannot be shown');
+    expect(screen.getByText('Last 7 days')).toBeTruthy();
+    // Try again in the chart cell clears the caught failure, mounts the cell anew and calls its handler again; the metric cell stays failed.
+    fireEvent.click(within(failures[0]!).getByRole('button', { name: 'Try again' }));
+    // The call starts one tick in, so the second call is counted once its answer has drawn. The chart draws again; recharts lays nothing out in jsdom, so the recovered body, not the drawing, is the proof.
+    await waitFor(() => expect(within(screen.getByText('Chart').closest('[data-fx-grid-item]') as HTMLElement).queryByRole('alert')).toBeNull(), ANSWER_TIMEOUT);
+    expect(chartCalls).toBe(2);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
+  it('recovers a cell whose handler rejected once when that cell tries again, the other cells never failing', async () => {
+    let calls = 0;
+    const handlers: DataHandlers = {
+      ...GOOD_HANDLERS,
+      probe: () => {
+        calls += 1;
+        return calls === 1 ? Promise.reject(new Error('probe: the service did not answer')) : Promise.resolve<MetricCardData>({ value: 9 });
+      },
+    };
+    render(<Dashboard config={{ title: 'Two cells', cells: [PROBE_CELL, OK_CELL] }} handlers={handlers} params={PARAMS} />);
+    const failure = await screen.findByRole('alert');
+    expect(failure.textContent).toContain('probe: the service did not answer');
+    expect(screen.getByText('Last 7 days')).toBeTruthy();
+    fireEvent.click(within(failure).getByRole('button', { name: 'Try again' }));
+    // The call starts one tick in, so the second call is counted once its answer has drawn.
+    expect(await screen.findByText('9', {}, ANSWER_TIMEOUT)).toBeTruthy();
+    expect(calls).toBe(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Last 7 days')).toBeTruthy();
   });
 });

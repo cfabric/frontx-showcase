@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState, type ReactNode } from 'react';
 import { ExpandIcon, RotateCwIcon, Table2Icon, XIcon } from 'lucide-react';
 import {
   Button,
@@ -27,7 +27,9 @@ import styles from './widgets.module.css';
 /*
  * The dashboard root: lays the cells out on the ui-kit Grid, calls the
  * product's handler for each cell, and owns each cell's frame, loading and
- * failure. A failure stays in its own cell; the other cells keep drawing.
+ * failure. A failure stays in its own cell; the other cells keep drawing. A
+ * rejected answer, a handler that throws the moment it is called and a throw
+ * while the cell draws its answer each stay inside the cell.
  */
 
 type CellState = { status: 'loading' } | { status: 'ready'; data: unknown } | { status: 'error'; message: string };
@@ -49,6 +51,28 @@ function CellFailure({ message, onRetry }: { message: string; onRetry: () => voi
   );
 }
 
+/**
+ * The fence around one cell's widget: an answer of the wrong shape can throw
+ * while the cell draws (in the widget's renderer or in the table behind its
+ * data dialog), and without a fence of its own the throw would reach the
+ * page-level boundary and replace the whole page. The fence shows the cell's
+ * failure frame in the cell's place; Try again clears the caught failure, which
+ * mounts the cell anew and calls its handler again.
+ */
+class CellBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: unknown): { error: Error } {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
+  render() {
+    return this.state.error ? (
+      <CellFailure message={this.state.error.message} onRetry={() => this.setState({ error: null })} />
+    ) : (
+      this.props.children
+    );
+  }
+}
+
 function useCellData(cell: DashboardCell, handlers: DataHandlers, params: DashboardParams, attempt: number): CellState {
   const handler = cell.handler ? handlers[cell.handler] : undefined;
   // The answer is kept with the request it answers; a newer request (another handler, period or attempt) reads as loading until its own answer arrives.
@@ -59,16 +83,19 @@ function useCellData(cell: DashboardCell, handlers: DataHandlers, params: Dashbo
     const controller = new AbortController();
     const settle = (state: CellState) => setAnswer({ handler, params, attempt, state });
     // A handler may ignore the abort signal and settle late: an answer that belongs to a request the cell has left is never kept, or it would overwrite the newer one.
-    handler(params, controller.signal).then(
-      (data) => {
-        if (controller.signal.aborted) return;
-        settle({ status: 'ready', data });
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
-        settle({ status: 'error', message: error instanceof Error ? error.message : String(error) });
-      },
-    );
+    // The call starts one tick in, so a handler that throws the moment it is called (before it returns a promise) reads as a rejected answer too, and stays in the cell's own failure.
+    Promise.resolve()
+      .then(() => handler(params, controller.signal))
+      .then(
+        (data) => {
+          if (controller.signal.aborted) return;
+          settle({ status: 'ready', data });
+        },
+        (error: unknown) => {
+          if (controller.signal.aborted) return;
+          settle({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+        },
+      );
     return () => controller.abort();
   }, [handler, params, attempt]);
 
@@ -295,7 +322,9 @@ export function Dashboard({
     <Grid flexible={flexible} className={styles.dashboard}>
       {config.cells.map((cell) => (
         <GridItem key={cell.id} layoutId={cell.id} size={cell.size} height={cell.height}>
-          <WidgetCell cell={cell} handlers={handlers} params={params} />
+          <CellBoundary>
+            <WidgetCell cell={cell} handlers={handlers} params={params} />
+          </CellBoundary>
         </GridItem>
       ))}
     </Grid>

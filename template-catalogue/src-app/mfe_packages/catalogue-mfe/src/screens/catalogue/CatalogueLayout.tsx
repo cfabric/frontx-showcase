@@ -97,7 +97,8 @@ function PageRow({ entry, pathname, sectionPage = false, onCurrent }: { entry: C
       ref={current ? onCurrent : undefined}
       current={current}
       sectionCurrent={current && sectionPage}
-      testId={`nav-${entry.slug}`}
+      // The slug alone is not unique: the widgets page of the Examples section and the widgets foundation share it, so the row's kind names it too.
+      testId={`nav-${entry.kind}-${entry.slug}`}
     />
   );
 }
@@ -171,12 +172,13 @@ function PageSelect() {
   );
   return (
     <PagePicker id="catalogue-page-select" label={t('page_select')} value={value} onChange={onChange} testId="page-select">
-      <NativeSelectOptGroup label={t('components')}>
-        <NativeSelectOption value="/">{t('all_components')}</NativeSelectOption>
-      </NativeSelectOptGroup>
+      {/* The same section order as the tab bar and the panel: Examples first, then Components, Foundations and the families. */}
       {/* @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-picker-examples */}
       <NativeSelectOptGroup label={t('examples')}>{EXAMPLES.map(option)}</NativeSelectOptGroup>
       {/* @cpt-end:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-picker-examples */}
+      <NativeSelectOptGroup label={t('components')}>
+        <NativeSelectOption value="/">{t('all_components')}</NativeSelectOption>
+      </NativeSelectOptGroup>
       <NativeSelectOptGroup label={t('foundations')}>{FOUNDATIONS.map(option)}</NativeSelectOptGroup>
       {FAMILIES.map((family) => (
         <NativeSelectOptGroup key={family} label={t(`family.${family}`)}>

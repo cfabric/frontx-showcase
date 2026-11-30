@@ -1,5 +1,5 @@
 import { apiRegistry, useApiQuery } from '@gears-frontx/react';
-import { Blocks, Braces, Plus } from 'lucide-react';
+import { Blocks, Braces, FileText, Plus } from 'lucide-react';
 import { ChangeScene, KitScene, ShellScene } from '@gears-frontx/site-blocks/PathCards';
 import { OutlinePage, type OutlineChrome } from '@site-shared/content/OutlinePage';
 import { PageError, PageLoading } from '@site-shared/content/PageStates';
@@ -19,20 +19,26 @@ const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () =
 const SCREEN = 'docs';
 // @cpt-end:cpt-template-site-flow-docs-screen-read-page:p1:inst-render-page
 
-/** The picture of a docs card, by where it leads: a drawing where a card has a picture slot (the overview's path cards) and an icon where a small sign sits beside text (a guide's start paths). */
+/** Which slot of a card asks for its picture: the large figure beside a path card's copy, or the small sign beside a start path's text. */
+type CardSlot = 'picture' | 'icon';
+
+/** The picture of a docs card, by where it leads and which slot asks: a drawing where a card has a picture slot (the overview's path cards), the icon set's icon where a small sign sits beside text (a guide's start paths). A route or the catalogue answers an icon slot with an icon, so a future start path never pulls a 400 x 320 drawing into a sign's place. */
 // @cpt-algo:cpt-template-site-algo-docs-screen-card-icon:p2
-function cardIcon(target: Href) {
+function cardIcon(target: Href, slot: CardSlot) {
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-anchor-icon
   if ('anchor' in target) return <Plus aria-hidden />;
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-anchor-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-screen-icon
   if ('extension' in target) {
-    if (target.extension === CATALOGUE_SCREEN_EXTENSION) return <KitScene />;
+    if (target.extension === CATALOGUE_SCREEN_EXTENSION) return slot === 'picture' ? <KitScene /> : <Blocks aria-hidden />;
     return target.extension === SITE_SCREEN_EXTENSIONS.libs ? <Braces aria-hidden /> : <Blocks aria-hidden />;
   }
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-screen-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-route-icon
-  if ('route' in target) return target.route === '/first-change' ? <ChangeScene /> : <ShellScene />;
+  if ('route' in target) {
+    if (slot === 'picture') return target.route === '/first-change' ? <ChangeScene /> : <ShellScene />;
+    return <FileText aria-hidden />;
+  }
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-route-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-no-icon
   return undefined;

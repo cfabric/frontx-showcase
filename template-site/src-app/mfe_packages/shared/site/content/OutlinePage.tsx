@@ -92,8 +92,8 @@ export interface OutlinePageProps {
   screen?: string;
   /** Renders the entries whose data the outline itself does not hold (`package-list`). */
   renderData?: (entry: Entry) => ReactNode;
-  /** The picture of a card, from the card's target. */
-  cardArt?: (target: Href) => ReactNode;
+  /** The picture of a card, from the card's target and the slot that asks: the large figure of a path card (`picture`), or the small sign beside a start path's text (`icon`). */
+  cardArt?: (target: Href, slot: 'picture' | 'icon') => ReactNode;
   /** The live kit samples of a kit showcase, by the sample key a tile names. */
   samples?: (sample: string) => ReactNode;
   /** The logo images of a logo strip, by the file name a logo entry gives; a logo whose image the screen does not supply is left out. */
@@ -196,7 +196,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
   ) : undefined;
   // @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-twin-link
   const cards = (items: Extract<Entry, { type: 'path-cards' }>['items']) =>
-    items.map((item) => ({ figure: cardArt?.(item.href), eyebrow: optional(item.eyebrow), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href) }));
+    items.map((item) => ({ figure: cardArt?.(item.href, 'picture'), eyebrow: optional(item.eyebrow), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href) }));
 
   // @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
   const renderEntry = (entry: Entry, key: number): ReactNode => {
@@ -250,7 +250,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
           <StartPaths
             key={key}
             label={chrome?.startPaths ?? text(page.title)}
-            items={entry.items.map((item) => ({ icon: cardArt?.(item.href), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href), current: item.current }))}
+            items={entry.items.map((item) => ({ icon: cardArt?.(item.href, 'icon'), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href), current: item.current }))}
           />
         );
       case 'template-pair': {

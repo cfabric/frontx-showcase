@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from './screens/catalogue/i18n/en.json';
+import { FAMILIES } from './catalog';
 import { KIT_VERSION } from './frame/kitVersion';
 import { NARROW_QUERY } from './screens/catalogue/CatalogueLayout';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
@@ -71,6 +72,9 @@ describe('navigation on a phone', () => {
     const select = await screen.findByTestId('page-select');
     expect(screen.queryByRole('navigation', { name: en.nav_label })).toBeNull();
     expect(screen.getByLabelText(en.page_select)).toBe(select);
+    // The select keeps the tab bar's section order: Examples first, then Components, Foundations and the families.
+    const groupLabels = Array.from(select.querySelectorAll('optgroup')).map((group) => group.getAttribute('label'));
+    expect(groupLabels).toEqual([en.examples, en.components, en.foundations, ...FAMILIES.map((family) => en[`family.${family}` as keyof typeof en])]);
     fireEvent.change(select, { target: { value: '/components/button' } });
     expect(await within(await screen.findByTestId('catalogue-page')).findByRole('heading', { level: 1, name: 'Button' })).toBeTruthy();
     // On a component page the select shows the Components section's own option, as the reference does.
