@@ -107,7 +107,7 @@ export function WidthPicker({ value, onChange, shownWidth }: { value: WidthChoic
 export function StepScale({ width }: { width: number }) {
   const current = stepAt(width).name;
   return (
-    <div className={styles.steps} aria-label="Container steps">
+    <div className={styles.steps} role="group" aria-label="Container steps">
       {STEPS.map((item) => (
         <Badge key={item.name} variant={item.name === current ? 'default' : 'outline'}>
           {item.name} · from {item.minWidth}px

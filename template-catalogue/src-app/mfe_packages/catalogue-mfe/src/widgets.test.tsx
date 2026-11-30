@@ -1,8 +1,9 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { defaultGridConfig } from '@gears-frontx/ui-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DASHBOARDS } from './pages/widgets/cells';
-import type { CartesianData, DashboardParams, MetricCardData, PieData, RowsData, WidgetType } from './pages/widgets/contract';
+import type { CartesianData, DashboardCell, DashboardConfig, DashboardParams, DataHandlers, MetricCardData, PieData, RowsData, WidgetType } from './pages/widgets/contract';
+import { Dashboard } from './pages/widgets/Dashboard';
 import { MOCK_HANDLERS, mockHandlers } from './pages/widgets/mockHandlers';
 import en from './screens/catalogue/i18n/en.json';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
@@ -166,5 +167,99 @@ describe('widget examples page', () => {
     renderCatalogueAt('/examples/no-such-page');
     expect(await screen.findByTestId('catalogue-not-found')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: en.not_found_title })).toBeTruthy();
+  });
+});
+
+/**
+ * One cell of the demo dashboard fed by a test-local handler, so a test can
+ * decide when and how the handler settles: the pages' mock handlers always
+ * respect the abort signal and never fail a single refresh.
+ */
+const PROBE_CELL: DashboardCell = { id: 'probe', title: 'Visits', size: 'small', widget: 'metric_card', render: {}, handler: 'probe' };
+const ONE_CELL_CONFIG: DashboardConfig = { title: 'One cell', cells: [PROBE_CELL] };
+
+describe('widget pages', () => {
+  it('pairs every point of a scatter series with its own x in the data dialog', async () => {
+    renderCatalogueAt('/examples/dashboard');
+    const page = await screen.findByTestId('catalogue-page');
+    fireEvent.click(within(page).getByRole('button', { name: 'Audience insights' }));
+    // The same deterministic answer the cell's handler draws, so the test knows one point of the second series.
+    const data = (await MOCK_HANDLERS.accountActivity(PARAMS, new AbortController().signal)) as CartesianData;
+    const { x, y } = data.series[1].points[0];
+    fireEvent.click(await within(page).findByRole('button', { name: 'Show the data of Account activity' }));
+    const dialog = screen.getByRole('dialog');
+    await waitFor(
+      () => {
+        const match = within(dialog)
+          .getAllByRole('row')
+          .find((row) => {
+            const text = row.textContent ?? '';
+            return text.includes('Returning') && text.includes(String(x)) && text.includes(String(y));
+          });
+        expect(match, `no dialog row holds the Returning point ${x}, ${y}`).toBeTruthy();
+      },
+      { timeout: 4000 },
+    );
+  });
+
+  it('shows a progress row goal as its value and its label, and no cell as an object', async () => {
+    renderCatalogueAt('/examples/widgets');
+    const page = await screen.findByTestId('catalogue-page');
+    expect(await within(page).findByText('Activated accounts')).toBeTruthy();
+    fireEvent.click(within(page).getByRole('button', { name: 'Show the data of Monthly goals' }));
+    const dialog = screen.getByRole('dialog');
+    expect(await within(dialog).findByText('Break-even')).toBeTruthy();
+    expect(within(dialog).getByText('2,800')).toBeTruthy();
+    expect(dialog.textContent).not.toContain('[object Object]');
+  });
+
+  it('keeps the pickable heatmap tiles reachable as buttons inside a named group', async () => {
+    renderCatalogueAt('/examples/widgets');
+    const page = await screen.findByTestId('catalogue-page');
+    const grid = await within(page).findByRole('group', { name: 'Day by Week' });
+    expect(within(grid).getAllByRole('button').length).toBeGreaterThan(0);
+  });
+
+  it('shows the cell failure and a retry in the larger view when a refresh fails while it is open', async () => {
+    let calls = 0;
+    const handlers: DataHandlers = {
+      probe: () => {
+        calls += 1;
+        return calls === 1 ? Promise.resolve<MetricCardData>({ value: 111 }) : Promise.reject(new Error('probe: the service did not answer'));
+      },
+    };
+    render(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={PARAMS} />);
+    expect(await screen.findByText('111')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Visits larger' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refresh Visits' }));
+    expect(await within(dialog).findByText('This widget cannot be shown')).toBeTruthy();
+    expect(within(dialog).getByText('probe: the service did not answer')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('keeps the newer answer when a handler that ignores the abort signal settles an older request late', async () => {
+    const settleFirst: ((data: MetricCardData) => void)[] = [];
+    let calls = 0;
+    const handlers: DataHandlers = {
+      probe: () => {
+        calls += 1;
+        // The first request never reads the abort signal and resolves only when the test lets it, after the second one has answered.
+        if (calls === 1) return new Promise<MetricCardData>((resolve) => settleFirst.push(resolve));
+        return Promise.resolve<MetricCardData>({ value: 222 });
+      },
+    };
+    const view = render(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={PARAMS} />);
+    await waitFor(() => expect(calls).toBe(1));
+    view.rerender(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={{ period: '7d' }} />);
+    expect(await screen.findByText('222')).toBeTruthy();
+    settleFirst[0]({ value: 111 });
+    await waitFor(() => expect(screen.queryByLabelText('Loading')).toBeNull());
+    expect(screen.getByText('222')).toBeTruthy();
+  });
+
+  it('names the container steps a group on the dashboard page', async () => {
+    renderCatalogueAt('/examples/dashboard');
+    expect(await screen.findByRole('group', { name: 'Container steps' })).toBeTruthy();
   });
 });

@@ -20,7 +20,7 @@ import {
   useDataGridPluginContext,
 } from '@gears-frontx/ui-kit';
 
-import type { CartesianData, DashboardCell, GridData, MetricCardData, PieData } from './contract';
+import type { CartesianData, DashboardCell, GridData, MetricCardData, PieData, ProgressRow, RowsData } from './contract';
 import { cellValueOf, type PointFilter } from './widgets';
 import styles from './widgets.module.css';
 
@@ -62,13 +62,31 @@ export function dataTableOf(cell: DashboardCell, data: unknown): DataTable | nul
     }
     case 'cartesian_chart': {
       const { series } = data as CartesianData;
+      // A scatter's series carry their own x values, so the table lists one row per point of every series; the other kinds share one x axis, so their series join on x. The renderer reads a scatter the same way.
+      if (cell.render.series.length > 0 && cell.render.series.every((option) => option.type === 'scatter'))
+        return {
+          columns: ['series', 'x', 'y'],
+          rows: series.flatMap((item) => item.points.map((point) => [item.name, point.x, point.y] as Cell[])),
+        };
       const xs = series[0]?.points.map((point) => point.x) ?? [];
-      return { columns: ['x', ...series.map((item) => item.name)], rows: xs.map((x, index) => [x, ...series.map((item) => item.points[index]?.y ?? null)]) };
+      return { columns: ['x', ...series.map((item) => item.name)], rows: xs.map((x) => [x, ...series.map((item) => item.points.find((point) => point.x === x)?.y ?? null)]) };
     }
     case 'pie_chart':
       return fromObjects((data as PieData).slices as unknown as Record<string, unknown>[]);
     case 'grid':
       return { columns: cell.render.columns.map((column) => column.key), rows: (data as GridData).rows.map((row) => row.map(cellValueOf)) };
+    case 'progress_list_card': {
+      // A row's goal is an object, so the table reads its value and its label into two columns of their own.
+      return fromObjects(
+        (data as RowsData<ProgressRow>).rows.map((row) => ({
+          label: row.label,
+          current: row.current,
+          target: row.target,
+          goal: row.goal?.value ?? null,
+          goal_label: row.goal?.label ?? null,
+        })),
+      );
+    }
     case 'markdown_card':
       return null;
     default:

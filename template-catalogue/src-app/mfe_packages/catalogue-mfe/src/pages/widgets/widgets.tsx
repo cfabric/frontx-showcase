@@ -403,9 +403,12 @@ export function Heatmap({ render, data, options }: { render: { x_axis_label?: st
   const ys = [...new Set(data.rows.map((row) => row.y))];
   const max = Math.max(...data.rows.map((row) => row.value ?? 0), 1);
   const at = new Map(data.rows.map((row) => [`${row.x}|${row.y}`, row.value]));
+  const pick = options?.onPick;
+  // Pickable tiles are real buttons, so the grid reads as a named group and not as one picture; without both axis labels the name keeps the one label there is, or falls back to the widget's own name.
+  const name = [render.y_axis_label, render.x_axis_label].filter(Boolean).join(' by ') || 'Heatmap';
   return (
     <div className={styles.heatmap}>
-      <div className={render.show_cell_values ? `${styles.heatGrid} ${styles.heatValues}` : styles.heatGrid} style={{ gridTemplateColumns: `auto repeat(${xs.length}, minmax(0, 1fr))` }} role="img" aria-label={`${render.y_axis_label ?? ''} by ${render.x_axis_label ?? ''}`}>
+      <div className={render.show_cell_values ? `${styles.heatGrid} ${styles.heatValues}` : styles.heatGrid} style={{ gridTemplateColumns: `auto repeat(${xs.length}, minmax(0, 1fr))` }} role={pick ? 'group' : 'img'} aria-label={name}>
         {ys.map((y, index) => (
           // Every other day is labelled, as GitHub's activity tiles do: seven labels would not fit a low cell.
           <Row key={y} label={index % 2 === 0 ? y : ''}>
@@ -414,7 +417,6 @@ export function Heatmap({ render, data, options }: { render: { x_axis_label?: st
               const level = value === null ? 0 : Math.ceil((value / max) * 4);
               const text = `${y} ${x}: ${value ?? 'no data'}`;
               const shown = render.show_cell_values && value !== null ? value : null;
-              const pick = options?.onPick;
               return pick ? (
                 <button key={x} type="button" className={`${styles.heatCell} ${styles.heatButton}`} data-level={level} title={text} aria-label={`Show the data of ${text}`} onClick={() => pick({ x, y })}>
                   {shown}

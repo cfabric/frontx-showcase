@@ -32,6 +32,23 @@ import styles from './widgets.module.css';
 
 type CellState = { status: 'loading' } | { status: 'ready'; data: unknown } | { status: 'error'; message: string };
 
+/** The failure a cell shows in its own frame; the larger view shows the same text and the same retry while it is open. */
+function CellFailure({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className={styles.failure} role="alert">
+      <Text typography="label" render={<p />}>
+        This widget cannot be shown
+      </Text>
+      <Text typography="meta" tone="muted" render={<p />}>
+        {message}
+      </Text>
+      <Button variant="outline" size="sm" onClick={onRetry}>
+        Try again
+      </Button>
+    </div>
+  );
+}
+
 function useCellData(cell: DashboardCell, handlers: DataHandlers, params: DashboardParams, attempt: number): CellState {
   const handler = cell.handler ? handlers[cell.handler] : undefined;
   // The answer is kept with the request it answers; a newer request (another handler, period or attempt) reads as loading until its own answer arrives.
@@ -41,8 +58,12 @@ function useCellData(cell: DashboardCell, handlers: DataHandlers, params: Dashbo
     if (!handler) return;
     const controller = new AbortController();
     const settle = (state: CellState) => setAnswer({ handler, params, attempt, state });
+    // A handler may ignore the abort signal and settle late: an answer that belongs to a request the cell has left is never kept, or it would overwrite the newer one.
     handler(params, controller.signal).then(
-      (data) => settle({ status: 'ready', data }),
+      (data) => {
+        if (controller.signal.aborted) return;
+        settle({ status: 'ready', data });
+      },
       (error: unknown) => {
         if (controller.signal.aborted) return;
         settle({ status: 'error', message: error instanceof Error ? error.message : String(error) });
@@ -103,6 +124,7 @@ export function WidgetHeader({
  */
 function WidgetExpandDialog({
   cell,
+  state,
   data,
   table,
   open,
@@ -112,6 +134,7 @@ function WidgetExpandDialog({
   onRefresh,
 }: {
   cell: DashboardCell;
+  state: CellState;
   data: unknown;
   table: DataTable | null;
   open: boolean;
@@ -169,6 +192,8 @@ function WidgetExpandDialog({
                 </Text>
               )}
             </>
+          ) : state.status === 'error' ? (
+            <CellFailure message={state.message} onRetry={onRefresh} />
           ) : data === undefined ? (
             <Text tone="muted" render={<p />}>
               The data has not arrived yet
@@ -215,17 +240,7 @@ export function WidgetCell({ cell, handlers, params }: { cell: DashboardCell; ha
             <Skeleton className={styles.skeletonBlock} />
           </div>
         ) : state.status === 'error' ? (
-          <div className={styles.failure} role="alert">
-            <Text typography="label" render={<p />}>
-              This widget cannot be shown
-            </Text>
-            <Text typography="meta" tone="muted" render={<p />}>
-              {state.message}
-            </Text>
-            <Button variant="outline" size="sm" onClick={() => setAttempt((value) => value + 1)}>
-              Try again
-            </Button>
-          </div>
+          <CellFailure message={state.message} onRetry={() => setAttempt((value) => value + 1)} />
         ) : (
           renderWidget(cell.widget, cell.render, state.data, cell.value_format, {
             onPick: (mark) => {
@@ -250,6 +265,7 @@ export function WidgetCell({ cell, handlers, params }: { cell: DashboardCell; ha
           />
           <WidgetExpandDialog
             cell={cell}
+            state={state}
             data={state.status === 'ready' ? state.data : undefined}
             table={table}
             open={expandOpen}
