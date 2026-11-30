@@ -5,7 +5,7 @@
   "themeKey": "frontx:studio:theme",
   "summary": {
     "states": 189,
-    "findings": 736
+    "findings": 741
   },
   "states": [
     {
@@ -2843,6 +2843,18 @@
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
           "target": "div[data-theme=\"light\"][dir=\"ltr\"],#base-ui-_r_2_",
           "reason": "Deferred to the contrast audit, owner decision 2026-10-20: the kit paints an inactive TabsTrigger in 60% of the foreground, which under the site's brand text colour #152440 (the kit's own is #0f172a) falls under 4.5:1 (GAPS kit-defects row \"inactive TabsTrigger contrast\")"
+        },
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge on the CI runner, whose fonts are wider (its log does not print the amount) - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._wrapper_c72nh_34",
+          "reason": "G34 false finding: a wide table scrolls inside its kit DataTable wrapper (overflow: auto)"
+        },
+        {
+          "id": "card-missing-padding",
+          "detail": "content sits under 4px from the card's right edge on the CI runner, whose fonts are wider (its log does not print the amount) - bounded containers carry horizontal padding unless a full-width media child fills them",
+          "target": "div._wrapper_c72nh_34",
+          "reason": "G34 false finding: a wide table scrolls inside its kit DataTable wrapper (overflow: auto); the checker counts ink inside the scroll region, so a cell ending at the wrapper's edge reads as content at the card's edge"
         }
       ]
     },
@@ -5079,6 +5091,18 @@
           "detail": "content overflows the card's right edge by 123px - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
+        },
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge on the CI runner, whose fonts are wider (its log does not print the amount) - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
+        },
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge on the CI runner, whose fonts are wider (its log does not print the amount) - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
         }
       ]
     },
@@ -5152,6 +5176,12 @@
         {
           "id": "card-content-overflow",
           "detail": "content overflows the card's right edge by 188px - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
+          "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
+        },
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge on the CI runner, whose fonts are wider (its log does not print the amount) - wide content scrolls or wraps inside its container, never past a drawn edge",
           "target": "div._codeBlock_1qzo7_11._variantDefault_1qzo7_24",
           "reason": "G34 false finding: the kit CodeBlock scrolls its code horizontally (overflow-x: auto) and the checker counts a scroll region as overflow"
         }
