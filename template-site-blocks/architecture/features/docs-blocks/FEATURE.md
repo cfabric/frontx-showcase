@@ -20,6 +20,11 @@
   - [Section Heading](#section-heading)
   - [Guide Closing Heading](#guide-closing-heading)
   - [Path Cards](#path-cards)
+  - [Isometric Geometry](#isometric-geometry)
+  - [Isometric Parts](#isometric-parts)
+  - [Shell Drawing](#shell-drawing)
+  - [Change Drawing](#change-drawing)
+  - [Kit Drawing](#kit-drawing)
   - [Start Paths](#start-paths)
   - [Template Pair](#template-pair)
   - [Template Row](#template-row)
@@ -264,6 +269,92 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 2. [x] - `p1` - Render each item as a kit `Card` rendered as the item's link element, so the whole card is one link - `inst-card-link`
 3. [x] - `p1` - Put the figure in a decorative slot beside the copy, hidden from assistive technology - `inst-figure-slot`
 4. [x] - `p1` - Render the copy: the eyebrow when given, the title as an `h2` through `CardTitle`, the sentence through `CardDescription`, and a decorative arrow - `inst-copy`
+
+### Isometric Geometry
+
+- [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-iso-geometry`
+
+**Input**: Grid points and sizes in grid units (x and y on the floor, z up)
+
+**Output**: The path data of the shapes a path card drawing is made of, and the view that fits a scene into the 400 x 320 drawing
+
+**Steps**:
+1. [x] - `p1` - Hold the vocabulary the helper works in: the grid point of three coordinates and the view that says where the grid's origin lands on the drawing and how long one grid unit is - `inst-point-view`
+2. [x] - `p1` - Keep the cosine and sine of the isometric angles, round drawing coordinates to a tenth, and project a grid point onto the drawing: x to the right and down, y to the left and down, z up - `inst-project`
+3. [x] - `p1` - Build path data through the points, `M` for the first and `L` for the rest, closed into a polygon or left open as a polyline - `inst-polygon`
+4. [x] - `p1` - Build the floor rectangle from (x, y) to (x + w, y + d) at height z as the polygon through its four corners, seen as a rhombus - `inst-plane`
+5. [x] - `p1` - Build the three visible faces of a box standing on height z0: its top at z0 + h, its right face along y at x + w and its left face along x at y + d - `inst-box`
+6. [x] - `p1` - Build a circle lying on the floor at height z: walk it in steps into grid points and close them into the ellipse the ring draws - `inst-ring`
+7. [x] - `p1` - Build a standing cylinder: join the half of the bottom circle that faces the viewer (from -45 to 135 degrees) with the top circle walked back into the side, and take the top ring beside it - `inst-cylinder`
+8. [x] - `p1` - Build a straight segment as the polyline through its two points - `inst-segment`
+9. [x] - `p1` - Fit the view to the scene's bounds: take the min and max grid coordinates of everything drawn, floor grid included, read the projected extremes of that box at unit one, scale so the box spans nine tenths of the drawing's width unless nine tenths of its height bind, and centre it in the drawing - `inst-fit-view`
+
+### Isometric Parts
+
+- [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-iso-parts`
+
+**Input**: The view of the scene, grid coordinates and sizes, and the tone a part is drawn in
+
+**Output**: The SVG elements of the parts a path card drawing is built from
+
+**Steps**:
+1. [x] - `p1` - Take the geometry and the grid point and view types from the isometric helper, and the part styles from the drawing's stylesheet - `inst-imports`
+2. [x] - `p1` - Hold the part's vocabularies: the outline tone (the one highlighted element or a plain edge), the line kind (highlighted, edge, low or dashed) and how a flat face is filled (like a top, like a side, or not at all) - `inst-tones`
+3. [x] - `p1` - Draw a box as a group in its tone holding the two shaded sides and the top face the geometry returns - `inst-box`
+4. [x] - `p1` - Draw a standing cylinder as a group in its tone holding the shaded side and the top face - `inst-cylinder`
+5. [x] - `p1` - Draw a straight line as one path in the requested kind, the dashed kind keeping the edge tone with the dash class added - `inst-line`
+6. [x] - `p1` - Draw a flat face as one outlined polygon through the points, filled like a top or like a side when a surface is given and left hollow otherwise - `inst-face`
+7. [x] - `p1` - Lay the floor grid: pick the gap (the given step, else about six intervals across the longer side), then draw the low lines across the rectangle in one direction and the other - `inst-floor-grid`
+
+### Shell Drawing
+
+- [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-shell-drawing`
+
+**Input**: An optional label naming the drawing
+
+**Output**: The isometric line illustration of the host shell with the two included screens, decoration unless named
+
+**Steps**:
+1. [x] - `p1` - Take the box part, the floor grid part, the fit view helper and the drawing's stylesheet - `inst-imports`
+2. [x] - `p1` - Fit the view to the bounds of everything drawn, floor grid included, and hold whether a label names the drawing - `inst-view`
+3. [x] - `p1` - Render the 400 x 320 svg on the figure style: an image named by the label when one is given, otherwise hidden from assistive technology and not focusable - `inst-figure`
+4. [x] - `p1` - Lay the floor grid over the plate's rectangle - `inst-grid`
+5. [x] - `p1` - Draw the solids: the host shell as one wide low plate on the floor, and the other included screen standing on the plate's top - `inst-solids`
+6. [x] - `p1` - Draw the highlighted element: the screen being opened on the plate's top, in the highlighted tone - `inst-highlight`
+7. [x] - `p1` - Draw the flow line: the dashed line from the plate's front edge to the highlighted screen - `inst-flow`
+
+### Change Drawing
+
+- [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-change-drawing`
+
+**Input**: An optional label naming the drawing
+
+**Output**: The isometric line illustration of a screen file lying on the floor as a ruled sheet, decoration unless named
+
+**Steps**:
+1. [x] - `p1` - Take the box part, the floor grid part, the fit view helper and the drawing's stylesheet - `inst-imports`
+2. [x] - `p1` - Fit the view to the bounds of everything drawn, floor grid included, and hold whether a label names the drawing - `inst-view`
+3. [x] - `p1` - Render the 400 x 320 svg on the figure style: an image named by the label when one is given, otherwise hidden from assistive technology and not focusable - `inst-figure`
+4. [x] - `p1` - Lay the floor grid over the sheet's rectangle - `inst-grid`
+5. [x] - `p1` - Draw the solids: the screen file as a sheet lying on the floor, ruled with its margin line and its body lines - `inst-solids`
+6. [x] - `p1` - Draw the highlighted element: the sheet's title line, the one that gets changed, in the highlighted tone - `inst-highlight`
+
+### Kit Drawing
+
+- [x] `p1` - **ID**: `cpt-template-site-blocks-algo-docs-blocks-kit-drawing`
+
+**Input**: An optional label naming the drawing
+
+**Output**: The isometric line illustration of the UI kit's component set laid out on a tray plate, decoration unless named
+
+**Steps**:
+1. [x] - `p1` - Take the box part, the floor grid part, the fit view helper and the drawing's stylesheet - `inst-imports`
+2. [x] - `p1` - Fit the view to the bounds of everything drawn, floor grid included, and hold whether a label names the drawing - `inst-view`
+3. [x] - `p1` - Render the 400 x 320 svg on the figure style: an image named by the label when one is given, otherwise hidden from assistive technology and not focusable - `inst-figure`
+4. [x] - `p1` - Lay the floor grid over the tray's rectangle - `inst-grid`
+5. [x] - `p1` - Draw the solids: the tray as one wide low plate on the floor, and the component set as six small tiles in three columns and two rows on the plate - `inst-solids`
+6. [x] - `p1` - Draw the highlighted element: the picked component's tile, in the highlighted tone - `inst-highlight`
+7. [x] - `p1` - Draw the flow line: the dashed line from the tray's front edge to the picked tile - `inst-flow`
 
 ### Start Paths
 
@@ -747,6 +838,8 @@ The system **MUST** render a template's key files with the kit Tabs, a kit card 
 - [x] `GuideClosingHeading` renders a separator before a level-two heading with its id and `tabindex="-1"`, and the lead only when given.
 - [x] Every frame and heading block passes axe on its fixture, and its stylesheet takes its column and paddings from the layout tokens.
 - [x] `PathCards`, `TemplatePair`, `TemplateRow` and `CardTiles` render each item as exactly one link (no nested links) holding its heading (`h2`, `h3`, `h2`, `h3`), with figures in slots hidden from assistive technology.
+- [x] The path card drawings share one isometric projection: each drawing fits its scene into the same 400 x 320 drawing, lays the floor grid first, draws its solids, marks one highlighted element and draws the dashed flow line where the path has one.
+- [x] A path card drawing with a label is an image named by that label; without one it is decoration hidden from assistive technology and not focusable.
 - [x] `StartPaths` renders a navigation landmark named by `label`, one link per starting point, and only the current one carries `aria-current="true"`.
 - [x] `Panels` renders one kit card per item with an `h3`, its label when given, and its actions only when given.
 - [x] `ActionRow` renders its actions in the given order as the direct children of one row, each still a link.

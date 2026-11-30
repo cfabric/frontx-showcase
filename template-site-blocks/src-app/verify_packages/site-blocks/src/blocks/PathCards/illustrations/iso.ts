@@ -1,5 +1,7 @@
 // Isometric geometry for line illustrations: projection of a grid point (x to the right and down, y to the left and down, z up) onto the 400 x 320 drawing, the view that fits a scene into it, and the path data of the shapes a scene is made of. Every scene uses these few shapes, so all scenes share one projection, one scale and one stroke.
 
+// @cpt-algo:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-point-view
 /** A grid point: x, y on the floor, z up. */
 export type Point = readonly [number, number, number];
 
@@ -9,7 +11,9 @@ export interface View {
   oy: number;
   unit: number;
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-point-view
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-project
 const COS = Math.cos(Math.PI / 6);
 const SIN = 0.5;
 
@@ -21,7 +25,9 @@ function round(value: number): number {
 export function project(view: View, [x, y, z]: Point): [number, number] {
   return [round(view.ox + (x - y) * COS * view.unit), round(view.oy + (x + y) * SIN * view.unit - z * view.unit)];
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-project
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-polygon
 function moveTo(view: View, points: readonly Point[]): string {
   return points.map((point, index) => `${index === 0 ? 'M' : 'L'}${project(view, point).join(' ')}`).join('');
 }
@@ -35,7 +41,9 @@ export function polygon(view: View, points: readonly Point[]): string {
 export function polyline(view: View, points: readonly Point[]): string {
   return moveTo(view, points);
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-polygon
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-plane
 /** The floor rectangle from (x, y) to (x + w, y + d) at height z, seen as a rhombus. */
 export function plane(view: View, x: number, y: number, w: number, d: number, z: number): string {
   return polygon(view, [
@@ -45,7 +53,9 @@ export function plane(view: View, x: number, y: number, w: number, d: number, z:
     [x, y + d, z],
   ]);
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-plane
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-box
 /** The three visible faces of a box standing on height z0: its top, its right face (along y at x + w) and its left face (along x at y + d). */
 export function box(view: View, x: number, y: number, w: number, d: number, h: number, z0 = 0): { top: string; right: string; left: string } {
   const z1 = z0 + h;
@@ -65,7 +75,9 @@ export function box(view: View, x: number, y: number, w: number, d: number, h: n
     ]),
   };
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-box
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-ring
 function circlePoints(cx: number, cy: number, r: number, z: number, from: number, to: number, steps: number): Point[] {
   const points: Point[] = [];
   for (let index = 0; index <= steps; index += 1) {
@@ -79,7 +91,9 @@ function circlePoints(cx: number, cy: number, r: number, z: number, from: number
 export function ring(view: View, cx: number, cy: number, r: number, z: number): string {
   return polygon(view, circlePoints(cx, cy, r, z, 0, Math.PI * 2, 48).slice(0, -1));
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-ring
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-cylinder
 /** A standing cylinder: its side (the half facing the viewer, between the two outermost verticals) and its top. */
 export function cylinder(view: View, cx: number, cy: number, r: number, h: number, z0 = 0): { side: string; top: string } {
   // The outline's extremes on the drawing sit at -45 and 135 degrees; the half through 45 degrees faces the viewer.
@@ -89,12 +103,16 @@ export function cylinder(view: View, cx: number, cy: number, r: number, h: numbe
   const top = circlePoints(cx, cy, r, z0 + h, to, from, 24);
   return { side: polygon(view, [...bottom, ...top]), top: ring(view, cx, cy, r, z0 + h) };
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-cylinder
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-segment
 /** A straight segment between two grid points. */
 export function segment(view: View, from: Point, to: Point): string {
   return polyline(view, [from, to]);
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-segment
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-fit-view
 /** The view that fits the scene into the drawing: min and max are opposite corners of the box around everything drawn, floor grid included, in grid units. The projected box spans nine tenths of the drawing's width, unless that would exceed nine tenths of its height, and sits centred in it. */
 export function fitView(min: Point, max: Point): View {
   const corners: Point[] = [];
@@ -115,3 +133,4 @@ export function fitView(min: Point, max: Point): View {
     unit,
   };
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-geometry:p1:inst-fit-view

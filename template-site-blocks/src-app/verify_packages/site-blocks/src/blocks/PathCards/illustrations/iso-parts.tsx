@@ -1,9 +1,13 @@
 // The parts an isometric scene is built from: the shape components over the geometry in `iso.ts`, the flat `Face`, and the `FloorGrid`. Copy this file next to `iso.ts`, `iso.module.css` and the scene, and import only the parts the scene uses.
 
+// @cpt-algo:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-imports
 import type { ReactNode } from 'react';
 import { box, cylinder, polygon, segment, type Point, type View } from './iso';
 import styles from './iso.module.css';
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-imports
 
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-tones
 /** The outline tone of a part: the one highlighted element or a plain edge. */
 export type Tone = 'hi' | 'edge';
 
@@ -12,8 +16,10 @@ export type LineKind = 'hi' | 'edge' | 'lo' | 'dash';
 
 /** How a `Face` is filled: like a top, like a side, or not at all. */
 export type Surface = 'face' | 'side' | 'none';
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-tones
 
 /** A box: two shaded sides and a top, outlined in the tone. */
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-box
 export function Box({ view, at, size, z0 = 0, tone = 'edge' }: { view: View; at: [number, number]; size: [number, number, number]; z0?: number; tone?: Tone }) {
   const faces = box(view, at[0], at[1], size[0], size[1], size[2], z0);
   return (
@@ -24,8 +30,10 @@ export function Box({ view, at, size, z0 = 0, tone = 'edge' }: { view: View; at:
     </g>
   );
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-box
 
 /** A standing cylinder: shaded side and top, outlined in the tone. */
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-cylinder
 export function Cylinder({ view, at, r, h, z0 = 0, tone = 'edge' }: { view: View; at: [number, number]; r: number; h: number; z0?: number; tone?: Tone }) {
   const shape = cylinder(view, at[0], at[1], r, h, z0);
   return (
@@ -35,20 +43,26 @@ export function Cylinder({ view, at, r, h, z0 = 0, tone = 'edge' }: { view: View
     </g>
   );
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-cylinder
 
 /** A straight line between two grid points. */
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-line
 export function Line({ view, from, to, kind = 'edge' }: { view: View; from: Point; to: Point; kind?: LineKind }) {
   const className = kind === 'dash' ? `${styles.edge} ${styles.dash}` : styles[kind];
   return <path className={className} d={segment(view, from, to)} />;
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-line
 
 /** A flat face: one outlined polygon through the points, filled like a top (a panel, a recess) or like a side (a ramp, a wall), or left hollow. */
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-face
 export function Face({ view, points, tone = 'edge', surface = 'none' }: { view: View; points: readonly Point[]; tone?: Tone; surface?: Surface }) {
   const className = surface === 'none' ? styles[tone] : `${styles[tone]} ${surface === 'face' ? styles.face : styles.side}`;
   return <path className={className} d={polygon(view, points)} />;
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-face
 
 /** The floor grid over the rectangle from `from` to `to`, in the lowest tone. About six intervals across the longer side unless `step` sets the gap in grid units. Not counted as a shape. */
+// @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-floor-grid
 export function FloorGrid({ view, from, to, step }: { view: View; from: [number, number]; to: [number, number]; step?: number }) {
   const [x0, y0] = from;
   const [x1, y1] = to;
@@ -67,3 +81,4 @@ export function FloorGrid({ view, from, to, step }: { view: View; from: [number,
   }
   return <>{lines}</>;
 }
+// @cpt-end:cpt-template-site-blocks-algo-docs-blocks-iso-parts:p1:inst-floor-grid
