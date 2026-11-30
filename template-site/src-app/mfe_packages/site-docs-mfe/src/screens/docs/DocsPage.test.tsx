@@ -134,6 +134,24 @@ describe('DocsPage', () => {
     expect(screen.getByRole('heading', { level: 3, name: en['start.run.note.title'] })).toBeTruthy();
   });
 
+  it('draws each path card of the overview as an isometric figure with no icon in its figure slot', async () => {
+    renderDocsAt('/');
+    await screen.findByRole('link', { name: new RegExp(en['overview.card.kit.title']) });
+    // The overview's one three-item list is the path cards; each item holds its whole-card link.
+    const cardsList = screen.getAllByRole('list').find((list) => within(list).getAllByRole('listitem').length === 3);
+    expect(cardsList).toBeTruthy();
+    const titles = [en['overview.card.getStarted.title'], en['overview.card.firstChange.title'], en['overview.card.kit.title']];
+    const cards = within(cardsList!).getAllByRole('listitem').map((item) => within(item).getByRole('link'));
+    expect(cards.map((card) => titles.some((title) => card.textContent?.includes(title)))).toEqual([true, true, true]);
+    for (const card of cards) {
+      // The figure slot holds the 400 x 320 isometric drawing, hidden from assistive technology; an icon svg would carry the icon set's viewBox instead.
+      const drawings = card.querySelectorAll('svg');
+      expect(drawings).toHaveLength(1);
+      expect(drawings[0].getAttribute('viewBox')).toBe('0 0 400 320');
+      expect(drawings[0].getAttribute('aria-hidden')).toBe('true');
+    }
+  });
+
   it('adds the UI kit and agent cards to the overview, with the AI tooling kit documentation at the packed commit', async () => {
     const { bridge } = renderDocsAt('/');
     const kit = await screen.findByRole('link', { name: new RegExp(en['overview.card.kit.title']) });

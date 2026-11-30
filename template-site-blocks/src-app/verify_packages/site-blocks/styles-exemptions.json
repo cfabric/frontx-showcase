@@ -338,6 +338,83 @@
       "gap": "none"
     },
     {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-width",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-linecap",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-linejoin",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "vector-effect",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".hi",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".edge",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".lo",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".dash",
+      "property": "stroke-dasharray",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure .face",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure .side",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
       "file": "src/blocks/CtaBox/CtaBox.module.css",
       "selector": ".box.box",
       "property": "background-color",

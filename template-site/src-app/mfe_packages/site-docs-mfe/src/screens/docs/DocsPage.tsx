@@ -1,10 +1,11 @@
 import { apiRegistry, useApiQuery } from '@gears-frontx/react';
-import { Blocks, Braces, FilePenLine, Plus, Terminal } from 'lucide-react';
+import { Blocks, Braces, Plus } from 'lucide-react';
+import { ChangeScene, KitScene, ShellScene } from '@gears-frontx/site-blocks/PathCards';
 import { OutlinePage, type OutlineChrome } from '@site-shared/content/OutlinePage';
 import { PageError, PageLoading } from '@site-shared/content/PageStates';
 import type { Href, Page } from '@site-shared/content/outline';
 import { twinPath } from '@site-shared/content/twins';
-import { SITE_SCREEN_EXTENSIONS } from '@site-shared/navigation/siteScreens';
+import { CATALOGUE_SCREEN_EXTENSION, SITE_SCREEN_EXTENSIONS } from '@site-shared/navigation/siteScreens';
 import { DocsApiService } from '../../api/DocsApiService';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridge } from '../../shared/ScreenFrame';
@@ -18,17 +19,20 @@ const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () =
 const SCREEN = 'docs';
 // @cpt-end:cpt-template-site-flow-docs-screen-read-page:p1:inst-render-page
 
-/** The icon of a docs card, by where it leads: a new project from scratch, the first change, the libraries, the UI kit. */
+/** The picture of a docs card, by where it leads: a drawing where a card has a picture slot (the overview's path cards) and an icon where a small sign sits beside text (a guide's start paths). */
 // @cpt-algo:cpt-template-site-algo-docs-screen-card-icon:p2
 function cardIcon(target: Href) {
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-anchor-icon
   if ('anchor' in target) return <Plus aria-hidden />;
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-anchor-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-screen-icon
-  if ('extension' in target) return target.extension === SITE_SCREEN_EXTENSIONS.libs ? <Braces aria-hidden /> : <Blocks aria-hidden />;
+  if ('extension' in target) {
+    if (target.extension === CATALOGUE_SCREEN_EXTENSION) return <KitScene />;
+    return target.extension === SITE_SCREEN_EXTENSIONS.libs ? <Braces aria-hidden /> : <Blocks aria-hidden />;
+  }
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-screen-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-route-icon
-  if ('route' in target) return target.route === '/first-change' ? <FilePenLine aria-hidden /> : <Terminal aria-hidden />;
+  if ('route' in target) return target.route === '/first-change' ? <ChangeScene /> : <ShellScene />;
   // @cpt-end:cpt-template-site-algo-docs-screen-card-icon:p2:inst-route-icon
   // @cpt-begin:cpt-template-site-algo-docs-screen-card-icon:p2:inst-no-icon
   return undefined;

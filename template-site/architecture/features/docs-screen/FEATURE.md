@@ -12,7 +12,7 @@
   - [Open an Unknown Path](#open-an-unknown-path)
 - [3. Processes / Business Logic (CDSL)](#3-processes--business-logic-cdsl)
   - [Draw the Docs Tab Bar](#draw-the-docs-tab-bar)
-  - [Pick a Docs Card Icon](#pick-a-docs-card-icon)
+  - [Pick a Docs Card Picture](#pick-a-docs-card-picture)
 - [4. States (CDSL)](#4-states-cdsl)
   - [Docs Page State Machine](#docs-page-state-machine)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -85,7 +85,7 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 5. [x] - `p1` - **IF** the read failed or returned no data - `inst-if-error`
    1. [x] - `p1` - **RETURN** the page error state with the screen's error text - `inst-return-error`
 6. [x] - `p1` - Label the content model's controls (copy, on this page, expected result, plain text) with the screen's strings - `inst-chrome-labels`
-7. [x] - `p1` - **RETURN** the outline page rendered by the content model with the version data and the site's origin as placeholder values, the tab bar of the tab bar algorithm as the docs frame's navigation, the card icons of the card icon algorithm, the start paths named by the screen's strings, a side panel on the two guides and none on the overview, and the link to the page's plain-text twin - `inst-render-page`
+7. [x] - `p1` - **RETURN** the outline page rendered by the content model with the version data and the site's origin as placeholder values, the tab bar of the tab bar algorithm as the docs frame's navigation, the card pictures of the card picture algorithm, the start paths named by the screen's strings, a side panel on the two guides and none on the overview, and the link to the page's plain-text twin - `inst-render-page`
 
 ### Open an Unknown Path
 
@@ -122,19 +122,19 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 5. [x] - `p1` - Append the Libraries tab: a site link to the libs screen's extension id that opens it through the screen domain, never current - `inst-libraries-tab`
 6. [x] - `p1` - **RETURN** the navigation labelled with the screen's tab bar label - `inst-return-tab-bar`
 
-### Pick a Docs Card Icon
+### Pick a Docs Card Picture
 
 - [x] `p2` - **ID**: `cpt-template-site-algo-docs-screen-card-icon`
 
 **Input**: The target of a card on a docs page.
 
-**Output**: The icon the card shows.
+**Output**: The picture the card shows: an isometric drawing where the card has a picture slot (the overview's path cards, each a 144 x 132 figure beside the copy), an icon where a small sign sits beside text (a guide's start paths).
 
 **Steps**:
-1. [x] - `p2` - **IF** the card jumps to a heading of the page: **RETURN** the plus icon - `inst-anchor-icon`
-2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the braces icon for the libs screen and the blocks icon for any other - `inst-screen-icon`
-3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** the file-pen-line icon for the first change and the terminal icon for any other - `inst-route-icon`
-4. [x] - `p2` - **RETURN** no icon for any other target - `inst-no-icon`
+1. [x] - `p2` - **IF** the card jumps to a heading of the page (a guide's start path): **RETURN** the plus icon - `inst-anchor-icon`
+2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the kit drawing, the tray plate with the six component tiles and the picked one highlighted, for the catalogue screen; the braces icon for the libs screen, whose start path keeps its icon; the blocks icon for any other - `inst-screen-icon`
+3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** the change drawing, the ruled sheet with its title line highlighted, for the first-change page and the shell drawing, the host shell plate with its two screens and the opened one highlighted, for any other - `inst-route-icon`
+4. [x] - `p2` - **RETURN** no picture for any other target - `inst-no-icon`
 
 ## 4. States (CDSL)
 
