@@ -36,6 +36,7 @@ import {
   KeyboardIcon,
   KeyRoundIcon,
   LayersIcon,
+  LayoutDashboardIcon,
   LayoutGridIcon,
   LayoutPanelTopIcon,
   LinkIcon,
@@ -90,6 +91,9 @@ import { GridPage } from './pages/grid-page';
 import { LayoutElevationPage } from './pages/layout-elevation-page';
 import { SemanticColorsPage } from './pages/semantic-colors-page';
 import { TypographyPage } from './pages/typography-page';
+import { WidgetCatalogPage } from './pages/widgets-page';
+import { DashboardPage } from './pages/widgets/DashboardPage';
+import { WidgetsPage } from './pages/widgets/WidgetsPage';
 
 type ExampleModule = { default: ComponentType };
 
@@ -207,7 +211,7 @@ const FAMILY_OF: Record<string, Family> = {
 
 
 export interface CatalogueEntry {
-  kind: 'component' | 'foundation';
+  kind: 'component' | 'foundation' | 'example';
   /** Filename stem or foundation slug, e.g. `dropdown-menu`. */
   slug: string;
   /** The page's path inside the screen. */
@@ -226,6 +230,12 @@ export interface ComponentEntry extends CatalogueEntry {
   Component: LazyExoticComponent<ComponentType>;
 }
 
+/** A page of the Examples section: a composition of kit components, shown full width. */
+export interface ExampleEntry extends CatalogueEntry {
+  kind: 'example';
+  Component: ComponentType;
+}
+
 export interface FoundationEntry extends CatalogueEntry {
   kind: 'foundation';
   Component: ComponentType;
@@ -238,6 +248,8 @@ const ICON_MAP: Record<string, LucideIcon> = {
   typography: TypeIcon,
   'layout-elevation': LayersIcon,
   grid: LayoutGridIcon,
+  widgets: ChartColumnIcon,
+  dashboard: LayoutDashboardIcon,
   accordion: FoldVerticalIcon,
   alert: TriangleAlertIcon,
   'alert-dialog': OctagonAlertIcon,
@@ -313,12 +325,18 @@ const ICON_MAP: Record<string, LucideIcon> = {
 };
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-icon-table
 
+export const EXAMPLES: ExampleEntry[] = [
+  { kind: 'example', slug: 'widgets', path: '/examples/widgets', labelKey: 'label.widget-examples', icon: ICON_MAP.widgets ?? ComponentIcon, Component: WidgetsPage },
+  { kind: 'example', slug: 'dashboard', path: '/examples/dashboard', labelKey: 'label.dashboard', icon: ICON_MAP.dashboard ?? ComponentIcon, Component: DashboardPage },
+];
+
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-foundation-entries
 export const FOUNDATIONS: FoundationEntry[] = [
   { kind: 'foundation', slug: 'semantic-colors', path: '/foundations/semantic-colors', labelKey: 'label.semantic-colors', icon: ICON_MAP['semantic-colors'] ?? ComponentIcon, Component: SemanticColorsPage },
   { kind: 'foundation', slug: 'typography', path: '/foundations/typography', labelKey: 'label.typography', icon: ICON_MAP.typography ?? ComponentIcon, Component: TypographyPage },
   { kind: 'foundation', slug: 'layout-elevation', path: '/foundations/layout-elevation', labelKey: 'label.layout-elevation', icon: ICON_MAP['layout-elevation'] ?? ComponentIcon, Component: LayoutElevationPage },
   { kind: 'foundation', slug: 'grid', path: '/foundations/grid', labelKey: 'label.grid', icon: ICON_MAP.grid ?? ComponentIcon, Component: GridPage },
+  { kind: 'foundation', slug: 'widgets', path: '/foundations/widgets', labelKey: 'label.widgets', icon: ICON_MAP.widgets ?? ComponentIcon, Component: WidgetCatalogPage },
 ];
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-foundation-entries
 
@@ -365,6 +383,10 @@ export function findComponent(slug: string): ComponentEntry | undefined {
   return COMPONENTS.find((entry) => entry.slug === slug);
 }
 
+export function findExample(slug: string): ExampleEntry | undefined {
+  return EXAMPLES.find((entry) => entry.slug === slug);
+}
+
 export function findFoundation(slug: string): FoundationEntry | undefined {
   return FOUNDATIONS.find((entry) => entry.slug === slug);
 }
@@ -372,5 +394,5 @@ export function findFoundation(slug: string): FoundationEntry | undefined {
 
 /** Every page path of the screen: the index, the foundations and the components. */
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-all-paths
-export const CATALOGUE_PATHS: readonly string[] = ['/', ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)];
+export const CATALOGUE_PATHS: readonly string[] = ['/', ...EXAMPLES.map((entry) => entry.path), ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)];
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-page-registry:p1:inst-all-paths

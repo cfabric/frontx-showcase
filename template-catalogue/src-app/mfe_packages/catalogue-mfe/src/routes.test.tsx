@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { resolveNavigationHistory } from '@gears-frontx/routing';
 import { adaptProviderHistory, createRouter } from '@gears-frontx/routing-tanstack';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CATALOGUE_PATHS, COMPONENTS, FAMILIES, FOUNDATIONS } from './catalog';
+import { CATALOGUE_PATHS, COMPONENTS, EXAMPLES, FAMILIES, FOUNDATIONS } from './catalog';
 import { catalogueRouteTree } from './routes';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
 import en from './screens/catalogue/i18n/en.json';
@@ -12,8 +12,8 @@ afterEach(() => {
 });
 
 describe('catalogue pages', () => {
-  it('are the index, one page per example file and one per foundation, each path once', () => {
-    expect(CATALOGUE_PATHS).toEqual(['/', ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)]);
+  it('are the index, one page per example, per foundation and per component, each path once', () => {
+    expect(CATALOGUE_PATHS).toEqual(['/', ...EXAMPLES.map((entry) => entry.path), ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)]);
     expect(new Set(CATALOGUE_PATHS).size).toBe(CATALOGUE_PATHS.length);
     expect(COMPONENTS.every((entry) => entry.path === `/components/${entry.slug}`)).toBe(true);
     expect(FOUNDATIONS.every((entry) => entry.path === `/foundations/${entry.slug}`)).toBe(true);
@@ -26,7 +26,7 @@ describe('catalogueRouteTree', () => {
   it.each(CATALOGUE_PATHS)('resolves %s to a page route with its own parameters', (path) => {
     const matches = router.matchRoutes(path, {});
     const leaf = matches[matches.length - 1];
-    const expected = path === '/' ? path : path.startsWith('/components/') ? '/components/$slug' : '/foundations/$slug';
+    const expected = path === '/' ? path : path.startsWith('/components/') ? '/components/$slug' : path.startsWith('/examples/') ? '/examples/$slug' : '/foundations/$slug';
     expect(leaf?.routeId).toBe(expected);
     if (expected.includes('$slug')) expect((leaf?.params as { slug?: string }).slug).toBe(path.split('/').pop());
   });
@@ -60,7 +60,7 @@ describe('catalogueRouteTree', () => {
     const nav = await screen.findByRole('navigation', { name: en.nav_label });
     const familyNames = FAMILIES.map((family) => en[`family.${family}` as keyof typeof en]);
     expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(familyNames);
-    expect(within(nav).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([en.components, en.foundations, ...familyNames]);
+    expect(within(nav).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([en.examples, en.components, en.foundations, ...familyNames]);
   });
 
   // A navigation group named like an index section would be a second landmark with the same name.
@@ -77,8 +77,8 @@ describe('catalogueRouteTree', () => {
     const tabs = await screen.findByRole('navigation', { name: en.sections_label });
     expect(within(tabs).getByTestId('section-components').getAttribute('aria-current')).toBe('true');
     expect(within(tabs).getByTestId('section-foundations').getAttribute('href')).toBe(FOUNDATIONS[0]?.path);
-    // The bar lists the catalogue's own two sections and nothing else.
-    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['section-components', 'section-foundations']);
+    // The bar lists the catalogue's own three sections and nothing else.
+    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['section-examples', 'section-components', 'section-foundations']);
   });
 
   // At 1440x900 the sticky panel starts under the tab bar and runs past the viewport until the page scrolls, so the Input row sat in the panel but under the viewport's edge: `scrollIntoView` then scrolled the whole page by 27px on load.

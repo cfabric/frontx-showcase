@@ -13,7 +13,7 @@ import { PageFrame } from '../../blocks/PageFrame';
 import { PageHeader, type PageTrail } from '../../blocks/PageHeader';
 import { PagePlaceholder } from '../../blocks/PagePlaceholder';
 import { PreviewStage } from '../../blocks/PreviewStage';
-import { FAMILIES, FAMILY_ICON, componentsOf, findComponent, findFoundation, type ComponentEntry } from '../../catalog';
+import { FAMILIES, FAMILY_ICON, componentsOf, findComponent, findExample, findFoundation, type ComponentEntry } from '../../catalog';
 import { ExampleErrorBoundary } from '../../frame/ExampleErrorBoundary';
 import { KIT_VERSION, typeDefinitionsUrl } from '../../frame/kitVersion';
 import { useCatalogueSearch } from './CatalogueSearch';
@@ -229,6 +229,25 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
       {/* @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-render-guide */}
       <Guide entry={entry} source={source} />
       {/* @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-render-guide */}
+    </PageFrame>
+  );
+}
+
+/** `/examples/$slug`: one composition of kit components, full width without a stage card. */
+export function ExamplePage() {
+  const { slug } = useParams({ strict: false }) as { slug?: string };
+  const { t, loading } = useCatalogueText();
+  const entry = slug ? findExample(slug) : undefined;
+  const trail = useTrail(entry ? t(entry.labelKey) : '');
+  if (!entry) return <CatalogueNotFound />;
+  if (loading) return <PagePlaceholder />;
+  const Page = entry.Component;
+  return (
+    <PageFrame>
+      <PageHeader trail={trail} title={t(entry.labelKey)} />
+      <ExampleErrorBoundary key={entry.slug} label={t('example_crashed')}>
+        <Page />
+      </ExampleErrorBoundary>
     </PageFrame>
   );
 }

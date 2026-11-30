@@ -6,7 +6,7 @@ import { CatalogueFrame, NARROW_QUERY } from '../../blocks/CatalogueFrame';
 import { NavPanel, NavPanelFoot, NavPanelGroup, NavPanelRow } from '../../blocks/NavPanel';
 import { PagePicker } from '../../blocks/PagePicker';
 import { SectionTabs } from '../../blocks/SectionTabs';
-import { COMPONENTS, FAMILIES, FOUNDATIONS, type CatalogueEntry } from '../../catalog';
+import { COMPONENTS, EXAMPLES, FAMILIES, FOUNDATIONS, type CatalogueEntry } from '../../catalog';
 import { KIT_VERSION } from '../../frame/kitVersion';
 import { CatalogueSearchProvider } from './CatalogueSearch';
 import { useCatalogueText } from './CatalogueText';
@@ -16,7 +16,7 @@ import { revealRow } from './revealRow';
 export { NARROW_QUERY };
 
 /** The two sections of the tab bar. */
-export type CatalogueSection = 'components' | 'foundations';
+export type CatalogueSection = 'examples' | 'components' | 'foundations';
 
 /**
  * The tab bar section a page belongs to: the index and every component page are Components, every foundation page is Foundations.
@@ -28,17 +28,19 @@ export function sectionOf(pathname: string): CatalogueSection | undefined {
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-mark-section
   if (pathname === '/' || pathname.startsWith('/components/')) return 'components';
   if (pathname.startsWith('/foundations/')) return 'foundations';
+  if (pathname.startsWith('/examples/')) return 'examples';
   return undefined;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-mark-section
 }
 
 /** Where each tab leads: Foundations opens its first page, as the reference's tab opens its theme page. */
 const SECTION_TARGET: Record<CatalogueSection, string> = {
+  examples: EXAMPLES[0]?.path ?? '/',
   components: '/',
   foundations: FOUNDATIONS[0]?.path ?? '/',
 };
 
-const SECTIONS: readonly CatalogueSection[] = ['components', 'foundations'];
+const SECTIONS: readonly CatalogueSection[] = ['examples', 'components', 'foundations'];
 
 function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
@@ -115,6 +117,11 @@ function Panel() {
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-panel
   return (
     <NavPanel ref={panel} label={t('nav_label')} testId="catalogue-nav">
+      <NavPanelGroup id="catalogue-nav-examples" title={t('examples')}>
+        {EXAMPLES.map((entry) => (
+          <PageRow key={entry.path} entry={entry} pathname={pathname} sectionPage onCurrent={setActiveRow} />
+        ))}
+      </NavPanelGroup>
       <NavPanelGroup id="catalogue-nav-components" title={t('components')}>
         <NavPanelRow
           icon={LayoutGridIcon}
@@ -165,6 +172,7 @@ function PageSelect() {
       <NativeSelectOptGroup label={t('components')}>
         <NativeSelectOption value="/">{t('all_components')}</NativeSelectOption>
       </NativeSelectOptGroup>
+      <NativeSelectOptGroup label={t('examples')}>{EXAMPLES.map(option)}</NativeSelectOptGroup>
       <NativeSelectOptGroup label={t('foundations')}>{FOUNDATIONS.map(option)}</NativeSelectOptGroup>
       {FAMILIES.map((family) => (
         <NativeSelectOptGroup key={family} label={t(`family.${family}`)}>

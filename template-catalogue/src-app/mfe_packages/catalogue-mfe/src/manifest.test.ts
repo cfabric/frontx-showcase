@@ -3,7 +3,7 @@ import { SHOW_COMPONENT_ACTION } from './frame/showComponent';
 import manifest from '../mfe.json';
 import pkg from '../package.json';
 import viteConfig from '../vite.config.ts?raw';
-import { COMPONENTS, FOUNDATIONS } from './catalog';
+import { COMPONENTS, EXAMPLES, FOUNDATIONS } from './catalog';
 import { catalogueRouteTree } from './routes';
 import en from './screens/catalogue/i18n/en.json';
 import { routeTreePaths } from './test-support/routeTreePaths';
@@ -21,6 +21,7 @@ const strings: Record<string, string> = en;
 /** The entries each pattern route of the tree serves: the route's page component renders a page for these slugs and the not-found page for any other. */
 const ENTRIES_OF_PATTERN: Record<string, ReadonlyArray<{ slug: string; path: string; labelKey: string }>> = {
   '/components/$slug': COMPONENTS,
+  '/examples/$slug': EXAMPLES,
   '/foundations/$slug': FOUNDATIONS,
 };
 

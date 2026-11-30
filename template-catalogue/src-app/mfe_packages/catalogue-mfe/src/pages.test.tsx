@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { COMPONENTS, FOUNDATIONS } from './catalog';
+import { COMPONENTS, EXAMPLES, FOUNDATIONS } from './catalog';
 import en from './screens/catalogue/i18n/en.json';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
 
@@ -13,7 +13,7 @@ afterEach(() => {
  */
 describe('every catalogue page', () => {
   const strings: Record<string, string> = en;
-  const pages = [...FOUNDATIONS, ...COMPONENTS].map((entry) => [entry.path, strings[entry.labelKey] ?? entry.labelKey] as const);
+  const pages = [...EXAMPLES, ...FOUNDATIONS, ...COMPONENTS].map((entry) => [entry.path, strings[entry.labelKey] ?? entry.labelKey] as const);
 
   it.each(pages)('%s renders its page without an error boundary', async (path, label) => {
     renderCatalogueAt(path);

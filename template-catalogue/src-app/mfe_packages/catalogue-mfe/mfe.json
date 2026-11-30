@@ -447,6 +447,18 @@
             "title": "Layout & Elevation",
             "description": "Layout and elevation tokens of @gears-frontx/ui-kit: the radius scale, the spacing steps and the shadow and scrim tokens."
           },
+          "/examples/widgets": {
+            "title": "Widget examples",
+            "description": "Draft dashboard widgets built from @gears-frontx/ui-kit components, fed by mock product handlers."
+          },
+          "/examples/dashboard": {
+            "title": "Dashboard",
+            "description": "A draft dashboard of ui-kit widgets on the kit Grid, with mock product data handlers."
+          },
+          "/foundations/widgets": {
+            "title": "Widgets",
+            "description": "Every draft dashboard widget of @gears-frontx/ui-kit components on the kit Grid, with mock product handlers and a state switch."
+          },
           "/foundations/grid": {
             "title": "Grid",
             "description": "The Grid of @gears-frontx/ui-kit: blocks name a size and a height class, and the spans follow the width of the Grid's container."
