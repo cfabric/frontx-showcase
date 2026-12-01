@@ -90,6 +90,7 @@ export type ScreenStylesheetUrls = { sync: string[]; async: string[] };
  * @param publicPath - the manifest's `metaData.publicPath`, relative or absolute
  * @param documentUrl - the address the document resolves relative references against
  */
+// @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 export function directoryBase(publicPath: string, documentUrl: string = document.baseURI): string {
   const resolved = new URL(publicPath === '' ? './' : publicPath, documentUrl);
   if (!resolved.pathname.endsWith('/')) resolved.pathname += '/';
@@ -97,6 +98,7 @@ export function directoryBase(publicPath: string, documentUrl: string = document
   resolved.hash = '';
   return resolved.href;
 }
+// @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 
 /**
  * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync` and `exposeAssets.css.async`, resolved against the `publicPath` of the manifest the entry names (`entry.manifest`, the registered manifest's id, which the loader resolves the same way), itself resolved against the document: the same construction for both lists, because both name files under the package's `assets/`. Built once after the aggregate arrives and read by the screen mount handler (`screenDomain.ts`), which starts the download of a screen's stylesheets when its mount starts instead of after its JavaScript: the sync list is preloaded, because the screen needs those files to paint its first render, and the async list is prefetched, because the loader puts both lists of a screen's stylesheets into its shadow root at mount and the reveal waits for all of them (`whenStylesReady`), while a preload of the async files would compete with the screen's JavaScript for bandwidth on a slow network. An extension with no entry or no CSS in either list collects nothing.
@@ -107,6 +109,7 @@ export function screenStylesheetUrls(
   manifests: readonly MfeManifestConfig[],
   documentUrl: string = document.baseURI,
 ): Map<string, ScreenStylesheetUrls> {
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
   const publicPaths = new Map<string, string>();
   const entries = new Map<string, MfeEntryMF>();
   // The aggregate is read before the bootstrap disables a malformed package, so every list and item is checked here.
@@ -116,6 +119,8 @@ export function screenStylesheetUrls(
     if (typeof config.manifest?.id === 'string' && typeof publicPath === 'string') publicPaths.set(config.manifest.id, publicPath);
     for (const entry of listOf<MfeEntryMF>(config.entries)) entries.set(entry.id, entry);
   }
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
   const urls = new Map<string, ScreenStylesheetUrls>();
   for (const config of listOf<MfeManifestConfig>(manifests)) {
     for (const extension of listOf<Extension>(config.extensions)) {
@@ -131,6 +136,7 @@ export function screenStylesheetUrls(
     }
   }
   return urls;
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 }
 
 /** The stylesheet addresses the screen mount handler hints at mount, set once the aggregate has been read. */
@@ -195,6 +201,7 @@ function registerAllSchemas(
   manifests: readonly MfeManifestConfig[],
   run: BootstrapRun,
 ): MfeManifestConfig[] {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
   return manifests.filter((config) =>
     disablingOnFailure(registry, config, run, () => {
       for (const schema of config.schemas ?? []) {
@@ -202,6 +209,7 @@ function registerAllSchemas(
       }
     }),
   );
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
 }
 
 /**
@@ -218,6 +226,7 @@ function disablingOnFailure(
   run: BootstrapRun,
   step: () => void,
 ): boolean {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
   try {
     step();
     return true;
@@ -241,6 +250,7 @@ function disablingOnFailure(
     }
     return false;
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
 }
 
 /**
@@ -254,7 +264,9 @@ function disablingOnFailure(
  * instance ID of a domain it owns.
  */
 function hostOwnsDomain(registry: MfeRegistry, domainId: string): boolean {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   return registry.getDomain(domainId) !== undefined;
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
 }
 
 /**
@@ -271,6 +283,7 @@ function registerMfePackageEntities(
   config: MfeManifestConfig,
   run: BootstrapRun,
 ): void {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   const packageId = config.manifest.id;
   // The extensions pass iterates this list later, outside the guard of a
   // package's own step, so a value that is not a list disables the package here.
@@ -281,10 +294,12 @@ function registerMfePackageEntities(
     if (!run.registeredBy.has(id)) run.registeredBy.set(id, packageId);
     run.disabledOwners.delete(id);
   };
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   // register() validates each instance against its schema and throws on
   // failure; the caller disables the package whose instance threw. Each entry names its manifest by
   // id, so the manifest is registered first and entries are registered opaquely -
   // no spread/override needed here.
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   registry.typeSystem.register(config.manifest);
   // Registration order: every package's schemas, then manifest -> domains ->
   // entries per package, then every package's extensions (`bootstrapMFE`).
@@ -301,6 +316,7 @@ function registerMfePackageEntities(
     registry.typeSystem.register(entry);
     claim(entry.id);
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
 }
 
 /** Registers one package's extensions, after every package's entities. */
@@ -309,6 +325,7 @@ async function registerMfePackageExtensions(
   config: MfeManifestConfig,
   run: BootstrapRun,
 ): Promise<void> {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   for (const extension of config.extensions ?? []) {
     const extensionId = extension?.id ?? 'unknown';
     try {
@@ -328,6 +345,7 @@ async function registerMfePackageExtensions(
       run.disabled.push(extensionId);
     }
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
 }
 
 /** Registers one extension of a package; a rejection propagates to the caller. */
@@ -337,6 +355,7 @@ async function registerMfePackageExtension(registry: MfeRegistry, extension: Ext
   // app (e.g., widgets-fixture-a's two widget extensions target the widgets
   // domain owned by demo-mfe's child app) are dispatched to the owning
   // runtime by that runtime's own bootstrap.
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   if (!hostOwnsDomain(registry, extension.domain)) {
     // This host doesn't own the target domain, so it must not admit/mount
     // this extension - but it still needs the declaration present on its
@@ -354,6 +373,7 @@ async function registerMfePackageExtension(registry: MfeRegistry, extension: Ext
     return;
   }
   await registry.registerExtension(extension);
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   // The extension's own entry address, if it declares a route, is
   // supplied automatically at mount through the router's occupant value -
   // no shared-property broadcast to keep in step with registration.

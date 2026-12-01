@@ -59,6 +59,7 @@ import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
 // refusal path a caller can trigger - reaching a throw means the schema and the
 // handler disagree about the payload, which is a defect in one of the two.
 
+// @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 function readThemeId(payload: Record<string, unknown> | undefined): string {
   const themeId = payload?.themeId;
   if (typeof themeId !== 'string') {
@@ -88,6 +89,7 @@ function readLanguage(payload: Record<string, unknown> | undefined): string {
   }
   return language;
 }
+// @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 
 /**
  * The declarations that hold a screen's container back while its mount runs and its stylesheets settle: hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader, and taken out of the flow besides, so a long page laid out while hidden does not stretch the area the loader is centred in. The element still keeps the area's real width and height, so a screen that measures at mount gets real sizes.
@@ -208,7 +210,9 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
   ) {
     super();
     this.hooks = hooks;
+    // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
     this.strategy = new ExclusiveMountStrategy(ctx.mounter, hooks);
+    // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
     // The runtime's `reflect` commands to the router of
     // `@gears-frontx/routing`, which the framework injects into the registry,
     // write this mount into the URL - no domain-implementation call is needed
@@ -225,13 +229,17 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
     ctx.registerHandler(
       FRONTX_ACTION_MOUNT_EXT,
       ActionHandler.fromFunction(async (_t, p) => {
+        // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         const mount = ++this.latestMount;
         const visit = screenLoadFailure.visit();
+        // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-start
         screenLoadFailure.clear();
         // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-start
+        // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         const subject = p?.subject;
         const screenId = typeof subject === 'string' ? subject : undefined;
+        // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives: the sync list preloaded, the async list prefetched, so the two do not compete with the screen's code.
         // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         if (screenId !== undefined) {
@@ -257,7 +265,9 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
         // The reveal is detached, never awaited (`revealDetached`).
+        // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
         if (screenId !== undefined) revealDetached(this.hooks, screenId);
+        // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
       }),
     );
     // The host chrome a mounted screen may drive. The one thing neither the
@@ -266,6 +276,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
     // opt-in - so each handler resolves rather than throws when it does not:
     // chrome is decoration around a screen, and a request the shell cannot
     // honour should leave the screen running instead of failing its chain.
+    // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
     ctx.registerHandler(
       CHROME_SET_THEME,
       ActionHandler.fromFunction((_t, p) => {
@@ -277,6 +288,8 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
         return Promise.resolve();
       }),
     );
+    // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
+    // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
     ctx.registerHandler(
       CHROME_SET_MENU_COLLAPSED,
       ActionHandler.fromFunction((_t, p) => {
@@ -288,6 +301,8 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
         return Promise.resolve();
       }),
     );
+    // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
+    // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
     ctx.registerHandler(
       CHROME_SET_LANGUAGE,
       ActionHandler.fromFunction((_t, p) => {
@@ -312,6 +327,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
         return Promise.resolve();
       }),
     );
+    // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
     // The reload the tail of the sign-in chain asks for (and the fallback of
     // every stage of it): the same page, reloaded, so the requests that ran
     // without a session run again. Unlike the chrome decoration above, this
@@ -321,6 +337,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
     // that repeats on every load would reload forever (issue 112). The guard
     // allows one automatic reload in a short window; the repeats it blocks are
     // said on the console and the page is left as it is.
+    // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
     ctx.registerHandler(
       CHROME_REFRESH_PAGE,
       ActionHandler.fromFunction((_t, _p) => {
@@ -330,6 +347,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
         return Promise.resolve();
       }),
     );
+    // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
   }
 
   protected getMountStrategies(): MountStrategy[] {
@@ -337,6 +355,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
   }
 }
 
+// @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
   constructor(private readonly app: FrontXApp) { super(); }
   build(ctx: DomainContext): ScreenDomainImpl {
@@ -344,6 +363,7 @@ class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
     return new ScreenDomainImpl(ctx, holdBackHooks(createElementTrackingHooks(screenState)), this.app);
   }
 }
+// @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 
 /**
  * Registers the screen domain and the types it names on `app`'s registry.
@@ -362,10 +382,12 @@ class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
  * @param app - FrontX application instance whose registry hosts the domain
  */
 export function registerScreenDomain(app: FrontXApp): void {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-no-registry
   const registry = app.mfeRegistry;
   if (!registry) {
     throw new Error('[MFE Bootstrap] mfeRegistry is not available on app instance');
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-no-registry
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
   // The set_language schema validates its payload through a `$ref` to
   // `gts://gts.frontx.i18n.lang.code.v1~`, so the language code type has to be
@@ -379,6 +401,7 @@ export function registerScreenDomain(app: FrontXApp): void {
     registry.typeSystem.registerSchema(schema);
   }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
   registry.registerDomain(
     {
       ...screenDomain,
@@ -386,4 +409,5 @@ export function registerScreenDomain(app: FrontXApp): void {
     },
     new ScreenDomainFactory(app),
   );
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 }

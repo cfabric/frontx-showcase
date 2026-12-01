@@ -325,8 +325,10 @@ function ModalExtensionLayer({ registry }: { registry: MfeRegistry }) {
 export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenContainerProps = {}) {
   const app = useFrontX();
   const { t } = useTranslation();
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-bootstrap-once
   const [bootstrapped, setBootstrapped] = useState(false);
   const [bootstrapFailed, setBootstrapFailed] = useState(false);
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-bootstrap-once
   // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-read-failure
   const loadFailure = useScreenLoadFailure();
   // @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-read-failure
@@ -345,11 +347,17 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     element.style.setProperty('--screen-area-block-size', `${element.clientHeight}px`);
   }, [pendingScreen]);
   // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-screen-area-size
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found
   const mountedScreen = useSyncExternalStore(screenState.subscribe, screenState.getSnapshot);
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-home-missing
   const { entries } = useScreenNavigation();
   const home = entries ? homeScreen(entries, HOME_SCREEN_TOKEN) : undefined;
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-home-missing
   // The screen token the address named when the bootstrap settled. Read at the settle, before the flip below renders the slot: once the slot starts the routed domain, the router's page-load step has already cleared every entry from the address, so this is the last moment a deep link can still be seen in it. The home screen defers to what was recorded here.
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-detect-bare
   const [addressToken, setAddressToken] = useState<string | undefined>(undefined);
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-detect-bare
 
   // The slot root holds the screens' shadow hosts; each one takes the active theme's appearance (hostTheme.ts) while the slot is attached.
   const releaseHostTheme = useRef<(() => void) | undefined>(undefined);
@@ -392,9 +400,13 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
   // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-bootstrap-once
 
   // The home screen. Runs once the bootstrap has settled, the slot is rendered (so the screen domain is started and the mount writes the address itself) and the navigation is known. An address that named no screen has opened nothing at this point: mount the configured home screen, with the `replace` history intent, so the visit gains no history entry and the address reads as if that screen had been opened all along. A deep link recorded at the settle wins over it, and so does a screen that is already mounted or arriving.
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-home-missing
   const homeId = home?.id;
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-home-missing
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
   const navigationKnown = entries !== undefined;
   const homeOpened = useRef(false);
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
   useEffect(() => {
     // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
     if (!bootstrapped || !navigationKnown || homeOpened.current) return;
@@ -403,7 +415,9 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     if (addressToken !== undefined) return;
     if (screenState.getSnapshot() !== undefined) return;
     // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-address-names-screen
+    // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
     homeOpened.current = true;
+    // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
     // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-home-missing
     if (homeId === undefined) {
       // A configured home that no registered screen carries is a configuration error; opening some other screen would hide it.
@@ -425,8 +439,10 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
   }, []);
 
   // The address named a screen token at the settle that no registered screen carries, and no screen has mounted since: an unknown token in the address bar, not a moment mid-mount.
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found
   const unresolvedOnly =
     bootstrapped && entries !== undefined && addressToken !== undefined && !listsToken(entries, addressToken) && mountedScreen === undefined && pendingScreen === undefined;
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found
 
   // The retry replays the failed action's history intent, so a failed menu click still adds its entry and a mount the address drove writes nothing.
   const retryScreen = () => {
@@ -445,7 +461,9 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
   };
 
   // One error state at a time: a failed bootstrap wins, since no screen can mount without it.
+  // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed
   let retryFailed: (() => void) | undefined;
+  // @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed
   // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed
   if (bootstrapFailed) retryFailed = () => window.location.reload();
   // @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed
@@ -455,7 +473,9 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
 
   return (
     <>
+      {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-screen-area-size */}
       <div ref={containerRef} className={styles.container} data-mfe-screen-container>
+        {/* @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-screen-area-size */}
         {retryFailed ? <LoadFailed onRetry={retryFailed} /> : null}
         {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
         {pendingScreen !== undefined && !retryFailed ? (
