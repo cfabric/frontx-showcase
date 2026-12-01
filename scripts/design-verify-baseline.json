@@ -5,7 +5,7 @@
   "themeKey": "frontx:studio:theme",
   "summary": {
     "states": 189,
-    "findings": 741
+    "findings": 742
   },
   "states": [
     {
@@ -3611,6 +3611,12 @@
       "theme": "light",
       "width": 1440,
       "findings": [
+        {
+          "id": "card-content-overflow",
+          "detail": "content overflows the card's right edge on one CI run at this width (its log does not print the amount); the same finding is carried at 390 - wide content scrolls or wraps inside its container, never past a drawn edge",
+          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
+          "reason": "G34 false finding: a part of the kit's own progress example that the checker takes for a card"
+        },
         {
           "id": "axe/color-contrast",
           "detail": "Elements must meet minimum color contrast ratio thresholds (impact: serious, 1 node(s))",
