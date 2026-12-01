@@ -22,7 +22,7 @@ function screenPackage(name, tokens, extra = {}, routes = {}) {
 
 beforeEach(() => {
   site = mkdtempSync(path.join(tmpdir(), 'site-publish-'));
-  write('packages/framework/src/plugins/microfrontends/gts/frontx.screensets/instances/domains/screen.v1.json', { id: SCREEN, route: 'screen' });
+  write('src/gts/instances/domains/screen.v1.json', { id: SCREEN, route: 'screen' });
   screenPackage('home-mfe', ['home']);
   screenPackage('kit-mfe', ['kit']);
   screenPackage('demo-mfe', ['demo-a', 'demo-b'], {}, { 'demo-b': { '/week': { title: 'Week' }, '/$id': { title: 'One' } } });
@@ -89,19 +89,25 @@ describe('unlistedFindings', () => {
   });
   const documentWith = (map, body = '') => `<head><link rel="canonical" href="https://site.example/?screen=home" /><script type="application/json" id="site-meta-map">${JSON.stringify(map)}</script></head><body>${body}</body>`;
   const PACKAGE = { home: 'home-mfe', kit: 'kit-mfe', 'demo-a': 'demo-mfe', 'demo-b': 'demo-mfe' };
-  /** The aggregate site-dist writes: one config per package, its manifest's publicPath the remote folder, its remote entry `remoteEntry.js`. */
+  /** The files an entry loads: its first synchronous script and its stylesheets, under its package's assets/. */
+  const exposeAssets = (token) => ({ js: { sync: [`assets/lifecycle-${token}.js`] }, css: { sync: [`assets/lifecycle-${token}.css`], async: [`assets/lazy-${token}.css`] } });
+  /** The aggregate the site build lays out: one config per package, its manifest's publicPath the remote folder, each entry naming that manifest by id and listing the files it loads. */
   const registrations = (tokens) =>
     [...new Set(tokens.map((token) => PACKAGE[token]))].map((name) => ({
-      manifest: { id: `m.${name}`, metaData: { publicPath: `mfe/${name}/`, remoteEntry: { name: 'remoteEntry.js', path: '', type: 'module' } } },
-      entries: tokens.filter((token) => PACKAGE[token] === name).map((token) => ({ id: `${ext(token)}.entry`, manifest: `m.${name}` })),
+      manifest: { id: `m.${name}`, metaData: { publicPath: `mfe/${name}/`, sharedBase: './shared/' }, units: [], lists: {} },
+      entries: tokens.filter((token) => PACKAGE[token] === name).map((token) => ({ id: `${ext(token)}.entry`, manifest: `m.${name}`, exposedModule: './lifecycle', exposeAssets: exposeAssets(token) })),
       extensions: tokens.filter((token) => PACKAGE[token] === name).map((token) => ({ id: ext(token), entry: `${ext(token)}.entry` })),
     }));
+  /** Writes every file the entries of the tokens load. */
+  const laidOut = (tokens) => {
+    for (const token of tokens) for (const file of Object.values(exposeAssets(token)).flatMap((kind) => Object.values(kind).flat())) write(`dist/mfe/${PACKAGE[token]}/${file}`, '/* built */');
+  };
   const clean = () => {
     write('dist/index.html', documentWith(pageMap()));
     write('dist/sitemap.xml', '<loc>https://site.example/?screen=home</loc>');
     write('dist/home/index.md', '- [Home](https://site.example/?screen=home)\n\n```json\n{ "id": "ext.kit", "route": "/?screen=kit" }\n```\n');
     write('dist/generated-mfe-manifests.json', registrations(['home', 'kit', 'demo-a', 'demo-b']));
-    for (const name of ['home-mfe', 'kit-mfe', 'demo-mfe']) write(`dist/mfe/${name}/remoteEntry.js`, 'export {};');
+    laidOut(['home', 'kit', 'demo-a', 'demo-b']);
     write('dist/mfe/home-mfe/assets/chunk.js', `"${ext('kit')}"`);
     write('src-app/mfe_packages/home-mfe/src/content/outline.json', outline([{ type: 'card-tiles', items: [{ title: 'Kit', href: { extension: ext('kit') } }, { title: 'Docs', href: { url: 'https://docs.example/' } }] }]));
     write('src-app/mfe_packages/home-mfe/src/i18n/en.json', { title: 'Home', note: 'see ?screen=kitchen, another screen' });
@@ -131,19 +137,44 @@ describe('unlistedFindings', () => {
     ]);
   });
 
-  it('turns red on an unlisted screen whose remote entry file is missing, its folder still there, or that is not registered, and on a page map that lets one of its pages be indexed or has none of them', () => {
+  it('turns red on an unlisted screen whose entry script is missing, its folder and its remoteEntry.js still there, or that is not registered, and on a page map that lets one of its pages be indexed or has none of them', () => {
     clean();
-    rmSync(path.join(site, 'dist/mfe/kit-mfe/remoteEntry.js'));
-    write('dist/mfe/kit-mfe/assets/chunk.js', 'export {};');
+    rmSync(path.join(site, 'dist/mfe/kit-mfe/assets/lifecycle-kit.js'));
+    // The handler never loads remoteEntry.js, so its presence does not stand in for the entry script.
+    write('dist/mfe/kit-mfe/remoteEntry.js', 'export {};');
     write('dist/generated-mfe-manifests.json', registrations(['home', 'kit', 'demo-b']));
     const screens = Object.entries(pageMap({ 'demo-b': { pages: { '/': page('/?screen=demo-b', false), '/week': page('/?screen=demo-b;route=week', true) }, patterns: [page('/?screen=demo-b;route=$id', false, '/$id')] } }).screens).filter(([token]) => token !== 'kit');
     write('dist/index.html', documentWith({ screens: Object.fromEntries(screens) }));
     expect(findings()).toEqual([
       `dist/generated-mfe-manifests.json does not register the unlisted screen ${ext('demo-a')}, so its pages would not open`,
-      'dist/mfe/kit-mfe/remoteEntry.js is missing, so the unlisted screen kit would not open',
+      'dist/mfe/kit-mfe/assets/lifecycle-kit.js is missing, so the unlisted screen kit would not open',
       'dist/index.html: the page map lets /?screen=demo-b;route=week of the unlisted screen demo-b be indexed; its robots meta needs noindex',
       "dist/index.html: the page map has no pages of the unlisted screen kit, so they would take the site's head instead of their own",
     ]);
+  });
+
+  it('turns red on a missing stylesheet of an unlisted screen, on an entry with no script to load and on a file outside mfe/', () => {
+    clean();
+    rmSync(path.join(site, 'dist/mfe/demo-mfe/assets/lazy-demo-b.css'));
+    const configs = registrations(['home', 'kit', 'demo-a', 'demo-b']).map((config) => ({
+      ...config,
+      entries: config.entries.map((entry) => (entry.id === `${ext('kit')}.entry` ? { ...entry, exposeAssets: { js: { sync: [] }, css: { sync: [], async: [] } } } : entry.id === `${ext('demo-a')}.entry` ? { ...entry, exposeAssets: { ...entry.exposeAssets, css: { sync: ['../../assets/host.css'], async: [] } } } : entry)),
+    }));
+    write('dist/generated-mfe-manifests.json', configs);
+    expect(findings()).toEqual([
+      `dist/generated-mfe-manifests.json gives the unlisted screen ${ext('demo-a')} the file assets/host.css, which is not under mfe/, so its pages would not open`,
+      'dist/mfe/demo-mfe/assets/lazy-demo-b.css is missing, so the unlisted screen demo-b would not open',
+      `dist/generated-mfe-manifests.json gives the unlisted screen ${ext('kit')} no script to load (a publicPath and exposeAssets.js.sync), so its pages would not open`,
+    ]);
+  });
+
+  it('reads an entry that carries its manifest inline, the shape before the manifest was named by id', () => {
+    clean();
+    const configs = registrations(['home', 'kit', 'demo-a', 'demo-b']).map((config) => ({ ...config, entries: config.entries.map((entry) => ({ ...entry, manifest: structuredClone(config.manifest) })) }));
+    write('dist/generated-mfe-manifests.json', configs);
+    expect(findings()).toEqual([]);
+    rmSync(path.join(site, 'dist/mfe/kit-mfe/assets/lifecycle-kit.css'));
+    expect(findings()).toEqual(['dist/mfe/kit-mfe/assets/lifecycle-kit.css is missing, so the unlisted screen kit would not open']);
   });
 
   it('turns red on an unlisted screen whose entry declaration is gone while its extension stays registered', () => {
@@ -267,14 +298,33 @@ describe('the site build', () => {
     }
   });
 
+  it('runs a script npm would run through tsx or node on this Node binary, with its pre and post scripts in order, and leaves any other npm script to npm', () => {
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    const tools = { scripts: { prebuild: 'npm run packages', build: 'npx tsx scripts/b.ts --x', postbuild: 'node scripts/after.mjs', man: 'tsx scripts/m.ts', chain: 'node a.mjs && node b.mjs', quoted: 'node -e "x"', flag: 'npx tsx --watch a.ts', other: 'tsc -b' }, tsxLoader: () => 'TSX' };
+    expect(buildScriptSteps('npm run build && npm run man && npm run chain && npm run quoted && npm run flag && npm run other && npm run man -- --y && npx tsx c.ts', () => 'VITE_CLI', tools)).toEqual([
+      { command: npm, args: ['run', 'prebuild'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'scripts/b.ts', '--x'] },
+      { command: process.execPath, args: ['scripts/after.mjs'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'scripts/m.ts'] },
+      { command: npm, args: ['run', 'chain'] },
+      { command: npm, args: ['run', 'quoted'] },
+      { command: npm, args: ['run', 'flag'] },
+      { command: npm, args: ['run', 'other'] },
+      { command: npm, args: ['run', 'man', '--', '--y'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'c.ts'] },
+    ]);
+    expect(buildScriptSteps('npm run missing', () => 'VITE_CLI', tools)).toEqual([{ command: npm, args: ['run', 'missing'] }]);
+  });
+
   it("parses the real site's build script, without an installed site", () => {
     const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const script = JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8')).scripts.build;
-    expect(buildScriptSteps(script, () => 'VITE_CLI')).toEqual([
-      { command: npm, args: ['run', 'build:packages'] },
-      { command: process.execPath, args: ['scripts/build-mfes.ts'] },
-      { command: process.execPath, args: ['scripts/generate-mfe-manifests.ts'] },
+    const { scripts } = JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8'));
+    expect(buildScriptSteps(scripts.build, () => 'VITE_CLI', { scripts, tsxLoader: () => 'TSX' })).toEqual([
+      { command: npm, args: ['run', 'prebuild:mfes'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'scripts/build-mfes.ts'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'scripts/generate-mfe-manifests.ts'] },
       { command: process.execPath, args: ['VITE_CLI', 'build'] },
+      { command: process.execPath, args: ['--import', 'TSX', 'scripts/layout-dist.ts'] },
     ]);
   });
 
@@ -283,8 +333,10 @@ describe('the site build', () => {
     function markerSite(fail) {
       const marker = path.join(site, 'marker.txt');
       const step = (name) => `import fs from 'node:fs';\nfs.appendFileSync(${JSON.stringify(marker)}, ${JSON.stringify(name)} + ' ' + process.env.VITE_SITE_HIDDEN_SCREENS + ' ' + process.env.PATH.split(${JSON.stringify(path.delimiter)})[0] + ' ' + process.cwd() + '\\n');\n${name === fail ? 'process.exit(3);\n' : ''}`;
-      write('package.json', { scripts: { 'build:packages': 'node scripts/packages.mjs', build: 'npm run build:packages && node scripts/mfes.ts && node scripts/manifests.ts && vite build' } });
+      // Two steps, so npm runs it, as it runs the workspace packages.
+      write('package.json', { scripts: { 'build:packages': 'node scripts/packages.mjs && node scripts/done.mjs', build: 'npm run build:packages && node scripts/mfes.ts && node scripts/manifests.ts && vite build' } });
       write('scripts/packages.mjs', step('packages'));
+      write('scripts/done.mjs', '');
       write('scripts/mfes.ts', step('mfes'));
       write('scripts/manifests.ts', step('manifests'));
       write('node_modules/vite/package.json', { name: 'vite', bin: { vite: 'bin/vite.mjs' } });
@@ -303,6 +355,19 @@ describe('the site build', () => {
       expect(packages).toMatch(/^packages \["kit"\] \S+ /);
       expect(packages.endsWith(` ${cwd}`)).toBe(true);
       expect(direct).toEqual(['mfes', 'manifests', 'vite'].map((name) => `${name} ["kit"] ${bin} ${cwd}`));
+    });
+
+    it('runs an npm script that runs tsx as a direct child with the loader the site installs, after its pre script', () => {
+      const ran = markerSite();
+      write('node_modules/tsx/package.json', { name: 'tsx', exports: { '.': './loader.mjs' } });
+      write('node_modules/tsx/loader.mjs', `import fs from 'node:fs';\nfs.appendFileSync(${JSON.stringify(path.join(site, 'marker.txt'))}, 'loader\\n');\n`);
+      write('package.json', { scripts: { 'build:packages': 'node scripts/packages.mjs && node scripts/done.mjs', 'prebuild:mfes': 'npm run build:packages', 'build:mfes': 'npx tsx scripts/mfes.ts', build: 'npm run build:mfes && vite build' } });
+      expect(runSiteBuild(site, env())).toBe(0);
+      const bin = path.join(site, 'node_modules', '.bin');
+      const cwd = realpathSync(site);
+      const [packages, ...direct] = ran();
+      expect(packages).toMatch(/^packages \["kit"\] \S+ /);
+      expect(direct).toEqual(['loader', `mfes ["kit"] ${bin} ${cwd}`, `vite ["kit"] ${bin} ${cwd}`]);
     });
 
     it("stops at the first failing step with its exit code, as the script's && chain does", () => {

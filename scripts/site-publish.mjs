@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 // What the production build links (architecture/DESIGN.md section 4.15, "Unlisted screens and indexing"). `site.config.json` lists the screens nothing links (`unlistedScreens`, route tokens) and the outline entries it hides (`hiddenEntries`); without them every screen is listed. Every screen is built either way: an unlisted screen keeps its remote and its registration, and its pages open by their address with `noindex`. Composition stays whole, so `npm run dev`, the tests and the UI gate link every screen: only the production build takes the links out.
-//   node scripts/site-publish.mjs build   runs the site build (the steps of the site's `npm run build`, each as a direct child: no npm or tsx process stays between this script and the Vite builds) with the publishing choices in the build variables the screens and the shell read (VITE_SITE_HIDDEN_SCREENS, VITE_SITE_HIDDEN_ENTRIES)
-//   node scripts/site-publish.mjs check   fails when the built site links an unlisted screen (an address of it in the document, the discovery files or the twins, a link in a listed screen's content), when an unlisted screen has no registration or no remote entry file, or when the page map lacks a page it declares or lets one be indexed
-// `scripts/site-dist.mjs` lays out every remote, and template-site-meta keeps the unlisted screens in the page map, not indexable, and leaves them out of the discovery files and the twins.
+//   node scripts/site-publish.mjs build   runs the site build (the steps of the site's `npm run build`; a step that runs one TypeScript or Node script through npm, `npm run <name>` whose script is `npx tsx <file>`, `tsx <file>` or `node <file>`, runs as a direct child with its pre and post scripts, so no npm, npx or tsx process stays between this script and those steps) with the publishing choices in the build variables the screens and the shell read (VITE_SITE_HIDDEN_SCREENS, VITE_SITE_HIDDEN_ENTRIES)
+//   node scripts/site-publish.mjs check   fails when the built site links an unlisted screen (an address of it in the document, the discovery files or the twins, a link in a listed screen's content), when an unlisted screen has no registration or a file its entry loads is not in dist/, or when the page map lacks a page it declares or lets one be indexed
+// The site build's last step (`layout:dist`, `site/scripts/layout-dist.ts`) lays out every remote under dist/mfe/<package>/, and template-site-meta keeps the unlisted screens in the page map, not indexable, and leaves them out of the discovery files and the twins.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isEntryPoint } from './entry-point.mjs';
 import { pruneOutline } from '../template-site/src-app/mfe_packages/shared/site/content/publish.ts';
 
 /** The shell's screen domain instance, relative to the site: its `id` names the domain, its `route` is the address key (`screen`). */
-const SCREEN_DOMAIN_FILE = ['packages', 'framework', 'src', 'plugins', 'microfrontends', 'gts', 'frontx.screensets', 'instances', 'domains', 'screen.v1.json'];
+const SCREEN_DOMAIN_FILE = ['src', 'gts', 'instances', 'domains', 'screen.v1.json'];
 /** The outline files a screen package may carry, as template-site-meta reads them. */
 const OUTLINE_FILES = ['src/content/outline.json', 'src/content/outline.generated.json'];
 /** The folders of dist/ that hold built code, never generated text: a screen's bundle carries its whole content, which the build-time checks read from the sources instead. */
@@ -107,27 +107,29 @@ export function publishingEnv(publishing) {
   // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
 }
 
-/** The folder of dist/ that holds one sub-folder per remote (`scripts/site-dist.mjs`). */
+/** The folder of dist/ that holds one sub-folder per remote (`layout:dist` of the site build). */
 const MFE_DIR = 'mfe';
 
 /**
- * The remote entry file a registered screen loads, as a path in dist/, or why there is none. The screen's extension names its entry, which the config must declare; the entry's manifest is the object it carries, or the config's manifest when the entry references that one by id. The file is the manifest's `publicPath` joined with its `remoteEntry` path and name, the way the MFE handler resolves it against the aggregate, and must sit under `mfe/`.
+ * The files of dist/ a registered screen loads, or why it has none. The screen's extension names its entry, which the config must declare; the entry's manifest is the config's manifest when the entry names it by id (the aggregate's shape), or the object the entry carries (the earlier shape, which inlined it). The MFE handler loads the entry's first synchronous script and every stylesheet of its `exposeAssets`, each resolved against the manifest's `publicPath` (it never loads `remoteEntry.js`); every such file must sit under `mfe/`.
  * @param {object} config - the aggregate config that registers the screen
  * @param {string} extensionId - the screen's extension id
- * @returns {{ file: string } | { problem: string }}
+ * @returns {{ files: string[] } | { problem: string }}
  */
-export function remoteEntryFile(config, extensionId) {
+export function entryFiles(config, extensionId) {
   // @cpt-begin:cpt-site-algo-production-build-layout-check-links:p2:inst-check-remotes
   const extension = (config.extensions ?? []).find((candidate) => candidate.id === extensionId);
   const entry = (config.entries ?? []).find((candidate) => candidate.id === extension?.entry);
   if (!entry) return { problem: `declares no entry ${extension?.entry ?? '(none named)'} for the unlisted screen ${extensionId}` };
-  const manifest = typeof entry.manifest === 'object' && entry.manifest !== null ? entry.manifest : entry.manifest === config.manifest?.id ? config.manifest : undefined;
+  const manifest = typeof entry.manifest === 'object' && entry.manifest !== null ? entry.manifest : typeof entry.manifest === 'string' && entry.manifest === config.manifest?.id ? config.manifest : undefined;
   if (!manifest) return { problem: `gives the entry ${entry.id} of the unlisted screen ${extensionId} no manifest it carries or its config's manifest names` };
   const publicPath = manifest.metaData?.publicPath;
-  const remoteEntry = manifest.metaData?.remoteEntry;
-  if (typeof publicPath !== 'string' || typeof remoteEntry?.name !== 'string' || remoteEntry.name === '') return { problem: `gives the unlisted screen ${extensionId} no remote entry address` };
-  const file = path.posix.normalize([publicPath, remoteEntry.path ?? '', remoteEntry.name].filter(Boolean).join('/'));
-  return file.startsWith(`${MFE_DIR}/`) ? { file } : { problem: `gives the unlisted screen ${extensionId} the remote entry ${file}, which is not under ${MFE_DIR}/` };
+  const script = entry.exposeAssets?.js?.sync?.[0];
+  if (typeof publicPath !== 'string' || typeof script !== 'string' || script === '') return { problem: `gives the unlisted screen ${extensionId} no script to load (a publicPath and exposeAssets.js.sync)` };
+  const stylesheets = [...(entry.exposeAssets?.css?.sync ?? []), ...(entry.exposeAssets?.css?.async ?? [])];
+  const files = [script, ...stylesheets].map((file) => path.posix.normalize(`${publicPath}/${file}`));
+  const outside = files.find((file) => !file.startsWith(`${MFE_DIR}/`));
+  return outside === undefined ? { files } : { problem: `gives the unlisted screen ${extensionId} the file ${outside}, which is not under ${MFE_DIR}/` };
   // @cpt-end:cpt-site-algo-production-build-layout-check-links:p2:inst-check-remotes
 }
 
@@ -181,7 +183,7 @@ function filesUnder(dir, skip = new Set(), prefix = '') {
 
 /**
  * Where the built site links an unlisted screen, or would not open or would let be indexed one, as messages; empty when it does neither.
- * - the aggregate in `dist/` does not register an unlisted screen's extension, or the remote entry file its manifest names (`mfe/<package>/remoteEntry.js`) is not in `dist/`, so its pages would not open;
+ * - the aggregate in `dist/` does not register an unlisted screen's extension, or a file its entry loads (`mfe/<package>/assets/...`: the script and the stylesheets of its `exposeAssets`) is not in `dist/`, so its pages would not open;
  * - Markdown sits in an unlisted screen's twin folder (`dist/<token>/`), a twin left from an earlier configuration;
  * - a generated text file of `dist/` (the document without its page map, the discovery files, the twins; the aggregate is the registry and is left to the check above) names an unlisted screen's address (`?screen=<token>`): anywhere in markup (HTML, XML), where a backtick opens no code, and outside code elsewhere, where a quoted source file may mention one; a generated machine file (the document, the manifests, the sitemap) names its extension id;
  * - the page map in `dist/index.html` lacks a page an unlisted screen declares (its root, a route of its `seo.routes`), or lets one of its pages or pattern routes be indexed: head-sync writes the head and the robots meta from it;
@@ -209,9 +211,9 @@ export function unlistedFindings(siteDir, composed, publishing) {
       if (fs.existsSync(aggregateFile)) findings.push(`dist/${AGGREGATE_FILE} does not register the unlisted screen ${screen.id}, so its pages would not open`);
       continue;
     }
-    const entry = remoteEntryFile(config, screen.id);
+    const entry = entryFiles(config, screen.id);
     if ('problem' in entry) findings.push(`dist/${AGGREGATE_FILE} ${entry.problem}, so its pages would not open`);
-    else if (!fs.existsSync(path.join(distDir, ...entry.file.split('/')))) findings.push(`dist/${entry.file} is missing, so the unlisted screen ${screen.token} would not open`);
+    else for (const file of entry.files) if (!fs.existsSync(path.join(distDir, ...file.split('/')))) findings.push(`dist/${file} is missing, so the unlisted screen ${screen.token} would not open`);
   }
   // @cpt-end:cpt-site-algo-production-build-layout-check-links:p2:inst-check-remotes
   // @cpt-begin:cpt-site-algo-production-build-layout-check-links:p2:inst-check-outputs
@@ -302,22 +304,43 @@ export function loadPublishing(root) {
 }
 
 /**
- * The steps of a site `build` script, read from its `&&` chain: `npm run <script>` stays an npm step (the workspace packages, which end before any MFE build starts), while `node <file>` and `vite <args>` run on this Node binary, so the MFE builds, the manifests and the host's Vite build keep the npm and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them. Any other step is refused, so a new kind of step cannot be skipped silently.
+ * The steps of a site `build` script, read from its `&&` chain, run on this Node binary wherever a step runs one script: `node <file>`, `vite <args>`, `npx tsx <file>` and `tsx <file>` (with tsx's loader in this process instead of its CLI), and `npm run <name>` when the named script is one such step, which then runs with its `pre<name>` and `post<name>` scripts in npm's order. So the MFE builds, the manifests, the host's Vite build and the layout keep the npm, npx and tsx processes that `npm run build --prefix site` would hold for the whole build out of the memory a constrained host shares between them. Any other `npm run <name>` stays an npm step (the workspace packages, which end before any MFE build starts), and any other step is refused, so a new kind of step cannot be skipped silently.
  * @param {string} script - the `build` script's text
  * @param {() => string} viteCli - the path of the site's Vite CLI, asked for only when a step runs vite
+ * @param {{ scripts?: Record<string, unknown>, tsxLoader?: () => string }} [site] - the site's scripts, which `npm run <name>` names, and the address of tsx's loader, asked for only when a step runs tsx
  * @returns {{ command: string, args: string[] }[]}
  */
-export function buildScriptSteps(script, viteCli) {
+export function buildScriptSteps(script, viteCli, { scripts = {}, tsxLoader = () => 'tsx' } = {}) {
   // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
   const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const refuse = (/** @type {string} */ segment) => new Error(`the site's build script has a step site-publish cannot run directly: ${segment.trim() === '' ? '(an empty step)' : segment.trim()}`);
-  return script.split('&&').map((segment) => {
-    // A step may hold only ASCII letters, digits, spaces, tabs and . / _ - @ : = + , which a shell passes through unchanged; anything else (quotes, variables, globs, braces, brackets, a home directory, line breaks, non-ASCII) may mean something to a shell, so such a step is refused rather than run differently.
-    if (!/^[A-Za-z0-9 \t./_@:=+,-]*$/.test(segment)) throw refuse(segment);
-    const [command, ...args] = segment.trim().split(/\s+/);
-    if (command === 'npm' && args[0] === 'run' && args.length >= 2) return { command: npm, args };
+  // A step may hold only ASCII letters, digits, spaces, tabs and . / _ - @ : = + , which a shell passes through unchanged; anything else (quotes, variables, globs, braces, brackets, a home directory, line breaks, non-ASCII) may mean something to a shell, so such a step is not run differently: refused in the build script, left to npm in a script it names.
+  const plain = (/** @type {string} */ segment) => /^[A-Za-z0-9 \t./_@:=+,-]*$/.test(segment) && segment.trim() !== '';
+  /** One script run on this Node binary, or undefined when the words are not one. */
+  const direct = (/** @type {string[]} */ [command, ...args]) => {
     if (command === 'node' && args.length >= 1) return { command: process.execPath, args };
     if (command === 'vite') return { command: process.execPath, args: [viteCli(), ...args] };
+    const tsx = command === 'npx' && args[0] === 'tsx' ? args.slice(1) : command === 'tsx' ? args : undefined;
+    if (tsx !== undefined && tsx.length >= 1 && !tsx[0].startsWith('-')) return { command: process.execPath, args: ['--import', tsxLoader(), ...tsx] };
+    return undefined;
+  };
+  /** A script of the site as one direct step, or undefined when it is not a single step that runs one script. */
+  const named = (/** @type {string} */ name) => {
+    const body = Object.hasOwn(scripts, name) ? scripts[name] : undefined;
+    return typeof body === 'string' && plain(body) && !body.includes('&&') ? direct(body.trim().split(/\s+/)) : undefined;
+  };
+  return script.split('&&').flatMap((segment) => {
+    if (!plain(segment) && segment.trim() !== '') throw refuse(segment);
+    const words = segment.trim().split(/\s+/);
+    const step = direct(words);
+    if (step) return [step];
+    const [command, ...args] = words;
+    if (command === 'npm' && args[0] === 'run' && args.length >= 2) {
+      const main = args.length === 2 ? named(args[1]) : undefined;
+      if (!main) return [{ command: npm, args }];
+      const hook = (/** @type {string} */ name) => (typeof scripts[name] === 'string' && Object.hasOwn(scripts, name) ? [named(name) ?? { command: npm, args: ['run', name] }] : []);
+      return [...hook(`pre${args[1]}`), main, ...hook(`post${args[1]}`)];
+    }
     throw refuse(segment);
   });
   // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
@@ -329,18 +352,25 @@ export function buildScriptSteps(script, viteCli) {
  */
 export function siteBuildSteps(siteDir) {
   // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
-  const script = readJson(path.join(siteDir, 'package.json')).scripts?.build;
+  const manifest = readJson(path.join(siteDir, 'package.json'));
+  const script = manifest.scripts?.build;
   if (typeof script !== 'string' || script.trim() === '') throw new Error(`${path.join(siteDir, 'package.json')} has no build script`);
+  const require = createRequire(path.resolve(siteDir, 'package.json'));
   /** @type {string | undefined} */
   let cli;
-  return buildScriptSteps(script, () => {
-    if (cli === undefined) {
-      const vitePackage = createRequire(path.join(siteDir, 'package.json')).resolve('vite/package.json');
-      const { bin } = readJson(vitePackage);
-      cli = path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite);
-    }
-    return cli;
-  });
+  return buildScriptSteps(
+    script,
+    () => {
+      if (cli === undefined) {
+        const vitePackage = require.resolve('vite/package.json');
+        const { bin } = readJson(vitePackage);
+        cli = path.join(path.dirname(vitePackage), typeof bin === 'string' ? bin : bin.vite);
+      }
+      return cli;
+    },
+    // The loader `node --import tsx` registers, as a file URL so it does not depend on the folder a step runs in.
+    { scripts: manifest.scripts ?? {}, tsxLoader: () => pathToFileURL(require.resolve('tsx')).href },
+  );
   // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
 }
 
