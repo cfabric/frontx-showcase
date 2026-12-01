@@ -37,6 +37,7 @@ import { registerNavGroups } from '@/app/layout/navGroups';
 import { publishThemeAndLanguage } from '@/app/mfe/sharedProperties';
 
 import { DEFAULT_THEME_ID, frontxThemes } from '@/app/themes';
+import { stampAppliedThemeId } from '@/app/themes/themeIdAttribute';
 
 // Register application-specific GTS schemas before constructing the FrontX app.
 // These derived schemas encode application-level constraints (valid theme names,
@@ -80,6 +81,8 @@ registerBootstrapEffects(app.store.dispatch);
 // @cpt-begin:cpt-site-algo-shell-layout-navigation-look-and-strings:p1:inst-apply-default-theme
 for (const theme of frontxThemes) app.themeRegistry.register(theme);
 app.themeRegistry.apply(DEFAULT_THEME_ID);
+// Name the applied theme on <html> (data-theme-id), now and on every switch.
+stampAppliedThemeId(app.themeRegistry);
 // @cpt-end:cpt-site-algo-shell-layout-navigation-look-and-strings:p1:inst-apply-default-theme
 
 /**

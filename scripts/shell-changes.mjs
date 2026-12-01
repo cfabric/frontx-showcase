@@ -104,6 +104,7 @@ export const SHELL_CHANGES = {
     'src-app/app/layout/ui/SkipLink.tsx',
     'src-app/app/layout/useScreenNavigation.test.ts',
     'src-app/app/layout/useScreenNavigation.ts',
+    'src-app/app/main.test.tsx',
     'src-app/app/mfe/hostTheme.test.ts',
     'src-app/app/mfe/hostTheme.ts',
     'src-app/app/mfe/screenGate.test.ts',
