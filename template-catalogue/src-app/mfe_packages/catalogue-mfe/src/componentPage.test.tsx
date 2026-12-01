@@ -51,7 +51,7 @@ describe('component page', () => {
   ])('%s puts each remove icon in the action button\'s icon slot', async (path, count) => {
     renderCatalogueAt(path);
     const page = await screen.findByTestId('catalogue-page');
-    // The example loads lazily; after the earlier pages of this file its first import (the kit's dialog and utility stylesheet with it) outlasts the default one-second wait.
+    // The example loads lazily; the wait rides out the file's module graph under machine load, measured at 1.8 to 2.8 s per test against the 1 s default.
     const actions = await within(page).findAllByRole('button', { name: /^Remove / }, { timeout: 10000 });
     expect(actions).toHaveLength(count);
     for (const action of actions) {
