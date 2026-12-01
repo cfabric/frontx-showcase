@@ -338,10 +338,8 @@
               "  createRoute({ getParentRoute: () => rootRoute, path: '/routing', component: RoutingPage }),",
               "]);",
               "",
-              "// in the lifecycle, with app = createFrontX().use(microfrontends({ typeSystem: gtsPlugin })).build()",
-              "const registry = app.mfeRegistry;",
-              "if (!registry) throw new Error('built without microfrontends()');",
-              "return <ExtensionRouter registry={registry} routeTree={routeTree} />;"
+              "// in the lifecycle",
+              "return <ExtensionRouter routeTree={routeTree} />;"
             ]
           }
         },
