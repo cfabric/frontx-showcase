@@ -152,7 +152,7 @@ Internal system functions and procedures that do not interact with actors direct
 
 **Steps**:
 1. [x] - `p1` - **IF** the app has no registry, fail - `inst-require-registry`
-2. [x] - `p1` - Fetch `generated-mfe-manifests.json` resolved against the shell document's base address; **IF** the response is not OK, fail with the address and status - `inst-fetch-aggregate`
+2. [x] - `p1` - Fetch `generated-mfe-manifests.json` resolved against the shell document's base address, asking the server to confirm any stored copy; **IF** the response is not OK, fail with the address and status - `inst-fetch-aggregate`
 3. [x] - `p1` - **FOR EACH** package of the aggregate, register its schemas on the nested type system - `inst-register-schemas`
 4. [x] - `p1` - Register the shell's theme, language and screen extension schemas, which the domains reference - `inst-register-shell-schemas`
 5. [x] - `p1` - **FOR EACH** package, register its manifest, its domains (keeping the `widgets` domain) and its entries - `inst-register-packages`

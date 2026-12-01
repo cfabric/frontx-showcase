@@ -347,7 +347,7 @@ describe('demo-mfe widgets-host lifecycle', () => {
       base.remove();
     }
 
-    expect(fetchMock).toHaveBeenCalledWith('https://example.invalid/frontx/generated-mfe-manifests.json');
+    expect(fetchMock).toHaveBeenCalledWith('https://example.invalid/frontx/generated-mfe-manifests.json', { cache: 'no-cache' });
   });
 
   // Every GtsPlugin copy of the realm shares one store, where the shell's host has put its own screen domain declaration; the framework default must not replace it.

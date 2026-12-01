@@ -491,7 +491,10 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-resolve-aggregate-url
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-fetch-aggregate
   console.info(`[MFE Bootstrap] Fetching MFE manifests from ${aggregateUrl}`);
-  const response = await fetch(aggregateUrl);
+  // The aggregate keeps its name across builds while the chunks it names carry a content hash, so a copy the browser
+  // stored from an earlier build names files a later build has removed. `no-cache` makes the browser check its copy
+  // with the server on every start, whatever caching headers the host sends.
+  const response = await fetch(aggregateUrl, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(
       `[MFE Bootstrap] Failed to load MFE manifests from ${aggregateUrl}: ${response.status} ${response.statusText}`,

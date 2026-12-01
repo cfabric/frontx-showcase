@@ -211,7 +211,9 @@ export async function bootstrapWidgetsRuntime(
   console.info(
     `[demo-mfe widgets-host] Fetching MFE manifests from ${manifestsUrl}`,
   );
-  const response = await fetch(manifestsUrl);
+  // As in the host bootstrap: the file keeps its name across builds and names content-hashed chunks, so a stored
+  // copy is confirmed with the server before it is used.
+  const response = await fetch(manifestsUrl, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(
       `[demo-mfe widgets-host] Failed to load MFE manifests from ${manifestsUrl}: ${response.status} ${response.statusText}`,

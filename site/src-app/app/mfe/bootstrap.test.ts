@@ -399,7 +399,15 @@ describe('bootstrapMFE (host-app)', () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       const { bootstrapMFE, manifestsUrl } = await import('./bootstrap');
       await bootstrapMFE(mockApp as never);
-      expect(fetchSpy).toHaveBeenCalledWith(manifestsUrl());
+      expect(fetchSpy.mock.calls[0]?.[0]).toBe(manifestsUrl());
+    });
+
+    it('asks the server to confirm a stored copy of the aggregate, so an earlier build\'s list is never reused unchecked', async () => {
+      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { bootstrapMFE, manifestsUrl } = await import('./bootstrap');
+      await bootstrapMFE(mockApp as never);
+      expect(fetchSpy).toHaveBeenCalledWith(manifestsUrl(), { cache: 'no-cache' });
     });
 
     it('registers a relative publicPath unchanged on the manifest and on every entry, for the MFE handler to resolve', async () => {

@@ -117,7 +117,7 @@ The shell's build fetches the aggregate from a fixed place while its generator w
 3. [x] - `p2` - Register the screen domain, opted into the two chrome actions and built with the failure-reporting mount handler, and the sidebar, popup and overlay domains - `inst-register-domains`
 4. [x] - `p2` - Broadcast the current theme and language as shared properties - `inst-broadcast-properties`
 5. [x] - `p2` - Resolve the aggregate's address from the build base against the document's address - `inst-resolve-aggregate-url`
-6. [x] - `p2` - Fetch the aggregate; **IF** it does not answer successfully, fail the bootstrap naming the address and status - `inst-fetch-aggregate`
+6. [x] - `p2` - Fetch the aggregate, asking the server to confirm any copy the browser stored (the aggregate keeps its name across builds and names content-hashed chunks, so an unchecked copy of an earlier build names removed files); **IF** it does not answer successfully, fail the bootstrap naming the address and status - `inst-fetch-aggregate`
 7. [x] - `p2` - **IF** the aggregate lists no package, warn and **RETURN** - `inst-if-empty`
 8. [x] - `p2` - Register every package's non-action schemas first, so a leaf package's extensions validate through schemas a parent package declares whatever the aggregate's order - `inst-register-non-action-schemas`
 9. [x] - `p2` - **FOR EACH** package, register its declared action schemas, its manifest, its domains, its entries and the extensions of domains the host owns, putting an extension of a domain another runtime owns only on the type system - `inst-register-packages`
