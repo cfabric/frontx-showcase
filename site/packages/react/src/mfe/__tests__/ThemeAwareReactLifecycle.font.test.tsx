@@ -8,7 +8,7 @@
 import type React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import type { ChildMfeBridge } from '@gears-frontx/framework';
+import type { ChildMfeBridge } from '@gears-frontx/framework/mfe';
 
 let ThemeAwareReactLifecycle: typeof import('../ThemeAwareReactLifecycle')['ThemeAwareReactLifecycle'];
 let createFrontX: typeof import('@gears-frontx/framework')['createFrontX'];

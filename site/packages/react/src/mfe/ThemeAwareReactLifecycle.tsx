@@ -1,11 +1,11 @@
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import type { FrontXApp } from '@gears-frontx/framework';
 import type {
-  FrontXApp,
   MfeEntryLifecycle,
   ChildMfeBridge,
   MfeMountContext,
-} from '@gears-frontx/framework';
+} from '@gears-frontx/framework/mfe';
 import { FrontXProvider } from '../FrontXProvider';
 import { hasFrontXQueryClientActivator, resolveFrontXQueryClient } from '../queryClient';
 import { collectDomainTeardowns } from './domainTeardownCollector';
@@ -37,6 +37,34 @@ const BASE_RESETS_STYLE_ID = '__frontx-base-resets__';
  * this list against the ids those utilities actually emit.
  */
 const SHELL_OWNED_SHADOW_STYLE_IDS = ['__frontx-shadow-isolation__', '__frontx-css-variables__'];
+
+/**
+ * The CSS for the copy of a host `<style>`: its text when it holds anything
+ * but whitespace, otherwise the rules of its stylesheet.
+ *
+ * CSS-in-JS libraries such as emotion and styled-components write every rule
+ * into an empty element through `sheet.insertRule` in production. Those rules
+ * never appear in `textContent`, so a copy of the text would be an empty
+ * `<style>`; for an element without text the copy is built from `cssRules`.
+ * Whitespace counts as no text: it holds no rules, so every rule in the sheet
+ * of such an element was inserted, and the text would carry none of them.
+ *
+ * An element with text is copied as written rather than through `cssRules`,
+ * because serialising a rule can lose declarations: for a shorthand set with
+ * `var()` and followed by one of its longhands (`margin: var(--space-2);
+ * margin-left: 0`, as in a ui-kit rule), the other longhands serialise as
+ * empty and drop out of the copy. The text also keeps the copy's hash equal to
+ * the host's, so a CSP that allows the host `<style>` by its hash allows the
+ * copy. A copy built from rules matches no hash; under a CSP only its nonce or
+ * `'unsafe-inline'` admits it. The cost is that a rule inserted into an element
+ * that also has text is not copied.
+ */
+function cssToCopy(style: HTMLStyleElement): string {
+  const text = style.textContent ?? '';
+  const sheet = style.sheet;
+  if (text.trim() || !sheet) return text;
+  return Array.from(sheet.cssRules, (rule) => rule.cssText).join('\n');
+}
 
 interface ProviderMountOptions {
   mfeBridge?: {
@@ -100,22 +128,20 @@ function MountRuntimeAwareProvider({
  *
  * Styling strategy:
  * 1. adoptHostStylesIntoShadowRoot() clones all host <style> and <link> into the
- *    front of the shadow root, bringing the full compiled Tailwind CSS (including
- *    MFE utilities, since the host's content paths cover src-app/mfe_packages/**) and
- *    the ui-kit component CSS (the host entry side-effect-imports
- *    @gears-frontx/ui-kit so that CSS exists in the host document; the kit's
- *    CSS-module class names are stable per kit version, so they match the
- *    classes MFE bundles reference only while host and MFE install the same
- *    kit version - the template-pin-drift policy check is what guarantees
- *    that; a drifted MFE renders its kit components unstyled with no error).
+ *    front of the shadow root. What the copy carries is the host's own
+ *    stylesheets: the shell's global CSS (its base reset), the theme tokens,
+ *    and the kit CSS of the components the host itself uses. A screen's kit CSS
+ *    arrives through its manifest, not through this copy: the manifest lists
+ *    the kit CSS the screen bundles, at the screen's own kit version.
  *    Front, not back, so the MFE's own stylesheets
  *    outrank them - see the method. Design tokens must therefore be full CSS
- *    colors - both Tailwind utilities (var(--x)) and ui-kit component CSS
- *    consume them directly.
- * 2. injectBaseResets() adds box-model resets and :host defaults that aren't part
- *    of Tailwind's compiled output but are needed for consistent rendering, and
- *    positions them at the end of the shell-owned head - after the adopted block
- *    and the isolation style, ahead of the MFE's own CSS.
+ *    colors - both the CSS Modules of shell and MFE (var(--x)) and ui-kit
+ *    component CSS consume them directly.
+ * 2. injectBaseResets() adds the shadow-root resets and :host defaults, which
+ *    override the adopted base reset's border colour (currentColor) and root
+ *    font (system-ui) and zero margin and padding on every element. It
+ *    positions them at the end of the shell-owned head - after the adopted
+ *    block and the isolation style, ahead of the MFE's own CSS.
  * 3. Subclasses may override initializeStyles() to inject additional CSS that is
  *    not covered by the host stylesheet (e.g., MFE-specific @font-face rules).
  *
@@ -190,18 +216,18 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
 
   /**
    * Copy all inline <style> and <link rel="stylesheet"> from the host document
-   * into the shadow root so that Tailwind and component styles apply inside the MFE.
+   * into the shadow root so that the host's own stylesheets apply inside the
+   * MFE: the shell's global CSS and base reset, the theme tokens, and the kit
+   * CSS of the components the host itself uses. A screen's kit CSS arrives
+   * through its manifest, not through this copy.
    *
    * The clones are inserted ahead of everything already in the shadow root, never
    * appended, because adopted host styles are context rather than authority: where
    * they and the MFE's own CSS declare the same property at equal specificity, the
-   * MFE has to win. Appending inverted that. `MfeHandlerMF` injects the MFE's
-   * compiled stylesheet into the shadow root before it calls mount, so an appended
-   * clone of the shell's Tailwind preflight - whose
-   * `button, [type='button'], [type='reset'], [type='submit']` rule sets
-   * `background-color: transparent` at specificity (0,1,0) - tied with
-   * `@gears-frontx/ui-kit`'s single-class button rule and won on document order,
-   * leaving every kit Button transparent until it was hovered.
+   * MFE has to win. Appending would invert that: `MfeHandlerMF` injects the
+   * MFE's compiled stylesheet into the shadow root before it calls mount, so an
+   * appended clone of a host rule that ties with an MFE rule on specificity
+   * would win on document order and override the MFE.
    *
    * Inserting at the front rather than pushing MFE styles to the back is what makes
    * the invariant hold for stylesheets that appear after mount too - a lazily
@@ -209,8 +235,8 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
    * those land behind the adopted block by construction.
    *
    * A cascade layer around the adopted CSS was the alternative and is rejected:
-   * layered rules lose to unlayered ones at *any* specificity, so a host utility
-   * class would stop overriding an MFE element selector. Document order keeps
+   * layered rules lose to unlayered ones at *any* specificity, so a host class
+   * rule would stop overriding an MFE element selector. Document order keeps
    * specificity in charge and only settles the ties.
    *
    * The block replaces its predecessor instead of stacking on it, the same
@@ -228,6 +254,19 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
    * The block is rebuilt from the host head rather than left in place, because
    * the head is not fixed: a lazily imported chunk adds stylesheets to it after
    * the first mount, and the second mount has to pick those up.
+   *
+   * A `<style>` is copied into a new element that holds the host's CSS - see
+   * `cssToCopy` - and takes three things from the host element: `media`,
+   * without which a print-only host style applies on screen inside the MFE;
+   * `type`, which keeps the copy of a non-CSS element as inert as the original;
+   * and the nonce, without which a nonce-based CSP blocks the copy. The nonce is read from the `nonce` property, because
+   * browsers blank the attribute in a document served with a CSP header.
+   * Nothing else is carried over, because libraries look for their own
+   * attributes inside the shadow root: styled-components, rendering into it,
+   * puts its tag right after the last `style[data-styled]` there, so a copy of
+   * the host's tag would pull the MFE's rules ahead of the base resets and the
+   * MFE's own CSS. A `<link>` is a deep clone and is loaded from its `href`
+   * again.
    *
    * The fresh block goes in before the previous one comes out. Removing first
    * leaves the shadow root with no host CSS at all, and everything between that
@@ -255,10 +294,13 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
     const hostStyleNodes = document.head.querySelectorAll('style, link[rel="stylesheet"]');
     hostStyleNodes.forEach((el) => {
       if (el instanceof HTMLStyleElement) {
-        const clone = document.createElement('style');
-        clone.textContent = el.textContent ?? '';
-        clone.setAttribute(ADOPTED_HOST_STYLE_ATTR, '');
-        adoptedStyles.appendChild(clone);
+        const copy = document.createElement('style');
+        if (el.media) copy.media = el.media;
+        if (el.type) copy.type = el.type;
+        if (el.nonce) copy.nonce = el.nonce;
+        copy.textContent = cssToCopy(el);
+        copy.setAttribute(ADOPTED_HOST_STYLE_ATTR, '');
+        adoptedStyles.appendChild(copy);
         return;
       }
       const linkClone = el.cloneNode(true) as Element;
@@ -274,13 +316,14 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
 
   /**
    * Box-model resets and :host defaults needed inside every shadow root. The
-   * host's typeface reads the theme's `--font-sans`, as its colours read
-   * `--foreground` and `--background`, with the system stack as the fallback:
-   * a fixed stack here would override the theme's typeface on every host the
-   * outer tree does not restyle, a widget nested in a screen's shadow root
-   * among them.
-   * These aren't part of Tailwind's compiled output but are required for
-   * consistent rendering across browsers.
+   * lifecycle applies them after the adopted host block, so at equal
+   * specificity they override the host base reset's border colour
+   * (currentColor) and root font; they also zero margin and padding on every
+   * element. The host's typeface reads the theme's `--font-sans`, as its
+   * colours read `--foreground` and `--background`, with the system stack as
+   * the fallback: a fixed stack here would override the theme's typeface on
+   * every host the outer tree does not restyle, a widget nested in a screen's
+   * shadow root among them.
    *
    * Reuses the node a previous mount left behind, exactly as `injectStylesheet`
    * does in `@gears-frontx/mfes`' shadow utilities: a remount runs against a
@@ -290,7 +333,7 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
    * Reuse alone is not enough, which is why the node is also positioned on every
    * mount rather than left where the previous one sat. These resets are context
    * like the adopted block is - `border-color: currentColor` on `*` is a 0-0-0
-   * declaration that beats an MFE preflight's own 0-0-0 reset purely on document
+   * declaration that beats an MFE base reset's own 0-0-0 rule purely on document
    * order - so they have to stay ahead of the MFE's CSS, and where they land is
    * not stable on its own. `MfeHandlerMF.wrapLifecycleWithStylesheets` removes the
    * MFE's stylesheet on unmount and appends a fresh one before the next mount, so
@@ -350,7 +393,10 @@ export abstract class ThemeAwareReactLifecycle implements MfeEntryLifecycle<Chil
    * Hook for subclasses to inject additional CSS not covered by the adopted host
    * stylesheet (e.g., MFE-specific @font-face rules or custom animations).
    * No-op by default: host styles adopted in adoptHostStylesIntoShadowRoot()
-   * already include all Tailwind utilities compiled from MFE source files.
+   * already carry the shell's global CSS (its base reset), the theme tokens, and
+   * the kit CSS of the components the host itself uses. A screen's kit CSS
+   * arrives through its manifest, and an MFE's own CSS Modules arrive with its
+   * compiled stylesheet.
    */
   protected initializeStyles(_container: Element | ShadowRoot): void {
     // No-op by default.
