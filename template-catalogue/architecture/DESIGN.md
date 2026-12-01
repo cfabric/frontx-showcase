@@ -108,7 +108,7 @@ flowchart TB
 | Presentation | Layout, pages, blocks, the kit's components and the example files | React 19, `@gears-frontx/ui-kit`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
 | Application | Lifecycle, route tree, page registry, search, translations, cross-screen navigation | `@gears-frontx/react` (lifecycle base, extension router, actions), `@gears-frontx/routing-tanstack`, `@gears-frontx/routing` |
 | Domain | Catalogue entries, families, the kit version | TypeScript modules of the package |
-| Infrastructure | Module Federation remote, the example-source build plugin, the coverage check | Vite with template-mfe's `vitePluginMfeGts()`, which owns Module Federation and the shared set; Node built-ins for the check |
+| Infrastructure | Module Federation remote, the example-source build plugin, the coverage check | Vite with `vitePluginMfeGts()` from `@gears-frontx/vite-plugin-mfe-gts`, which owns Module Federation and the shared set; Node built-ins for the check |
 
 ## 2. Principles & Constraints
 

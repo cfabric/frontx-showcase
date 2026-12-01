@@ -112,7 +112,7 @@ graph TD
 | Routing | Each screen's route tree inside its address entry | `@gears-frontx/routing`, `@gears-frontx/routing-tanstack`, the framework's extension router |
 | Application | Package app, store and slices, query hooks, actions chains | `@gears-frontx/react` (framework, state, query cache, microfrontends) |
 | Data | Services, mock maps, each package's mock state, seeds | `@gears-frontx/api` services through the framework, the host template's mock transport |
-| Build | One Module Federation remote per package | Vite, the host's build plugin |
+| Build | One Module Federation remote per package | Vite, `vitePluginMfeGts` from `@gears-frontx/vite-plugin-mfe-gts` |
 
 ## 2. Principles & Constraints
 

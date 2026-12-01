@@ -104,7 +104,7 @@ graph TD
 | Presentation | Pages composed from blocks and kit components inside the screen's shadow root | React 19, `@gears-frontx/site-blocks`, `@gears-frontx/site-brand`, `@gears-frontx/ui-kit`, `lucide-react` |
 | Application | Lifecycle, screen frame, routes inside the screen, show action handling | `@gears-frontx/react`, `@gears-frontx/routing-tanstack` |
 | Domain | Outlines, link targets, twin paths, the template's screen ids and show actions | TypeScript modules in `shared/site/` |
-| Infrastructure | Data services over bundled data, the remote build | `@gears-frontx/api` through `@gears-frontx/react`, template-shell's mock plugin, Vite, Module Federation, template-shell's MFE build plugin |
+| Infrastructure | Data services over bundled data, the remote build | `@gears-frontx/api` through `@gears-frontx/react`, each mocking screen's own `src/api/RestMockPlugin.ts`, Vite, Module Federation, template-mfe's `vitePluginMfeGts()` build plugin (`@gears-frontx/vite-plugin-mfe-gts`) |
 
 ## 2. Principles & Constraints
 

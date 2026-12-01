@@ -129,7 +129,7 @@ The demo and example applications of FrontX come from several places and are sha
 - The repository: layout, tooling, CI, licence files, Constructor Studio configuration and these artifacts.
 - The site assembled from template-shell, template-mfe and template-design-guardrails, the shell rebuilt on React and the FrontX UI kit to the site's look: a header with the Constructor Fabric lockup, the navigation built from the registered screens (the demo screens under one entry of their own), the GitHub link and a language selector that lists only the languages the whole site ships (hidden while that is one language), the page frame and a footer with the lockup; the light theme, with no theme choice in the header; no Tailwind. The rebuild is the working version of the agreed template-shell change, which the owner upstreams.
 - The site's own sections: home (the landing page), templates (an index and a page per template, generated from the templates' manifests and sources), docs (overview, get started, first change) and Libraries (the libraries page and summaries of routing, the MFE model and the screen domain).
-- The ui-kit catalogue as one screen with an index, a page per component (72), per foundation (5) and per page of the Examples section (2).
+- The ui-kit catalogue as one screen with an index, a page per component (73), per foundation (5) and per page of the Examples section (2).
 - The inbox app (4 screens) and the MFE mechanics demo (4 screens and 2 widget packages), carried over from their sources with the source and commit and every difference recorded in each template, and a calendar screen that is a placeholder until a calendar kit is released.
 - The site's visual layers: the UI kit's components first, the brand over the kit's tokens, and blocks for the arrangements the design draws, with pages that carry no CSS; a showcase screen with a page per block, kept out of the search index.
 - Links from one screen to a page inside another screen.
@@ -165,7 +165,7 @@ The site **MUST** render every page through a screen-domain extension of an MFE 
 
 - [x] `p1` - **ID**: `cpt-site-fr-catalogue-routes`
 
-The site **MUST** present the UI kit catalogue as one screen that gives each of the 72 components, each of the 5 foundations and each of the Examples section's pages its own page and address, shows each component through an example the catalogue owns and checks against the installed kit, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
+The site **MUST** present the UI kit catalogue as one screen that gives each of the 73 components, each of the 5 foundations and each of the Examples section's pages its own page and address, shows each component through an example the catalogue owns and checks against the installed kit, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
 
 **Rationale**: Each kit component is a page a visitor or crawler reaches directly; the catalogue's own examples, checked against the installed kit (`npm run catalogue:coverage`), keep the catalogue equal to what the kit ships; a visitor needs to know how to get and connect a component, not only what it looks like.
 

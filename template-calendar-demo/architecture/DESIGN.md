@@ -84,7 +84,7 @@ graph TD
 |-------|---------------|------------|
 | Presentation | The placeholder and not-found pages, their text and the screen frame's layout | React 19, `@gears-frontx/ui-kit` `Empty`, the kit `EmptyTitle` and `Link`, `lucide-react` icon, a CSS Module on kit tokens in the frame |
 | Application | The screen's lifecycle, its own FrontX app, its route tree and router, the frame that applies theme and direction | `@gears-frontx/react` (`createFrontX`) and `@gears-frontx/react/mfe` (`ThemeAwareReactLifecycle`, `microfrontends`), `@gears-frontx/routing-tanstack` (`ExtensionRouter`, routes) |
-| Integration | Registration with the host and declaration of metadata | MFE manifest with GTS type ids, Module Federation remote built by Vite with the shell's build plugin |
+| Integration | Registration with the host and declaration of metadata | MFE manifest with GTS type ids, Module Federation remote built by Vite through `vitePluginMfeGts` from `@gears-frontx/vite-plugin-mfe-gts` |
 | Infrastructure | Install, build, tests | npm registry releases and the applied shell's workspace packages, pinned exactly, Vite, Vitest with the shell's test base |
 
 ## 2. Principles & Constraints
@@ -485,7 +485,7 @@ The template manifest and the AI bundle (`.frontx/ai/@gears-frontx/frontx-templa
 
 ### 4.2 Checks that hold the design
 
-- The manifest test: shared dependencies only in the Vite configuration and in template-mfe's order with the two routing packages, GTS ids that parse, one entry exposing `./lifecycle`, the entry address on the preview port, the extension's token and menu entry, the shell's screen type, the demos group's id and no schema, a route tree of `/` alone, no per-route metadata, `indexable: false`, the title equal to the heading string and the description length.
+- The manifest test: the remote built the template-mfe way (vitePluginMfeGts with the lifecycle exposed, no `federation()` and no shared list), GTS ids that parse, one entry exposing `./lifecycle`, the entry address on the preview port, the extension's token and menu entry, the shell's screen type, the demos group's id and no schema, a route tree of `/` alone, no per-route metadata, `indexable: false`, the title equal to the heading string and the description length.
 - The lifecycle, route and translations tests, and the tests of the theme scope mapping and the token anchoring against the pinned kit stylesheet.
 - In the site repository: the template shape check, the composition drift check and the own-styles and text policies (root [DESIGN](../../architecture/DESIGN.md)).
 
