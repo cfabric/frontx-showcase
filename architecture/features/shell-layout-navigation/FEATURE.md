@@ -107,9 +107,9 @@ The site needs one look across the shell and its screens, a navigation that foll
 
 **Steps**:
 1. [x] - `p1` - Bootstrap the MFE runtime once per page and record when it has settled; a rejected bootstrap is logged and recorded as failed - `inst-bootstrap-once`
-2. [x] - `p1` - Treat the page as at the bare address while bootstrap has settled, the screen domain's route status counts no entry and no screen is mounted - `inst-detect-bare`
-3. [x] - `p1` - **IF** the page is not at the bare address or the navigation is not known yet **RETURN** - `inst-if-not-bare`
-4. [x] - `p1` - Read the address through the shell app's navigation facade and parse it with the routing grammar; **IF** it carries an entry of the screen domain **RETURN** - `inst-if-address-names-screen`
+2. [x] - `p1` - When bootstrap settles, record the screen token the address names, read from the query by the screen domain's route, before the slot starts the routed domain and its router clears the address; the page is at the bare address while no token was recorded and no screen is mounted - `inst-detect-bare`
+3. [x] - `p1` - **IF** bootstrap has not settled, the navigation is not known yet or the home screen was already opened **RETURN** - `inst-if-not-bare`
+4. [x] - `p1` - **IF** the address named a screen token when bootstrap settled, or a screen is already mounted, **RETURN** - `inst-if-address-names-screen`
 5. [x] - `p1` - **IF** no registered screen carries the configured home token, log the configuration error and **RETURN** - `inst-if-home-missing`
 6. [x] - `p1` - Dispatch `mount_ext` for the home screen with the `replace` history intent - `inst-mount-home`
 
@@ -135,9 +135,8 @@ The site needs one look across the shell and its screens, a navigation that foll
 4. [x] - `p1` - **IF** a screen load failure is reported, show the error state whose retry mounts the screen again - `inst-if-load-failed`
 5. [x] - `p1` - On retry take the failed screen and its history intent, `replace` kept and every other intent becoming `push` - `inst-retry-intent`
 6. [x] - `p1` - Clear the failure report - `inst-retry-clear`
-7. [x] - `p1` - **IF** the failed action named no screen **RETURN** - `inst-if-no-subject`
-8. [x] - `p1` - Dispatch `mount_ext` for the failed screen with that intent and log a rejected retry - `inst-retry-mount`
-9. [x] - `p1` - Show the empty-navigation message only when bootstrap did not fail and the navigation lists no screen - `inst-empty-navigation`
+7. [x] - `p1` - Dispatch `mount_ext` for the failed screen with that intent and log a rejected retry - `inst-retry-mount`
+8. [x] - `p1` - Show the empty-navigation message only when bootstrap did not fail and the navigation lists no screen - `inst-empty-navigation`
 
 ## 3. Processes / Business Logic (CDSL)
 

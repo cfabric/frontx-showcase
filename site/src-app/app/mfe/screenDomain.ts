@@ -227,7 +227,9 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
       ActionHandler.fromFunction(async (_t, p) => {
         const mount = ++this.latestMount;
         const visit = screenLoadFailure.visit();
+        // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-start
         screenLoadFailure.clear();
+        // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-start
         const subject = p?.subject;
         const screenId = typeof subject === 'string' ? subject : undefined;
         // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives: the sync list preloaded, the async list prefetched, so the two do not compete with the screen's code.
@@ -364,15 +366,19 @@ export function registerScreenDomain(app: FrontXApp): void {
   if (!registry) {
     throw new Error('[MFE Bootstrap] mfeRegistry is not available on app instance');
   }
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
   // The set_language schema validates its payload through a `$ref` to
   // `gts://gts.frontx.i18n.lang.code.v1~`, so the language code type has to be
   // on this type system before the chrome schemas: `registerSchema` resolves
   // no references, and the mediator resolves them per action at dispatch.
   registry.typeSystem.registerSchema(languageCodeSchema);
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
   registry.typeSystem.registerSchema(extensionScreenSchema);
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
   for (const schema of CHROME_ACTION_SCHEMAS) {
     registry.typeSystem.registerSchema(schema);
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
   registry.registerDomain(
     {
       ...screenDomain,

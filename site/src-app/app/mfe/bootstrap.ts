@@ -457,9 +457,9 @@ export async function bootstrapMFE(app: FrontXApp, domains: readonly DomainRegis
   // rejects is disabled alone and takes no part in the later passes.
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
   const run: BootstrapRun = { disabled: [], disabledOwners: new Map(), registeredBy: new Map() };
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
   const withSchemas = registerAllSchemas(registry, manifests, run);
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   const enabled = withSchemas.filter((config) =>
     disablingOnFailure(registry, config, run, () => registerMfePackageEntities(registry, config, run)),

@@ -375,7 +375,9 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     bootstrapOnce(app, [registerScreenDomain, registerModalDomain])
       .then(() => {
         if (cancelled) return;
+        // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-detect-bare
         setAddressToken(addressScreenToken(window.location.search, screenDomain.route));
+        // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-detect-bare
         setBootstrapped(true);
       })
       .catch((error) => {
