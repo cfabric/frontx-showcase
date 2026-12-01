@@ -350,7 +350,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
   const { entries } = useScreenNavigation();
   const home = entries ? homeScreen(entries, HOME_SCREEN_TOKEN) : undefined;
   // The screen token the address named when the bootstrap settled. Read at the settle, before the flip below renders the slot: once the slot starts the routed domain, the router's page-load step has already cleared every entry from the address, so this is the last moment a deep link can still be seen in it. The home screen defers to what was recorded here.
-  const addressToken = useRef<string | undefined>(undefined);
+  const [addressToken, setAddressToken] = useState<string | undefined>(undefined);
 
   // The slot root holds the screens' shadow hosts; each one takes the active theme's appearance (hostTheme.ts) while the slot is attached.
   const releaseHostTheme = useRef<(() => void) | undefined>(undefined);
@@ -376,7 +376,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     bootstrapOnce(app, [registerScreenDomain, registerModalDomain])
       .then(() => {
         if (cancelled) return;
-        addressToken.current = addressScreenToken(window.location.search, screenDomain.route);
+        setAddressToken(addressScreenToken(window.location.search, screenDomain.route));
         setBootstrapped(true);
       })
       .catch((error) => {
@@ -399,7 +399,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     if (!bootstrapped || !navigationKnown || homeOpened.current) return;
     // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-not-bare
     // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-address-names-screen
-    if (addressToken.current !== undefined) return;
+    if (addressToken !== undefined) return;
     if (screenState.getSnapshot() !== undefined) return;
     // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-if-address-names-screen
     homeOpened.current = true;
@@ -413,7 +413,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
     // @cpt-begin:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-mount-home
     app.mfeRegistry?.executeActionsChain({ action: { type: FRONTX_ACTION_MOUNT_EXT, target: FRONTX_SCREEN_DOMAIN, payload: { subject: homeId, history: 'replace' } } });
     // @cpt-end:cpt-site-flow-shell-layout-navigation-open-home:p1:inst-mount-home
-  }, [app, bootstrapped, navigationKnown, homeId]);
+  }, [app, bootstrapped, navigationKnown, homeId, addressToken]);
 
   // A history step (back, forward) leaves the failed navigation behind, so its error state and Retry go with it, and so does the report of a mount still loading for it; whatever the new address names mounts and reports on its own.
   useEffect(() => {
@@ -425,7 +425,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
 
   // The address named a screen token at the settle that no registered screen carries, and no screen has mounted since: an unknown token in the address bar, not a moment mid-mount.
   const unresolvedOnly =
-    bootstrapped && entries !== undefined && addressToken.current !== undefined && !listsToken(entries, addressToken.current) && mountedScreen === undefined && pendingScreen === undefined;
+    bootstrapped && entries !== undefined && addressToken !== undefined && !listsToken(entries, addressToken) && mountedScreen === undefined && pendingScreen === undefined;
 
   // The retry replays the failed action's history intent, so a failed menu click still adds its entry and a mount the address drove writes nothing.
   const retryScreen = () => {
