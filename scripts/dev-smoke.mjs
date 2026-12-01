@@ -8,8 +8,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from './entry-point.mjs';
 
-/** Tools template-shell's dev:all runs through npx (`scripts/dev-all.ts` and the scripts it calls); each must resolve from site/node_modules/.bin. */
-export const DEV_NPX_TOOLS = ['concurrently', 'tsx'];
+/** Tools template-shell's dev:all runs through npx (its npm scripts, and `scripts/lib/mfe-tools.ts`, which builds a screen with the vite its install resolves or the package's own bin link); each must resolve from site/node_modules/.bin. `concurrently` is imported as a library now, not run through npx. */
+export const DEV_NPX_TOOLS = ['tsx', 'vite'];
 
 /** The host's dev server port (template-shell's Vite default). */
 export const HOST_PORT = 5173;
@@ -53,7 +53,7 @@ export function composedPackages(root) {
 }
 
 /**
- * The remote entry URLs the host loads, read from the manifests it serves (`/generated-mfe-manifests.json`): each remote's `publicPath` plus its remote entry file.
+ * The remote script URLs the host loads, read from the manifests it serves (`/generated-mfe-manifests.json`), one per remote: its `publicPath` plus the first synchronous script of its first entry's `exposeAssets`, which the MFE handler loads (it never loads `remoteEntry.js`); a manifest of the earlier shape, with `metaData.remoteEntry` and no `exposeAssets`, gives its remote entry file.
  * @param {unknown} manifests - the parsed generated-mfe-manifests.json
  * @returns {{ name: string, url: string }[]}
  */
@@ -62,9 +62,10 @@ export function remoteEntryUrls(manifests) {
   if (!Array.isArray(manifests)) return [];
   return manifests.map((item) => {
     const meta = item?.manifest?.metaData ?? {};
+    const script = item?.entries?.[0]?.exposeAssets?.js?.sync?.[0];
     const entry = meta.remoteEntry ?? {};
-    const file = entry.path ? `${String(entry.path).replace(/\/+$/, '')}/${entry.name}` : String(entry.name);
-    return { name: String(item?.manifest?.name ?? meta.name), url: new URL(file, String(meta.publicPath)).href };
+    const file = typeof script === 'string' ? script : entry.path ? `${String(entry.path).replace(/\/+$/, '')}/${entry.name}` : String(entry.name);
+    return { name: String(item?.manifest?.name ?? meta.name ?? item?.manifest?.id), url: new URL(file, String(meta.publicPath)).href };
   });
   // @cpt-end:cpt-site-algo-dev-run-read-targets:p3:inst-remote-entries
 }
