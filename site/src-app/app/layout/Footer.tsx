@@ -5,7 +5,8 @@
  */
 
 import React from 'react';
-import { useAppSelector, useTranslation, type FooterState } from '@gears-frontx/react';
+import { useAppSelector, useTranslation } from '@gears-frontx/react';
+import type { FooterState } from './state';
 import { activeScreen, documentHref, homeScreen, isPlainClick, screenByToken, type NavEntry, type NavScreen } from './navigation';
 import { HOME_SCREEN_TOKEN } from './home';
 import { layoutKey } from './i18n';

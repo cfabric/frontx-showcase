@@ -23,7 +23,7 @@
         },
         "group": {
           "type": "string",
-          "x-gts-ref": "gts.frontx.screensets.layout.nav_group.v1~*",
+          "x-gts-instance-ref": "gts.frontx.screensets.layout.nav_group.v1~*",
           "pattern": "^gts\\.frontx\\.screensets\\.layout\\.nav_group\\.v1~.+",
           "$comment": "Optional navigation group: the id of a nav group instance the host defines"
         }

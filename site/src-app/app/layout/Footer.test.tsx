@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import type { FooterState } from '@gears-frontx/react';
+import type { FooterState } from './state';
 import { Footer, SOURCE_LINKS } from './Footer';
 import type { NavEntry } from './navigation';
 

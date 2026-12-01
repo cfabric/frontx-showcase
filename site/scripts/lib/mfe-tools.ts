@@ -11,6 +11,12 @@ import { createRequire } from 'module';
 import { availableParallelism } from 'os';
 import { dirname, join } from 'path';
 
+// Node's own bin directory, for a script that runs a sibling CLI (npm) by its
+// path rather than through a PATH lookup (CWE-427, a PATH entry shadowing a
+// trusted executable): verify-preflight.ts. The MFE builds below need none of
+// it, since they run Vite's CLI with this Node directly.
+export const NODE_BIN_DIR = dirname(process.execPath);
+
 export const MFE_PACKAGES_DIR = join(process.cwd(), 'src-app/mfe_packages');
 
 // Packages to skip (shared libraries, hidden dirs)
@@ -102,7 +108,7 @@ export function isTemplateExamplePackage(packagePath: string): boolean {
     parsed = JSON.parse(readFileSync(mfeJsonPath, 'utf-8'));
   } catch {
     // An `mfe.json` that does not parse is the build's failure to report: the
-    // `frontxMfGts` plugin parses this same file, and its throw surfaces through
+    // `vitePluginMfeGts` plugin parses this same file, and its throw surfaces through
     // `buildMfes` as "MFE build failed for <name>". (Manifest
     // generation never sees it - that reads `dist/mfe-manifest.json`.) Answering
     // "not an example" leaves the package in discovery so it reaches that build,

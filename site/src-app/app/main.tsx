@@ -1,8 +1,10 @@
 /// <reference types="vite/client" />
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { FrontXProvider, apiRegistry, createFrontX, presets, microfrontends, MfeHandlerMF, gtsPlugin, FRONTX_MFE_ENTRY_MF } from '@gears-frontx/react';
-import { themeSchema, languageSchema, extensionScreenSchema } from '@gears-frontx/frontx-template-shell';
+import { FrontXProvider, apiRegistry, createFrontX, presets } from '@gears-frontx/react';
+import { microfrontends, MfeHandlerMF } from '@gears-frontx/react/mfe';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
+import { themeSchema, languageCodeSchema, languageSchema, screenLabelsSchema, FRONTX_MFE_ENTRY_MF } from '../../src/index';
 // The kit components the shell renders, first and in the kit's own order: their CSS then comes before the shell's own stylesheets, which style on top of them, in the order the kit's root import gave it. A component the shell starts to render joins this list.
 import '@gears-frontx/ui-kit/button';
 import '@gears-frontx/ui-kit/badge';
@@ -16,6 +18,7 @@ import '@gears-frontx/ui-kit/text';
 import '@gears-frontx/ui-kit/toast';
 import '@gears-frontx/ui-kit/visually-hidden';
 import { Toaster } from '@gears-frontx/ui-kit/toast';
+import { layout } from '@/app/layout/state';
 import { AccountsApiService } from '@/app/api';
 // @cpt-dod:cpt-site-dod-shell-layout-navigation-page-frame:p1
 // @cpt-algo:cpt-site-algo-shell-layout-navigation-look-and-strings:p1
@@ -23,23 +26,28 @@ import { AccountsApiService } from '@/app/api';
 import '@gears-frontx/ui-kit/theme.css'; // UI-kit design tokens (imported exactly once, at the app entry)
 import './documentEntries'; // Every src/document.css an installed verify package delivers (the brand's tokens and typeface on this site), after the kit's tokens
 import './globals.css'; // Document-level styles on the kit's tokens
+import '@gears-frontx/ui-kit/utilities.css'; // The kit's global utility classes in the host document, where MFE shadow roots adopt them (ThemeAwareReactLifecycle); after globals.css so they win ties with its base reset
 // Dev only: every kit component's CSS in the host document, where MFE shadow roots adopt it (ThemeAwareReactLifecycle); a lazy screen page whose kit CSS its remote does not deliver still renders styled under `vite dev`. A build resolves this import to an empty module (`devOnlyModules` in vite.config.ts), so the kit's barrel never enters its graph; the shell imports each component it renders from its own module, and a build ships the CSS of those components only, as it did with this import.
 import '@gears-frontx/ui-kit';
 // @cpt-end:cpt-site-algo-shell-layout-navigation-look-and-strings:p1:inst-import-styles
 import '@/app/events/bootstrapEvents'; // Register app-level events (type augmentation)
+import '@/app/i18n/shellTranslations'; // Register the shell namespace's translation loader (the words of the shell's own chrome around screens) before the first render
 import { registerBootstrapEffects } from '@/app/effects/bootstrapEffects'; // Register app-level effects
 import App from './App';
 import { registerNavGroups } from '@/app/layout/navGroups';
+import { publishThemeAndLanguage } from '@/app/mfe/sharedProperties';
 
 import { DEFAULT_THEME_ID, frontxThemes } from '@/app/themes';
 
 // Register application-specific GTS schemas before constructing the FrontX app.
 // These derived schemas encode application-level constraints (valid theme names,
-// supported languages, screen extension shape) and are not part of the core
-// type system in @gears-frontx/gts-plugin.
+// supported languages) and are not part of the core type system in
+// @gears-frontx/gts-plugin. The screen extension type belongs to the screen
+// domain, and its implementation (`mfe/screenDomain.ts`) registers it.
 gtsPlugin.registerSchema(themeSchema);
+gtsPlugin.registerSchema(languageCodeSchema);
 gtsPlugin.registerSchema(languageSchema);
-gtsPlugin.registerSchema(extensionScreenSchema);
+gtsPlugin.registerSchema(screenLabelsSchema);
 // The navigation groups this host defines, which a screen extension names in presentation.group.
 registerNavGroups(gtsPlugin);
 
@@ -53,6 +61,8 @@ apiRegistry.initialize({});
 // Register MfeHandlerMF to enable Module Federation MFE loading
 const app = createFrontX()
   .useAll(presets.full())
+  // The layout state (header, footer, menu, sidebar, popup, overlay slices) lives in the app since the framework dropped it.
+  .use(layout())
   .use(microfrontends({
     typeSystem: gtsPlugin,
     mfeHandlers: [new MfeHandlerMF(FRONTX_MFE_ENTRY_MF)],
@@ -60,8 +70,9 @@ const app = createFrontX()
   .build();
 
 // The root registry is built eagerly: the shell is the root runtime, so its
-// registry is not tied to any mount window.
-void app.mfeRegistry;
+// registry is not tied to any mount window. From its construction on, the
+// shell publishes its theme and language to its MFEs.
+publishThemeAndLanguage(app, app.mfeRegistry!);
 
 // Register app-level effects (pass store dispatch)
 registerBootstrapEffects(app.store.dispatch);

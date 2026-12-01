@@ -9,7 +9,22 @@
  * a group become one entry that lists them, placed at the order of its first
  * member.
  */
-import { deriveExtensionToken, serializeGrammar, validateName, type DomainKey } from '@gears-frontx/routing';
+import { serializeGrammar, type DomainKey, type ExtensionToken } from '@gears-frontx/routing';
+
+/** The routing grammar's name production (a domain key, an extension token), as `@gears-frontx/routing` defines it in `grammar/name`; the package does not export it since 0.4.0. */
+const NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+
+/** Whether a candidate is a name of the routing grammar, the router's own `validateName`. */
+function validateName(candidate: string): boolean {
+  return NAME_PATTERN.test(candidate);
+}
+
+/** The extension token of a route (`home` for `/home`), the router's own `deriveExtensionToken`: `undefined` for a route the grammar cannot carry. */
+function deriveExtensionToken(route: string | undefined): ExtensionToken | undefined {
+  if (route === undefined) return undefined;
+  const candidate = route.startsWith('/') ? route.slice(1) : route;
+  return validateName(candidate) ? (candidate as ExtensionToken) : undefined;
+}
 
 /** The fields of a registered screen extension the navigation reads. */
 export interface NavigableScreen {

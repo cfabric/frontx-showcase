@@ -1,8 +1,8 @@
 /**
  * The navigation groups this site's host defines: instances of the shell's nav group type (`gts.frontx.screensets.layout.nav_group.v1~`). A screen extension joins a group by naming its instance id in `presentation.group`; the header lists the screens of a group under one entry and names it from the layout strings (`nav.groups.<name>`), and `site.config.json` hides a group from the header by its name (`headerHiddenGroups`).
  */
-import type { JSONSchema } from '@gears-frontx/react';
-import { navGroupSchema } from '@gears-frontx/frontx-template-shell';
+import type { JSONSchema } from '@gears-frontx/gts-plugin';
+import { navGroupSchema } from '../../../src/index';
 
 /** A nav group instance: its GTS id and the name the host's strings and settings use. */
 export interface NavGroupInstance {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gtsPlugin } from '@gears-frontx/react';
-import { extensionScreenSchema } from '@gears-frontx/frontx-template-shell';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
+import { extensionScreenSchema } from '../../../src/index';
 import { DEMOS_NAV_GROUP, NAV_GROUP_NAMES, NAV_GROUPS, registerNavGroups } from './navGroups';
 import { HEADER_HIDDEN_GROUPS } from './site';
 

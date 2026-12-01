@@ -52,6 +52,16 @@ const aggregate = [
   },
 ];
 
+/** The site's header navigation as the layout renders it: the site's `Menu` fed by `useScreenNavigation`. */
+async function siteMenu() {
+  const { Menu: SiteMenu } = await import('@/app/layout/Menu');
+  const { useScreenNavigation } = await import('@/app/layout/useScreenNavigation');
+  return function NavigationMenu() {
+    const { entries, open } = useScreenNavigation();
+    return <SiteMenu entries={entries} onOpen={open} />;
+  };
+}
+
 async function buildApp() {
   const react = await import('@gears-frontx/react');
   const { microfrontends } = await import('@gears-frontx/react/mfe');
@@ -112,7 +122,7 @@ describe('the screen domain and the manifest walk', () => {
 
   it('the screen container registers the domain before the walk, and a menu rendered before it lists and mounts its screens', async () => {
     const { react, app, registry } = await buildApp();
-    const { Menu } = await import('@/app/layout/Menu');
+    const Menu = await siteMenu();
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
     const { screenState } = await import('./screenState');
 
@@ -124,7 +134,7 @@ describe('the screen domain and the manifest walk', () => {
     // Nothing has started the bootstrap yet: no domain, no menu item.
     await act(async () => {});
     expect(registry.getDomain(SCREEN_DOMAIN)).toBeUndefined();
-    expect(screen.queryByTestId(`menu-item-${EXTENSION_ID}`)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Overview' })).toBeNull();
 
     render(
       <react.FrontXProvider app={app}>
@@ -132,7 +142,7 @@ describe('the screen domain and the manifest walk', () => {
       </react.FrontXProvider>,
     );
 
-    const item = await waitFor(() => menu.getByTestId(`menu-item-${EXTENSION_ID}`));
+    const item = await waitFor(() => menu.getByRole('link', { name: 'Overview' }));
     expect(registry.getExtensionsForDomain(SCREEN_DOMAIN).map((extension) => extension.id)).toEqual([EXTENSION_ID]);
 
     // The admitted screen mounts: the mount action reaches the screen domain's
@@ -143,7 +153,7 @@ describe('the screen domain and the manifest walk', () => {
 
   it('without a screen container there is no screen domain, and the menu stays blank without an error', async () => {
     const { react, app, registry } = await buildApp();
-    const { Menu } = await import('@/app/layout/Menu');
+    const Menu = await siteMenu();
     const errorSpy = vi.spyOn(console, 'error');
 
     render(
@@ -154,7 +164,7 @@ describe('the screen domain and the manifest walk', () => {
     await act(async () => {});
 
     expect(registry.getDomain(SCREEN_DOMAIN)).toBeUndefined();
-    expect(screen.queryByTestId(/^menu-item-/)).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByText(/No screens yet/)).toBeNull();
     expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(errorSpy).not.toHaveBeenCalled();

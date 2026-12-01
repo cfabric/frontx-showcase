@@ -8,6 +8,12 @@
  * the declaration names in `extensionsTypeId`, and the chrome actions it
  * opts into) and then registers the domain with the implementation below. A
  * project that renders no screen container has no screen domain.
+ *
+ * The site holds each screen back until its stylesheets have settled and its
+ * first content is drawn (`screenStyles.ts`): the screen domain's containers
+ * start hidden and out of the flow, the mount handler names the pending screen
+ * and starts the download of its stylesheets before the mount, and reveals the
+ * container after it, detached, never awaited.
  */
 
 import {
@@ -41,6 +47,8 @@ import { createElementTrackingHooks } from './createElementTrackingHooks';
 import { reloadPage } from './pageReload';
 import { readHistoryIntent, screenLoadFailure } from './screenLoadFailure';
 import { screenState } from './screenState';
+import { screenStylesheetsOf } from './bootstrap';
+import { preloadStyles, prefetchStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
 import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
 
 // The readers below state, to TypeScript, an invariant the type system
@@ -81,16 +89,125 @@ function readLanguage(payload: Record<string, unknown> | undefined): string {
   return language;
 }
 
+/**
+ * The declarations that hold a screen's container back while its mount runs and its stylesheets settle: hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader, and taken out of the flow besides, so a long page laid out while hidden does not stretch the area the loader is centred in. The element still keeps the area's real width and height, so a screen that measures at mount gets real sizes.
+ * @param el - the container the hooks created for a screen extension
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hold-back-container
+function holdBackContainer(el: HTMLElement): void {
+  el.style.visibility = 'hidden';
+  el.style.position = 'absolute';
+  el.style.inset = '0';
+  el.style.overflow = 'hidden';
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hold-back-container
+
+/**
+ * Clears the hold-back declarations, giving the revealed screen its flow layout back. The one counterpart of `holdBackContainer`, so the declarations set at hide and cleared at reveal cannot drift apart.
+ * @param el - the held-back container of the screen being revealed
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+function revealContainer(el: HTMLElement): void {
+  el.style.visibility = '';
+  el.style.position = '';
+  el.style.inset = '';
+  el.style.overflow = '';
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+
+/** Container hooks that also hand out the element a screen's latest mount created, so the mount handler can reveal it. */
+export interface HeldBackContainerHooks extends ContainerHooks {
+  /** The container an extension's mount created, while the mount that created it is the latest one. */
+  element(extensionId: string): HTMLElement | undefined;
+}
+
+/**
+ * The screen domain's container hooks: the template's element tracking (`createElementTrackingHooks`, which keeps `screenState` in step), with every container created hidden and out of the flow (`holdBackContainer`) until the mount handler reveals it. Only the screen domain's containers are held back: the modal domain's have nothing to reveal them.
+ * @param inner - the tracking hooks the containers are created by
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
+export function holdBackHooks(inner: ContainerHooks): HeldBackContainerHooks {
+  const elements = new Map<string, HTMLElement>();
+  return {
+    create(extensionId: string): Element {
+      const el = inner.create(extensionId) as HTMLElement;
+      holdBackContainer(el);
+      elements.set(extensionId, el);
+      return el;
+    },
+    // The exclusive strategy releases an occupant before it creates the next container, one mount of the domain at a time, so a release always names the extension's current container.
+    destroy(extensionId: string): void {
+      elements.delete(extensionId);
+      inner.destroy(extensionId);
+    },
+    element(extensionId: string): HTMLElement | undefined {
+      return elements.get(extensionId);
+    },
+  };
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
+
+/**
+ * Reveals a screen's container once its stylesheets have settled AND its first content has been drawn, detached from the mount: the framework runs one mount of a domain at a time and writes the address only after the mount handler settles, so awaiting the stylesheets there would hold the next navigation for up to the whole wait. A stylesheet wait that runs out reveals the screen anyway and says so, while a content wait that runs out reveals silently, because a screen may legitimately render nothing. The pending state ends one frame after the reveal, and only while the revealed element is still the screen's current container.
+ * @param hooks - the screen domain's container hooks
+ * @param screenId - the screen whose mount has just completed
+ */
+function revealDetached(hooks: HeldBackContainerHooks, screenId: string): void {
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+  const element = hooks.element(screenId);
+  if (element === undefined) {
+    // No container to reveal: nothing else will end the pending state, so it ends at once.
+    screenPending.end(screenId);
+    return;
+  }
+  void Promise.all([whenStylesReady(element), whenContentDrawn(element)])
+    .then(([stylesOutcome]) => {
+      // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+      // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+      // A stylesheet wait that ran out is worth saying only while the element it waited on is still in the document: a screen a newer mount of the same extension replaced leaves its old element detached, and the newer mount's own wait, if it runs out too, warns in its turn.
+      if (stylesOutcome === 'timeout' && element.isConnected) {
+        console.warn(`[MFE Bootstrap] ${screenId} styles did not finish loading; the screen is shown unstyled`);
+      }
+      // Revealing the element of a superseded mount is harmless: it is out of the document, so clearing its hold-back changes nothing the visitor sees.
+      revealContainer(element);
+      // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+      // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+      let ended = false;
+      const endPending = () => {
+        if (ended) return;
+        ended = true;
+        cancelAnimationFrame(frame);
+        clearTimeout(late);
+        // The store holds one name, so a continuation of a mount a newer one superseded must not end the newer mount's pending state: the loader would disappear while the new container is still held back. The check runs when the state is ended, not when the continuation ran, so it sees the container the screen has then.
+        if (hooks.element(screenId) === element) {
+          screenPending.end(screenId);
+        }
+      };
+      // The loader cover and the hold-back are both gone in the frame the reveal happens, so ending the pending state in that same frame would show one white frame while the revealed screen waits for its own first paint: the loader stays up one frame more. A background tab runs no frames, so a 100 ms timer ends the state there too, and the loser of the two is cancelled.
+      const frame = requestAnimationFrame(endPending);
+      const late = setTimeout(endPending, 100);
+      // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+      // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+    })
+    .catch((error: unknown) => {
+      // The continuation runs outside the action chain, so its own failure must not surface as an unhandled rejection.
+      console.error(`[MFE Bootstrap] revealing ${screenId} failed:`, error);
+    });
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+}
+
 class ScreenDomainImpl extends ExtensionDomainImplementation {
   private readonly strategy: ExclusiveMountStrategy;
+  private readonly hooks: HeldBackContainerHooks;
   private latestMount = 0;
 
   constructor(
     ctx: DomainContext,
-    hooks: ContainerHooks,
+    hooks: HeldBackContainerHooks,
     app: FrontXApp,
   ) {
     super();
+    this.hooks = hooks;
     this.strategy = new ExclusiveMountStrategy(ctx.mounter, hooks);
     // The runtime's `reflect` commands to the router of
     // `@gears-frontx/routing`, which the framework injects into the registry,
@@ -103,21 +220,42 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
     // action. Only the latest mount, started in the current visit, reports, so
     // a mount failing late never shows its error over a newer screen or after a
     // history step left its address.
+    // @cpt-dod:cpt-site-dod-production-build-layout-failure-report:p2
+    // @cpt-algo:cpt-site-algo-production-build-layout-report-mount-failure:p2
     ctx.registerHandler(
       FRONTX_ACTION_MOUNT_EXT,
       ActionHandler.fromFunction(async (_t, p) => {
         const mount = ++this.latestMount;
         const visit = screenLoadFailure.visit();
         screenLoadFailure.clear();
+        const subject = p?.subject;
+        const screenId = typeof subject === 'string' ? subject : undefined;
+        // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives: the sync list preloaded, the async list prefetched, so the two do not compete with the screen's code.
+        // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+        if (screenId !== undefined) {
+          screenPending.begin(screenId);
+          const stylesheetUrls = screenStylesheetsOf(screenId);
+          if (stylesheetUrls !== undefined) {
+            preloadStyles(stylesheetUrls.sync);
+            prefetchStyles(stylesheetUrls.async);
+          }
+        }
+        // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         try {
+          // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
           await this.strategy.mount(p as ActionPayload);
+          // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
         } catch (error) {
-          const subject = p?.subject;
-          if (mount === this.latestMount && typeof subject === 'string') {
-            screenLoadFailure.report(subject, readHistoryIntent(p), visit);
+          // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
+          if (screenId !== undefined) screenPending.end(screenId);
+          if (mount === this.latestMount && screenId !== undefined) {
+            screenLoadFailure.report(screenId, readHistoryIntent(p), visit);
           }
           throw error;
+          // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
+        // The reveal is detached, never awaited (`revealDetached`).
+        if (screenId !== undefined) revealDetached(this.hooks, screenId);
       }),
     );
     // The host chrome a mounted screen may drive. The one thing neither the
@@ -200,7 +338,8 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
 class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
   constructor(private readonly app: FrontXApp) { super(); }
   build(ctx: DomainContext): ScreenDomainImpl {
-    return new ScreenDomainImpl(ctx, createElementTrackingHooks(screenState), this.app);
+    // Only the screen domain's containers start hidden; its mount handler reveals each one once the screen's stylesheets have settled.
+    return new ScreenDomainImpl(ctx, holdBackHooks(createElementTrackingHooks(screenState)), this.app);
   }
 }
 

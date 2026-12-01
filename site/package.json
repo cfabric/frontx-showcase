@@ -16,7 +16,7 @@
   "scripts": {
     "prebuild:mfes": "npm run build:packages",
     "build:mfes": "node scripts/build-mfes.ts",
-    "generate:mfe-manifests": "node scripts/generate-mfe-manifests.ts",
+    "generate:mfe-manifests": "npx tsx scripts/generate-mfe-manifests.ts",
     "dev": "npm run build:mfes && npm run generate:mfe-manifests && vite",
     "predev:all": "npm run build:packages",
     "dev:all": "npx tsx scripts/dev-all.ts",
