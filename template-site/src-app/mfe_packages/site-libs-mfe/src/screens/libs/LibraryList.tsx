@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { buttonVariants, Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@gears-frontx/ui-kit';
 import { PackageList } from '@gears-frontx/site-blocks/PackageList';
 import { SectionHeading } from '@gears-frontx/site-blocks/SectionHeading';

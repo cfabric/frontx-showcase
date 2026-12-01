@@ -1,4 +1,4 @@
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { OutlinePage } from '@site-shared/content/OutlinePage';
 import { publishedOutline } from '@site-shared/content/sitePublishing';
 import { PageLoading } from '@site-shared/content/PageStates';

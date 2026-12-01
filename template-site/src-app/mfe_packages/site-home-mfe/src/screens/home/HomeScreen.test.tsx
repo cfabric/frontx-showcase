@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@site-shared/shellContract';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { CATALOGUE_SCREEN_EXTENSION, SHOW_COMPONENT_ACTION, SHOW_GUIDE_ACTION, SHOW_TEMPLATE_ACTION, SITE_SCREEN_EXTENSIONS } from '@site-shared/navigation/siteScreens';

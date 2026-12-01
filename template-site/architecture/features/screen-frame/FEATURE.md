@@ -36,7 +36,7 @@
 
 ### 1.1 Overview
 
-Every screen package of template-site (`site-home-mfe`, `site-templates-mfe`, `site-docs-mfe`, `site-libs-mfe`) has the same frame inside its shadow root and the same package form. The lifecycle rewrites the kit's root token rules onto the shadow host once at module load and keeps them in one style node per shadow root (the brand is not part of it: it reaches the shadow root from the host's document with the head styles the theme-aware base lifecycle adopts), renders the screen's route tree through `ExtensionRouter` over the package's own registry inside the screen frame, and, in the docs and templates packages, registers the screen's show action handler before `mount()` returns. The screen frame maps the host's theme id to the kit's light or dark token scope, renders in the host's language when the screen ships strings for it and in English otherwise, declares that language and its direction on the frame and on the shadow host, never on the host's document, and gives route components the bridge; the frame carries no styling of its own, the kit's `data-theme` scope paints it. The page states every screen shows while it loads, when its data fails and for a path it does not know are kit parts as they are: the kit's spinner, its destructive alert, and its empty state whose title is the page's level-one heading. The translation hook loads a screen's strings for the host's language with an English fallback and ignores a load that a newer one or an unmount has overtaken. The package form (manifest with exact FrontX pins and the exact versions of the named packages `@gears-frontx/site-blocks` and `@gears-frontx/site-brand`, TypeScript and Vite configuration that externalizes the shared set and aliases only the template's own shared folder, the development page) and the template overlay (`frontx-template.json`, the template `README.md`, the AI bundle) keep the template self-contained on template-shell.
+Every screen package of template-site (`site-home-mfe`, `site-templates-mfe`, `site-docs-mfe`, `site-libs-mfe`) has the same frame inside its shadow root and the same package form. The lifecycle rewrites the kit's root token rules onto the shadow host once at module load and keeps them in one style node per shadow root (the brand is not part of it: it reaches the shadow root from the host's document with the head styles the theme-aware base lifecycle adopts), renders the screen's route tree through `ExtensionRouter` inside the screen frame, and, in the docs and templates packages, registers the screen's show action handler before `mount()` returns. The screen frame maps the host's theme id to the kit's light or dark token scope, renders in the host's language when the screen ships strings for it and in English otherwise, declares that language and its direction on the frame and on the shadow host, never on the host's document, and gives route components the bridge; the frame carries no styling of its own, the kit's `data-theme` scope paints it. The page states every screen shows while it loads, when its data fails and for a path it does not know are kit parts as they are: the kit's spinner, its destructive alert, and its empty state whose title is the page's level-one heading. The translation hook loads a screen's strings for the host's language with an English fallback and ignores a load that a newer one or an unmount has overtaken. The package form (manifest with exact FrontX pins and the exact versions of the named packages `@gears-frontx/site-blocks` and `@gears-frontx/site-brand`, TypeScript and Vite configuration that builds the remote with `vitePluginMfeGts`, keeps the site's own source-only packages out of the shared set and aliases only the template's own shared folder, the development page) and the template overlay (`frontx-template.json`, the template `README.md`, the AI bundle) keep the template self-contained on template-shell.
 
 ### 1.2 Purpose
 
@@ -73,16 +73,15 @@ A screen in a shadow root receives no document-level tokens, theme or language; 
 - The host mounts the screen again into the same shadow root: the existing style node is refreshed instead of a second one being added.
 
 **Error Scenarios**:
-- The package's app was built without the microfrontends plugin: rendering throws, naming the package.
+- The runtime has no own entry address (no occupant value from the host): `ExtensionRouter` throws when it renders.
 
 **Steps**:
 1. [x] - `p1` - At module load, rewrite the kit's theme stylesheet for a shadow root (`cpt-template-site-algo-screen-frame-anchor-tokens`) and list the languages the screen ships from the paths of its locale files - `inst-prepare-module`
 2. [x] - `p1` - Run the theme-aware base mount with the container, the bridge and the mount context, which initializes the styles and renders the content - `inst-base-mount`
 3. [x] - `p1` - **IF** the shadow root already holds the marked token style node, replace its text - `inst-reuse-style-node`
 4. [x] - `p1` - **ELSE** append one style node marked `data-kit-theme` with the rewritten tokens - `inst-create-style-node`
-5. [x] - `p1` - **IF** the package's app has no registry, throw, naming the package - `inst-require-registry`
-6. [x] - `p1` - **RETURN** the screen frame with the shipped languages around `ExtensionRouter` over the app's registry and the package's route tree - `inst-render-router`
-7. [x] - `p1` - **IF** the screen declares a show action (docs `show_guide`, templates `show_template`), register its handler on the bridge with the package's app before `mount()` returns - `inst-register-show-action`
+5. [x] - `p1` - **RETURN** the screen frame with the shipped languages around `ExtensionRouter` with the package's route tree - `inst-render-router`
+6. [x] - `p1` - **IF** the screen declares a show action (docs `show_guide`, templates `show_template`), register its handler on the bridge with the package's app before `mount()` returns - `inst-register-show-action`
 
 ### Follow the Host's Theme and Language
 
@@ -248,7 +247,7 @@ The system **MUST** follow the host's theme and language shared properties, rend
 
 - [x] `p1` - **ID**: `cpt-template-site-dod-screen-frame-lifecycle`
 
-The system **MUST** give every package the same lifecycle, exported as the Module Federation default, that renders the route tree through `ExtensionRouter` over the package's own registry and, where the screen declares a show action, registers its handler in `mount()`, reach shared code only through the `@site-shared` alias to the template's own shared folder, and build the home package's app with the microfrontends plugin; the package manifests pin every FrontX package exactly and the build externalizes the shared set, routing included.
+The system **MUST** give every package the same lifecycle, exported as the Module Federation default, that renders the route tree through `ExtensionRouter` and, where the screen declares a show action, registers its handler in `mount()`, reach shared code only through the `@site-shared` alias to the template's own shared folder, and build the home package's app with the microfrontends plugin; the package manifests pin every FrontX package exactly and the build goes through `vitePluginMfeGts` with no `federation()` and no shared list of its own, the site's source-only packages excluded from the shared set.
 
 **Implements**:
 - `cpt-template-site-flow-screen-frame-mount-screen`
@@ -261,7 +260,7 @@ The system **MUST** give every package the same lifecycle, exported as the Modul
 - DB: none
 - Entities: none
 
-**Tests**: each package's `src/lifecycle.test.tsx` ("registers its show_guide handler on the bridge when it mounts, passing the mount context on to the base mount" in docs, "registers its show_template handler ..." in templates, "registers no action handler when it mounts and renders: the home screen declares no action" and its libs counterpart, "is the theme-aware lifecycle, exported as the module default", "renders the package's route tree through the framework router over the package's own registry") and `src/manifest.test.ts` ("declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts", "serves the remote from the port the package previews on"). The overlay and the exact pins are checked by the hosting repository's template and pin checks.
+**Tests**: each package's `src/lifecycle.test.tsx` ("registers its show_guide handler on the bridge when it mounts, passing the mount context on to the base mount" in docs, "registers its show_template handler ..." in templates, "registers no action handler when it mounts and renders: the home screen declares no action" and its libs counterpart, "is the theme-aware lifecycle, exported as the module default", "renders the package's route tree through routing-tanstack's ExtensionRouter") and `src/manifest.test.ts` ("builds the remote the template-mfe way: vitePluginMfeGts with the lifecycle exposed, no federation() and no shared list, the site's source-only packages excluded", "serves the remote from the port the package previews on"). The overlay and the exact pins are checked by the hosting repository's template and pin checks.
 
 ### Page States from Kit Parts
 
@@ -288,7 +287,7 @@ The system **MUST** show a screen's loading, error and not-found states with kit
 - [x] A dark host theme gives the kit's dark scope, any other id the light scope.
 - [x] The frame and the shadow host declare the shipped language with its direction, or English when the host's language is not shipped; the host's document keeps its own attributes.
 - [x] A slower translation load that settles after a newer one leaves the newer strings on screen.
-- [x] The docs and templates packages register their show action handler before `mount()` returns, home and libs register none, and every package renders its route tree over its own registry.
+- [x] The docs and templates packages register their show action handler before `mount()` returns, home and libs register none, and every package renders its route tree through `ExtensionRouter`.
 - [x] The `src/shared/` folder and the base lifecycle form are the same in all four packages, with the `mount()` override that registers a show action in docs and templates only, and all four take the theme helpers from the one copy in `shared/site/theme/`.
 - [x] No screen frame or page state imports a stylesheet of its own; the loading state's centring block is the shared folder's `LoadingFill`, whose stylesheet is the blocks' (`shared/site/blocks/`) under the repository's styling rules, and its one declaration beyond layout on tokens is a row of that folder's exemptions ledger (`policy:own-styles`, `blocks` ledger).
 

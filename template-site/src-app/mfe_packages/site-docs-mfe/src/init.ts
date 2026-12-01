@@ -1,9 +1,11 @@
 /**
  * The docs package's own FrontX app, created once when the entry first loads.
  *
- * The API service is registered before `build()`: the `mock()` plugin switches the mock plugins of the services already registered, on by default because the site has no backend and its data ships with the package. `microfrontends()` gives the app the registry `<ExtensionRouter>` builds the screen's router from; `queryCacheShared()` joins the host's query client.
+ * The API service is registered before `build()`: the `mock()` plugin switches the mock plugins of the services already registered, on by default because the site has no backend and its data ships with the package. `microfrontends()` gives the app its registry, which the theme-aware base lifecycle reads first thing in `mount()`, so the registry is built inside the mount window and the host links it to this runtime; `<ExtensionRouter>` then renders the screen's route tree at the entry address the host gave the runtime; `queryCacheShared()` joins the host's query client.
  */
-import { apiRegistry, createFrontX, effects, gtsPlugin, microfrontends, mock, queryCacheShared } from '@gears-frontx/react';
+import { apiRegistry, createFrontX, effects, mock, queryCacheShared } from '@gears-frontx/react';
+import { microfrontends } from '@gears-frontx/react/mfe';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
 import { DocsApiService } from './api/DocsApiService';
 
 // @cpt-algo:cpt-template-site-algo-data-services-app-setup:p1

@@ -1,6 +1,6 @@
 import { createElement, Fragment, type ReactElement, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Layers, Terminal } from 'lucide-react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import {
   Alert,
   AlertAction,

@@ -1,5 +1,7 @@
 import { fireEvent } from '@testing-library/react';
-import { FRONTX_ACTION_MOUNT_EXT, FRONTX_SCREEN_DOMAIN, type ActionsChain, type ChildMfeBridge } from '@gears-frontx/react';
+import { type ActionsChain, type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN } from '../shellContract';
 import { expect, vi } from 'vitest';
 
 /**

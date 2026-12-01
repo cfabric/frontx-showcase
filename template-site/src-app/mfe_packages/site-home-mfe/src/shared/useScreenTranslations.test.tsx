@@ -1,9 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import {
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  type ChildMfeBridge,
-  type SharedProperty,
-} from '@gears-frontx/react';
+import { type SharedProperty } from '@gears-frontx/react/mfe';
+import { type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@site-shared/shellContract';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useScreenTranslations } from './useScreenTranslations';
 

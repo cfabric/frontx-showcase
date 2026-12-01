@@ -1,39 +1,17 @@
 /**
- * A cross-screen link to a guide of the docs screen, end to end through the real FrontX pieces: the host app's framework router and mediator validating the action against the docs package's own schema, the screen domain's `ExclusiveMountStrategy` behind a real `ExtensionDomainSlot`, the real `mount_ext` + `next` chain `openScreen` sends, and the docs screen's real `show_guide` handler moving its own app's router through the navigation facade.
+ * A cross-screen link to a guide of the docs screen, end to end through the real FrontX pieces: the host app's framework router and mediator validating the action against the docs package's own schema, the screen domain's `ExclusiveMountStrategy` behind a real `ExtensionDomainSlot`, the real `mount_ext` + `next` chain `openScreen` sends, and the docs screen's real `show_guide` handler moving its own route through routing-tanstack's `navigation()` facade.
  *
  * Only the module-federation network load is replaced (`MfeHandlerMF.load`, as template-mfe's widgets host remount test does): each screen is a small lifecycle. The target builds its own app, from its own copy of the FrontX modules, on first mount, the way a screen package's module-level app is first read inside the mount window, so the host links it and supplies its occupant value.
  */
 import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  ActionHandler,
-  createFrontX,
-  effects,
-  ExclusiveMountStrategy,
-  ExtensionDomainImplementation,
-  ExtensionDomainImplementationFactory,
-  ExtensionDomainSlot,
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_MFE_ENTRY_MF,
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-  gtsPlugin,
-  MfeHandlerMF,
-  microfrontends,
-  screenDomain,
-  type ActionPayload,
-  type ChildMfeBridge,
-  type ContainerHooks,
-  type DomainContext,
-  type FrontXApp,
-  type MfeEntryLifecycle,
-  type MfeEntryMF,
-  type MfeRegistry,
-  type MfManifest,
-  type MountStrategy,
-} from '@gears-frontx/react';
-import { extensionScreenSchema, languageSchema, themeSchema } from '@gears-frontx/frontx-template-shell';
+import { createFrontX, effects, type FrontXApp } from '@gears-frontx/react';
+import { ExclusiveMountStrategy, ExtensionDomainImplementation, ExtensionDomainImplementationFactory, type ActionPayload, type ContainerHooks, type DomainContext, type MfeEntryLifecycle, type MfeEntryMF, type MfManifest, type MountStrategy } from '@gears-frontx/react/mfe';
+import { ActionHandler, ExtensionDomainSlot, MfeHandlerMF, microfrontends, type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT, gtsPlugin } from '@gears-frontx/gts-plugin';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@site-shared/shellContract';
+import { extensionScreenSchema, FRONTX_MFE_ENTRY_MF, languageCodeSchema, languageSchema, screenDomain, themeSchema } from './test-support/shellContract';
 import { openScreen, registerShowPageHandler } from '@site-shared/navigation/openScreen';
 import { SHOW_GUIDE_ACTION } from '@site-shared/navigation/siteScreens';
 import manifest from '../mfe.json';
@@ -57,9 +35,9 @@ class Hooks implements ContainerHooks {
 /** template-shell's screen domain, reduced to its mount handler. */
 class ScreenDomain extends ExtensionDomainImplementation {
   private readonly strategy: ExclusiveMountStrategy;
-  constructor(ctx: DomainContext, registry: MfeRegistry) {
+  constructor(ctx: DomainContext) {
     super();
-    this.strategy = new ExclusiveMountStrategy(ctx.mounter, new Hooks(), registry, screenDomain.id);
+    this.strategy = new ExclusiveMountStrategy(ctx.mounter, new Hooks());
     ctx.registerHandler(
       FRONTX_ACTION_MOUNT_EXT,
       ActionHandler.fromFunction(async (_type, payload) => {
@@ -73,11 +51,8 @@ class ScreenDomain extends ExtensionDomainImplementation {
 }
 
 class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
-  constructor(private readonly registry: MfeRegistry) {
-    super();
-  }
   build(ctx: DomainContext): ScreenDomain {
-    return new ScreenDomain(ctx, this.registry);
+    return new ScreenDomain(ctx);
   }
 }
 
@@ -138,6 +113,8 @@ describe('openScreen with the show_guide action, through the real router', () =>
     // The target screen is its own runtime with its own copy of the FrontX modules, as a federated remote is: a runtime builds exactly one app.
     vi.resetModules();
     const child = await import('@gears-frontx/react');
+    const childMfe = await import('@gears-frontx/react/mfe');
+    const childGts = await import('@gears-frontx/gts-plugin');
 
     let homeBridge: ChildMfeBridge | undefined;
     let homeMounts = 0;
@@ -155,19 +132,20 @@ describe('openScreen with the show_guide action, through the real router', () =>
       return {
         mount: (_container, bridge) => {
           // The screen package's app, first read inside the mount window, as a module-level app is.
-          docsApp ??= child.createFrontX().use(child.microfrontends({ typeSystem: child.gtsPlugin })).build();
+          docsApp ??= child.createFrontX().use(childMfe.microfrontends({ typeSystem: childGts.gtsPlugin })).build();
           void docsApp.mfeRegistry;
-          registerShowPageHandler(bridge, SHOW_GUIDE_ACTION, showGuideHandler(docsApp));
+          registerShowPageHandler(bridge, SHOW_GUIDE_ACTION, showGuideHandler());
         },
         unmount: () => undefined,
       };
     });
 
     registry.typeSystem.registerSchema(themeSchema);
+    registry.typeSystem.registerSchema(languageCodeSchema);
     registry.typeSystem.registerSchema(languageSchema);
     registry.typeSystem.registerSchema(extensionScreenSchema);
     for (const schema of manifest.schemas) registry.typeSystem.registerSchema(schema as never);
-    registry.registerDomain(screenDomain, new ScreenDomainFactory(registry));
+    registry.registerDomain(screenDomain, new ScreenDomainFactory());
     registry.updateSharedProperty(FRONTX_SHARED_PROPERTY_THEME, 'light');
     registry.updateSharedProperty(FRONTX_SHARED_PROPERTY_LANGUAGE, 'en');
     registry.typeSystem.register(MANIFEST);

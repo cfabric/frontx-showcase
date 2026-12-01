@@ -1,4 +1,5 @@
 import { within, screen, fireEvent } from '@testing-library/react';
+import { router } from '@gears-frontx/routing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import data from '../../data/libraries.generated.json';
 import en from './i18n/en.json';
@@ -18,10 +19,13 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')));
   vi.stubGlobal('scrollTo', vi.fn());
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 

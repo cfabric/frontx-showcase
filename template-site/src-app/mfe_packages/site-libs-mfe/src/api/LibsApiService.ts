@@ -2,7 +2,7 @@
  * The libs screen's data service, in template-mfe's API service form: a REST protocol with the package's mock plugin, which answers from the generated data the package bundles.
  */
 import { BaseApiService, RestEndpointProtocol, RestProtocol } from '@gears-frontx/react';
-import { RestMockPlugin } from '@gears-frontx/frontx-template-shell';
+import { RestMockPlugin } from './RestMockPlugin';
 import { libsMockMap } from './mocks';
 import type { GetLibrariesResponse } from './types';
 

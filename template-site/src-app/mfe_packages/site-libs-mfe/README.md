@@ -20,15 +20,16 @@ The summaries are written from the packages' own documentation and sources at th
 
 ## Data
 
-`src/api/LibsApiService.ts` serves the data through `@gears-frontx/api` (`RestProtocol` with the package's mock plugin, which `init.ts` switches on by default because the site has no backend): `getLibraries` answers `GET /api/site-libs/libraries`.
+`src/api/LibsApiService.ts` serves the data through `@gears-frontx/api` (`RestProtocol` with the package's own `RestMockPlugin`, which `init.ts` switches on by default because the site has no backend): `getLibraries` answers `GET /api/site-libs/libraries`.
 
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `mfe.json` | Manifest, entry and the screen extension with its `route` token, menu entry and `seo` block for every route |
-| `src/init.ts` | The package's FrontX app: `microfrontends()` for the screen's own router, `mock()` on by default, the API service registered |
+| `src/init.ts` | The package's FrontX app: `microfrontends()` for the registry the mount links to the host, `mock()` on by default, the API service registered |
 | `src/lifecycle.tsx` | The kit's tokens and the site's brand tokens anchored on the shadow host; the route tree rendered through `<ExtensionRouter>` |
+| `src/api/` | The API service, its endpoint types, the mocks and the package's own `RestMockPlugin` copy (a screen package imports no shell code) |
 | `src/routes.tsx` | The route tree: one route per outline page and a not-found page |
 | `src/screens/libs/` | The libs layout (tab bar), the outline page, the library list, the not-found page and `i18n/en.json` |
 | `src/content/outline.json` | The pages' content |

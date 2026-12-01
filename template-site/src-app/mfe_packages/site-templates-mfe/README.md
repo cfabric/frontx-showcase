@@ -18,14 +18,14 @@ The templates are template-shell, template-mfe and template-design-guardrails (t
 
 ## Data
 
-`src/api/TemplatesApiService.ts` serves the outline through `@gears-frontx/api` (`RestProtocol` with the package's mock plugin, which `init.ts` switches on by default because the site has no backend): `getCatalogue` answers `GET /api/site-templates/catalogue`. The route tree is built from the same generated file when the module loads, so the routes are static by design: the page set is fixed when the site is generated.
+`src/api/TemplatesApiService.ts` serves the outline through `@gears-frontx/api` (`RestProtocol` with the package's own REST mock plugin, `src/api/RestMockPlugin.ts` as template-mfe ships it, which `init.ts` switches on by default because the site has no backend): `getCatalogue` answers `GET /api/site-templates/catalogue`. The route tree is built from the same generated file when the module loads, so the routes are static by design: the page set is fixed when the site is generated.
 
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `mfe.json` | Manifest, entry and the screen extension with its `route` token, menu entry and `seo` block for every route |
-| `src/init.ts` | The package's FrontX app: `microfrontends()` for the screen's own router, `mock()` on by default, the API service registered |
+| `src/init.ts` | The package's FrontX app: `microfrontends()` for the registry the host links to this runtime, `mock()` on by default, the API service registered |
 | `src/lifecycle.tsx` | Kit tokens anchored on the shadow host; the route tree rendered through `<ExtensionRouter>` |
 | `src/routes.tsx` | The route tree: one route per outline page and a not-found page |
 | `src/screens/templates/` | The page, the not-found page, their CSS Module and `i18n/en.json` |

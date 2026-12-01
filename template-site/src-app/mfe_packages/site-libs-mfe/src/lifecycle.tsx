@@ -1,7 +1,8 @@
 // @cpt-dod:cpt-template-site-dod-screen-frame-lifecycle:p1
 import type React from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { ExtensionRouter, ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import { anchorKitThemeOnShadowHost } from '@site-shared/theme/anchorKitThemeOnShadowHost';
 import { mfeApp } from './init';
@@ -24,7 +25,7 @@ const LANGUAGES = shippedLanguages(Object.keys(import.meta.glob('./screens/*/i18
 const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
 
 /**
- * The libs screen's lifecycle: the kit's tokens on the shadow host, and the screen's own route tree rendered by the framework's `<ExtensionRouter>` over this package's registry.
+ * The libs screen's lifecycle: the kit's tokens on the shadow host, and the screen's own route tree rendered by routing-tanstack's `<ExtensionRouter>` at the entry address the host gave this runtime.
  */
 export class LibsLifecycle extends ThemeAwareReactLifecycle {
   constructor() {
@@ -49,14 +50,10 @@ export class LibsLifecycle extends ThemeAwareReactLifecycle {
   }
 
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
-    // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-require-registry
-    const registry = mfeApp.mfeRegistry;
-    if (!registry) throw new Error('site-libs-mfe: the app was built without microfrontends()');
-    // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-require-registry
     // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router
     return (
       <ScreenFrame bridge={bridge} languages={LANGUAGES}>
-        <ExtensionRouter registry={registry} routeTree={libsRouteTree} />
+        <ExtensionRouter routeTree={libsRouteTree} />
       </ScreenFrame>
     );
     // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router

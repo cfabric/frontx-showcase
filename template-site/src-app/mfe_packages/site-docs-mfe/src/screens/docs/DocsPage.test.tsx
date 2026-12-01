@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, createRootRoute, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@site-shared/shellContract';
+import { router } from '@gears-frontx/routing';
+import { createRootRoute, ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import type { Page } from '@site-shared/content/outline';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,10 +24,13 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
 
 beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn());
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 
@@ -49,10 +52,9 @@ describe('DocsPage', () => {
       initialProperties: { [FRONTX_SHARED_PROPERTY_LANGUAGE]: 'en' },
     });
     window.history.replaceState(null, '', '/');
-    const history = adaptProviderHistory(resolveNavigationHistory(), undefined);
     return render(
       <ScreenFrame bridge={fixture.bridge} languages={['en']}>
-        <EngineProvider routeTree={root} history={history} />
+        <ExtensionRouter routeTree={root} />
       </ScreenFrame>
     );
   }

@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { Link } from '@gears-frontx/routing-tanstack';
 import type { Href } from '../content/outline';
 import { jumpToHeading } from './jump';

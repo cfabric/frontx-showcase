@@ -35,7 +35,7 @@ describe('home outline', () => {
 
   // The site's hand-written outlines name other screens by extension id and their pages by show action; a renamed screen, a dropped page or an action the target does not declare would send a chain the target refuses.
   it('links, in every hand-written outline of the template, only screens the site has and pages their show actions name, as the target declares them', () => {
-    type Schema = { $id: string; properties: { target: { 'x-gts-ref': string }; payload: { required?: string[]; properties: Record<string, { enum?: string[] }> } } };
+    type Schema = { $id: string; properties: { target: { 'x-gts-instance-ref': string }; payload: { required?: string[]; properties: Record<string, { enum?: string[] }> } } };
     type Manifest = { schemas?: Schema[]; entries: { id: string; actions: string[] }[]; extensions: { id: string; entry: string }[] };
     // Every package of the composed site: the template's own screens and the catalogue screen it depends on.
     const manifests = Object.values(import.meta.glob<Manifest>('../../../*/mfe.json', { eager: true, import: 'default' }));
@@ -62,7 +62,7 @@ describe('home outline', () => {
       const entry = target.manifest.entries.find((candidate) => candidate.id === target.extension.entry);
       expect(entry?.actions, label).toContain(link.action.type);
       const schema = target.manifest.schemas?.find((candidate) => candidate.$id === `gts://${link.action?.type}`);
-      expect(schema?.properties.target['x-gts-ref'], label).toBe(link.extension);
+      expect(schema?.properties.target['x-gts-instance-ref'], label).toBe(link.extension);
       expect(Object.keys(link.action.payload).sort(), label).toEqual([...(schema?.properties.payload.required ?? [])].sort());
       for (const [property, value] of Object.entries(link.action.payload)) expect(schema?.properties.payload.properties[property]?.enum, label).toContain(value);
     }
