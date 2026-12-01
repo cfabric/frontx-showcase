@@ -21,7 +21,7 @@ describe('verifyUiRoutes', () => {
   /** A composed site: home, then a demo screen with a sub-page that the build leaves unlisted, the way site.config.json leaves screens unlisted. */
   const assembled = (unlistedScreens) => {
     write('site.config.json', JSON.stringify({ siteName: 'Site', titleTemplate: '%s | Site', homeScreen: 'home', defaultDescription: 'A site.', locale: 'en', twitterCard: 'summary', unlistedScreens }));
-    write('site/packages/framework/src/plugins/microfrontends/gts/frontx.screensets/instances/domains/screen.v1.json', JSON.stringify({ id: SCREEN_DOMAIN, route: 'screen' }));
+    write('site/src/gts/instances/domains/screen.v1.json', JSON.stringify({ id: SCREEN_DOMAIN, route: 'screen' }));
     write('site/src-app/mfe_packages/home-mfe/mfe.json', JSON.stringify({ extensions: [screen('home', 10)] }));
     write('site/src-app/mfe_packages/demo-mfe/mfe.json', JSON.stringify({ extensions: [screen('demo', 20, { routes: { '/week': { title: 'Week' } } })] }));
   };
