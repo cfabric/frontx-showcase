@@ -658,6 +658,489 @@
       "property": "top",
       "waitsFor": "Kit gap: the kit space scale (--space-1 to --space-8: 4, 8, 12, 16, 20, 24 and 32px) has no step for -100px",
       "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "*, ::before, ::after",
+      "property": "border-width",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "*, ::before, ::after",
+      "property": "border-style",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "*, ::before, ::after",
+      "property": "border-color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html, :host",
+      "property": "line-height",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html, :host",
+      "property": "-webkit-text-size-adjust",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html, :host",
+      "property": "tab-size",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html, :host",
+      "property": "font-family",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html, :host",
+      "property": "-webkit-tap-highlight-color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html",
+      "property": "font-feature-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "html",
+      "property": "font-variation-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "hr",
+      "property": "color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "hr",
+      "property": "border-top-width",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "h1, h2, h3, h4, h5, h6",
+      "property": "font-size",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "h1, h2, h3, h4, h5, h6",
+      "property": "font-weight",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "abbr:where([title])",
+      "property": "text-decoration",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "a",
+      "property": "color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "a",
+      "property": "text-decoration",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "b, strong",
+      "property": "font-weight",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "code, kbd, samp, pre",
+      "property": "font-family",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "code, kbd, samp, pre",
+      "property": "font-feature-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "code, kbd, samp, pre",
+      "property": "font-variation-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "code, kbd, samp, pre",
+      "property": "font-size",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "small",
+      "property": "font-size",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "sub, sup",
+      "property": "font-size",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "sub, sup",
+      "property": "line-height",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "sub, sup",
+      "property": "vertical-align",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "sub",
+      "property": "bottom",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "sup",
+      "property": "top",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "table",
+      "property": "text-indent",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "table",
+      "property": "border-color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "table",
+      "property": "border-collapse",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input, optgroup, select, textarea",
+      "property": "font",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input, optgroup, select, textarea",
+      "property": "font-feature-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input, optgroup, select, textarea",
+      "property": "font-variation-settings",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input, optgroup, select, textarea",
+      "property": "letter-spacing",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input, optgroup, select, textarea",
+      "property": "color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, select",
+      "property": "text-transform",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input:where([type='button'], [type='reset'], [type='submit'])",
+      "property": "-webkit-appearance",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input:where([type='button'], [type='reset'], [type='submit'])",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, input:where([type='button'], [type='reset'], [type='submit'])",
+      "property": "background-image",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": ":-moz-focusring",
+      "property": "outline",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": ":-moz-ui-invalid",
+      "property": "box-shadow",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "progress",
+      "property": "vertical-align",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "[type='search']",
+      "property": "-webkit-appearance",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "[type='search']",
+      "property": "outline-offset",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "::-webkit-search-decoration",
+      "property": "-webkit-appearance",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "::-webkit-file-upload-button",
+      "property": "-webkit-appearance",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "::-webkit-file-upload-button",
+      "property": "font",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "textarea",
+      "property": "resize",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "input::placeholder, textarea::placeholder",
+      "property": "opacity",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "input::placeholder, textarea::placeholder",
+      "property": "color",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "button, [role='button']",
+      "property": "cursor",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": ":disabled",
+      "property": "cursor",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
+      "selector": "img, svg, video, canvas, audio, iframe, embed, object",
+      "property": "vertical-align",
+      "waitsFor": "Applied shell template: its base reset for the document and every screen's shadow root is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalFull",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelFull",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelFull",
+      "property": "color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalMedium::before",
+      "property": "content",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalMedium::before",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelMedium",
+      "property": "width",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelMedium",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelMedium",
+      "property": "border",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelMedium",
+      "property": "border-radius",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalPanelMedium",
+      "property": "color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalClose",
+      "property": "border",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalClose",
+      "property": "border-radius",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalClose",
+      "property": "background-color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalClose",
+      "property": "color",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
+    },
+    {
+      "file": "../mfe/MfeScreenContainer.module.css",
+      "selector": ".modalClose",
+      "property": "cursor",
+      "waitsFor": "Applied shell template: the modal layer of the screen container is kept as it ships",
+      "gap": "none"
     }
   ]
 }
