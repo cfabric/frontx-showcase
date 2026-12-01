@@ -157,7 +157,14 @@ export const MFE_CHANGES = {
 };
 
 /** The site's changes to template-design-guardrails' files. */
-export const GUARDRAILS_CHANGES = { changed: [], added: [], removed: [] };
+export const GUARDRAILS_CHANGES = {
+  changed: [
+    // The shipped-shell-layout test accepts the declarations the site's own exemption registry lists for its chrome (the brand lockup's literal sizes among them), and nothing else.
+    'src-app/verify_packages/design-verify/__tests__/static.test.ts',
+  ],
+  added: [],
+  removed: [],
+};
 
 /** The official templates applied to `site/` (their provenance records), each with the ledger of the site's changes to its files. */
 export const APPLIED_TEMPLATES = [
