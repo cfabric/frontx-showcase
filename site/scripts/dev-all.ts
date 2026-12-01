@@ -15,11 +15,13 @@
  */
 
 import { spawn } from 'child_process';
-import { relative } from 'path';
+import { existsSync } from 'fs';
+import { join, relative } from 'path';
 import { concurrently } from 'concurrently';
 import {
   buildMfes,
   getMFEPackages,
+  MFE_PACKAGES_DIR,
   noDiscoveredPackagesNotice,
   type MfeInfo,
 } from './lib/mfe-tools.js';
@@ -55,6 +57,21 @@ import { FRONTX_VERIFY_HOST_PORT, resolveEnvHostPort, resolveHostPort, viteConfi
  */
 function hostCommand(hostPort: number | undefined): string {
   return hostPort === undefined ? 'vite' : `vite --port ${hostPort} --strictPort`;
+}
+
+/**
+ * SITE: with FRONTX_DEV_SKIP_MFE_BUILD=1 dev:all serves the packages as they
+ * are already built (`npm run build:mfes` run before, for example under a
+ * machine-wide build lock) instead of building them again, so the long build
+ * and the long-lived servers can be scheduled apart. A package without
+ * `dist/mfe-manifest.json` fails the run before anything starts.
+ */
+export const SKIP_MFE_BUILD_ENV_VAR = 'FRONTX_DEV_SKIP_MFE_BUILD';
+
+function unbuiltPackages(mfes: MfeInfo[]): string[] {
+  return mfes
+    .filter((mfe) => !existsSync(join(MFE_PACKAGES_DIR, mfe.name, 'dist', 'mfe-manifest.json')))
+    .map((mfe) => mfe.name);
 }
 
 // Build preview-only commands (no build step - MFEs are pre-built). The host
@@ -187,9 +204,20 @@ async function main() {
   }
   const hostCmd = hostCommand(hostEnv.port ?? movedRunHostPort);
 
-  // Step 1: Build all MFEs (produces dist/ with mf-manifest.json), several at a time (`buildMfes`, FRONTX_BUILD_CONCURRENCY)
+  // Step 1: Build all MFEs (produces dist/ with mf-manifest.json), several at a time (`buildMfes`, FRONTX_BUILD_CONCURRENCY),
+  // unless the run serves the builds already on disk (SKIP_MFE_BUILD_ENV_VAR)
   // @cpt-begin:cpt-site-flow-dev-run-start:p3:inst-build-packages
-  await buildMfes(packages);
+  if (process.env[SKIP_MFE_BUILD_ENV_VAR] === '1') {
+    const unbuilt = unbuiltPackages(packages);
+    if (unbuilt.length > 0) {
+      throw new Error(
+        `${SKIP_MFE_BUILD_ENV_VAR}=1 but these packages have no dist/mfe-manifest.json: ${unbuilt.join(', ')}. Run npm run build:mfes first.`,
+      );
+    }
+    console.log(`⏭️  ${SKIP_MFE_BUILD_ENV_VAR}=1: serving the ${packages.length} package build(s) already on disk.\n`);
+  } else {
+    await buildMfes(packages);
+  }
   // @cpt-end:cpt-site-flow-dev-run-start:p3:inst-build-packages
 
   // Step 2: Generate manifests (reads dist/mf-manifest.json, writes public/generated-mfe-manifests.json).
