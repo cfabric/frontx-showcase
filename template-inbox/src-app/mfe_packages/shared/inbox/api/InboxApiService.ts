@@ -10,7 +10,7 @@
  */
 
 import { BaseApiService, RestEndpointProtocol, RestProtocol } from '@gears-frontx/react';
-import { RestMockPlugin } from '@gears-frontx/frontx-template-shell';
+import { RestMockPlugin } from './RestMockPlugin';
 import { inboxMockMap } from './mocks';
 import type {
   CreateConversationRequest,
@@ -38,7 +38,7 @@ export class InboxApiService extends BaseApiService {
     // @cpt-end:cpt-template-inbox-flow-data-read-collections:p1:inst-build-protocol
 
     // @cpt-begin:cpt-template-inbox-flow-data-read-collections:p1:inst-declare-mock
-    // The shell's mock plugin, declared without switching it on: whether mocks
+    // The inbox's copy of template-mfe's mock plugin, declared without switching it on: whether mocks
     // answer is decided outside every service, by the framework's `mock()`
     // plugin each package's `init.ts` adds (see `registry.ts`).
     this.registerPlugin(restProtocol, new RestMockPlugin({ mockMap: inboxMockMap, delay: 100 }));

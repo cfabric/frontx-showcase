@@ -42,7 +42,7 @@ import { useApiQuery } from '@gears-frontx/react';
 const contactsQuery = useApiQuery(getInboxApi().getContacts);
 ```
 
-Every service declares the shell's `RestMockPlugin` (`import { RestMockPlugin } from '@gears-frontx/frontx-template-shell'`) with its mock map and a 100 ms delay; the inbox ships no mock plugin of its own.
+Every service declares the inbox's one copy of template-mfe's `RestMockPlugin` (`shared/inbox/api/RestMockPlugin.ts`, imported as `@inbox-shared/api/RestMockPlugin`; a screen package imports no shell code) with its mock map and a 100 ms delay.
 
 ## One mock state per package
 

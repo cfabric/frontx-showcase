@@ -1,5 +1,6 @@
 import type React from 'react';
-import { ThemeAwareReactLifecycle, type ChildMfeBridge, type FrontXApp } from '@gears-frontx/react';
+import type { FrontXApp } from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type ChildMfeBridge } from '@gears-frontx/react/mfe';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import type { InboxCatalogues } from '../i18n/useInboxTranslate';
 import { anchorKitThemeOnShadowHost } from './anchorKitThemeOnShadowHost';
@@ -45,7 +46,7 @@ export type InboxScreenDefinition = {
 export abstract class InboxScreenLifecycle extends ThemeAwareReactLifecycle {
   // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
   protected constructor(
-    private readonly frontxApp: FrontXApp,
+    frontxApp: FrontXApp,
     private readonly screen: InboxScreenDefinition
   ) {
     super(frontxApp);
@@ -74,12 +75,8 @@ export abstract class InboxScreenLifecycle extends ThemeAwareReactLifecycle {
   }
 
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
-    // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-require-registry
-    const registry = this.frontxApp.mfeRegistry;
-    if (!registry) throw new Error('inbox: the package app was built without microfrontends()');
-    // @cpt-end:cpt-template-inbox-flow-screen-frame-mount:p1:inst-require-registry
     // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-render-frame
-    return <InboxScreenFrame bridge={bridge} catalogues={this.screen.catalogues} routeTree={this.screen.routeTree} registry={registry} />;
+    return <InboxScreenFrame bridge={bridge} catalogues={this.screen.catalogues} routeTree={this.screen.routeTree} />;
     // @cpt-end:cpt-template-inbox-flow-screen-frame-mount:p1:inst-render-frame
   }
 }

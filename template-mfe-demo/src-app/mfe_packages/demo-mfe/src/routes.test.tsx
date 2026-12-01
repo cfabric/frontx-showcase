@@ -1,18 +1,18 @@
 import { render, screen } from '@testing-library/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, EngineProvider, type AnyRoute } from '@gears-frontx/routing-tanstack';
-import { afterEach, describe, expect, it } from 'vitest';
+import { router } from '@gears-frontx/routing';
+import { ExtensionRouter, type ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { BridgeProvider, createScreenRouteTree } from './shared/screenRoutes';
 import { WidgetsHostPage, widgetsHostRouteTree } from './routes-widgets-host';
 
-function renderAt(pathname: string, routeTree: AnyRoute, page: React.ReactNode = null) {
+function renderAt(pathname: string, routeTree: ExtensionRouterProps['routeTree'], page: React.ReactNode = null) {
   window.history.replaceState(null, '', pathname);
   const { bridge } = createMfeBridgeFixture({ extDomainId: 'screen-domain', extensionId: 'screen-instance' });
   return render(
     <WidgetsHostPage.Provider value={page}>
       <BridgeProvider bridge={bridge}>
-        <EngineProvider routeTree={routeTree} history={adaptProviderHistory(resolveNavigationHistory(), undefined)} />
+        <ExtensionRouter routeTree={routeTree} />
       </BridgeProvider>
     </WidgetsHostPage.Provider>
   );
@@ -20,7 +20,13 @@ function renderAt(pathname: string, routeTree: AnyRoute, page: React.ReactNode =
 
 const probeTree = createScreenRouteTree(({ bridge }) => <p data-testid="probe">{bridge.extensionId}</p>);
 
+beforeEach(() => {
+  // No entry address: the standalone case, the router reads the page address.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
+});
+
 afterEach(() => {
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 

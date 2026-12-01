@@ -24,4 +24,4 @@ What the calendar demo screen package guarantees and how to change it without br
 
 ## Build
 
-- `vite.config.ts` keeps template-mfe's form. `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` stay in `sharedDeps` so `<ExtensionRouter>` and the route tree share one router.
+- `vite.config.ts` keeps template-mfe's form: `vitePluginMfeGts` with the lifecycle exposed, no `federation()`, no shared list and no alias to a shell package. `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` are shared at runtime like every bare package the build imports, so `<ExtensionRouter>` and the route tree share one router.

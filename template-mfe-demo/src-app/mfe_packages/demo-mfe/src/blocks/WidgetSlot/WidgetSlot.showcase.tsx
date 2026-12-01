@@ -1,4 +1,4 @@
-import type { MfeRegistry } from '@gears-frontx/react';
+import type { MfeRegistry } from '@gears-frontx/react/mfe';
 import { WidgetSlot } from './WidgetSlot';
 
 export const showcase = { title: 'Widget slot', group: 'demo-mfe', summary: 'The column an extension domain mounts its widgets into.' } as const;

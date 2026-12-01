@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_THEME } from '../shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { describe, expect, it } from 'vitest';
 import { useBridgeProperty } from './useBridgeProperty';

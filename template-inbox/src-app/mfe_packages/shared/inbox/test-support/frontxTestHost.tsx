@@ -53,7 +53,10 @@ export const clearSharedQueryCache = (): void => {
  */
 export async function startOtherScreenRuntime(vi: ModuleHooks): Promise<{ runtime: Runtime; app: FrontXApp }> {
   const runtime = await loadRuntime(vi);
-  const app = buildInboxScreenApp(runtime);
+  // The same fresh module graph: imported after the reset, so the plugin and the type system belong to this runtime too.
+  const { microfrontends } = await import('@gears-frontx/react/mfe');
+  const { gtsPlugin } = await import('@gears-frontx/gts-plugin');
+  const app = buildInboxScreenApp({ ...runtime, microfrontends, gtsPlugin });
   return { runtime, app };
 }
 

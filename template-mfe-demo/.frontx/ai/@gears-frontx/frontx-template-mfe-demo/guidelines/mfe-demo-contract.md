@@ -11,7 +11,7 @@ What the MFE mechanics demo guarantees and how to change it without breaking the
 ## Routing
 
 - Every screen entry has a `routes-<entry>.tsx` route tree (page at `/`, not-found otherwise) rendered through `<ExtensionRouter>` over the app registry. A new internal route goes into the route tree and into the screen's `seo.routes`; the manifest test reads the pages from the route tree and fails until the two agree.
-- `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` stay in every package's `sharedDeps` next to `@gears-frontx/react`, so the router and the route tree share one copy and one context.
+- `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` are shared at runtime like every bare package the build imports (`vitePluginMfeGts` provides the shared set; a package declares no shared list), so the router and the route tree share one copy and one context.
 
 ## Metadata
 

@@ -6,15 +6,8 @@
  * `ConcurrentMountStrategy` (owned by demo-mfe's child FrontX app at runtime).
  */
 import React from 'react';
-import {
-  createFrontX,
-  effects,
-  queryCacheShared,
-  mock,
-  ThemeAwareReactLifecycle,
-  type ChildMfeBridge,
-  type MfeMountContext,
-} from '@gears-frontx/react';
+import { createFrontX, effects, queryCacheShared, mock } from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type ChildMfeBridge, type MfeMountContext } from '@gears-frontx/react/mfe';
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@gears-frontx/ui-kit';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-widget-fixtures-widget-b:p2

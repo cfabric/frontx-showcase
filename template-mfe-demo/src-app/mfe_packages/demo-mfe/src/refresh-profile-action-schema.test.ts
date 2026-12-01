@@ -12,8 +12,8 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GtsPlugin } from '@gears-frontx/gts-plugin';
-import { extensionScreenSchema, languageSchema, navGroupSchema, themeSchema } from '@gears-frontx/frontx-template-shell';
-import type { ExtensionDomain, Extension } from '@gears-frontx/react';
+import { extensionScreenSchema, languageSchema, navGroupSchema, themeSchema } from './shellContract';
+import type { ExtensionDomain, Extension } from '@gears-frontx/react/mfe';
 import { PROFILE_EXTENSION_ID, DEMO_ACTION_REFRESH_PROFILE, DEMOS_NAV_GROUP_ID } from './shared/extension-ids';
 import refreshProfileSchemaJson from '../mfe.json' with { type: 'json' };
 

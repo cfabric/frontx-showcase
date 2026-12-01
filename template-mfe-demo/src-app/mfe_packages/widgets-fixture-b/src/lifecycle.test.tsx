@@ -1,6 +1,6 @@
 import type React from 'react';
 import { render, screen } from '@testing-library/react';
-import { ThemeAwareReactLifecycle, type ChildMfeBridge } from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { describe, expect, it } from 'vitest';
 import lifecycle from './lifecycle';
 

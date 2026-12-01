@@ -6,8 +6,10 @@
  * differs between the two.
  */
 import React from 'react';
-import { FRONTX_ACTION_MOUNT_EXT, FRONTX_SCREEN_DOMAIN, type ChildMfeBridge } from '@gears-frontx/react';
-import { createRootRoute, createRoute, Outlet, useSearch, type AnyRoute } from '@gears-frontx/routing-tanstack';
+import { type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN } from './shellContract';
+import { createRootRoute, createRoute, Outlet, useSearch, type ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
 import { Button, Item, ItemContent, ItemDescription, ItemFooter, ItemTitle, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm } from '@gears-frontx/ui-kit';
 
 /** The search parameter of the widget's own entry that holds the last ping's time. */
@@ -140,7 +142,7 @@ function WidgetANotFound(): React.ReactElement {
 const rootRoute = createRootRoute({ component: WidgetARoot, notFoundComponent: WidgetANotFound });
 
 /** The widget's routes inside its entry: `/` shows the instance; any other path renders the widget's not-found page. */
-export const widgetARouteTree: AnyRoute = rootRoute.addChildren([
+export const widgetARouteTree: ExtensionRouterProps['routeTree'] = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: '/', component: WidgetAHome }),
 ]);
 // @cpt-end:cpt-template-mfe-demo-algo-widget-fixtures-widget-a-routes:p2:inst-route-tree

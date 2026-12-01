@@ -95,7 +95,7 @@ graph TD
 | Lifecycle | Mounting into Shadow DOM, theme awareness, action handler registration, route tree rendering | FrontX react lifecycles, extension router, routing-tanstack route trees |
 | Presentation | Screen and widget pages, the package's blocks | React 19, FrontX UI kit, CSS Modules in blocks only |
 | Application | Per-runtime app, cached queries, mutations, actions chains, nested domain ownership | FrontX app builder with effects, mocks, shared query cache and microfrontends plugins |
-| Infrastructure | Remote build and loading | Vite, Module Federation with the shell's build plugin; shared dependencies externalized and supplied by the host |
+| Infrastructure | Remote build and loading | Vite, Module Federation through `@gears-frontx/vite-plugin-mfe-gts`; every bare package the build imports is shared and supplied at runtime by the handler |
 
 ## 2. Principles & Constraints
 
@@ -473,7 +473,7 @@ The template exposes no network API. Its contracts are FrontX protocol surfaces 
 
 | Dependency Module | Interface Used | Purpose |
 |-------------------|---------------|---------|
-| `@gears-frontx/frontx-template-shell` | Shared property and screen extension schemas, REST mock plugin, build plugin, test base | Host integration, nested app registration, API mocks, remote build, tests |
+| `@gears-frontx/frontx-template-shell` | Test base (`src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/`) only: no package imports shell code. The shell ids and schemas a package needs are mirrored in its own `src/shellContract.ts`, and demo-mfe carries its own copy of the REST mock plugin, as template-mfe's packages do | Tests |
 
 #### FrontX ecosystem packages
 

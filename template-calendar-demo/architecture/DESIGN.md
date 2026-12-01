@@ -34,7 +34,7 @@ template-calendar-demo is a FrontX template of the FrontX site repository: an ov
 
 The screen is a placeholder that holds a place in the site's demos until the calendar kit is released. Its design keeps the parts a later calendar demo inherits apart from the part it replaces: the screen extension (address token, menu entry, page metadata), the lifecycle, the screen frame that applies the host's theme and direction, and the translations loader are the stable frame; the placeholder page in the route tree is the only content, and it is the one thing the real demo swaps.
 
-The package follows template-mfe's screen package form: a Module Federation remote whose manifest declares one entry and one screen extension, a lifecycle that renders the screen's own route tree through the framework's extension router, and a shared dependency set externalized so the screen and the host share one copy of React, the framework and the router. The screen renders inside a shadow root the host creates, so the UI kit's token stylesheet, written for a document root, is re-anchored on the shadow host before it is injected.
+The package follows template-mfe's screen package form: a Module Federation remote whose manifest declares one entry and one screen extension, a lifecycle that renders the screen's own route tree through routing-tanstack's extension router, and a build through `vitePluginMfeGts`, which shares every bare package the build imports at runtime so the screen and the host share one copy of React, the framework and the router. The screen renders inside a shadow root the host creates, so the UI kit's token stylesheet, written for a document root, is re-anchored on the shadow host before it is injected.
 
 Metadata is data, not behaviour: the screen declares title, description and "not indexable" on its extension and never touches the document head. The project's metadata pipeline turns that declaration into the generated head, the sitemap exclusion and the run-time head.
 
@@ -83,7 +83,7 @@ graph TD
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
 | Presentation | The placeholder and not-found pages, their text and the screen frame's layout | React 19, `@gears-frontx/ui-kit` `Empty`, the kit `EmptyTitle` and `Link`, `lucide-react` icon, a CSS Module on kit tokens in the frame |
-| Application | The screen's lifecycle, its own FrontX app, its route tree and router, the frame that applies theme and direction | `@gears-frontx/react` (`ThemeAwareReactLifecycle`, `ExtensionRouter`, `createFrontX` with `microfrontends`), `@gears-frontx/routing-tanstack` |
+| Application | The screen's lifecycle, its own FrontX app, its route tree and router, the frame that applies theme and direction | `@gears-frontx/react` (`createFrontX`) and `@gears-frontx/react/mfe` (`ThemeAwareReactLifecycle`, `microfrontends`), `@gears-frontx/routing-tanstack` (`ExtensionRouter`, routes) |
 | Integration | Registration with the host and declaration of metadata | MFE manifest with GTS type ids, Module Federation remote built by Vite with the shell's build plugin |
 | Infrastructure | Install, build, tests | npm registry releases and the applied shell's workspace packages, pinned exactly, Vite, Vitest with the shell's test base |
 
@@ -129,7 +129,7 @@ The address token, the menu entry, the metadata block, the lifecycle, the frame 
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-constraint-host-prerequisites`
 
-The package builds, tests and runs only in a project with template-shell and template-mfe applied: the shell supplies the screen domain and the screen extension type, the theme and language shared properties, the `frontxMfGts()` build plugin, `src-app/vitest.mfe.base.ts` and `src-app/__test-utils__/`.
+The package builds, tests and runs only in a project with template-shell and template-mfe applied: the shell supplies the screen domain and the screen extension type, the theme and language shared properties, `src-app/vitest.mfe.base.ts` and `src-app/__test-utils__/`; the remote builds with `@gears-frontx/vite-plugin-mfe-gts`.
 
 **ADRs**: none.
 
@@ -145,7 +145,7 @@ The host mounts the screen into a shadow root it keeps across mounts. A document
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-constraint-one-router`
 
-The build keeps template-mfe's form, with `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` in the externalized shared set, so the extension router and the route tree use one router instance. Routes, links and hooks come from `@gears-frontx/routing-tanstack`, never from `@tanstack/*` directly.
+The build keeps template-mfe's form: `vitePluginMfeGts` shares `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` at runtime like every bare package the build imports, so the extension router and the route tree use one router instance. Routes, links and hooks come from `@gears-frontx/routing-tanstack`, never from `@tanstack/*` directly.
 
 **ADRs**: none.
 
@@ -153,7 +153,7 @@ The build keeps template-mfe's form, with `@gears-frontx/routing` and `@gears-fr
 
 - [x] `p2` - **ID**: `cpt-template-calendar-demo-constraint-exact-pins`
 
-The package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
+The package pins `@gears-frontx/ui-kit` `0.7.1`, `@gears-frontx/routing` `0.4.1`, `@gears-frontx/routing-tanstack` `0.4.3`, `@gears-frontx/vite-plugin-mfe-gts` `0.1.0-alpha.2`, `lucide-react` at the kit's version, and the shell's workspace versions, exactly, equal to the site's installs. An unreleased package cannot be a dependency, which is why the screen depends on no calendar package until the calendar kit is published.
 
 **ADRs**: `cpt-template-calendar-demo-adr-placeholder-until-kit-release`; the exact registry pins themselves are the site repository's decision (root [ADR folder](../../architecture/ADR/)).
 
@@ -216,7 +216,7 @@ The host registers screens and the metadata pipeline finds pages only through ma
 
 ##### Responsibility scope
 
-Declares the remote (`frontx.calendar_demo` manifest, entry address on port 3070), one entry exposing `./lifecycle` that requires the theme and language shared properties, and one screen extension of the shell's screen extension type: route token `calendar`, label "Calendar: coming soon", icon `lucide:calendar`, order 60, group the demos nav group's id, and the metadata block (title equal to the page heading, a description, `indexable: false`, no `seo.routes`). Carries no schema. Declares no shared dependencies; the build externalizes them.
+Declares the remote (`frontx.calendar_demo` manifest, entry address on port 3070), one entry exposing `./lifecycle` that requires the theme and language shared properties, and one screen extension of the shell's screen extension type: route token `calendar`, label "Calendar: coming soon", icon `lucide:calendar`, order 60, group the demos nav group's id, and the metadata block (title equal to the page heading, a description, `indexable: false`, no `seo.routes`). Carries no schema. Declares no shared dependencies; `vitePluginMfeGts` provides the shared set.
 
 ##### Responsibility boundaries
 
@@ -237,7 +237,7 @@ The host mounts a screen through a lifecycle object with mount and unmount; the 
 
 ##### Responsibility scope
 
-Creates the package's FrontX app once at module load, with effects, the shared query cache and `microfrontends()`, so the screen owns a registry to build its router from. Extends the framework's theme-aware React lifecycle; on every mount puts the re-anchored kit tokens into the shadow root in exactly one marked style node (updating it when it exists, since the host keeps the shadow root across mounts); renders the screen frame around the extension router over the package's registry and route tree. Fails loudly when the app was built without `microfrontends()`.
+Creates the package's FrontX app once at module load, with effects, the shared query cache and `microfrontends()`, so the base lifecycle builds the package's registry inside the mount window and the host links it to this runtime. Extends the framework's theme-aware React lifecycle; on every mount puts the re-anchored kit tokens into the shadow root in exactly one marked style node (updating it when it exists, since the host keeps the shadow root across mounts); renders the screen frame around routing-tanstack's extension router and the route tree, rendered at the entry address the host gave the runtime.
 
 ##### Responsibility boundaries
 
@@ -375,10 +375,13 @@ Required from the host: the screen domain `frontx.screensets.layout.screen.v1`, 
 
 | Dependency Module | Interface Used | Purpose |
 |-------------------|----------------|----------|
-| template-shell (in the project) | screen domain, screen extension type, theme and language shared properties, `frontxMfGts()`, `vitest.mfe.base.ts`, `__test-utils__` | Registration, host properties, build and test harness |
+| template-shell (in the project) | screen domain, screen extension type, theme and language shared property ids (written out in `src/shellContract.ts`, no import of shell code), `vitest.mfe.base.ts`, `__test-utils__` | Registration, host properties, test harness |
 | template-mfe (in the project) | screen package form, Vite configuration form | The shape this package keeps |
-| `@gears-frontx/react` | `createFrontX`, `microfrontends`, `effects`, `queryCacheShared`, `gtsPlugin`, `ThemeAwareReactLifecycle`, `ExtensionRouter`, `ChildMfeBridge`, shared property ids | Lifecycle, the package's app, the bridge |
-| `@gears-frontx/routing-tanstack` | `createRootRoute`, `createRoute`, `Outlet`, `Link` | The route tree and links |
+| `@gears-frontx/react` | `createFrontX`, `effects`, `queryCacheShared` | The package's app |
+| `@gears-frontx/react/mfe` | `microfrontends`, `ThemeAwareReactLifecycle`, `ChildMfeBridge`, `SharedProperty` | Lifecycle, the bridge |
+| `@gears-frontx/gts-plugin` | `gtsPlugin` | The type system of the package's registry |
+| `@gears-frontx/vite-plugin-mfe-gts` | `vitePluginMfeGts` | The remote build, its manifest and its shared set |
+| `@gears-frontx/routing-tanstack` | `ExtensionRouter`, `createRootRoute`, `createRoute`, `Outlet`, `Link` | The router, the route tree and links |
 | `@gears-frontx/ui-kit` | `Empty` and its parts with `render` on `EmptyTitle`, `Link`, `theme.css` | Page UI, the pages' headings, the not-found page's link and tokens |
 
 **Dependency Rules**:

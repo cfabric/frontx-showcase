@@ -89,14 +89,13 @@ User-facing interactions that start with an actor (human or external system) and
 - The visitor opens an address inside the screen other than its root; the not-found page shows with a link back to the placeholder.
 
 **Error Scenarios**:
-- The package app was built without the microfrontends plugin: rendering fails loudly instead of rendering a screen without a router.
 - The remote cannot load at all: the shell's load-failure state applies (outside this feature).
 
 **Steps**:
 1. [x] - `p1` - Shell host loads the remote's `./lifecycle` module and mounts its default export, one lifecycle object with mount and unmount - `inst-export-entry`
 2. [x] - `p1` - The lifecycle is a theme-aware React lifecycle bound to the package's own FrontX app - `inst-bind-app`
 3. [x] - `p1` - On every mount the lifecycle keeps exactly one marked style node of the re-anchored kit tokens in the shadow root (algorithm Kit Token Node) - `inst-kit-token-node`
-4. [x] - `p1` - The lifecycle renders the screen frame around the extension router over the package's registry and the screen's route tree, failing loudly when the app has no registry - `inst-render-frame`
+4. [x] - `p1` - The lifecycle renders the screen frame around routing-tanstack's extension router and the screen's route tree, which the router renders at the entry address the host gave the runtime - `inst-render-frame`
 5. [x] - `p1` - The route tree renders the placeholder page at `/` and the not-found page for every other path - `inst-route-tree`
 6. [x] - `p1` - **IF** the page's strings are still loading, the page renders nothing - `inst-wait-strings`
 7. [x] - `p1` - The placeholder page renders the kit's `Empty` with a calendar-clock icon hidden from assistive technology, its title rendered as the one `h1` with the page title, and the description naming the UI kit catalogue - `inst-render-placeholder`
@@ -134,7 +133,7 @@ Internal system functions and procedures that do not interact with actors direct
 **Output**: The package's one FrontX app
 
 **Steps**:
-1. [x] - `p1` - Build the app once at module load with the effects plugin, the plugin that joins the host's shared query cache and the microfrontends plugin over the GTS type system, so the screen owns a registry to build its router from - `inst-build-app`
+1. [x] - `p1` - Build the app once at module load with the effects plugin, the plugin that joins the host's shared query cache and the microfrontends plugin over the GTS type system, so the base lifecycle builds the package's registry inside the mount window and the host links it to this runtime - `inst-build-app`
 
 ### Kit Token Node
 
@@ -274,9 +273,9 @@ The system **MUST** render, at `/`, one placeholder page from the kit's `Empty` 
 - [x] The template manifest claims exactly the package directory and the AI bundle directory and no shared file; the package's dependencies are exact pins. These are checked by the hosting repository's template and pin checks, and the head and sitemap generated from the declared metadata by its metadata check.
 
 **Test scenarios** (Vitest, in the package; run with `npm run test:unit` in the composed package):
-- `src/lifecycle.test.tsx`: "is the theme-aware lifecycle, exported as the module default"; "puts the kit's token sheet into the shadow root once, however often it mounts"; "renders the package's route tree through the framework router over the package's own registry"; "scopes the kit's tokens to the shell's theme and follows the language's direction".
+- `src/lifecycle.test.tsx`: "is the theme-aware lifecycle, exported as the module default"; "puts the kit's token sheet into the shadow root once, however often it mounts"; "renders the package's route tree through routing-tanstack's ExtensionRouter"; "scopes the kit's tokens to the shell's theme and follows the language's direction".
 - `src/routes.test.tsx`: "renders the placeholder at the screen root, its title the one level-one heading"; "renders the screen's own not-found page for any other path, linking back to the root".
-- `src/manifest.test.ts`: shared dependencies externalized in `vite.config.ts`; GTS ids and the one `./lifecycle` entry; the preview port; token and menu entry; the shell's screen type, the demos group's id and no schema of its own; metadata for the one page kept out of the index; title equal to the heading and description length.
+- `src/manifest.test.ts`: the remote built with `vitePluginMfeGts`, the lifecycle exposed, no `federation()` and no shared list; no shell package as a dependency or alias; GTS ids and the one `./lifecycle` entry; the preview port; token and menu entry; the shell's screen type, the demos group's id and no schema of its own; metadata for the one page kept out of the index; title equal to the heading and description length.
 - `src/shared/anchorKitThemeOnShadowHost.test.ts`: bare and compound `:root` rewrites, pseudo-elements kept outside `:host()`, idempotence, every `:root` of the pinned kit stylesheet in selector position, and the stated quoted-value limitation.
 - `src/shared/kitThemeScope.test.ts`: dark themes onto the dark scope, light themes and unknown identifiers onto the light scope.
 - `src/shared/useScreenTranslations.test.tsx`: current-language load, missing key, English fallback, reload on language change, unsubscribe on unmount, latest load wins.

@@ -32,7 +32,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-mfe-mechanics-demo-screen-hooks:p1
 // @cpt-algo:cpt-template-mfe-demo-algo-mfe-mechanics-demo-bridge-property:p1

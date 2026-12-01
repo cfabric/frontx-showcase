@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { AnyRoute } from '@gears-frontx/routing-tanstack';
-import {
-  ExtensionRouter,
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-  type ChildMfeBridge,
-  type MfeRegistry,
-} from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { ExtensionRouter, type ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '../shellContract';
 import { useInboxTranslate, type InboxCatalogues } from '../i18n/useInboxTranslate';
 import { requestScreenHeadingFocus } from '../ui/ScreenHeading';
 import { layoutForWidth, ScreenLayoutContext, useContainerMeasure } from '../ui/screenLayout';
@@ -18,7 +13,7 @@ import { directionFor, useHostDirection } from './useHostDirection';
 import styles from './frame.module.css';
 
 /** A package's route tree, as `createRootRoute(...).addChildren([...])` builds it. */
-export type InboxRouteTree = AnyRoute;
+export type InboxRouteTree = ExtensionRouterProps['routeTree'];
 
 export type InboxScreenFrameProps = {
   bridge: ChildMfeBridge;
@@ -26,8 +21,6 @@ export type InboxScreenFrameProps = {
   catalogues: InboxCatalogues;
   /** The package's route tree, matched inside the entry the shell addressed for this screen. */
   routeTree: InboxRouteTree;
-  /** The registry of the package's own app (built with `microfrontends()`), which `<ExtensionRouter>` builds the screen's router from. */
-  registry: MfeRegistry;
 };
 
 /**
@@ -46,9 +39,9 @@ export type InboxScreenFrameProps = {
  *   another layout runs its effects or its requests and unmounts again.
  * - The portal node, rendered first, and the translator, both through
  *   `InboxScreenContext`.
- * - The screen's router: the framework's `<ExtensionRouter>` over the
- *   package's registry, which resolves the screen's address inside the page
- *   URL (`route=` inside the screen's own entry).
+ * - The screen's router: routing-tanstack's `<ExtensionRouter>`, which
+ *   renders the route tree at the entry address the host gave this runtime
+ *   (`route=` inside the screen's own entry).
  * - Error boundaries, so a crashing screen leaves the shell working: one
  *   around the router, and one inside it around the pages, reset by the
  *   screen's own router location (`ScreenRouteBoundary`).
@@ -58,7 +51,7 @@ export type InboxScreenFrameProps = {
  */
 // @cpt-dod:cpt-template-inbox-dod-screen-frame-frame:p1
 // @cpt-flow:cpt-template-inbox-flow-screen-frame-mount:p1
-export function InboxScreenFrame({ bridge, catalogues, routeTree, registry }: InboxScreenFrameProps) {
+export function InboxScreenFrame({ bridge, catalogues, routeTree }: InboxScreenFrameProps) {
   // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-read-host-properties
   const theme = useBridgeProperty<unknown>(bridge, FRONTX_SHARED_PROPERTY_THEME, 'light');
   const language = useBridgeProperty<unknown>(bridge, FRONTX_SHARED_PROPERTY_LANGUAGE, 'en');
@@ -102,7 +95,7 @@ export function InboxScreenFrame({ bridge, catalogues, routeTree, registry }: In
         <ScreenLayoutContext.Provider value={layout}>
           {/* Around the router itself; a page's failure is caught inside the router, where the screen's own location resets it (`ScreenRouteBoundary`). */}
           <ScreenErrorBoundary t={t}>
-            {measured ? <ExtensionRouter registry={registry} routeTree={routeTree} /> : null}
+            {measured ? <ExtensionRouter routeTree={routeTree} /> : null}
           </ScreenErrorBoundary>
         </ScreenLayoutContext.Provider>
       </InboxScreenContext.Provider>

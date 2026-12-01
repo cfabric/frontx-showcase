@@ -1,4 +1,4 @@
-import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react';
+import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react/mfe';
 import { InboxScreenLifecycle } from '@inbox-shared/lifecycle/InboxScreenLifecycle';
 import { SHOW_CONTACT_ACTION, ShowContactHandler } from '@inbox-shared/navigation/openScreen';
 import { contactsCatalogues } from './screens/contacts/i18n/catalogues';
@@ -23,7 +23,7 @@ export class ContactsLifecycle extends InboxScreenLifecycle {
     super.mount(container, bridge, mountContext);
     // @cpt-end:cpt-template-inbox-algo-contacts-accept-show-contact:p2:inst-render-screen
     // @cpt-begin:cpt-template-inbox-algo-contacts-accept-show-contact:p2:inst-register-handler
-    bridge.registerActionHandler(SHOW_CONTACT_ACTION, new ShowContactHandler(mfeApp));
+    bridge.registerActionHandler(SHOW_CONTACT_ACTION, new ShowContactHandler());
     // @cpt-end:cpt-template-inbox-algo-contacts-accept-show-contact:p2:inst-register-handler
   }
 }

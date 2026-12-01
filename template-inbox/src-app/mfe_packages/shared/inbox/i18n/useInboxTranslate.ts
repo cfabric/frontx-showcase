@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, type ChildMfeBridge } from '@gears-frontx/react';
+import { type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '../shellContract';
 import { useBridgeProperty } from '../lifecycle/useBridgeProperty';
 import { createTranslate, locale, type Translate } from './translate';
 

@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { act, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import { createRootRoute, createRoute } from '@gears-frontx/routing-tanstack';
-import type { MfeRegistry } from '@gears-frontx/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRootRoute, createRoute, type ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import type { ScreenLayout } from '@inbox-shared/ui/screenLayout';
 import { contactsCatalogues } from '../screens/contacts/i18n/catalogues';
@@ -11,20 +10,18 @@ import { t } from '../test-support/translate';
 /*
  * The router renders its matched routes a commit after it mounts, so a route
  * component alone cannot show what the router saw first. The stand-in for the
- * framework's `<ExtensionRouter>` records the layout every render of it reads,
- * and renders the real route tree over the page path.
+ * routing-tanstack's `<ExtensionRouter>` records the layout every render of it
+ * reads, and renders the real router with the route tree over the page path.
  */
 const recorder = vi.hoisted(() => ({ renders: [] as ScreenLayout[], readLayout: (): ScreenLayout | undefined => undefined }));
 const routerRenders = recorder.renders;
-vi.mock('@gears-frontx/react', async (importOriginal) => {
-  const original = await importOriginal<typeof import('@gears-frontx/react')>();
-  const routingTanstack = await vi.importActual<typeof import('@gears-frontx/routing-tanstack')>('@gears-frontx/routing-tanstack');
-  const routing = await vi.importActual<typeof import('@gears-frontx/routing')>('@gears-frontx/routing');
-  function RecordingExtensionRouter({ routeTree }: { routeTree: import('@gears-frontx/routing-tanstack').AnyRoute }) {
+vi.mock('@gears-frontx/routing-tanstack', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@gears-frontx/routing-tanstack')>();
+  const RealExtensionRouter = original.ExtensionRouter;
+  function RecordingExtensionRouter({ routeTree }: ExtensionRouterProps) {
     const layout = recorder.readLayout();
     if (layout !== undefined) recorder.renders.push(layout);
-    const [history] = useState(() => routingTanstack.adaptProviderHistory(routing.resolveNavigationHistory(), undefined));
-    return <routingTanstack.EngineProvider routeTree={routeTree} history={history} />;
+    return <RealExtensionRouter routeTree={routeTree} />;
   }
   return { ...original, ExtensionRouter: RecordingExtensionRouter };
 });
@@ -37,8 +34,13 @@ const { useScreenLayout } = await import('@inbox-shared/ui/screenLayout');
 const { ScreenRoot } = await import('@inbox-shared/ui/ScreenRoutes');
 // The route tree that renders ScreenRoot comes from the same module graph, so its router hooks read the router it renders under.
 const routingTanstack = await import('@gears-frontx/routing-tanstack');
-const { resolveNavigationHistory } = await import('@gears-frontx/routing');
+const { resolveNavigationHistory, router } = await import('@gears-frontx/routing');
 recorder.readLayout = useScreenLayout;
+
+beforeEach(() => {
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a screen previewed alone has none, so the router reads the page path.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
+});
 
 /** A route tree of one page that records the layout of every render whose effects ran. */
 function recordingRouteTree() {
@@ -64,7 +66,7 @@ const mountFrameAt = (widthPx: number) => {
   });
   routerRenders.length = 0;
   const tree = recordingRouteTree();
-  render(<InboxScreenFrame bridge={bridge} catalogues={contactsCatalogues} routeTree={tree.routeTree} registry={{} as MfeRegistry} />);
+  render(<InboxScreenFrame bridge={bridge} catalogues={contactsCatalogues} routeTree={tree.routeTree} />);
   return tree;
 };
 
@@ -103,11 +105,11 @@ describe('InboxScreenFrame', () => {
       routingTanstack.createRoute({ getParentRoute: () => rootRoute, path: '/broken', component: Broken }),
       routingTanstack.createRoute({ getParentRoute: () => rootRoute, path: '/fine', component: () => <p>fine page</p> }),
     ]);
-    render(<InboxScreenFrame bridge={bridge} catalogues={contactsCatalogues} routeTree={routeTree} registry={{} as MfeRegistry} />);
+    render(<InboxScreenFrame bridge={bridge} catalogues={contactsCatalogues} routeTree={routeTree} />);
 
     expect(await screen.findByText(t('app_error_title'))).toBeTruthy();
 
-    // The stand-in router reads the page path, as a screen previewed alone does; in the shell the same move is the screen's own entry.
+    // With no entry address the router reads the page path, as a screen previewed alone does; in the shell the same move is the screen's own entry.
     await act(async () => {
       resolveNavigationHistory().push('/fine');
     });

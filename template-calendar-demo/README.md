@@ -10,7 +10,7 @@ The package depends on no calendar package. The calendar components the UI kit a
 
 ## Prerequisites
 
-A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin). The package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0`, `lucide-react` at the kit's version and the shell's workspace versions exactly.
+A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts` and `src-app/__test-utils__/`; the remote builds with `@gears-frontx/vite-plugin-mfe-gts`). The package pins `@gears-frontx/ui-kit` `0.7.1`, `@gears-frontx/routing` `0.4.1`, `@gears-frontx/routing-tanstack` `0.4.3`, `@gears-frontx/vite-plugin-mfe-gts` `0.1.0-alpha.2`, `lucide-react` at the kit's version and the shell's workspace versions exactly.
 
 ## Screens and routes
 

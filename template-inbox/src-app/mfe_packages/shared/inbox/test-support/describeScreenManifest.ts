@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, createRouter, type AnyRoute } from '@gears-frontx/routing-tanstack';
+import type { ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
 
 const GTS_ID = /^gts(\.[a-z][a-z0-9_]*){4}\.v\d+(~[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){3}\.v\d+)*~?$/;
 const SCREEN_DOMAIN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
@@ -18,30 +17,62 @@ type Manifest = {
   extensions: { id: string; domain: string; route: string; presentation: { label: string; order: number; group?: string }; seo?: RouteSeo & { routes?: Record<string, RouteSeo> } }[];
 };
 
-/** The paths of a route tree's pages, as the router registers them (pathless layout routes excluded). */
-export function routeTreePaths(routeTree: AnyRoute): string[] {
-  const router = createRouter({ routeTree, history: adaptProviderHistory(resolveNavigationHistory(), undefined) });
-  return Object.keys(router.routesByPath)
-    .filter((path) => path !== '')
-    .sort();
+/** A route of the tree as authored: its options and, once `addChildren` ran, its children. */
+type RouteNode = { readonly options?: { readonly path?: string }; readonly children?: unknown };
+
+/** Joins a parent path and a child's own path into the child's full path, with one leading slash and no trailing one. */
+function joinPath(parent: string, path: string): string {
+  const segments = [parent, path].flatMap((part) => part.split('/')).filter((segment) => segment !== '');
+  return `/${segments.join('/')}`;
 }
 
-/** template-mfe's shared set plus the two routing packages, in this order, in every package of the site (the site's uniform screen package shape). */
-const SHARED_DEPS = ['react', 'react-dom', '@gears-frontx/react', '@gears-frontx/framework', '@gears-frontx/state', '@gears-frontx/mfes', '@gears-frontx/gts-plugin', '@gears-frontx/api', '@gears-frontx/i18n', '@gears-frontx/routing', '@gears-frontx/routing-tanstack', '@tanstack/react-query', '@reduxjs/toolkit', 'react-redux'];
+/** Collects the full paths of `route`'s descendants that declare a path; a pathless layout route passes its parent's path on. */
+function collect(route: RouteNode, parent: string, paths: string[]): void {
+  const children = route.children;
+  const list = Array.isArray(children) ? children : children && typeof children === 'object' ? Object.values(children) : [];
+  for (const child of list as RouteNode[]) {
+    const path = child.options?.path;
+    const full = path === undefined ? parent : joinPath(parent, path);
+    if (path !== undefined) paths.push(full);
+    collect(child, full, paths);
+  }
+}
 
 /**
- * Holds one inbox package's `mfe.json` to the uniform shape: GTS ids, the remote port, no shared dependencies in mfe.json and the shared set externalized in vite.config.ts, one screen extension with its token and menu order, and page metadata declared for exactly the pages of its route tree.
+ * The paths of a route tree's pages (the root and pathless layout routes excluded): static paths such as `/`, and patterns such as `/$contactId`.
+ *
+ * Read from the authored tree, not from a router: routing-tanstack builds its router only inside `<ExtensionRouter>` over the shell's history, and exports no router constructor.
+ * @param routeTree - the package's route tree
  */
-export function describeScreenManifest(options: { manifest: Manifest; preview: string; token: string; order: number; routeTree: AnyRoute; viteConfig: string }) {
+export function routeTreePaths(routeTree: ExtensionRouterProps['routeTree']): string[] {
+  const paths: string[] = [];
+  collect(routeTree as unknown as RouteNode, '', paths);
+  return [...new Set(paths)].sort();
+}
+
+/** What a package imports from the shell, none of which a screen package may do: it is an independent unit. */
+const SHELL_PACKAGE = /@gears-frontx\/frontx-template-shell/;
+
+/**
+ * Holds one inbox package's `mfe.json` to the uniform shape: GTS ids, the remote port, no shared dependencies in mfe.json and the remote built the template-mfe way, one screen extension with its token and menu order, and page metadata declared for exactly the pages of its route tree.
+ */
+export function describeScreenManifest(options: { manifest: Manifest; preview: string; token: string; order: number; routeTree: ExtensionRouterProps['routeTree']; viteConfig: string }) {
   const { manifest, preview, token, order, routeTree, viteConfig } = options;
   describe('mfe.json', () => {
-    it('declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts', () => {
+    it('declares no shared dependencies in mfe.json', () => {
       expect(Object.keys(manifest.manifest).sort()).toEqual(['id', 'remoteEntry']);
       expect(JSON.stringify(manifest)).not.toMatch(/"shared"/);
-      const declared = /const sharedDeps = \[([\s\S]*?)\];/.exec(viteConfig)?.[1] ?? '';
-      expect(declared.match(/'[^']+'/g)?.map((name) => name.slice(1, -1))).toEqual(SHARED_DEPS);
-      expect(viteConfig).toMatch(/shared: \{\},/);
-      expect(viteConfig).toMatch(/external: sharedDeps,/);
+    });
+
+    it('builds the remote the template-mfe way: vitePluginMfeGts with the lifecycle exposed, no federation() and no shared list', () => {
+      expect(viteConfig).toMatch(/vitePluginMfeGts\(\{[\s\S]*'\.\/lifecycle': '\.\/src\/lifecycle\.tsx'/);
+      expect(viteConfig).not.toMatch(/federation\(/);
+      expect(viteConfig).not.toMatch(/sharedDeps/);
+      expect(viteConfig).not.toMatch(/^\s*shared:/m);
+    });
+
+    it('depends on no shell package: the shell ids it needs come from the shared folder', () => {
+      expect(viteConfig).not.toMatch(SHELL_PACKAGE);
     });
 
     it('carries GTS ids that parse, one entry exposing ./lifecycle', () => {

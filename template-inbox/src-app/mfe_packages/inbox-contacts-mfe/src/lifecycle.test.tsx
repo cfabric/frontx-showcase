@@ -3,12 +3,8 @@ import { waitFor, within } from '@testing-library/react';
 import { renderScreen } from './test-support/renderScreen';
 import type React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-  ThemeAwareReactLifecycle,
-  type MfeMountContext,
-} from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type MfeMountContext } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { InboxScreenLifecycle, KIT_THEME_STYLE_ATTRIBUTE } from '@inbox-shared/lifecycle/InboxScreenLifecycle';
 import { SHOW_CONTACT_ACTION, ShowContactHandler } from '@inbox-shared/navigation/openScreen';

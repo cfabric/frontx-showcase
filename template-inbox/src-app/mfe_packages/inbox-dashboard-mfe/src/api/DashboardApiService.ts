@@ -12,7 +12,7 @@
 
 import { BaseApiService, RestEndpointProtocol, RestProtocol } from '@gears-frontx/api';
 import { dashboardMockMap } from './dashboardMocks';
-import { RestMockPlugin } from '@gears-frontx/frontx-template-shell';
+import { RestMockPlugin } from '@inbox-shared/api/RestMockPlugin';
 import type { GetDashboardResponse } from '@inbox-shared/api/dashboardTypes';
 
 export class DashboardApiService extends BaseApiService {

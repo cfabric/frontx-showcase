@@ -53,16 +53,9 @@
  */
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  ExtensionDomainSlot,
-  MfeHandlerMF,
-  FRONTX_ACTION_MOUNT_EXT,
-  type ChildMfeBridge,
-  type MfeEntryLifecycle,
-  type MfeEntryMF,
-  type MfManifest,
-  type MfeRegistry,
-} from '@gears-frontx/react';
+import { type MfeEntryLifecycle, type MfeEntryMF, type MfManifest } from '@gears-frontx/react/mfe';
+import { ExtensionDomainSlot, MfeHandlerMF, type ChildMfeBridge, type MfeRegistry } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
 import { bootstrapWidgetsRuntime, widgetsHostApp } from './lifecycle-widgets-host';
 
 const WIDGETS_DOMAIN_ID = 'gts.frontx.mfes.ext.domain.v1~frontx.widgets.area.main.v1';
@@ -188,7 +181,7 @@ const WIDGETS_DOMAIN = {
     'gts.frontx.mfes.lifecycle.stage.v1~frontx.mfes.lifecycle.deactivated.v1',
     'gts.frontx.mfes.lifecycle.stage.v1~frontx.mfes.lifecycle.destroyed.v1',
   ],
-} as unknown as import('@gears-frontx/react').ExtensionDomain;
+} as unknown as import('@gears-frontx/react/mfe').ExtensionDomain;
 
 /** Copied field-for-field from `widgets-fixture-a/mfe.json`, enriched with the `exposeAssets` field `scripts/generate-mfe-manifests.ts` adds before publishing (this file stands in for that generated output, the same way `bootstrapWidgetsRuntime`'s own regression test fixture does). */
 const FIXTURE_A_ENTRY = {

@@ -8,7 +8,7 @@
  * tree and inherits the tokens this class anchors on that screen's host.
  */
 
-import { ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import { anchorKitThemeOnShadowHost } from './anchorKitThemeOnShadowHost';
 

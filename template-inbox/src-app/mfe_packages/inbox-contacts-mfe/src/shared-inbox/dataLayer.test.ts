@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The inbox reads, writes and keeps state through FrontX's own layers, never through a copy of them: `useApiQuery` and `useApiMutation` of `@gears-frontx/react` over the shared query cache, the shell's `RestMockPlugin` switched by the framework's `mock()`, and FrontX slices with their actions and effects for what a screen keeps across mounts. A source scan over the shared folder and every inbox package present pins that, so a home-grown hook, mock plugin or module-level store cannot come back unnoticed. The packages are found, not listed: a project that drops a screen keeps this suite.
+ * The inbox reads, writes and keeps state through FrontX's own layers, never through a copy of them: `useApiQuery` and `useApiMutation` of `@gears-frontx/react` over the shared query cache, one copy of template-mfe's `RestMockPlugin` (an MFE imports no shell code) switched by the framework's `mock()`, and FrontX slices with their actions and effects for what a screen keeps across mounts. A source scan over the shared folder and every inbox package present pins that, so a home-grown hook, mock plugin or module-level store cannot come back unnoticed. The packages are found, not listed: a project that drops a screen keeps this suite.
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,14 +54,18 @@ describe('the inbox data and state layers', () => {
     }
   });
 
-  it('keeps no query hooks, mock plugin or store factory of its own', () => {
-    for (const removed of ['api/queries.ts', 'api/RestMockPlugin.ts', 'ui/createStore.ts']) {
+  it('keeps no query hooks or store factory of its own, and one mock plugin: the copy of template-mfe\'s in the shared folder', () => {
+    for (const removed of ['api/queries.ts', 'ui/createStore.ts']) {
       expect(fs.existsSync(path.join(sharedRoot, removed)), removed).toBe(false);
     }
-    const offenders = sources.filter((file) =>
-      /function\s+use(ApiQuery|ApiMutation)\b|class\s+RestMockPlugin\b|function\s+createStore\b/.test(read(file))
-    );
+    const offenders = sources.filter((file) => /function\s+use(ApiQuery|ApiMutation)\b|function\s+createStore\b/.test(read(file)));
     expect(offenders.map(relative)).toEqual([]);
+    const mockPlugins = sources.filter((file) => /class\s+RestMockPlugin\b/.test(read(file)));
+    expect(mockPlugins.map(relative)).toEqual(['shared/inbox/api/RestMockPlugin.ts']);
+  });
+
+  it('imports no shell code: the shell ids come from the shared folder', () => {
+    expect(sources.filter((file) => /@gears-frontx\/frontx-template-shell/.test(read(file))).map(relative)).toEqual([]);
   });
 
   it('reads and writes through the query hooks of @gears-frontx/react, without opting out of the shared cache', () => {
@@ -73,14 +77,14 @@ describe('the inbox data and state layers', () => {
     expect(sources.filter((file) => /staleTime:\s*0\b/.test(read(file))).map(relative)).toEqual([]);
   });
 
-  it("declares every service's mocks on the shell's RestMockPlugin", () => {
+  it("declares every service's mocks on the inbox's one RestMockPlugin", () => {
     const services = sources.filter((file) => /extends BaseApiService\b/.test(read(file)));
     // One service per `*ApiService.ts` of the shared folder's and each present package's `api/` folder.
     const apiDirs = [path.join(sharedRoot, 'api'), ...packages.all.map((name) => path.join(packagesRoot, name, 'src/api'))].filter((dir) => fs.existsSync(dir));
     const declared = apiDirs.flatMap((dir) => fs.readdirSync(dir).filter((name) => /ApiService\.ts$/.test(name)).map((name) => path.join(dir, name)));
     expect(services.map(relative).sort()).toEqual(declared.map(relative).sort());
     for (const file of services) {
-      expect(read(file), relative(file)).toMatch(/import\s*\{\s*RestMockPlugin\s*\}\s*from\s*'@gears-frontx\/frontx-template-shell'/);
+      expect(read(file), relative(file)).toMatch(/import\s*\{\s*RestMockPlugin\s*\}\s*from\s*'(\.\/|@inbox-shared\/api\/)RestMockPlugin'/);
     }
   });
 

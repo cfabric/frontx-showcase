@@ -17,25 +17,14 @@
  * clobber each other's value the way a single shared map would.
  */
 import React from 'react';
-import {
-  createFrontX,
-  effects,
-  queryCacheShared,
-  mock,
-  microfrontends,
-  gtsPlugin,
-  ActionHandler,
-  ThemeAwareReactLifecycle,
-  ExtensionRouter,
-  type ChildMfeBridge,
-  type MfeEntryLifecycle,
-} from '@gears-frontx/react';
+import { createFrontX, effects, queryCacheShared, mock } from '@gears-frontx/react';
+import { microfrontends, ActionHandler, ThemeAwareReactLifecycle, type ChildMfeBridge, type MfeEntryLifecycle } from '@gears-frontx/react/mfe';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
+import { ExtensionRouter, navigation } from '@gears-frontx/routing-tanstack';
 import { LAST_PING_PARAM, randomHex, WidgetBridge, widgetARouteTree } from './routes';
 
 const PING_ACTION_TYPE =
   'gts.frontx.mfes.comm.action.v1~frontx.widgets.test.widget_ping.v1~';
-
-
 
 // @cpt-dod:cpt-template-mfe-demo-dod-widget-fixtures-widget-a:p2
 // @cpt-algo:cpt-template-mfe-demo-algo-widget-fixtures-widget-a-mounts:p2
@@ -80,15 +69,14 @@ class PingHandler extends ActionHandler {
     // widget's own render tree already set, instead of overwriting the
     // whole query string from scratch.
     try {
-      // Resolved here, not at module level: the router's navigation facade
-      // reads the occupant value the host supplies on link adoption, which
-      // happens during mount. A facade taken at module evaluation would stay
-      // the refusing one.
-      const navigation = app.mfeRouter!.navigation();
-      const { pathname, search } = navigation.location();
+      // Called at ping time, inside the handler: `navigation()` reaches this
+      // extension's private subroute through the occupant value the host
+      // supplies during mount, and throws without one.
+      const ownSubroute = navigation();
+      const { pathname, search } = ownSubroute.location();
       const params = new URLSearchParams(search);
       params.set(LAST_PING_PARAM, lastPing);
-      navigation.replace(`${pathname || '/'}?${params.toString()}`);
+      ownSubroute.replace(`${pathname || '/'}?${params.toString()}`);
       // @cpt-end:cpt-template-mfe-demo-flow-widget-fixtures-answer-ping:p2:inst-write-address
     // @cpt-begin:cpt-template-mfe-demo-flow-widget-fixtures-answer-ping:p2:inst-surface-failure
     } catch (err) {
@@ -113,7 +101,7 @@ class WidgetAMount extends ThemeAwareReactLifecycle {
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
     return (
       <WidgetBridge.Provider value={bridge}>
-        <ExtensionRouter registry={app.mfeRegistry!} routeTree={widgetARouteTree} />
+        <ExtensionRouter routeTree={widgetARouteTree} />
       </WidgetBridge.Provider>
     );
   }

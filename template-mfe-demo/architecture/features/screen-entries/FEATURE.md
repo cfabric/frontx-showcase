@@ -92,7 +92,7 @@ User-facing interactions that start with an actor (human or external system) and
 1. [x] - `p1` - Shell host loads the entry's exposed module and mounts its default export, one lifecycle singleton per entry - `inst-export-entry`
 2. [x] - `p1` - The lifecycle is bound to the package app and extends the kit-themed lifecycle base - `inst-choose-base`
 3. [x] - `p1` - On every mount, the lifecycle keeps one kit token node in the shadow root (algorithm Kit Token Node) - `inst-kit-tokens`
-4. [x] - `p1` - The lifecycle renders the entry's route tree through the extension router over the package app's registry, inside the provider that hands the mounted bridge to route components - `inst-render-route-tree`
+4. [x] - `p1` - The lifecycle renders the entry's route tree through the extension router, which reads the entry address the host assigned at mount, inside the provider that hands the mounted bridge to route components - `inst-render-route-tree`
 5. [x] - `p1` - **IF** the entry is the data loading screen - `inst-if-data-loading`
    1. [x] - `p1` - Render the screen first through the base mount, so it is visible before any action arrives - `inst-render-first`
    2. [x] - `p1` - Register the refresh profile action handler on the bridge before `mount()` returns - `inst-register-handler`

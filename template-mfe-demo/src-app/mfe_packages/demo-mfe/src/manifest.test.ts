@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { FRONTX_SCREEN_EXTENSION_TYPE, gtsPlugin } from '@gears-frontx/react';
-import { extensionScreenSchema, navGroupSchema } from '@gears-frontx/frontx-template-shell';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_EXTENSION_TYPE, extensionScreenSchema, navGroupSchema } from './shellContract';
 import manifest from '../mfe.json';
 import pkg from '../package.json';
 import viteConfig from '../vite.config.ts?raw';
-import type { AnyRoute } from '@gears-frontx/routing-tanstack';
+import type { ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
 import { helloworldRouteTree } from './routes-helloworld';
 import { profileRouteTree } from './routes-profile';
 import { themeRouteTree } from './routes-theme';
@@ -22,7 +22,7 @@ type Extension = { id: string; domain: string; entry: string; route: string; pre
 const extensions = manifest.extensions as Extension[];
 
 /** Each exposed lifecycle module's route tree: `./lifecycle-<entry>` renders `routes-<entry>.tsx`. */
-const ROUTE_TREE_OF_MODULE: Record<string, AnyRoute> = {
+const ROUTE_TREE_OF_MODULE: Record<string, ExtensionRouterProps['routeTree']> = {
   './lifecycle-helloworld': helloworldRouteTree,
   './lifecycle-profile': profileRouteTree,
   './lifecycle-theme': themeRouteTree,
@@ -30,23 +30,25 @@ const ROUTE_TREE_OF_MODULE: Record<string, AnyRoute> = {
 };
 
 /** The route tree a screen extension's entry renders. */
-function routeTreeOf(extension: Extension): AnyRoute | undefined {
+function routeTreeOf(extension: Extension): ExtensionRouterProps['routeTree'] | undefined {
   const entry = manifest.entries.find((candidate) => candidate.id === extension.entry);
   return entry ? ROUTE_TREE_OF_MODULE[entry.exposedModule] : undefined;
 }
 const screens = extensions.filter((extension) => extension.domain === SCREEN_DOMAIN);
 
-/** template-mfe's shared set plus the two routing packages, in this order, in every package of the site (the site's uniform screen package shape). */
-const SHARED_DEPS = ['react', 'react-dom', '@gears-frontx/react', '@gears-frontx/framework', '@gears-frontx/state', '@gears-frontx/mfes', '@gears-frontx/gts-plugin', '@gears-frontx/api', '@gears-frontx/i18n', '@gears-frontx/routing', '@gears-frontx/routing-tanstack', '@tanstack/react-query', '@reduxjs/toolkit', 'react-redux'];
-
 describe('demo-mfe mfe.json', () => {
-  it('declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts', () => {
+  it('builds the remote the template-mfe way: vitePluginMfeGts with the four lifecycles exposed, no federation() and no shared list', () => {
     expect(Object.keys(manifest.manifest).sort()).toEqual(['id', 'remoteEntry']);
     expect(JSON.stringify(manifest)).not.toMatch(/"shared"/);
-    const declared = /const sharedDeps = \[([\s\S]*?)\];/.exec(viteConfig)?.[1] ?? '';
-    expect(declared.match(/'[^']+'/g)?.map((name) => name.slice(1, -1))).toEqual(SHARED_DEPS);
-    expect(viteConfig).toMatch(/shared: \{\},/);
-    expect(viteConfig).toMatch(/external: sharedDeps,/);
+    expect(viteConfig).toMatch(/\bvitePluginMfeGts\(/);
+    for (const entry of manifest.entries) expect(viteConfig).toContain(`'${entry.exposedModule}': './src/${entry.exposedModule.slice(2)}.tsx'`);
+    expect(viteConfig).not.toMatch(/\bfederation\(/);
+    expect(viteConfig).not.toMatch(/\bsharedDeps\b|^\s*shared:|\bexternal\s*:/m);
+  });
+
+  it('depends on no shell package: the shell ids and schemas it needs are declared in src/shellContract.ts', () => {
+    expect(viteConfig).not.toContain('@gears-frontx/frontx-template-shell');
+    expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain('@gears-frontx/frontx-template-shell');
   });
 
   it('carries GTS ids that parse, and entries that name this manifest', () => {

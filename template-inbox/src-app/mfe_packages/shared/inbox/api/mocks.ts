@@ -2,7 +2,7 @@
  * Inbox domain - the mock map for `InboxApiService`.
  *
  * Keys are the full `METHOD /path` the plugin matches on, base URL included.
- * Every read hands back a whole collection: the shell's `RestMockPlugin` calls
+ * Every read hands back a whole collection: the inbox's `RestMockPlugin` calls
  * a factory with the request body alone, so a per-id route could not tell
  * which id it was asked for. Screens select from the collection they already
  * hold. A write the backend would refuse throws a `MockRequestError` with the

@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { router } from '@gears-frontx/routing';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { KitThemedLifecycle } from './shared/KitThemedLifecycle';
 
@@ -22,14 +23,8 @@ async function mountHelloWorld(bridge: TestBridge): Promise<object> {
 const superMountSpy = vi.fn();
 const fetchUserSpy = vi.fn();
 
-vi.mock('@gears-frontx/react', async () => {
-  // The framework's router needs the composed page; here the route tree is rendered over the page address with routing-tanstack itself, so each entry's real route tree is exercised.
-  const routingTanstack = await vi.importActual<typeof import('@gears-frontx/routing-tanstack')>('@gears-frontx/routing-tanstack');
-  const routing = await vi.importActual<typeof import('@gears-frontx/routing')>('@gears-frontx/routing');
-  return {
-  ExtensionRouter: ({ routeTree }: { routeTree: import('@gears-frontx/routing-tanstack').AnyRoute }) => (
-    <routingTanstack.EngineProvider routeTree={routeTree} history={routingTanstack.adaptProviderHistory(routing.resolveNavigationHistory(), undefined)} />
-  ),
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gears-frontx/react/mfe')>()),
   ActionHandler: class ActionHandler {
     static {
       void 0;
@@ -42,12 +37,19 @@ vi.mock('@gears-frontx/react', async () => {
       superMountSpy(container, bridge);
     }
   },
-  };
+}));
+
+// Each entry's real route tree renders through the real <ExtensionRouter>; with no entry address (the standalone case) it reads the page address.
+beforeEach(() => {
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 vi.mock('./init', () => ({
   mfeApp: { id: 'demo-mfe-app' },
-  mfeRegistryOf: () => ({ id: 'demo-mfe-registry' }),
 }));
 
 vi.mock('./actions/profileActions', () => ({

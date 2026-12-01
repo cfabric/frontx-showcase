@@ -1,4 +1,4 @@
-import { ExtensionDomainSlot, type MfeRegistry } from '@gears-frontx/react';
+import { ExtensionDomainSlot, type MfeRegistry } from '@gears-frontx/react/mfe';
 import styles from './WidgetSlot.module.css';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-screen-entries-screen-blocks:p2

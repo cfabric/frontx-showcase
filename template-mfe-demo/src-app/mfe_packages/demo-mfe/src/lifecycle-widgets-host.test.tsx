@@ -2,7 +2,8 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { act, fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { router } from '@gears-frontx/routing';
 
 const WIDGETS_DOMAIN_ID = 'gts.frontx.mfes.ext.domain.v1~frontx.widgets.area.main.v1';
 const MOUNT = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
@@ -148,9 +149,6 @@ function fakeManifestResponse() {
 let fakeRegistry: FakeRegistry | undefined;
 let fetchMock: ReturnType<typeof vi.fn>;
 
-/** `app.mfeRouter` in production - only the navigation facade (ADR 0036); nothing in this file reads it. */
-let fakeRouter: { navigation: ReturnType<typeof vi.fn> };
-
 /** Gates `FakeConcurrentMountStrategy.mount` - set by the "never waits" test to hold a mount open while it asserts against the surrounding call. */
 let mountGate: Promise<void> | undefined;
 
@@ -217,9 +215,6 @@ const { attachedCallbacks, createFrontXSpy, buildSpy } = vi.hoisted(() => ({
 
 vi.mock('@gears-frontx/react', async (importOriginal) => {
   const real = await importOriginal<Record<string, unknown>>();
-  // The fake registry carries no framework router, so the screen's route tree is rendered over the page address with routing-tanstack itself.
-  const routingTanstack = await vi.importActual<typeof import('@gears-frontx/routing-tanstack')>('@gears-frontx/routing-tanstack');
-  const routing = await vi.importActual<typeof import('@gears-frontx/routing')>('@gears-frontx/routing');
   const builder = {
     use: () => builder,
     build: () => {
@@ -230,11 +225,6 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
         get mfeRegistry() {
           return fakeRegistry;
         },
-        // `app.mfeRouter` in production narrows to the navigation facade
-        // alone (ADR 0036, D10) - nothing under test here reads it; starting/
-        // stopping this domain's own observer is `ExtensionDomainSlot`'s own
-        // internal concern (its own suite, Global Constraints here).
-        mfeRouter: fakeRouter,
         themeRegistry: { getCurrent: () => undefined },
         i18nRegistry: { getLanguage: () => null },
       };
@@ -242,15 +232,19 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
   };
   return {
     ...real,
-    ConcurrentMountStrategy: FakeConcurrentMountStrategy,
-    ThemeAwareReactLifecycle: FakeThemeAwareReactLifecycle,
     createFrontX: () => {
       createFrontXSpy();
       return builder;
     },
-    ExtensionRouter: ({ routeTree }: { routeTree: import('@gears-frontx/routing-tanstack').AnyRoute }) => (
-      <routingTanstack.EngineProvider routeTree={routeTree} history={routingTanstack.adaptProviderHistory(routing.resolveNavigationHistory(), undefined)} />
-    ),
+  };
+});
+
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => {
+  const real = await importOriginal<Record<string, unknown>>();
+  return {
+    ...real,
+    ConcurrentMountStrategy: FakeConcurrentMountStrategy,
+    ThemeAwareReactLifecycle: FakeThemeAwareReactLifecycle,
     ExtensionDomainSlot: ({ onAttached }: { onAttached?: (root: Element) => void }) => {
       const ref = React.useRef<HTMLDivElement | null>(null);
       React.useEffect(() => {
@@ -299,7 +293,8 @@ let mountedInstances: Array<{ lifecycle: { unmount: (c: Element) => unknown }; c
 
 beforeEach(() => {
   fakeRegistry = new FakeRegistry();
-  fakeRouter = { navigation: vi.fn(() => ({ navigate: vi.fn(), replace: vi.fn() })) };
+  // The screen's real route tree renders through the real <ExtensionRouter>; with no entry address (the standalone case) it reads the page address.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
   attachedCallbacks.length = 0;
   createFrontXSpy.mockClear();
   buildSpy.mockClear();

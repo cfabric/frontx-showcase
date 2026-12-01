@@ -4,10 +4,7 @@ import { renderScreen } from './test-support/renderScreen';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-} from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { InboxScreenLifecycle } from '@inbox-shared/lifecycle/InboxScreenLifecycle';
 import { mails } from './api/mailDataset';
