@@ -390,8 +390,8 @@
       "block": "PagePlaceholder",
       "selector": ".fill",
       "property": "min-block-size",
-      "waitsFor": "Kit gap: no viewport-relative size token (60vh)",
-      "reason": "Declared value: 60vh"
+      "waitsFor": "Kit gap: no viewport-relative size token (60vh fallback)",
+      "reason": "Declared value: var(--screen-area-block-size, 60vh)"
     },
     {
       "block": "SectionTabs",

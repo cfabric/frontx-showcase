@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { preloaded, preloadStyles, screenPending, whenStylesReady } from './screenStyles';
+import { preloaded, preloadStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
 
 /** A stylesheet link the browser has not applied yet: jsdom never fills `sheet`, so the tests settle links through their events. */
 function stylesheetLink(href: string): HTMLLinkElement {
@@ -137,6 +137,102 @@ describe('whenStylesReady', () => {
     host.append(late);
     await vi.advanceTimersByTimeAsync(0);
     expect(lateAddListener).not.toHaveBeenCalled();
+  });
+});
+
+describe('whenContentDrawn', () => {
+  /**
+   * The animation frame the wait asks for, driven through the fake timers: one stubbed frame callback per id, so a test passes exactly the frames it means to and the timer count proves nothing was left behind.
+   */
+  let frames: Array<FrameRequestCallback>;
+  const passFrame = (): void => {
+    const callbacks = frames;
+    frames = [];
+    for (const callback of callbacks) callback(0);
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    frames = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('does not resolve while the root holds only style and link elements', async () => {
+    const host = document.createElement('div');
+    host.append(document.createElement('style'), stylesheetLink('a.css'));
+
+    let outcome: 'drawn' | 'timeout' | undefined;
+    void whenContentDrawn(host).then((value) => {
+      outcome = value;
+    });
+    await vi.advanceTimersByTimeAsync(100);
+    passFrame();
+    await Promise.resolve();
+
+    expect(outcome).toBeUndefined();
+  });
+
+  it('resolves drawn one frame after a content element is appended', async () => {
+    const host = document.createElement('div');
+
+    const drawn = whenContentDrawn(host);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(frames).toHaveLength(0);
+
+    host.append(document.createElement('div'));
+    await vi.advanceTimersByTimeAsync(0);
+    // The observer saw the content, but the frame has not passed: the wait is still open.
+    expect(frames).toHaveLength(1);
+    passFrame();
+
+    await expect(drawn).resolves.toBe('drawn');
+  });
+
+  it('a root that already holds content resolves after one frame, not synchronously', async () => {
+    const host = document.createElement('div');
+    host.append(document.createElement('div'));
+
+    const drawn = whenContentDrawn(host);
+    expect(frames).toHaveLength(1);
+
+    passFrame();
+    await expect(drawn).resolves.toBe('drawn');
+  });
+
+  it('resolves timeout when no content element arrives in time', async () => {
+    const host = document.createElement('div');
+    host.append(document.createElement('style'));
+
+    const drawn = whenContentDrawn(host, { timeoutMs: 50 });
+    vi.advanceTimersByTime(51);
+
+    await expect(drawn).resolves.toBe('timeout');
+  });
+
+  it('leaves no observer, frame request or timer behind after it resolves', async () => {
+    const host = document.createElement('div');
+    host.append(document.createElement('div'));
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect');
+
+    const drawn = whenContentDrawn(host, { timeoutMs: 100 });
+    passFrame();
+    await drawn;
+
+    // Settled before its timeout: the timer is gone, the observer is disconnected, and no frame was requested beyond the one that resolved the wait.
+    vi.advanceTimersByTime(200);
+    passFrame();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(disconnect).toHaveBeenCalled();
+    expect(frames).toHaveLength(0);
   });
 });
 

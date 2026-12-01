@@ -5,10 +5,10 @@
       "file": "LoadingFill/LoadingFill.module.css",
       "selector": ".fill",
       "property": "min-block-size",
-      "value": "60vh",
+      "value": "var(--screen-area-block-size, 60vh)",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: no viewport-relative size token (60vh)",
-      "reason": "Declared value: 60vh"
+      "waitsFor": "Kit gap: no viewport-relative size token (60vh fallback)",
+      "reason": "Declared value: var(--screen-area-block-size, 60vh)"
     }
   ]
 }

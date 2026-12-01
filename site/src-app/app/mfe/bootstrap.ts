@@ -49,7 +49,7 @@ import {
   CHROME_SET_THEME,
 } from './chrome-actions';
 import { screenLoadFailure } from './screenLoadFailure';
-import { preloadStyles, screenPending, whenStylesReady } from './screenStyles';
+import { preloadStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
 
 const MFE_MANIFESTS_FILE = 'generated-mfe-manifests.json';
 
@@ -95,6 +95,32 @@ interface MfeManifestConfig {
 // inside its chosen `MountStrategy` and registers per-action-type handlers
 // that delegate to the strategy.
 
+/**
+ * The declarations that hold a screen's container back while its mount runs and its stylesheets settle: hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader, and taken out of the flow besides, so a long page laid out while hidden does not stretch the area the loader is centred in. The element still keeps the area's real width and height, so a screen that measures at mount gets real sizes.
+ * @param el - the container the hooks created for a screen extension
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hold-back-container
+function holdBackContainer(el: HTMLElement): void {
+  el.style.visibility = 'hidden';
+  el.style.position = 'absolute';
+  el.style.inset = '0';
+  el.style.overflow = 'hidden';
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hold-back-container
+
+/**
+ * Clears the hold-back declarations, giving the revealed screen its flow layout back. The one counterpart of `holdBackContainer`, so the declarations set at hide and cleared at reveal cannot drift apart.
+ * @param el - the held-back container of the screen being revealed
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+function revealContainer(el: HTMLElement): void {
+  el.style.visibility = '';
+  el.style.position = '';
+  el.style.inset = '';
+  el.style.overflow = '';
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+
 class HostContainerHooks implements ContainerHooks {
   private readonly elements = new Map<string, HTMLElement>();
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
@@ -109,9 +135,9 @@ class HostContainerHooks implements ContainerHooks {
     const el = document.createElement('div');
     el.dataset.extensionId = extensionId;
     el.style.height = '100%';
-    // Hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader; the mount handler reveals it once the links have settled.
+    // Hidden and out of the flow (holdBackContainer), so the screen lays out and loads its own stylesheet links while the shell shows its loader, without stretching the area the loader is centred in; the mount handler reveals it once the links have settled and the first render is drawn.
     if (this.hiddenUntilRevealed) {
-      el.style.visibility = 'hidden';
+      holdBackContainer(el);
     }
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
     this.elements.set(extensionId, el);
@@ -159,7 +185,7 @@ function readCollapsed(payload: Record<string, unknown> | undefined): boolean {
 }
 
 /**
- * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync` and `.async`, resolved against the entry package's `publicPath`, itself resolved against the document. Built once after the aggregate arrives and read by the screen mount handler, which starts the download of a screen's stylesheets when its mount starts instead of after its JavaScript. An extension with no entry or no CSS preloads nothing.
+ * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync`, resolved against the entry package's `publicPath`, itself resolved against the document. Built once after the aggregate arrives and read by the screen mount handler, which starts the download of a screen's own stylesheets when its mount starts instead of after its JavaScript. Only the sync list is preloaded: the async list is the CSS of lazily loaded components, which a screen does not need at once and which on a slow network would compete with the screen's JavaScript and sit unused in the preload cache. The wait (`whenStylesReady`) is unchanged: it still waits for every stylesheet link the loader puts into the shadow root, sync and async alike. An extension with no entry or no sync CSS preloads nothing.
  * @param manifests - the fetched manifest aggregate
  * @param documentUrl - the address the document resolves relative references against
  */
@@ -173,7 +199,7 @@ export function screenStylesheetUrls(
     if (typeof publicPath !== 'string' || publicPath === '') continue;
     for (const extension of config.extensions ?? []) {
       const entry = config.entries.find((candidate) => candidate.id === extension.entry);
-      const paths = [...entry?.exposeAssets?.css?.sync ?? [], ...entry?.exposeAssets?.css?.async ?? []];
+      const paths = [...entry?.exposeAssets?.css?.sync ?? []];
       if (paths.length === 0) continue;
       urls.set(
         extension.id,
@@ -246,17 +272,18 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           throw error;
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
-        // The screen stays hidden until its own stylesheets have settled, so the visitor never reads unstyled text; a wait that runs out reveals the screen anyway and says so. The reveal is detached, never awaited: the framework runs one mount of a domain at a time and writes the address only after this handler settles, so awaiting the stylesheets here would hold the next navigation for up to the whole wait.
+        // The screen stays hidden until its own stylesheets have settled AND its first content has been drawn, so the visitor never reads unstyled text and never sees an empty root for a frame; a stylesheet wait that runs out reveals the screen anyway and says so, while a content wait that runs out reveals silently, because a screen may legitimately render nothing. The reveal is detached, never awaited: the framework runs one mount of a domain at a time and writes the address only after this handler settles, so awaiting the stylesheets here would hold the next navigation for up to the whole wait.
         // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
         const container = screenId !== undefined ? this.hooks.element(screenId) : undefined;
         if (container !== undefined && screenId !== undefined) {
           const revealedScreen = screenId;
-          void whenStylesReady(container)
-            .then((outcome) => {
-              if (outcome === 'timeout') {
+          const element = container as HTMLElement;
+          void Promise.all([whenStylesReady(container), whenContentDrawn(container)])
+            .then(([stylesOutcome]) => {
+              if (stylesOutcome === 'timeout') {
                 console.warn(`[MFE Bootstrap] ${revealedScreen} styles did not finish loading; the screen is shown unstyled`);
               }
-              container.style.visibility = '';
+              revealContainer(element);
               screenPending.end(revealedScreen);
             })
             .catch((error: unknown) => {

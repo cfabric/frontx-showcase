@@ -1,7 +1,7 @@
-/* The loading state's block: the block the page has, its part centred in it. Layout only. */
+/* The loading state's block: the block the page has, its part centred in it. Layout only. The shell tells its screens the screen area's height through --screen-area-block-size, so the loader stands where the shell's own loader stood; the viewport height is the fallback for a screen the shell tells nothing. */
 
 .fill {
   display: grid;
   place-items: center;
-  min-block-size: 60vh;
+  min-block-size: var(--screen-area-block-size, 60vh);
 }

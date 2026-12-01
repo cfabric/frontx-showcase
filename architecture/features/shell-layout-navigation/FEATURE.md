@@ -295,11 +295,15 @@ A screen's stylesheet links are injected into its shadow root only when its moun
 **Output**: A screen that is painted styled, with the shell's loader visible while it cannot be.
 
 **Steps**:
-1. [x] - `p1` - Hide the container a screen's mount creates with `visibility: hidden`, keeping it laid out - `inst-hide-container`
-2. [x] - `p1` - Wait until every `link[rel="stylesheet"]` inside the container's shadow root has settled (`sheet` present, or `load` or `error` fired), links appended while waiting included, or until the wait runs out - `inst-await-styles`
-3. [x] - `p1` - Reveal the container by clearing its `visibility`; **IF** the wait ran out first, log one warning naming the screen - `inst-reveal-container`
-4. [x] - `p1` - Name the screen whose mount has begun and is not revealed yet in the page's pending store, clearing it when the screen is revealed, when its mount fails, or when a newer navigation replaces it - `inst-track-pending`
-5. [x] - `p1` - While the pending store names a screen and no failure state is shown, render the kit's spinner with the layout strings' loading text inside an element that covers the screen container and centres it, announced as a status; the element lives inside the screen container, so it shifts no layout and intercepts no click outside it - `inst-render-loader`
+1. [x] - `p1` - Hide the container a screen's mount creates, keeping it laid out - `inst-hide-container`
+2. [x] - `p1` - Hold the hidden container back out of the page flow, covering the screen area and clipping what overflows it, so a long screen laid out while hidden does not stretch the area the loader is centred in - `inst-hold-back-container`
+3. [x] - `p1` - Wait until every stylesheet link inside the container's shadow root has settled (its sheet present, or its load or error reported), links appended while waiting included and links removed while waiting dropped, or until the wait runs out - `inst-await-styles`
+4. [x] - `p1` - Wait, alongside, until the container's shadow root holds a first element that is not a style or a stylesheet link and one frame has passed, or until the wait runs out, so a screen is not revealed empty - `inst-await-content-drawn`
+5. [x] - `p1` - Start both waits after the screen's mount has returned and do not hold the mount on them, so the next navigation and the address are not delayed; **IF** the stylesheet wait ran out first, log one warning naming the screen - `inst-reveal-container`
+6. [x] - `p1` - Reveal the container by clearing every declaration that held it back - `inst-release-container`
+7. [x] - `p1` - Name the screen whose mount has begun and is not revealed yet in the page's pending store, clearing it when the screen is revealed, when its mount fails, or when a newer navigation replaces it - `inst-track-pending`
+8. [x] - `p1` - Each time a screen becomes pending, publish the height of the free screen area on the screen container as a custom property the screens inherit, so a screen's own loader is centred in the same block as the shell's - `inst-screen-area-size`
+9. [x] - `p1` - While the pending store names a screen and no failure state is shown, render the kit's spinner, named by the layout strings' loading text and showing no text, inside an element that covers the screen container and centres it, announced as a status; the element lives inside the screen container, so it shifts no layout and intercepts no click outside it - `inst-render-loader`
 
 ## 4. States (CDSL)
 
@@ -401,7 +405,7 @@ The system **MUST** render the skip link, header, main landmark with the screen 
 
 - [x] `p1` - **ID**: `cpt-site-dod-shell-layout-navigation-screen-styles`
 
-The system **MUST** keep a screen's container hidden until every stylesheet link of its shadow root has settled (revealing it after a bounded wait with one warning naming the screen), **MUST** show its own centred loader over the screen container while a screen is pending and no failure state is shown, the loader carried by the shell's own already-loaded CSS, and **MUST NOT** leave a listener or timer behind once the wait settles.
+The system **MUST** keep a screen's container hidden and out of the page flow until every stylesheet link of its shadow root has settled and its first content has been drawn (revealing it after a bounded wait, with one warning naming the screen when the stylesheets did not settle), **MUST NOT** delay the next navigation or the address on that wait, **MUST** hide only the screen domain's containers, **MUST** show its own centred loader over the screen container while a screen is pending and no failure state is shown, the loader carried by the shell's own already-loaded CSS and standing where a screen's own loader stands, and **MUST NOT** leave a listener, an observer or a timer behind once the wait settles.
 
 **Implements**:
 - `cpt-site-algo-shell-layout-navigation-screen-styles`

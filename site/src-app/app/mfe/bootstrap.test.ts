@@ -470,8 +470,19 @@ describe('bootstrapMFE (host-app)', () => {
       return strategyHooksRef.current as { create: (extensionId: string) => Element };
     }
 
-    /** Lets the detached reveal's continuation and a link's own settle timer run: the mount handler resolves before either. */
-    const flushReveal = (): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, 0));
+    /**
+     * Lets the detached reveal's continuation and a link's own settle timer run, then the animation frame the drawn wait asks for: the mount handler resolves before any of them, the styles settle a task later and the reveal then needs the frame after the screen's content is in the root.
+     */
+    const flushReveal = async (): Promise<void> => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    };
+
+    /** A content element a screen's first render would have put into the container, as opposed to the stylesheet links the loader injects. */
+    function contentElement(): HTMLElement {
+      return document.createElement('div');
+    }
 
     /** Bootstraps over the given aggregate and returns the screen domain's mount handler. */
     async function screenMountHandlerFor(aggregateBody: unknown[]): Promise<(payload: unknown) => Promise<unknown>> {
@@ -505,7 +516,7 @@ describe('bootstrapMFE (host-app)', () => {
       screenPending.end('ext.other');
     });
 
-    it('hides only the screen domain\u0027s containers: an optional domain\u0027s container starts visible, since nothing ever reveals it', async () => {
+    it('hides only the screen domain\u0027s containers: an optional domain\u0027s container starts visible and in the flow, since nothing ever reveals it', async () => {
       fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
 
       const { bootstrapMFE } = await import('./bootstrap');
@@ -519,32 +530,59 @@ describe('bootstrapMFE (host-app)', () => {
       const container = hooks.create('ext.sidebar-thing') as HTMLElement;
 
       expect(container.style.visibility).toBe('');
+      expect(container.style.position).toBe('');
+      expect(container.style.inset).toBe('');
+      expect(container.style.overflow).toBe('');
     });
 
-    it('preloads the screen stylesheet addresses resolved from a relative public path when its mount starts, with the container hidden and the pending screen named while the styles settle', async () => {
+    it('holds the screen container back out of the flow: hidden, absolute over the screen area, clipped, so a long page laid out while hidden does not stretch the area the loader is centred in', async () => {
+      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+
+      const { bootstrapMFE } = await import('./bootstrap');
+      await bootstrapMFE(mockApp as never);
+
+      const [, screenFactory] = registerDomain.mock.calls[0];
+      screenFactory.build({ mounter: {}, registerHandler: () => undefined });
+      const hooks = strategyHooksRef.current as { create: (extensionId: string) => Element };
+
+      const container = hooks.create('ext.demo') as HTMLElement;
+
+      expect(container.style.visibility).toBe('hidden');
+      expect(container.style.position).toBe('absolute');
+      expect(container.style.inset).toBe('0');
+      expect(container.style.overflow).toBe('hidden');
+    });
+
+    it('preloads exactly the sync stylesheet addresses resolved from a relative public path when its mount starts, with the container held back and the pending screen named while the styles settle', async () => {
             const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let duringMount: { preloaded: string[]; visibility: string; pending: string | undefined } | undefined;
+      let duringMount: { preloaded: string[]; visibility: string; position: string; inset: string; overflow: string; pending: string | undefined } | undefined;
       exclusiveMount.mockImplementationOnce(async () => {
         // The real strategy creates the container through the hooks; the screen's own loader appends its stylesheet link inside it later in the mount.
         const container = strategyHooks().create('ext.demo') as HTMLElement;
         duringMount = {
           preloaded: [...document.head.querySelectorAll('link[rel="preload"]')].map((link) => link.getAttribute('href') ?? ''),
           visibility: container.style.visibility,
+          position: container.style.position,
+          inset: container.style.inset,
+          overflow: container.style.overflow,
           pending: (await import('./screenStyles')).screenPending.current(),
         };
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        container.append(link);
+        container.append(link, contentElement());
         setTimeout(() => link.dispatchEvent(new Event('load')), 0);
       });
 
       await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
 
+      // Only the sync CSS: the async list is the CSS of lazily loaded components, which a screen does not need at once.
       expect(duringMount?.preloaded).toEqual([
         'http://localhost:3000/mfe/demo-mfe/assets/lifecycle-x.css',
-        'http://localhost:3000/mfe/demo-mfe/assets/lazy-y.css',
       ]);
       expect(duringMount?.visibility).toBe('hidden');
+      expect(duringMount?.position).toBe('absolute');
+      expect(duringMount?.inset).toBe('0');
+      expect(duringMount?.overflow).toBe('hidden');
       expect(duringMount?.pending).toBe('ext.demo');
       // The handler resolved before the detached reveal ran; the link settles a task later and the reveal then ends the pending state.
       await flushReveal();
@@ -553,34 +591,67 @@ describe('bootstrapMFE (host-app)', () => {
       expect(screenLoadFailure.current()).toBeUndefined();
     });
 
-    it('reveals the container once its stylesheet link settles', async () => {
+    it('reveals the container once its stylesheet link settles and its first content is drawn, giving the flow layout back', async () => {
             const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
       let container: HTMLElement | undefined;
       exclusiveMount.mockImplementationOnce(async () => {
         container = strategyHooks().create('ext.demo') as HTMLElement;
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        container.append(link);
+        container.append(link, contentElement());
         setTimeout(() => link.dispatchEvent(new Event('load')), 0);
       });
 
       await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      expect(container!.style.visibility).toBe('hidden');
+      expect(container!.style.position).toBe('absolute');
+      expect(container!.style.inset).toBe('0');
+      expect(container!.style.overflow).toBe('hidden');
 
-      // The link settles a task after the handler resolved, so the detached reveal needs its own turn.
+      // The link settles a task after the handler resolved, so the detached reveal needs its own turn and a frame.
       await flushReveal();
 
       expect(container).toBeDefined();
       expect(container!.style.visibility).toBe('');
+      expect(container!.style.position).toBe('');
+      expect(container!.style.inset).toBe('');
+      expect(container!.style.overflow).toBe('');
     });
 
-    it('resolves the mount while a stylesheet link is still pending, leaving the container hidden and the screen named', async () => {
+    it('stays held back with the screen named while the stylesheets have settled but no content is drawn yet, and reveals once the content appears and a frame passes', async () => {
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      let link: HTMLLinkElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      link!.dispatchEvent(new Event('load'));
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+      // The stylesheets are settled, but the screen has rendered nothing yet: the reveal waits, the container is still held back and the pending store still names the screen.
+      expect(container!.style.visibility).toBe('hidden');
+      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
+
+      container!.append(contentElement());
+      await flushReveal();
+
+      expect(container!.style.visibility).toBe('');
+      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
+    });
+
+    it('resolves the mount while a stylesheet link is still pending, leaving the container held back and the screen named', async () => {
       const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
       let container: HTMLElement | undefined;
       exclusiveMount.mockImplementationOnce(async () => {
         container = strategyHooks().create('ext.demo') as HTMLElement;
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        container.append(link);
+        container.append(link, contentElement());
       });
 
       await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
@@ -602,7 +673,7 @@ describe('bootstrapMFE (host-app)', () => {
         container = strategyHooks().create('ext.demo') as HTMLElement;
         link = document.createElement('link');
         link.rel = 'stylesheet';
-        container.append(link);
+        container.append(link, contentElement());
       });
 
       await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
@@ -624,7 +695,7 @@ describe('bootstrapMFE (host-app)', () => {
         aContainer = strategyHooks().create('ext.demo') as HTMLElement;
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        aContainer.append(link);
+        aContainer.append(link, contentElement());
       });
 
       await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
@@ -635,7 +706,7 @@ describe('bootstrapMFE (host-app)', () => {
         bContainer = strategyHooks().create('ext.other') as HTMLElement;
         const link = document.createElement('link');
         link.rel = 'stylesheet';
-        bContainer.append(link);
+        bContainer.append(link, contentElement());
       });
 
       // B's handler runs while A's stylesheet link is still pending.
@@ -729,7 +800,6 @@ describe('bootstrapMFE (host-app)', () => {
       expect(directoryBase('http://localhost:3050/', 'https://example.test/')).toBe('http://localhost:3050/');
       expect(screenStylesheetUrls(aggregate('mfe/demo-mfe/') as never, 'https://example.test/frontx/index.html').get('ext.demo')).toEqual([
         'https://example.test/frontx/mfe/demo-mfe/assets/lifecycle-x.css',
-        'https://example.test/frontx/mfe/demo-mfe/assets/lazy-y.css',
       ]);
     });
   });

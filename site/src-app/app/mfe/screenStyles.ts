@@ -1,10 +1,11 @@
 /**
  * Screen stylesheet readiness and the screen pending store.
  *
- * A screen is painted only after its stylesheets have loaded: the shell starts
+ * A screen is painted only after its stylesheets have loaded and its first content has been drawn: the shell starts
  * the download of a screen's stylesheets when its mount starts
  * (`preloadStyles`), keeps the screen's container hidden while the mount runs
- * and the stylesheets settle (`whenStylesReady`), and shows the shell's own
+ * and the stylesheets settle (`whenStylesReady`) and the first render is on the screen
+ * (`whenContentDrawn`), and shows the shell's own
  * centred loader meanwhile (`screenPending`, read by the screen container).
  * The shell's own CSS is in the document, so that loader never depends on late
  * CSS.
@@ -131,6 +132,50 @@ export function whenStylesReady(
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
   });
 }
+
+/**
+ * Resolves `'drawn'` one animation frame after the container's shadow root (or the container itself when it has no shadow root) holds at least one element that is not a `style` or `link` element: the frame after the element is in the root is the one the browser draws it in, so a reveal then never shows an empty root for a frame. An element that is already there still waits that one frame. It watches the root with a `MutationObserver` until then, and resolves `'timeout'` after `timeoutMs` (3000 by default) if no content element arrives; a content timeout reveals silently, because a screen may legitimately render nothing. No observer, frame request or timer is left behind after it resolves.
+ * @param container - the element a screen is mounted in
+ * @param options - `timeoutMs`, the wait before `'timeout'` (3000 by default)
+ */
+// @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+export function whenContentDrawn(
+  container: Element,
+  options?: { timeoutMs?: number },
+): Promise<'drawn' | 'timeout'> {
+  const root = container.shadowRoot ?? container;
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  return new Promise((resolve) => {
+    const observer = new MutationObserver(() => check());
+    const release = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+    const check = () => {
+      if (settled) return;
+      // Direct element children only: a screen's content is an element the framework renders into the root, and text on its own is not something a frame draws.
+      const hasContent = [...root.children].some((child) => child.tagName !== 'STYLE' && child.tagName !== 'LINK');
+      if (!hasContent) return;
+      settled = true;
+      release();
+      // The frame itself needs no cancelling: it is requested only once settled, and the timeout no-ops on a settled wait, so the frame always resolves the promise.
+      requestAnimationFrame(() => resolve('drawn'));
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      release();
+      resolve('timeout');
+    }, timeoutMs);
+    let settled = false;
+
+    observer.observe(root, { childList: true });
+    // Content the screen already rendered reads on the first check; the frame is still waited for.
+    check();
+  });
+}
+// @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
 
 // @cpt-state:cpt-site-state-shell-layout-navigation-screen-pending:p1
 function createScreenPendingStore() {

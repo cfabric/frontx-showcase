@@ -229,7 +229,7 @@ The framework loader injects a screen's stylesheet links into its shadow root on
 **Output**: A `<link rel="preload" as="style">` per not-yet-preloaded stylesheet address, requested while the screen's JavaScript is still arriving.
 
 **Steps**:
-1. [x] - `p2` - After the aggregate arrives, collect for every screen extension the addresses of the stylesheets its entry lists, the ones loaded at once and the ones loaded later alike, each resolved against the package's public path, itself resolved against the document as a folder; an extension with no entry or no stylesheet collects none - `inst-collect-stylesheet-addresses`
+1. [x] - `p2` - After the aggregate arrives, collect for every screen extension the addresses of the stylesheets its entry needs at once (not the ones of parts loaded later, which would compete with the screen's code for the network), each resolved against the package's public path, itself resolved against the document as a folder; an extension with no entry or no stylesheet collects none - `inst-collect-stylesheet-addresses`
 2. [x] - `p2` - When the mount of a screen starts, before its JavaScript is asked for, ask the browser to preload the screen's collected stylesheet addresses, each address exactly as built and without a cross-origin mode (a mismatch would make the browser download the file twice) - `inst-preload-at-mount`
 
 ### Resolve the remote addresses

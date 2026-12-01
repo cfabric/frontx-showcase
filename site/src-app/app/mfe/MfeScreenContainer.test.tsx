@@ -323,13 +323,37 @@ describe('MfeScreenContainer', () => {
 
       act(() => screenPending.begin('ext.docs'));
 
-      // The loader is the one status region while pending, and it is the kit spinner's own block: its announcement is the label text (the kit's status block takes its name from the author, not its content, so the query goes by the one region and its announcement), and the cover around it carries no role of its own.
-      expect(screen.getByRole('status').textContent).toBe('layout:screens.loading');
+      // The loader is the one status region while pending, and it is the bare kit spinner, drawn the way the screens' own page loaders draw it when they have no label: named by its aria-label, with no visible text on it (the announcement is the author's name, not content the visitor reads).
+      const loader = screen.getByRole('status');
+      expect(loader.getAttribute('aria-label')).toBe('layout:screens.loading');
+      expect(loader.textContent).toBe('');
       expect(screen.getAllByRole('status')).toHaveLength(1);
 
       act(() => screenPending.end('ext.docs'));
 
       expect(screen.queryAllByRole('status')).toEqual([]);
+    });
+
+    it('sets the screen area height on the container each time a screen becomes pending, so the screens own loaders stand where this loader stands', async () => {
+      const { MfeScreenContainer } = await import('./MfeScreenContainer');
+      const { screenPending } = await import('./screenStyles');
+      render(<MfeScreenContainer />);
+      await settleBootstrap();
+      const container = document.querySelector('[data-mfe-screen-container]') as HTMLElement;
+      Object.defineProperty(container, 'clientHeight', { value: 738, configurable: true });
+      expect(container.style.getPropertyValue('--screen-area-block-size')).toBe('');
+
+      act(() => screenPending.begin('ext.docs'));
+
+      // At that moment the held-back screen is out of the flow, so the client height is the height of the free area; the custom property inherits into the screens' shadow roots.
+      expect(container.style.getPropertyValue('--screen-area-block-size')).toBe('738px');
+
+      act(() => screenPending.begin('ext.other'));
+
+      // The next pending screen reads its own measurement, not a leftover from the first.
+      Object.defineProperty(container, 'clientHeight', { value: 512, configurable: true });
+      act(() => screenPending.begin('ext.third'));
+      expect(container.style.getPropertyValue('--screen-area-block-size')).toBe('512px');
     });
 
     it('shows no loader beside a failure state', async () => {

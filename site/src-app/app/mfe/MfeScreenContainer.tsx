@@ -6,7 +6,7 @@
  * A screen that fails to load or mount (`screenLoadFailure`, reported by the screen domain's mount handler) and a bootstrap that fails (the manifest aggregate unreachable) show an error state built from the kit's `Empty` and `Button`, announced as an alert, instead of an empty page. An address whose screen entries all fail to resolve shows a not-found state on the kit's `Empty`. Both states stand in for a screen, so each carries the page's level-one heading. Its retry mounts the failed screen again with the failed action's history intent; after a failed bootstrap, which is not safe to repeat in the same page (`bootstrapOnce.ts`), it reloads the page.
  */
 
-import { createElement, useCallback, useEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   useFrontX,
   useMountedExtensions,
@@ -68,6 +68,17 @@ export function MfeScreenContainer() {
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader
   const pendingScreen = useScreenPending();
   // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader
+  // The element the loader is centred in and the screens mount into; its height is what the screens' own loaders stand in.
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-screen-area-size
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Each time a screen becomes pending, the held-back screen is out of the flow (bootstrap.ts), so the container's clientHeight is the height of the free area, not of a long page. Custom properties inherit into the screens' shadow roots, so a screen's own loader can stand exactly where this container's loader stood.
+  useLayoutEffect(() => {
+    if (pendingScreen === undefined) return;
+    const element = containerRef.current;
+    if (element === null) return;
+    element.style.setProperty('--screen-area-block-size', `${element.clientHeight}px`);
+  }, [pendingScreen]);
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-screen-area-size
   const mountedScreens = useMountedExtensions(FRONTX_SCREEN_DOMAIN);
   const status = useDomainRouteStatus(bootstrapped ? app.mfeRegistry : undefined, FRONTX_SCREEN_DOMAIN);
   const { entries } = useScreenNavigation();
@@ -159,7 +170,7 @@ export function MfeScreenContainer() {
   };
 
   return (
-    <div className={styles.container} data-mfe-screen-container>
+    <div ref={containerRef} className={styles.container} data-mfe-screen-container>
       {/* @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed */}
       {bootstrapFailed ? <LoadFailed onRetry={() => window.location.reload()} /> : null}
       {/* @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-bootstrap-failed */}
@@ -168,9 +179,9 @@ export function MfeScreenContainer() {
       {/* @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-load-failed */}
       {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
       {pendingScreen !== undefined && !bootstrapFailed && !loadFailure ? (
-        // No role here: the kit spinner's labelled status block inside it is the loader's one live region, so a screen being waited for is announced once.
+        // The kit spinner the way the screens' own page loaders draw it when they have no label: a bare spinner, no visible text, named for assistive technology by its aria-label, which is the loader's one live region, so a screen being waited for is announced once.
         <div className={styles.loadingCover}>
-          <Spinner label={t(layoutKey('screens.loading'))} />
+          <Spinner aria-label={t(layoutKey('screens.loading'))} />
         </div>
       ) : null}
       {/* @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
