@@ -49,7 +49,7 @@ import {
   CHROME_SET_THEME,
 } from './chrome-actions';
 import { screenLoadFailure } from './screenLoadFailure';
-import { preloadStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
+import { preloadStyles, prefetchStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
 
 const MFE_MANIFESTS_FILE = 'generated-mfe-manifests.json';
 
@@ -185,26 +185,26 @@ function readCollapsed(payload: Record<string, unknown> | undefined): boolean {
 }
 
 /**
- * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync`, resolved against the entry package's `publicPath`, itself resolved against the document. Built once after the aggregate arrives and read by the screen mount handler, which starts the download of a screen's own stylesheets when its mount starts instead of after its JavaScript. Only the sync list is preloaded: the async list is the CSS of lazily loaded components, which a screen does not need at once and which on a slow network would compete with the screen's JavaScript and sit unused in the preload cache. The wait (`whenStylesReady`) is unchanged: it still waits for every stylesheet link the loader puts into the shadow root, sync and async alike. An extension with no entry or no sync CSS preloads nothing.
+ * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync` and `exposeAssets.css.async`, resolved against the entry package's `publicPath`, itself resolved against the document - the same construction for both lists, because both name files under the package's `assets/`. Built once after the aggregate arrives and read by the screen mount handler, which starts the download of a screen's stylesheets when its mount starts instead of after its JavaScript: the sync list is preloaded, because the screen needs those files to paint its first render, and the async list is prefetched (`prefetchStyles`), because the loader puts both lists of a screen's stylesheets into its shadow root at mount and the reveal waits for all of them (`whenStylesReady`), while a preload of the async files would compete with the screen's JavaScript for bandwidth on a slow network. The wait is unchanged: it still waits for every stylesheet link the loader puts into the shadow root, sync and async alike. An extension with no entry or no CSS in either list collects nothing.
  * @param manifests - the fetched manifest aggregate
  * @param documentUrl - the address the document resolves relative references against
  */
 export function screenStylesheetUrls(
   manifests: readonly MfeManifestConfig[],
   documentUrl: string = document.baseURI,
-): Map<string, string[]> {
-  const urls = new Map<string, string[]>();
+): Map<string, ScreenStylesheetUrls> {
+  const urls = new Map<string, ScreenStylesheetUrls>();
   for (const config of manifests) {
     const publicPath = config.manifest.metaData?.publicPath;
     if (typeof publicPath !== 'string' || publicPath === '') continue;
     for (const extension of config.extensions ?? []) {
       const entry = config.entries.find((candidate) => candidate.id === extension.entry);
-      const paths = [...entry?.exposeAssets?.css?.sync ?? []];
-      if (paths.length === 0) continue;
-      urls.set(
-        extension.id,
-        paths.map((path) => new URL(path, directoryBase(publicPath, documentUrl)).href),
-      );
+      const base = directoryBase(publicPath, documentUrl);
+      const resolve = (paths: readonly string[]) => paths.map((path) => new URL(path, base).href);
+      const sync = resolve([...entry?.exposeAssets?.css?.sync ?? []]);
+      const async = resolve([...entry?.exposeAssets?.css?.async ?? []]);
+      if (sync.length === 0 && async.length === 0) continue;
+      urls.set(extension.id, { sync, async });
     }
   }
   return urls;
@@ -223,8 +223,11 @@ export function directoryBase(publicPath: string, documentUrl: string = document
   return resolved.href;
 }
 
-/** The stylesheet addresses the screen mount handler preloads, set once the aggregate has been read. */
-let screenStylesheets: ReadonlyMap<string, readonly string[]> = new Map();
+/** The two stylesheet lists of one screen, resolved: `sync` is preloaded, `async` is prefetched. */
+type ScreenStylesheetUrls = { sync: string[]; async: string[] };
+
+/** The stylesheet addresses the screen mount handler hints at mount, set once the aggregate has been read. */
+let screenStylesheets: ReadonlyMap<string, ScreenStylesheetUrls> = new Map();
 
 class ScreenDomainImpl extends ExtensionDomainImplementation {
   private readonly strategy: ExclusiveMountStrategy;
@@ -252,12 +255,15 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
       ActionHandler.fromFunction(async (_t, p) => {
         const subject = p?.subject;
         const screenId = typeof subject === 'string' ? subject : undefined;
-        // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives.
+        // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives: the sync list preloaded, the async list prefetched, so the two do not compete with the screen's code.
         // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         if (screenId !== undefined) {
           screenPending.begin(screenId);
           const stylesheetUrls = screenStylesheets.get(screenId);
-          if (stylesheetUrls !== undefined) preloadStyles(stylesheetUrls);
+          if (stylesheetUrls !== undefined) {
+            preloadStyles(stylesheetUrls.sync);
+            prefetchStyles(stylesheetUrls.async);
+          }
         }
         // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         try {
@@ -280,11 +286,32 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           const element = container as HTMLElement;
           void Promise.all([whenStylesReady(container), whenContentDrawn(container)])
             .then(([stylesOutcome]) => {
-              if (stylesOutcome === 'timeout') {
+              // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+              // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+              // A stylesheet wait that ran out is worth saying only while the element it waited on is still in the document: a screen a newer mount of the same extension replaced leaves its old element detached, and the newer mount's own wait, if it runs out too, warns in its turn.
+              if (stylesOutcome === 'timeout' && element.isConnected) {
                 console.warn(`[MFE Bootstrap] ${revealedScreen} styles did not finish loading; the screen is shown unstyled`);
               }
+              // Revealing the element of a superseded mount is harmless: it is out of the document, so clearing its hold-back changes nothing the visitor sees.
               revealContainer(element);
-              screenPending.end(revealedScreen);
+              // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-release-container
+              // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+              let ended = false;
+              const endPending = () => {
+                if (ended) return;
+                ended = true;
+                cancelAnimationFrame(frame);
+                clearTimeout(late);
+                // The store holds one name, so a continuation of a mount a newer one superseded must not end the newer mount's pending state: the loader would disappear while the new container is still held back. The check runs when the state is ended, not when the continuation ran, so it sees the container the screen has then.
+                if (this.hooks.element(revealedScreen) === element) {
+                  screenPending.end(revealedScreen);
+                }
+              };
+              // The loader cover and the hold-back are both gone in the frame the reveal happens, so ending the pending state in that same frame would show one white frame while the revealed screen waits for its own first paint: the loader stays up one frame more. A background tab runs no frames, so a 100 ms timer ends the state there too, and the loser of the two is cancelled.
+              const frame = requestAnimationFrame(endPending);
+              const late = setTimeout(endPending, 100);
+              // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+              // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
             })
             .catch((error: unknown) => {
               // The continuation runs outside the action chain, so its own failure must not surface as an unhandled rejection.
@@ -295,9 +322,7 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           screenPending.end(screenId);
         }
         // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
-        // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
-        // The detached reveal above ends the pending state for the screen it reveals; a late end of a screen a newer mount superseded clears nothing, because `screenPending.end` matches the name the store currently holds.
-        // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+        // The detached reveal above ends the pending state one frame after it reveals, and only while the element it revealed is still the screen's current container: a late end of a screen a newer mount of the same extension superseded would otherwise clear the newer mount's state, whose loader would disappear while its container is still held back.
         // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
         screenLoadFailure.clear();
         // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success

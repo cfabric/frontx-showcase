@@ -2,8 +2,9 @@
  * Screen stylesheet readiness and the screen pending store.
  *
  * A screen is painted only after its stylesheets have loaded and its first content has been drawn: the shell starts
- * the download of a screen's stylesheets when its mount starts
- * (`preloadStyles`), keeps the screen's container hidden while the mount runs
+ * the download of a screen's own stylesheets when its mount starts
+ * (`preloadStyles`) and hints the download of the ones its lazily loaded
+ * components need (`prefetchStyles`), keeps the screen's container hidden while the mount runs
  * and the stylesheets settle (`whenStylesReady`) and the first render is on the screen
  * (`whenContentDrawn`), and shows the shell's own
  * centred loader meanwhile (`screenPending`, read by the screen container).
@@ -15,13 +16,19 @@ import { useSyncExternalStore } from 'react';
 /** The default wait for a screen's stylesheets, long enough for a slow network and short enough to never look like a hang. */
 const DEFAULT_TIMEOUT_MS = 3000;
 
+/** How long a wait that needs one animation frame keeps it on the books before it ends anyway: a background tab runs no frames. */
+const FRAME_FALLBACK_MS = 100;
+
 type Listener = () => void;
 
 /** Every URL a `preloadStyles` call has already appended a link for, so a repeated call adds nothing. */
 export const preloaded = new Set<string>();
 
+/** Every URL a `prefetchStyles` call has already appended a link for, so a repeated call adds nothing. */
+export const prefetched = new Set<string>();
+
 /**
- * Start the download of stylesheets before the screen's JavaScript arrives: for every URL not already preloaded by an earlier call, append one `<link rel="preload" as="style">` to the document head. The `href` is the URL exactly as given and carries no `crossorigin` attribute: a mismatch would make the browser download the file twice (once for the preload, once for the stylesheet link the loader injects).
+ * Start the download of stylesheets before the screen's JavaScript arrives: for every URL neither hint has asked for yet, append one `<link rel="preload" as="style">` to the document head. A URL a `prefetchStyles` call already asked for is not asked for again here: the prefetch link already started that download, and a second link would have the browser fetch the file twice. The `href` is the URL exactly as given and carries no `crossorigin` attribute: a mismatch would make the browser download the file twice (once for the preload, once for the stylesheet link the loader injects).
  * @param urls - the absolute stylesheet addresses of one screen
  */
 // @cpt-dod:cpt-site-dod-production-build-layout-screen-styles:p2
@@ -29,10 +36,28 @@ export const preloaded = new Set<string>();
 export function preloadStyles(urls: readonly string[]): void {
   // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
   for (const url of urls) {
-    if (preloaded.has(url)) continue;
+    if (preloaded.has(url) || prefetched.has(url)) continue;
     preloaded.add(url);
     const link = document.createElement('link');
     link.rel = 'preload';
+    link.setAttribute('as', 'style');
+    link.href = url;
+    document.head.append(link);
+  }
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+}
+
+/**
+ * Hint the download of a screen's remaining stylesheets before its JavaScript arrives: for every URL neither hint has asked for yet, append one `<link rel="prefetch" as="style">` to the document head. The loader puts every stylesheet of a screen into its shadow root at mount and `whenStylesReady` waits for all of them, so the async files are needed for the reveal too, but a preload would compete with the screen's JavaScript for bandwidth on a slow network; `prefetch` is the browser's lowest priority, so the screen's code comes first, and an unused prefetch logs no console warning. The `href` is the URL exactly as given and carries no `crossorigin` attribute, the way `preloadStyles` appends its links.
+ * @param urls - the absolute stylesheet addresses of one screen
+ */
+export function prefetchStyles(urls: readonly string[]): void {
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+  for (const url of urls) {
+    if (prefetched.has(url) || preloaded.has(url)) continue;
+    prefetched.add(url);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
     link.setAttribute('as', 'style');
     link.href = url;
     document.head.append(link);
@@ -134,7 +159,7 @@ export function whenStylesReady(
 }
 
 /**
- * Resolves `'drawn'` one animation frame after the container's shadow root (or the container itself when it has no shadow root) holds at least one element that is not a `style` or `link` element: the frame after the element is in the root is the one the browser draws it in, so a reveal then never shows an empty root for a frame. An element that is already there still waits that one frame. It watches the root with a `MutationObserver` until then, and resolves `'timeout'` after `timeoutMs` (3000 by default) if no content element arrives; a content timeout reveals silently, because a screen may legitimately render nothing. No observer, frame request or timer is left behind after it resolves.
+ * Resolves `'drawn'` one animation frame after the container's shadow root (or the container itself when it has no shadow root) holds at least one element that is not a `style` or `link` element: the frame after the element is in the root is the one the browser draws it in, so a reveal then never shows an empty root for a frame. An element that is already there still waits that one frame. A background tab runs no frames, so the frame is raced with a 100 ms timer that resolves the same way and cancels the loser. It watches the root with a `MutationObserver` until then, and resolves `'timeout'` after `timeoutMs` (3000 by default) if no content element arrives; a content timeout reveals silently, because a screen may legitimately render nothing. No observer, frame request or timer is left behind after it resolves.
  * @param container - the element a screen is mounted in
  * @param options - `timeoutMs`, the wait before `'timeout'` (3000 by default)
  */
@@ -146,12 +171,16 @@ export function whenContentDrawn(
   const root = container.shadowRoot ?? container;
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
   return new Promise((resolve) => {
     const observer = new MutationObserver(() => check());
     const release = () => {
       observer.disconnect();
       clearTimeout(timer);
     };
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
     const check = () => {
       if (settled) return;
       // Direct element children only: a screen's content is an element the framework renders into the root, and text on its own is not something a frame draws.
@@ -159,9 +188,22 @@ export function whenContentDrawn(
       if (!hasContent) return;
       settled = true;
       release();
-      // The frame itself needs no cancelling: it is requested only once settled, and the timeout no-ops on a settled wait, so the frame always resolves the promise.
-      requestAnimationFrame(() => resolve('drawn'));
+      // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+      // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+      // The frame itself would never come in a background tab, so the wait races it with a short timer and the loser of the race is cancelled: either way the wait resolves once, as drawn, and no frame request or timer is left behind.
+      let raced = false;
+      const finish = () => {
+        if (raced) return;
+        raced = true;
+        cancelAnimationFrame(frame);
+        clearTimeout(late);
+        resolve('drawn');
+      };
+      const frame = requestAnimationFrame(() => finish());
+      const late = setTimeout(finish, FRAME_FALLBACK_MS);
     };
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
@@ -170,6 +212,8 @@ export function whenContentDrawn(
     }, timeoutMs);
     let settled = false;
 
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-content-drawn
     observer.observe(root, { childList: true });
     // Content the screen already rendered reads on the first check; the frame is still waited for.
     check();

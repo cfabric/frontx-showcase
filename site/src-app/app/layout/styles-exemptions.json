@@ -556,6 +556,13 @@
     },
     {
       "file": "../globals.css",
+      "selector": "html",
+      "property": "scrollbar-gutter",
+      "waitsFor": "Kit gap: the kit theme reserves no scrollbar gutter on the document; the shell holds a screen out of the page flow while it loads, so the document's scrollbar would come and go at every navigation",
+      "gap": "none"
+    },
+    {
+      "file": "../globals.css",
       "selector": "body",
       "property": "font-size",
       "waitsFor": "Kit gap: the kit theme paints the body (colours, typeface) but sets no body type size or line height; the document takes the body role of the type ramp",

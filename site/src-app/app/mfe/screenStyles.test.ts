@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { preloaded, preloadStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
+import { preloaded, prefetchStyles, prefetched, preloadStyles, screenPending, whenContentDrawn, whenStylesReady } from './screenStyles';
 
 /** A stylesheet link the browser has not applied yet: jsdom never fills `sheet`, so the tests settle links through their events. */
 function stylesheetLink(href: string): HTMLLinkElement {
@@ -218,6 +218,22 @@ describe('whenContentDrawn', () => {
     await expect(drawn).resolves.toBe('timeout');
   });
 
+  it('resolves drawn 100 ms after the content is there when no frame ever fires, as in a background tab', async () => {
+    const host = document.createElement('div');
+    host.append(document.createElement('div'));
+
+    const drawn = whenContentDrawn(host);
+    // The frame is on the books and stays there: a background tab runs no frames.
+    expect(frames).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(100);
+
+    await expect(drawn).resolves.toBe('drawn');
+    // Nothing is left behind: the timer of the race is gone and the held-back frame lands on a settled wait.
+    expect(vi.getTimerCount()).toBe(0);
+    passFrame();
+    expect(frames).toHaveLength(0);
+  });
+
   it('leaves no observer, frame request or timer behind after it resolves', async () => {
     const host = document.createElement('div');
     host.append(document.createElement('div'));
@@ -240,6 +256,7 @@ describe('preloadStyles', () => {
   afterEach(() => {
     document.head.replaceChildren();
     preloaded.clear();
+    prefetched.clear();
   });
 
   it('adds one preload link per URL, exactly as given, with no crossorigin', () => {
@@ -265,6 +282,60 @@ describe('preloadStyles', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       'https://cdn.test/mfe/a/assets/one.css',
       'https://cdn.test/mfe/a/assets/three.css',
+    ]);
+  });
+
+  it('a URL an earlier call prefetched is not preloaded', () => {
+    prefetchStyles(['https://cdn.test/mfe/a/assets/one.css']);
+    preloadStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/three.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="preload"]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/three.css',
+    ]);
+  });
+});
+
+describe('prefetchStyles', () => {
+  afterEach(() => {
+    document.head.replaceChildren();
+    preloaded.clear();
+    prefetched.clear();
+  });
+
+  it('adds one prefetch link per URL, exactly as given, with no crossorigin', () => {
+    prefetchStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/two.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="prefetch"]')];
+    expect(links).toHaveLength(2);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/one.css',
+      'https://cdn.test/mfe/a/assets/two.css',
+    ]);
+    for (const link of links) {
+      expect(link.getAttribute('as')).toBe('style');
+      expect(link.hasAttribute('crossorigin')).toBe(false);
+    }
+  });
+
+  it('adds nothing for a URL an earlier call already prefetched', () => {
+    prefetchStyles(['https://cdn.test/mfe/a/assets/one.css']);
+    prefetchStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/three.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="prefetch"]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/one.css',
+      'https://cdn.test/mfe/a/assets/three.css',
+    ]);
+  });
+
+  it('a URL an earlier call preloaded is not prefetched', () => {
+    preloadStyles(['https://cdn.test/mfe/a/assets/one.css']);
+    prefetchStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/two.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="prefetch"]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/two.css',
     ]);
   });
 });

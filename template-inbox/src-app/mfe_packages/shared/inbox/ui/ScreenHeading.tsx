@@ -94,9 +94,14 @@ export function ScreenHeading({ children, className }: ScreenHeadingProps) {
       // heading without removing its box or changing its size, so no resize
       // announces the reveal: each frame checks again until the request is
       // answered, a newer request replaces this one, or the component unmounts.
+      // The loop is bound to the shell's own wait (3 s): past it the loop
+      // simply stops retrying, and the request stays open for the observers
+      // and for a heading that mounts later to answer.
+      const loopStartedAt = Date.now();
       const onFrame = (): void => {
         frame = 0;
         if (answer() || request !== requested || request === answered) return;
+        if (Date.now() - loopStartedAt >= 3000) return;
         frame = requestAnimationFrame(onFrame);
       };
       frame = requestAnimationFrame(onFrame);

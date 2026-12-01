@@ -5,11 +5,12 @@
   height: 7.5rem;
 }
 
-/* The placeholder of a page whose frame is not fully drawn yet: it spans the catalogue grid and centres the silhouette in the block the page has, instead of sitting in the side column the absent panel leaves empty. Layout only. The shell tells its screens the screen area's height through --screen-area-block-size, so the placeholder stands as tall as the shell's own loader did; the viewport height is the fallback for a screen the shell tells nothing. */
+/* The placeholder of a page whose frame is not fully drawn yet: it spans the catalogue grid and centres the silhouette in the block the page has, instead of sitting in the side column the absent panel leaves empty. Layout only. The shell tells its screens the screen area's height through --screen-area-block-size, so the placeholder stands where the shell's own loader stood. The frame's page column (CatalogueFrame.module.css, .content) pads that area with var(--space-6) on top and 44px below, both inside the area, so a block as tall as the whole area would sit one padding too low and grow the frame past the area. Instead the block takes the area's height less the bottom padding at each end, which makes the frame fill the area exactly, and starts below the top padding by the difference of the two paddings, which puts the block's centre on the screen area's centre, where the shell's loader was. The viewport height is the fallback for a screen the shell tells nothing. */
 
 .fill {
   grid-column: 1 / -1;
   display: grid;
   place-items: center;
-  min-block-size: var(--screen-area-block-size, 60vh);
+  min-block-size: calc(var(--screen-area-block-size, 60vh) - 44px - 44px);
+  margin-block-start: calc(44px - var(--space-6));
 }

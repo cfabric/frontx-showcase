@@ -390,8 +390,15 @@
       "block": "PagePlaceholder",
       "selector": ".fill",
       "property": "min-block-size",
-      "waitsFor": "Kit gap: no viewport-relative size token (60vh fallback)",
-      "reason": "Declared value: var(--screen-area-block-size, 60vh)"
+      "waitsFor": "Kit gap: no viewport-relative size token (60vh fallback) and no size token for 44px (the frame's page padding)",
+      "reason": "Declared value: calc(var(--screen-area-block-size, 60vh) - 44px - 44px)"
+    },
+    {
+      "block": "PagePlaceholder",
+      "selector": ".fill",
+      "property": "margin-block-start",
+      "waitsFor": "Kit gap: no size token for 44px (the frame's page padding)",
+      "reason": "Declared value: calc(44px - var(--space-6))"
     },
     {
       "block": "SectionTabs",

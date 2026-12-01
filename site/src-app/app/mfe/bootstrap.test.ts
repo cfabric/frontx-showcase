@@ -471,10 +471,11 @@ describe('bootstrapMFE (host-app)', () => {
     }
 
     /**
-     * Lets the detached reveal's continuation and a link's own settle timer run, then the animation frame the drawn wait asks for: the mount handler resolves before any of them, the styles settle a task later and the reveal then needs the frame after the screen's content is in the root.
+     * Lets the detached reveal's continuation and a link's own settle timer run, then the animation frames the reveal needs: one for the drawn wait to see the screen's content, and the next one, which ends the pending state a frame after the container is revealed.
      */
     const flushReveal = async (): Promise<void> => {
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
     };
@@ -510,10 +511,13 @@ describe('bootstrapMFE (host-app)', () => {
 
     afterEach(async () => {
       document.head.replaceChildren();
-      const { preloaded, screenPending } = await import('./screenStyles');
+      const { preloaded, prefetched, screenPending } = await import('./screenStyles');
       preloaded.clear();
+      prefetched.clear();
       screenPending.end('ext.demo');
       screenPending.end('ext.other');
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
     });
 
     it('hides only the screen domain\u0027s containers: an optional domain\u0027s container starts visible and in the flow, since nothing ever reveals it', async () => {
@@ -554,13 +558,14 @@ describe('bootstrapMFE (host-app)', () => {
     });
 
     it('preloads exactly the sync stylesheet addresses resolved from a relative public path when its mount starts, with the container held back and the pending screen named while the styles settle', async () => {
-            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let duringMount: { preloaded: string[]; visibility: string; position: string; inset: string; overflow: string; pending: string | undefined } | undefined;
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let duringMount: { preloaded: string[]; prefetched: string[]; visibility: string; position: string; inset: string; overflow: string; pending: string | undefined } | undefined;
       exclusiveMount.mockImplementationOnce(async () => {
         // The real strategy creates the container through the hooks; the screen's own loader appends its stylesheet link inside it later in the mount.
         const container = strategyHooks().create('ext.demo') as HTMLElement;
         duringMount = {
           preloaded: [...document.head.querySelectorAll('link[rel="preload"]')].map((link) => link.getAttribute('href') ?? ''),
+          prefetched: [...document.head.querySelectorAll('link[rel="prefetch"]')].map((link) => link.getAttribute('href') ?? ''),
           visibility: container.style.visibility,
           position: container.style.position,
           inset: container.style.inset,
@@ -575,9 +580,12 @@ describe('bootstrapMFE (host-app)', () => {
 
       await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
 
-      // Only the sync CSS: the async list is the CSS of lazily loaded components, which a screen does not need at once.
+      // The sync list preloaded, the async list prefetched: the loader puts both into the shadow root at mount and the reveal waits for all of them, but the prefetch is the lowest priority, so the async files do not compete with the screen's JavaScript.
       expect(duringMount?.preloaded).toEqual([
         'http://localhost:3000/mfe/demo-mfe/assets/lifecycle-x.css',
+      ]);
+      expect(duringMount?.prefetched).toEqual([
+        'http://localhost:3000/mfe/demo-mfe/assets/lazy-y.css',
       ]);
       expect(duringMount?.visibility).toBe('hidden');
       expect(duringMount?.position).toBe('absolute');
@@ -726,6 +734,156 @@ describe('bootstrapMFE (host-app)', () => {
       expect(screenPending.current()).toBeUndefined();
     });
 
+    /**
+     * Fake timers and a frame queue the test fires by hand: the continuation's
+     * own animation frame (and the one the drawn wait asks for) come only when
+     * the test passes them, so it can hold one back and let another through.
+     */
+    function stubFrames(): { fire: () => void; passAll: () => Promise<void> } {
+      const queued: Array<() => void> = [];
+      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+        queued.push(callback);
+        return queued.length;
+      });
+      vi.stubGlobal('cancelAnimationFrame', () => {});
+      const fire = (): void => {
+        // One frame per call: the tests decide which of the queued frames (a drawn wait's, the reveal's own) passes.
+        const callback = queued.shift();
+        callback?.();
+      };
+      return {
+        fire,
+        // One frame at a time, until a round passes none: a fired frame resolves a wait whose continuation queues the next one (the reveal's own frame), and the microtasks between them need a timer turn.
+        passAll: async () => {
+          for (let round = 0; round < 10; round += 1) {
+            if (queued.length === 0) return;
+            fire();
+            await vi.advanceTimersByTimeAsync(0);
+          }
+        },
+      };
+    }
+
+    it('a first mount of a screen the visitor opens again leaves the second mount\u0027s pending state alone', async () => {
+      vi.useFakeTimers();
+      const warnSpy = vi.mocked(console.warn);
+      const frames = stubFrames();
+      const { screenPending } = await import('./screenStyles');
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+
+      // A's first mount, with a stylesheet link that never settles: its waits stay open.
+      let aFirst: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        aFirst = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        aFirst.append(link, contentElement());
+        document.body.append(aFirst);
+      });
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      expect(screenPending.current()).toBe('ext.demo');
+
+      // B mounts and reveals while A's first waits are still open.
+      exclusiveMount.mockImplementationOnce(async () => {
+        const bContainer = strategyHooks().create('ext.other') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        bContainer.append(link, contentElement());
+        document.body.append(bContainer);
+        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
+      });
+      await expect(mount({ subject: 'ext.other' })).resolves.toBeUndefined();
+      await vi.advanceTimersByTimeAsync(0);
+      await frames.passAll();
+      expect(screenPending.current()).toBeUndefined();
+
+      // A again: a new element takes the first one's place in the document. Its stylesheet settles at once, but it renders nothing yet, so its drawn wait stays open past the first mount's waits.
+      let aSecond: HTMLElement | undefined;
+      let aSecondLink: HTMLLinkElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        aFirst!.remove();
+        aSecond = strategyHooks().create('ext.demo') as HTMLElement;
+        aSecondLink = document.createElement('link');
+        aSecondLink.rel = 'stylesheet';
+        aSecond.append(aSecondLink);
+        document.body.append(aSecond);
+      });
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      expect(screenPending.current()).toBe('ext.demo');
+      aSecondLink!.dispatchEvent(new Event('load'));
+
+      // A's first waits finish late: the styles run out on the element the second mount removed. The frame its continuation asked to end the state on passes next.
+      await vi.advanceTimersByTimeAsync(3001);
+      frames.fire();
+
+      // The detached element is revealed, but its end of the pending state does nothing: the second mount's drawn wait is still open, and its state must still name the screen.
+      expect(aFirst!.style.visibility).toBe('');
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(screenPending.current()).toBe('ext.demo');
+
+      // A's second waits finish too (its content never arrives; a content timeout reveals silently), and the state clears when their continuation ends it.
+      await vi.advanceTimersByTimeAsync(150);
+      expect(aSecond!.style.visibility).toBe('');
+      expect(screenPending.current()).toBeUndefined();
+    });
+
+    it('ends the pending state with the frame after the reveal, not in the frame of the reveal itself', async () => {
+      vi.useFakeTimers();
+      const frames = stubFrames();
+      const { screenPending } = await import('./screenStyles');
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link, contentElement());
+        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      // The link settles, then the frame the drawn wait asked for passes: the continuation reveals the container.
+      await vi.advanceTimersByTimeAsync(0);
+      frames.fire();
+      await vi.advanceTimersByTimeAsync(0);
+
+      // The reveal and the end of the pending state are a frame apart: the loader still names the screen.
+      expect(container!.style.visibility).toBe('');
+      expect(screenPending.current()).toBe('ext.demo');
+
+      // The next frame ends it.
+      frames.fire();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(screenPending.current()).toBeUndefined();
+    });
+
+    it('ends the pending state 100 ms after the reveal when no frame ever comes, as in a background tab', async () => {
+      vi.useFakeTimers();
+      const frames = stubFrames();
+      const { screenPending } = await import('./screenStyles');
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link, contentElement());
+        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      // The drawn wait's one frame passes and the container is revealed; the frame the end waits for never comes.
+      await vi.advanceTimersByTimeAsync(0);
+      frames.fire();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(container!.style.visibility).toBe('');
+      expect(screenPending.current()).toBe('ext.demo');
+
+      // 100 ms without a frame: the timer of the race ends the state.
+      await vi.advanceTimersByTimeAsync(100);
+      expect(screenPending.current()).toBeUndefined();
+    });
+
     it('reveals the container after the wait runs out and warns naming the screen', async () => {
       vi.useFakeTimers();
       const warnSpy = vi.mocked(console.warn);
@@ -736,6 +894,8 @@ describe('bootstrapMFE (host-app)', () => {
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         container.append(link);
+        // The framework puts the container into the document; the wait runs out while the element is still connected there.
+        document.body.append(container);
       });
 
       const mounted = mount({ subject: 'ext.demo' });
@@ -798,9 +958,10 @@ describe('bootstrapMFE (host-app)', () => {
       expect(directoryBase('mfe/demo-mfe', 'https://example.test/frontx/')).toBe('https://example.test/frontx/mfe/demo-mfe/');
       expect(directoryBase('', 'https://example.test/frontx/?screen=docs')).toBe('https://example.test/frontx/');
       expect(directoryBase('http://localhost:3050/', 'https://example.test/')).toBe('http://localhost:3050/');
-      expect(screenStylesheetUrls(aggregate('mfe/demo-mfe/') as never, 'https://example.test/frontx/index.html').get('ext.demo')).toEqual([
-        'https://example.test/frontx/mfe/demo-mfe/assets/lifecycle-x.css',
-      ]);
+      expect(screenStylesheetUrls(aggregate('mfe/demo-mfe/') as never, 'https://example.test/frontx/index.html').get('ext.demo')).toEqual({
+        sync: ['https://example.test/frontx/mfe/demo-mfe/assets/lifecycle-x.css'],
+        async: ['https://example.test/frontx/mfe/demo-mfe/assets/lazy-y.css'],
+      });
     });
   });
 

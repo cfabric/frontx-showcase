@@ -54,6 +54,8 @@ const stubFrames = () => {
       callbacks.clear();
       for (const callback of queued) callback();
     },
+    // How many callbacks are waiting for a frame, so a test can tell a loop that stopped from one that re-queues.
+    pending: () => callbacks.size,
   };
 };
 
@@ -152,5 +154,37 @@ describe('ScreenHeading', () => {
     act(() => requestScreenHeadingFocus());
 
     expect(document.activeElement).toBe(heading);
+  });
+
+  // The shell waits 3 s for a screen's stylesheets at most; the frame loop
+  // waits no longer. A heading that shows after that is still answered, by the
+  // observers and by a heading that mounts later, but the loop stops asking
+  // for frames.
+  it('stops asking for frames after 3 s of them with the heading still not visible', () => {
+    vi.useFakeTimers();
+    try {
+      const frames = stubFrames();
+      render(<ScreenHeading>Thread</ScreenHeading>);
+      const heading = screen.getByRole('heading', { name: 'Thread' });
+      heading.checkVisibility = vi.fn((): boolean => false);
+
+      act(() => requestScreenHeadingFocus());
+      expect(document.activeElement).not.toBe(heading);
+
+      // Three seconds pass one frame (16 ms) at a time, and the loop keeps re-queueing its frame while nothing shows.
+      for (let elapsed = 0; elapsed < 3000; elapsed += 16) {
+        act(() => {
+          frames.fire();
+          vi.advanceTimersByTime(16);
+        });
+      }
+      // The frame the loop asked for last passes past the 3 s: it is not re-queued, and no further frame is requested.
+      act(() => frames.fire());
+      expect(frames.pending()).toBe(0);
+      expect(document.activeElement).not.toBe(heading);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 });

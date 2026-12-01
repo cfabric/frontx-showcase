@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+/* While the shell holds a screen back, the screen is out of the page flow and the document is one viewport tall: without a reserved gutter the vertical scrollbar would go away and come back at every navigation on a platform with classic scrollbars, shifting the header and the page sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   font-size: var(--text-body-size);
