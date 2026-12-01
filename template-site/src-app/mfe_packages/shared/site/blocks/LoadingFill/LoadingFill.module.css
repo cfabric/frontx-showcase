@@ -1,0 +1,7 @@
+/* The loading state's block: the block the page has, its part centred in it. Layout only. */
+
+.fill {
+  display: grid;
+  place-items: center;
+  min-block-size: 60vh;
+}

@@ -30,6 +30,7 @@
   "screens": {
     "empty": "No screens are registered yet. Add a screen package under src-app/mfe_packages/ and run npm install.",
     "unresolved": "No screen matches this address.",
+    "loading": "Loading the page",
     "loadFailed": {
       "title": "This page could not be loaded",
       "description": "Its files did not arrive or did not start. Check the connection and try again.",

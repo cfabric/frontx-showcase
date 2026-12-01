@@ -16,6 +16,7 @@
   - [Build and check what the site publishes](#build-and-check-what-the-site-publishes)
 - [3. Processes / Business Logic (CDSL)](#3-processes--business-logic-cdsl)
   - [Report a failed screen mount](#report-a-failed-screen-mount)
+  - [Start a screen's stylesheet download at its mount](#start-a-screens-stylesheet-download-at-its-mount)
   - [Resolve the remote addresses](#resolve-the-remote-addresses)
   - [Decide whether the build is fresh](#decide-whether-the-build-is-fresh)
   - [Resolve what the site publishes](#resolve-what-the-site-publishes)
@@ -27,6 +28,7 @@
   - [Self-contained, relative dist layout](#self-contained-relative-dist-layout)
   - [Mount-independent registration](#mount-independent-registration)
   - [Failed mounts reported to the page](#failed-mounts-reported-to-the-page)
+  - [A screen's styles requested when its mount starts](#a-screens-styles-requested-when-its-mount-starts)
   - [The build served as the image serves it](#the-build-served-as-the-image-serves-it)
   - [A start that builds when needed](#a-start-that-builds-when-needed)
   - [Every screen built, only listed screens linked](#every-screen-built-only-listed-screens-linked)
@@ -42,7 +44,7 @@
 
 ### 1.1 Overview
 
-The production build is one static folder, `site/dist/`, that holds the host document, the manifest aggregate, every remote under `mfe/<package>/` and the generated metadata outputs. After the host build, `npm run site:dist` copies every remote the aggregate names into that folder and rewrites each remote's `publicPath` relative to the aggregate; at run time the host's registration bootstrap fetches the aggregate from the build base resolved against the document, and the MFE handler of `@gears-frontx/mfes` resolves each relative `publicPath` against the document, which sits in the same folder as the aggregate, so the same folder works at the root of an origin and under any sub-path. The bootstrap's screen domain mount handler also reports a failed load or mount to the shell layout's failure store.
+The production build is one static folder, `site/dist/`, that holds the host document, the manifest aggregate, every remote under `mfe/<package>/` and the generated metadata outputs. After the host build, `npm run site:dist` copies every remote the aggregate names into that folder and rewrites each remote's `publicPath` relative to the aggregate; at run time the host's registration bootstrap fetches the aggregate from the build base resolved against the document, and the MFE handler of `@gears-frontx/mfes` resolves each relative `publicPath` against the document, which sits in the same folder as the aggregate, so the same folder works at the root of an origin and under any sub-path. The bootstrap also reads every screen's stylesheet addresses out of the aggregate, and its screen domain mount handler asks the browser for them when the screen's mount starts instead of after the screen's JavaScript, and reports a failed load or mount to the shell layout's failure store.
 
 The production build carries every screen and links only the ones the site lists. `site.config.json` lists the screens nothing links (`unlistedScreens`, route tokens) and the outline entries it hides (`hiddenEntries`); composition stays whole, so development, the tests and the UI gate link every screen. An unlisted screen keeps its remote in `dist/mfe/` and its registration in the aggregate, so every page of it opens by its direct address. The build passes the choices to the screens and the shell as build variables, so no listed page and no menu links an unlisted screen; template-site-meta keeps its pages in the page map, not indexable, and leaves them out of the sitemap, `llms.txt`, `seo-manifest.json` and the twins; and a check after generation fails the build while anything links an unlisted screen, while one has no remote or registration, or while one of its pages may be indexed. The GitHub Pages workflows check the indexing of what they upload: the production build is indexable on its origin, a preview is not indexable at all.
 
@@ -216,6 +218,20 @@ Temporary: remove once FrontX templates share the UI kit across MFEs and the bui
 2. [x] - `p2` - **CATCH** a failed load or mount: report the subject and the history intent (`replace` and `none` kept, anything else `push`) to the shell layout's failure store and rethrow, so the action still fails - `inst-catch-report`
 3. [x] - `p2` - Clear the failure report after a successful mount - `inst-clear-on-success`
 
+### Start a screen's stylesheet download at its mount
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-screen-styles`
+
+The framework loader injects a screen's stylesheet links into its shadow root only when the screen's JavaScript has arrived and mounts, so a first visit paints unstyled text on a slow network. The shell starts the download itself: after the aggregate arrives it reads every screen's stylesheet addresses out of it, and the screen domain's mount handler asks the browser for them when the mount starts, not after the JavaScript. The addresses are built the way the loader builds its own stylesheet base (`publicPath` resolved against the document, as a directory, then the path joined under it), so the preloaded address and the loader's `link[rel="stylesheet"]` are one URL and the browser downloads each file once. The shell layout holds the screen back and shows its own loader meanwhile (the shell layout feature).
+
+**Input**: The fetched manifest aggregate; a `mount_ext` action on the screen domain with its subject.
+
+**Output**: A `<link rel="preload" as="style">` per not-yet-preloaded stylesheet address, requested while the screen's JavaScript is still arriving.
+
+**Steps**:
+1. [x] - `p2` - After the aggregate arrives, collect for every screen extension the addresses of the stylesheets its entry lists, the ones loaded at once and the ones loaded later alike, each resolved against the package's public path, itself resolved against the document as a folder; an extension with no entry or no stylesheet collects none - `inst-collect-stylesheet-addresses`
+2. [x] - `p2` - When the mount of a screen starts, before its JavaScript is asked for, ask the browser to preload the screen's collected stylesheet addresses, each address exactly as built and without a cross-origin mode (a mismatch would make the browser download the file twice) - `inst-preload-at-mount`
+
 ### Resolve the remote addresses
 
 - [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-resolve-addresses`
@@ -337,6 +353,19 @@ The system **MUST** report every failed load or mount of a screen to the shell l
 - API: `mount_ext` on the screen domain
 - Entities: Screen extension
 
+### A screen's styles requested when its mount starts
+
+- [x] `p2` - **ID**: `cpt-site-dod-production-build-layout-screen-styles`
+
+The system **MUST** read every screen's stylesheet addresses from the manifest aggregate resolved the way the MFE handler resolves them, and **MUST** ask the browser for them when the screen's mount starts instead of after the screen's JavaScript, so the stylesheets are arriving while the JavaScript loads and a first visit does not paint unstyled text.
+
+**Implements**:
+- `cpt-site-algo-production-build-layout-screen-styles`
+
+**Touches**:
+- API: `mount_ext` on the screen domain
+- Entities: Screen MFE package, Screen extension
+
 ### The build served as the image serves it
 
 - [x] `p2` - **ID**: `cpt-site-dod-production-build-layout-serve-dist`
@@ -391,6 +420,7 @@ The system **MUST** list every screen unless `site.config.json` names it in `unl
 - [x] The bootstrap resolves the aggregate from the build base against the document, fetches it from there and registers a relative `publicPath` as the aggregate writes it, and an absolute one unchanged (`site/src-app/app/mfe/bootstrap.test.ts`, "production layout addressing").
 - [x] The bootstrap registers the four base domains before fetching, throws when the fetch fails and registers schemas, manifest, entries and the host's extensions per package (`bootstrap.test.ts`).
 - [x] A failed screen mount is reported with its screen and still fails the action; the report clears once a screen mounts (`bootstrap.test.ts`, "screen load failures").
+- [x] The bootstrap collects every screen's stylesheet addresses from the aggregate resolved against a relative public path under a sub-path document address, byte-identical to the address the MFE handler later puts in its `link[rel="stylesheet"]`, collects none for an extension without an entry or without CSS, and preloads them while the screen's mount runs (`bootstrap.test.ts`, "screen styles").
 - [x] `npm run build` followed by `npm run preview` serves every address of DESIGN section 4.5 from `site/dist/`, with the generated discovery files beside the host.
 - [x] `npm start` serves the document at `/` and `/?screen=docs`, a folder's index without a trailing slash, hashed assets as immutable and every other file with `no-cache`, decided by the resolved file rather than the raw path, the twins as plain text and the web manifest with its type, the security headers without a `Server` header, both they and the hashed-asset pattern held to `deploy/site/Caddyfile`, every file as it is with one tag and no `Content-Encoding` or `Vary` whatever `Accept-Encoding` asks; it answers 304 to a matching, listed, weak or `*` `If-None-Match`, and to an `If-Modified-Since` at or after the file's time when no `If-None-Match` is sent, answers 500 to a file it cannot open and logs it, sends an empty file with a zero length, closes the file when a client leaves mid-body and keeps answering, refuses a `PORT` outside 0 to 65535; it answers 404 to a missing file and to a named pipe, resolves `/../package.json` and `/%2e%2e/package.json` inside the build root (never a file outside it) and answers 404 to a link that leads out of the build, sends no body to HEAD, answers 405 to POST and refuses to start without a build (`scripts/serve-dist.test.mjs`).
 - [x] `npm start` treats the build as stale without `site/dist/index.html`, without a stamp or with one it did not write, for another origin, when an input file is deleted, or when a template, `site.config.json`, the root manifest, lockfile, scripts or assets, or a file of `site/` is newer than the stamp, an input as old as the stamp counting as fresh, and ignores installs, outputs, dot entries and the manifests file the build writes; it runs setup without a mark of a finished setup or with one from another lockfile; it sizes the build's heap to 75% of the smaller of the constrained and the total memory, falls back to the total when the constrained reading is 0 or larger than the total, keeps a heap `NODE_OPTIONS` already sets in either spelling, builds the MFEs one at a time unless the environment sets `FRONTX_BUILD_CONCURRENCY`, records the origin it checks with in the stamp, refuses to close a stamp without a build in progress or without `site/dist/index.html`, and defaults `SITE_ORIGIN` to the local server with a warning only when neither the environment nor `site.config.json` names an origin; `npm run build` opens the stamp after the composition and closes it last, and `npm run setup` marks the install last (`scripts/start.test.mjs`).

@@ -111,7 +111,7 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Steps**:
 1. [x] - `p1` - The visitor opens the catalogue's root address; the router renders the index - `inst-match-index-route`
-2. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+2. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid (no page yet, and the frame's side panel is not drawn) - `inst-wait-for-strings`
 3. [x] - `p1` - Keep the components whose name or description contains the screen-wide search, trimmed and lower-cased; an empty search keeps all - `inst-filter-components`
 4. [x] - `p1` - Group the kept components by family in the fixed family order and drop the families left empty - `inst-group-families`
 5. [x] - `p1` - Render the breadcrumb, the one `h1`, the intro and the search field - `inst-render-index-header`
@@ -135,7 +135,7 @@ Every kit component and foundation gets its own page at its own address inside o
 1. [x] - `p1` - The visitor opens `components/<slug>`; the router renders the component page - `inst-match-component-route`
 2. [x] - `p1` - Find the registry entry for the slug; **IF** there is none, render the not-found page - `inst-find-component`
 3. [x] - `p1` - Load the example's source once for the page (Example Source State Machine) - `inst-load-source`
-4. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+4. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
 5. [x] - `p1` - Render the breadcrumb, the back link, the one `h1` with the family beside it and the description - `inst-render-component-header`
 6. [x] - `p1` - In the Preview tab, render the example lazily in the kit's card, behind its own error boundary keyed by the slug and a loading placeholder - `inst-render-preview`
 7. [x] - `p1` - **IF** the example throws, show the crash label and the error's message as an alert in place of the example - `inst-contain-crash`
@@ -158,7 +158,7 @@ Every kit component and foundation gets its own page at its own address inside o
 **Steps**:
 1. [x] - `p1` - The visitor opens `foundations/<slug>`; the router renders the foundation page - `inst-match-foundation-route`
 2. [x] - `p1` - Find the foundation entry for the slug; **IF** there is none, render the not-found page - `inst-find-foundation`
-3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
 4. [x] - `p1` - Render the breadcrumb, the `h1` and the stored foundation page in the kit's card behind its own error boundary keyed by the slug - `inst-render-foundation`
 
 ### Browse an Examples Page
@@ -177,7 +177,7 @@ Every kit component and foundation gets its own page at its own address inside o
 **Steps**:
 1. [x] - `p1` - The visitor opens `examples/<slug>`; the router renders the Examples page - `inst-match-example-route`
 2. [x] - `p1` - Find the example entry for the slug; **IF** there is none, render the not-found page - `inst-find-example`
-3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
 4. [x] - `p1` - Render the breadcrumb, the `h1` from the entry's label and the entry's composition full width in the page frame, behind its own error boundary keyed by the slug - `inst-render-example`
 
 ### Move Between Pages
@@ -315,7 +315,7 @@ Every kit component and foundation gets its own page at its own address inside o
 1. [x] - `p1` - Take content and behaviour props only (texts, items, slots, links, handlers, the current state), with no variant, tone, layout or size switch - `inst-take-content-props`
 2. [x] - `p1` - Lay the block's slots out with its layout stylesheet on the kit's tokens, leaving out a slot the composition does not fill - `inst-lay-out-slots`
 3. [x] - `p1` - Draw headings, text and links with the kit's `Heading`, `Text` and `Link` in the kit's type roles, each heading on the element the page's outline needs - `inst-draw-text`
-4. [x] - `p1` - Draw controls, surfaces, the trail and the placeholder with the kit's components - `inst-draw-kit-parts`
+4. [x] - `p1` - Draw controls, surfaces, the trail and the placeholder with the kit's components; a placeholder a page returns while the strings load spans the whole catalogue grid and centres the silhouette in the block the page has, since the frame's side panel is not drawn yet - `inst-draw-kit-parts`
 5. [x] - `p1` - Draw a link on the router's link the composition passes, with the block's props merged over its own, or on a plain anchor - `inst-draw-link`
 6. [x] - `p1` - Mark the current page or section the composition names on the link assistive technology reads - `inst-mark-state`
 
@@ -421,7 +421,7 @@ The system **MUST** render the index (families with counts, search), the compone
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-blocks`
 
-The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
+The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST** lay the page out across the whole grid while the frame's side panel is not drawn, so the strings-loading placeholder is centred in it instead of the panel's empty column; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-draw-block`
@@ -482,4 +482,5 @@ The system **MUST** render each example, foundation and Examples page behind its
 - [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree over the package registry, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
 - [x] The manifest declares metadata for exactly the routed pages, titled by their labels, unique, with descriptions of 50 to 160 characters (`src/manifest.test.ts`).
 - [x] Every block renders its showcase fixture with its roles and names and no axe violation (`src/blocks/<Block>/<Block>.test.tsx`); the screen's stylesheets live in its blocks, no composition imports one, every block declaration is layout or a ledger row with its kit gap, no ledger row outlives its declaration, and no text is set under 12px (`src/blocks/blocks-policy.test.ts`).
+- [x] The strings-loading placeholder fills the whole grid with the silhouette centred in it, and the placeholder a drawn frame shows keeps its plain silhouette (`src/blocks/PagePlaceholder/PagePlaceholder.test.tsx`); the page spans the grid only while the side panel is not drawn (layout, not visible to jsdom).
 - [x] The theme mapping, the token anchoring and the string loading behave as specified, including a late load never winning and no missing-key warning before the strings load (`src/frame/kitThemeScope.test.ts`, `src/frame/anchorKitThemeOnShadowHost.test.ts`, `src/frame/useScreenTranslations.test.tsx`).

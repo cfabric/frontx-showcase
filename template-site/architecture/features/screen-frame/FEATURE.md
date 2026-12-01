@@ -18,6 +18,7 @@
   - [Resolve the Content Language](#resolve-the-content-language)
   - [Load a Screen's Strings](#load-a-screens-strings)
   - [Set Up the Home Package's App](#set-up-the-home-packages-app)
+  - [Centre a Page's Loading State](#centre-a-pages-loading-state)
 - [4. States (CDSL)](#4-states-cdsl)
   - [No Feature-Owned State Machine](#no-feature-owned-state-machine)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -39,7 +40,7 @@ Every screen package of template-site (`site-home-mfe`, `site-templates-mfe`, `s
 
 ### 1.2 Purpose
 
-A screen in a shadow root receives no document-level tokens, theme or language; the frame makes the kit work there and follows the host without touching the host's document, and one frame copied byte-identical into every package keeps the four screens alike. Code (paths relative to `template-site/src-app/mfe_packages/`): the theme helpers once for all four packages in `shared/site/theme/` (`anchorKitThemeOnShadowHost.ts`, `kitThemeScope.ts`, code-identical to template-mfe's per-package copies), the page states in `shared/site/content/PageStates.tsx`, and per package `site-*-mfe` `src/shared/` (`ScreenFrame.tsx`, `useScreenTranslations.ts`), `src/lifecycle.tsx`, `src/vite-env.d.ts`, and `site-home-mfe/src/init.ts`; the package and overlay files (`package.json`, `tsconfig.json`, `index.html`, `vite.config.ts`, `vitest.config.ts`, package `README.md`, the template root's `frontx-template.json`, `README.md` and `.frontx/`) are configuration and documents that carry no markers. The host's screen domain, menu and address, and the repository-level checks of the template shape and pins, are described in the [repository DESIGN](../../../../architecture/DESIGN.md).
+A screen in a shadow root receives no document-level tokens, theme or language; the frame makes the kit work there and follows the host without touching the host's document, and one frame copied byte-identical into every package keeps the four screens alike. Code (paths relative to `template-site/src-app/mfe_packages/`): the theme helpers once for all four packages in `shared/site/theme/` (`anchorKitThemeOnShadowHost.ts`, `kitThemeScope.ts`, code-identical to template-mfe's per-package copies), the page states in `shared/site/content/PageStates.tsx` with the shared folder's blocks in `shared/site/blocks/` (`LoadingFill`, with its `styles-exemptions.json` ledger), and per package `site-*-mfe` `src/shared/` (`ScreenFrame.tsx`, `useScreenTranslations.ts`), `src/lifecycle.tsx`, `src/vite-env.d.ts`, and `site-home-mfe/src/init.ts`; the package and overlay files (`package.json`, `tsconfig.json`, `index.html`, `vite.config.ts`, `vitest.config.ts`, package `README.md`, the template root's `frontx-template.json`, `README.md` and `.frontx/`) are configuration and documents that carry no markers. The host's screen domain, menu and address, and the repository-level checks of the template shape and pins, are described in the [repository DESIGN](../../../../architecture/DESIGN.md).
 
 **Requirements**: `cpt-template-site-fr-theme-language`, `cpt-template-site-nfr-self-contained`
 
@@ -181,6 +182,20 @@ A screen in a shadow root receives no document-level tokens, theme or language; 
 3. [x] - `p2` - Add the microfrontends plugin with the GTS type system, which gives the app the registry the route tree is built from - `inst-add-microfrontends`
 4. [x] - `p2` - **RETURN** the built app - `inst-build-app`
 
+### Centre a Page's Loading State
+
+- [x] `p1` - **ID**: `cpt-template-site-algo-screen-frame-page-states`
+
+The loading state stands in for the whole page while its strings or data load, so it fills the block the page has and centres its part instead of leaving the spinner in the top left corner. The centring block is a block of the screens' shared folder (`shared/site/blocks/`), laid out by its own stylesheet on the kit's tokens under the repository's styling rules, and a page state is seen only after the screen's CSS has loaded, so the module class is on the element when a visitor sees the state.
+
+**Input**: A page's loading state: the kit's spinner, named for assistive technology or not.
+
+**Output**: The state centred in the block the page has.
+
+**Steps**:
+1. [x] - `p1` - Take the state's part as the block's content - `inst-take-fill-props`
+2. [x] - `p1` - Fill the block the page has and centre the part in it (`shared/site/blocks/LoadingFill/`) - `inst-fill-and-centre`
+
 ## 4. States (CDSL)
 
 ### No Feature-Owned State Machine
@@ -252,10 +267,11 @@ The system **MUST** give every package the same lifecycle, exported as the Modul
 
 - [x] `p1` - **ID**: `cpt-template-site-dod-screen-frame-page-states`
 
-The system **MUST** show a screen's loading, error and not-found states with kit parts and no styling of the screen's own: the kit's spinner named for assistive technology while strings or data load, the kit's destructive alert with the screen's error text when data cannot be read, and the kit's empty state with the not-found title as the page's one level-one heading, its text and a link back into the screen.
+The system **MUST** show a screen's loading, error and not-found states with kit parts and no styling of the screen's own beyond the one block the states stand in: the kit's spinner named for assistive technology while strings or data load, centred in the block the page has by the shared folder's `LoadingFill` block, the kit's destructive alert with the screen's error text when data cannot be read, and the kit's empty state with the not-found title as the page's one level-one heading, its text and a link back into the screen.
 
 **Implements**:
 - `cpt-template-site-flow-screen-frame-mount-screen`
+- `cpt-template-site-algo-screen-frame-page-states`
 
 **Constraints**: `cpt-template-site-constraint-shadow-root`
 
@@ -264,7 +280,7 @@ The system **MUST** show a screen's loading, error and not-found states with kit
 - DB: none
 - Entities: none
 
-**Tests**: `site-templates-mfe/src/screens/templates/TemplatesPage.test.tsx` ("renders the screen's not-found page for an unknown template"); each package's `src/routes.test.tsx` (the not-found cases).
+**Tests**: `site-templates-mfe/src/screens/templates/TemplatesPage.test.tsx` ("renders the screen's not-found page for an unknown template"); each package's `src/routes.test.tsx` (the not-found cases); `site-home-mfe/src/screens/home/HomeScreen.test.tsx` ("centres the loading state in the block the page has while the strings load").
 
 ## 6. Acceptance Criteria
 
@@ -274,6 +290,6 @@ The system **MUST** show a screen's loading, error and not-found states with kit
 - [x] A slower translation load that settles after a newer one leaves the newer strings on screen.
 - [x] The docs and templates packages register their show action handler before `mount()` returns, home and libs register none, and every package renders its route tree over its own registry.
 - [x] The `src/shared/` folder and the base lifecycle form are the same in all four packages, with the `mount()` override that registers a show action in docs and templates only, and all four take the theme helpers from the one copy in `shared/site/theme/`.
-- [x] No screen frame or page state imports a stylesheet of its own.
+- [x] No screen frame or page state imports a stylesheet of its own; the loading state's centring block is the shared folder's `LoadingFill`, whose stylesheet is the blocks' (`shared/site/blocks/`) under the repository's styling rules, and its one declaration beyond layout on tokens is a row of that folder's exemptions ledger (`policy:own-styles`, `blocks` ledger).
 
 Not applicable to this feature, with reasons: security (no input beyond the host's shared properties, no visitor data), performance (the token rewrite runs once per module load), operations (no service of its own; the host serves the remotes).

@@ -312,6 +312,41 @@ describe('MfeScreenContainer', () => {
     });
   });
 
+  describe('the shell loader while a screen is pending', () => {
+    it('shows the centred loader while a screen is pending and takes it away when the pending screen ends', async () => {
+      const { MfeScreenContainer } = await import('./MfeScreenContainer');
+      const { screenPending } = await import('./screenStyles');
+      render(<MfeScreenContainer />);
+      await settleBootstrap();
+      // The loader is the only status region while no screen stands in and nothing else reports.
+      expect(screen.queryAllByRole('status')).toEqual([]);
+
+      act(() => screenPending.begin('ext.docs'));
+
+      // The outer status region is the loader's cover; the kit spinner's own status block sits inside it and carries the layout string.
+      expect(screen.getAllByRole('status')[0].textContent).toBe('layout:screens.loading');
+
+      act(() => screenPending.end('ext.docs'));
+
+      expect(screen.queryAllByRole('status')).toEqual([]);
+    });
+
+    it('shows no loader beside a failure state', async () => {
+      const { MfeScreenContainer } = await import('./MfeScreenContainer');
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      const { screenPending } = await import('./screenStyles');
+      render(<MfeScreenContainer />);
+      await settleBootstrap();
+      act(() => {
+        screenPending.begin('ext.docs');
+        screenLoadFailure.report('ext.docs', 'push');
+      });
+
+      expect(screen.getByRole('alert')).not.toBeNull();
+      expect(screen.queryAllByRole('status')).toEqual([]);
+    });
+  });
+
   it('renders the fallback when every URL entry for the screen domain is unresolved and nothing mounted', async () => {
     mockUseDomainRouteStatus.mockReturnValue({ entries: 1, unresolved: 1 });
     mockUseMountedExtensions.mockReturnValue([]);

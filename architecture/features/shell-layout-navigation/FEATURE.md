@@ -19,16 +19,19 @@
   - [Write a canonical address](#write-a-canonical-address)
   - [Read the site's layout choices](#read-the-sites-layout-choices)
   - [Render the page frame](#render-the-page-frame)
+  - [Hold a screen back until its styles are ready](#hold-a-screen-back-until-its-styles-are-ready)
   - [Operate a navigation group](#operate-a-navigation-group)
   - [Set up the shell's look and strings](#set-up-the-shells-look-and-strings)
   - [Stamp the theme appearance on screen hosts](#stamp-the-theme-appearance-on-screen-hosts)
 - [4. States (CDSL)](#4-states-cdsl)
   - [Screen Load Failure State Machine](#screen-load-failure-state-machine)
+  - [Screen Pending State Machine](#screen-pending-state-machine)
 - [5. Definitions of Done](#5-definitions-of-done)
   - [Header navigation from the registered screens](#header-navigation-from-the-registered-screens)
   - [Home screen at the bare address](#home-screen-at-the-bare-address)
   - [Visible screen load failure](#visible-screen-load-failure)
   - [Page frame on the kit](#page-frame-on-the-kit)
+  - [A screen revealed only styled, with the shell's loader meanwhile](#a-screen-revealed-only-styled-with-the-shells-loader-meanwhile)
 - [6. Acceptance Criteria](#6-acceptance-criteria)
 
 <!-- /toc -->
@@ -40,11 +43,11 @@
 
 ### 1.1 Overview
 
-The shell layout is the page frame every screen of the site renders in: a skip link, a sticky header with the Constructor Fabric lockup, the navigation built from the registered screen extensions, the source link and the language select, the main landmark holding the screen domain's slot and the right sidebar domain, a footer, and the popup and overlay layers. The screen container under it opens the home screen at the bare address, stamps the active theme's appearance on every screen's shadow host, shows a not-found state when no screen matches the address and an error state with a retry when a screen cannot load; both states stand in for a screen and carry the page's level-one heading. The header and footer are shell chrome under the rules of the site's blocks: kit components (`Link`, `Text`, `VisuallyHidden` among them), content-only props, stylesheets that lay out on tokens, and every other declaration a row of the chrome's exemptions ledger (`site/src-app/app/layout/styles-exemptions.json`) naming the kit gap it waits for. The lockup's logo is template-site-brand's asset, imported as a module. Every FrontX mechanic (the screen domain and its mount action, the framework router, query addressing, the theme and language registries) is used as template-shell ships it; the layout only reads and dispatches through them.
+The shell layout is the page frame every screen of the site renders in: a skip link, a sticky header with the Constructor Fabric lockup, the navigation built from the registered screen extensions, the source link and the language select, the main landmark holding the screen domain's slot and the right sidebar domain, a footer, and the popup and overlay layers. The screen container under it opens the home screen at the bare address, stamps the active theme's appearance on every screen's shadow host, shows a not-found state when no screen matches the address and an error state with a retry when a screen cannot load; both states stand in for a screen and carry the page's level-one heading. It also holds a screen back until its stylesheets have loaded, with its own centred loader over the screen container meanwhile, so a first visit never paints unstyled text. The header and footer are shell chrome under the rules of the site's blocks: kit components (`Link`, `Text`, `VisuallyHidden` among them), content-only props, stylesheets that lay out on tokens, and every other declaration a row of the chrome's exemptions ledger (`site/src-app/app/layout/styles-exemptions.json`) naming the kit gap it waits for. The lockup's logo is template-site-brand's asset, imported as a module. Every FrontX mechanic (the screen domain and its mount action, the framework router, query addressing, the theme and language registries) is used as template-shell ships it; the layout only reads and dispatches through them.
 
 ### 1.2 Purpose
 
-The site needs one look across the shell and its screens, a navigation that follows the registered screens with no shared list to edit, real links a crawler and a modified click can follow, a home page at the bare address and a visible failure instead of a blank page. The feature holds the root's share of the requirements on pages, links and demos: the screens themselves, the links between them and the demo screens are specified in the templates' own trees ([template-site DESIGN](../../../template-site/architecture/DESIGN.md), [template-mfe-demo DESIGN](../../../template-mfe-demo/architecture/DESIGN.md), [template-inbox DESIGN](../../../template-inbox/architecture/DESIGN.md), [template-calendar-demo DESIGN](../../../template-calendar-demo/architecture/DESIGN.md)); the root defines the screen actions those links send (DESIGN section 3.3: `mount_ext`, then the show action a receiving screen declares), and the layout is the one place that lists the registered screens: its header lists the demo screens under the demos group's entry. The development server's plain-text twin middleware lives in `site/vite.config.ts`, a configuration file the registry ignores, and serves the twins template-site-meta's renderer produces ([template-site-meta DESIGN](../../../template-site-meta/architecture/DESIGN.md)); it has no numbered instruction here.
+The site needs one look across the shell and its screens, a navigation that follows the registered screens with no shared list to edit, real links a crawler and a modified click can follow, a home page at the bare address, a visible failure instead of a blank page, and a screen that is painted only once its own stylesheets have loaded, with the shell's loader over the screen container while it cannot be. The feature holds the root's share of the requirements on pages, links and demos: the screens themselves, the links between them and the demo screens are specified in the templates' own trees ([template-site DESIGN](../../../template-site/architecture/DESIGN.md), [template-mfe-demo DESIGN](../../../template-mfe-demo/architecture/DESIGN.md), [template-inbox DESIGN](../../../template-inbox/architecture/DESIGN.md), [template-calendar-demo DESIGN](../../../template-calendar-demo/architecture/DESIGN.md)); the root defines the screen actions those links send (DESIGN section 3.3: `mount_ext`, then the show action a receiving screen declares), and the layout is the one place that lists the registered screens: its header lists the demo screens under the demos group's entry. The development server's plain-text twin middleware lives in `site/vite.config.ts`, a configuration file the registry ignores, and serves the twins template-site-meta's renderer produces ([template-site-meta DESIGN](../../../template-site-meta/architecture/DESIGN.md)); it has no numbered instruction here.
 
 **Requirements**: `cpt-site-fr-site-navigation`, `cpt-site-fr-screen-pages`, `cpt-site-fr-cross-screen-links`, `cpt-site-fr-demo-screens`, `cpt-site-fr-screen-load-failure`, `cpt-site-fr-plain-text-twins`, `cpt-site-nfr-semantics`
 
@@ -63,7 +66,7 @@ The site needs one look across the shell and its screens, a navigation that foll
 - **Design**: [DESIGN.md](../../DESIGN.md), section 3.2 (shell layout component), section 3.6 (visit a page, follow a link), section 4.3.4 (the shell rebuild), section 4.5.1 (how the site uses FrontX routing)
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.2
 - **Dependencies**: `cpt-site-feature-template-composition`
-- **Code**: `site/src-app/app/layout/`, `site/src-app/app/mfe/MfeScreenContainer.tsx`, `site/src-app/app/mfe/hostTheme.ts`, `site/src-app/app/mfe/screenLoadFailure.ts`, `site/src-app/app/App.tsx`, `site/src-app/app/main.tsx`, `site/src-app/app/documentEntries.ts`, `site/src-app/app/themes/`
+- **Code**: `site/src-app/app/layout/`, `site/src-app/app/mfe/MfeScreenContainer.tsx`, `site/src-app/app/mfe/hostTheme.ts`, `site/src-app/app/mfe/screenLoadFailure.ts`, `site/src-app/app/mfe/screenStyles.ts`, `site/src-app/app/App.tsx`, `site/src-app/app/main.tsx`, `site/src-app/app/documentEntries.ts`, `site/src-app/app/themes/`
 
 ## 2. Actor Flows (CDSL)
 
@@ -281,6 +284,23 @@ The mount manager gives a screen's shadow host no theme (GAPS G33), and every sc
 5. [x] - `p1` - When the slot detaches, release the stamp - `inst-on-detach`
 6. [x] - `p1` - **RETURN** a release that stops observing the root and unsubscribes from the theme registry - `inst-dispose`
 
+### Hold a screen back until its styles are ready
+
+- [x] `p1` - **ID**: `cpt-site-algo-shell-layout-navigation-screen-styles`
+
+A screen's stylesheet links are injected into its shadow root only when its mount runs, and nothing waits for them, so a first visit paints unstyled text on a slow network. The shell holds the screen back instead: its container is hidden with `visibility` (the screen keeps laying out and loading while hidden), the shell shows its own centred loader over the screen container while the mount runs and the stylesheets settle, and the screen is revealed once every stylesheet link of its shadow root has settled. The shell's own CSS is in the document, so the loader never depends on late CSS. A wait that runs out reveals the screen all the same and warns, naming the screen.
+
+**Input**: The screen a `mount_ext` action names; the screen's container and the stylesheet links inside it.
+
+**Output**: A screen that is painted styled, with the shell's loader visible while it cannot be.
+
+**Steps**:
+1. [x] - `p1` - Hide the container a screen's mount creates with `visibility: hidden`, keeping it laid out - `inst-hide-container`
+2. [x] - `p1` - Wait until every `link[rel="stylesheet"]` inside the container's shadow root has settled (`sheet` present, or `load` or `error` fired), links appended while waiting included, or until the wait runs out - `inst-await-styles`
+3. [x] - `p1` - Reveal the container by clearing its `visibility`; **IF** the wait ran out first, log one warning naming the screen - `inst-reveal-container`
+4. [x] - `p1` - Name the screen whose mount has begun and is not revealed yet in the page's pending store, clearing it when the screen is revealed, when its mount fails, or when a newer navigation replaces it - `inst-track-pending`
+5. [x] - `p1` - While the pending store names a screen and no failure state is shown, render the kit's spinner with the layout strings' loading text inside an element that covers the screen container and centres it, announced as a status; the element lives inside the screen container, so it shifts no layout and intercepts no click outside it - `inst-render-loader`
+
 ## 4. States (CDSL)
 
 ### Screen Load Failure State Machine
@@ -296,6 +316,20 @@ One store per page holds the latest failed screen mount and notifies its subscri
 **Transitions**:
 1. [x] - `p1` - **FROM** NoFailure **TO** Failed **WHEN** the screen domain's mount handler reports a failed mount with its screen and history intent - `inst-report`
 2. [x] - `p1` - **FROM** Failed **TO** NoFailure **WHEN** a later mount succeeds or the visitor retries - `inst-clear`
+
+### Screen Pending State Machine
+
+- [x] `p1` - **ID**: `cpt-site-state-shell-layout-navigation-screen-pending`
+
+One store per page holds the screen whose mount has begun and is not revealed yet, or none; the production build layout feature's mount handler begins and ends it, and the screen container reads it to show the shell's loader.
+
+**States**: None, Pending
+
+**Initial State**: None
+
+**Transitions**:
+1. [x] - `p1` - **FROM** None **TO** Pending **WHEN** the screen domain's mount handler begins the screen's mount - `inst-begin`
+2. [x] - `p1` - **FROM** Pending **TO** None **WHEN** the mount handler ends the same screen (revealed, or its mount failed); an end of a screen that is not the current one changes nothing, so a newer navigation's pending screen is kept - `inst-end`
 
 ## 5. Definitions of Done
 
@@ -363,6 +397,20 @@ The system **MUST** render the skip link, header, main landmark with the screen 
 **Touches**:
 - Entities: Page, Site config
 
+### A screen revealed only styled, with the shell's loader meanwhile
+
+- [x] `p1` - **ID**: `cpt-site-dod-shell-layout-navigation-screen-styles`
+
+The system **MUST** keep a screen's container hidden until every stylesheet link of its shadow root has settled (revealing it after a bounded wait with one warning naming the screen), **MUST** show its own centred loader over the screen container while a screen is pending and no failure state is shown, the loader carried by the shell's own already-loaded CSS, and **MUST NOT** leave a listener or timer behind once the wait settles.
+
+**Implements**:
+- `cpt-site-algo-shell-layout-navigation-screen-styles`
+- `cpt-site-state-shell-layout-navigation-screen-pending`
+
+**Touches**:
+- API: `mount_ext` on the screen domain
+- Entities: Page, Screen extension
+
 ## 6. Acceptance Criteria
 
 - [x] The header lists Home, Templates, UI Kit, Blocks, Libraries and Docs from the registered screens and the demo screens under the demos group's entry; a group `site.config.json` hides is left out, and the site hides none; the unlisted screens the build variable names are left out of the menu, from inside a group too (`navigation.test.ts`, `Header.test.tsx`, `useScreenNavigation.test.ts`, `navGroups.test.ts`).
@@ -375,3 +423,5 @@ The system **MUST** render the skip link, header, main landmark with the screen 
 - [x] A navigation group closes after a choice, on Escape with focus back on its button, on a press outside and on a screen change (`ui/NavMenu.test.tsx`).
 - [x] The language select is shown only for more than one shipped language (`Header.test.tsx`, `site.test.ts`).
 - [x] Every screen host in the screen slot carries the active theme's appearance as `data-theme`, a host added later included, follows each theme change and is released when the slot detaches (`hostTheme.test.ts`, `MfeScreenContainer.test.tsx`).
+- [x] A screen's container is hidden until its stylesheet links settle and revealed after; a link whose load never settles reveals the screen after the wait with one warning naming it; the wait leaves no timer or listener behind (`screenStyles.test.ts`, `bootstrap.test.ts`, "screen styles").
+- [x] The shell's loader is shown while a screen is pending, centred over the screen container, with the layout strings' loading text, and is gone once the pending screen ends or a failure state is shown (`MfeScreenContainer.test.tsx`, `screenStyles.test.ts`).

@@ -99,6 +99,10 @@ path = "site/src-app/app/mfe/screenLoadFailure.ts"
 extensions = [".ts"]
 
 [[systems.codebase]]
+path = "site/src-app/app/mfe/screenStyles.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
 path = "site/src-app/app/mfe/hostTheme.ts"
 extensions = [".ts"]
 

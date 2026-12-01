@@ -1,10 +1,15 @@
 import { createElement, type ReactNode } from 'react';
 import { Alert, AlertDescription, Empty, EmptyActions, EmptyDescription, EmptyHeader, Spinner, EmptyTitle } from '@gears-frontx/ui-kit';
+import { LoadingFill } from '../blocks/LoadingFill';
 
 // @cpt-dod:cpt-template-site-dod-screen-frame-page-states:p1
-/** A page while its strings or data load: the kit's spinner, named for assistive technology. */
+/** A page while its strings or data load: the kit's spinner, named for assistive technology, centred in the block the page has. */
 export function PageLoading({ label }: { label?: string }) {
-  return <Spinner label={label} />;
+  return (
+    <LoadingFill>
+      <Spinner label={label} />
+    </LoadingFill>
+  );
 }
 
 /** A page whose data failed to load: the kit's destructive alert. */

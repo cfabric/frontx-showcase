@@ -49,6 +49,7 @@ import {
   CHROME_SET_THEME,
 } from './chrome-actions';
 import { screenLoadFailure } from './screenLoadFailure';
+import { preloadStyles, screenPending, whenStylesReady } from './screenStyles';
 
 const MFE_MANIFESTS_FILE = 'generated-mfe-manifests.json';
 
@@ -101,6 +102,10 @@ class HostContainerHooks implements ContainerHooks {
     const el = document.createElement('div');
     el.dataset.extensionId = extensionId;
     el.style.height = '100%';
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
+    // Hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader; the mount handler reveals it once the links have settled.
+    el.style.visibility = 'hidden';
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
     this.elements.set(extensionId, el);
     return el;
   }
@@ -109,6 +114,11 @@ class HostContainerHooks implements ContainerHooks {
     if (!container || this.elements.get(extensionId) === container) {
       this.elements.delete(extensionId);
     }
+  }
+
+  /** The container an extension's mount created, while the mount that created it is the latest one. */
+  element(extensionId: string): HTMLElement | undefined {
+    return this.elements.get(extensionId);
   }
 }
 
@@ -140,17 +150,61 @@ function readCollapsed(payload: Record<string, unknown> | undefined): boolean {
   return collapsed;
 }
 
+/**
+ * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync` and `.async`, resolved against the entry package's `publicPath`, itself resolved against the document. Built once after the aggregate arrives and read by the screen mount handler, which starts the download of a screen's stylesheets when its mount starts instead of after its JavaScript. An extension with no entry or no CSS preloads nothing.
+ * @param manifests - the fetched manifest aggregate
+ * @param documentUrl - the address the document resolves relative references against
+ */
+export function screenStylesheetUrls(
+  manifests: readonly MfeManifestConfig[],
+  documentUrl: string = document.baseURI,
+): Map<string, string[]> {
+  const urls = new Map<string, string[]>();
+  for (const config of manifests) {
+    const publicPath = config.manifest.metaData?.publicPath;
+    if (typeof publicPath !== 'string' || publicPath === '') continue;
+    for (const extension of config.extensions ?? []) {
+      const entry = config.entries.find((candidate) => candidate.id === extension.entry);
+      const paths = [...entry?.exposeAssets?.css?.sync ?? [], ...entry?.exposeAssets?.css?.async ?? []];
+      if (paths.length === 0) continue;
+      urls.set(
+        extension.id,
+        paths.map((path) => new URL(path, directoryBase(publicPath, documentUrl)).href),
+      );
+    }
+  }
+  return urls;
+}
+
+/**
+ * The MFE handler's stylesheet base, built the way `@gears-frontx/mfes` builds its own: `publicPath` (the empty string naming the document's directory) resolved against the document, as a directory whose pathname ends with a slash and that carries no query or hash, so a path joined under it names the exact address the loader later puts in its `link[rel="stylesheet"]`.
+ * @param publicPath - the manifest's `metaData.publicPath`, relative or absolute
+ * @param documentUrl - the address the document resolves relative references against
+ */
+export function directoryBase(publicPath: string, documentUrl: string = document.baseURI): string {
+  const resolved = new URL(publicPath === '' ? './' : publicPath, documentUrl);
+  if (!resolved.pathname.endsWith('/')) resolved.pathname += '/';
+  resolved.search = '';
+  resolved.hash = '';
+  return resolved.href;
+}
+
+/** The stylesheet addresses the screen mount handler preloads, set once the aggregate has been read. */
+let screenStylesheets: ReadonlyMap<string, readonly string[]> = new Map();
+
 class ScreenDomainImpl extends ExtensionDomainImplementation {
   private readonly strategy: ExclusiveMountStrategy;
+  private readonly hooks: HostContainerHooks;
 
   constructor(
     ctx: DomainContext,
-    hooks: ContainerHooks,
+    hooks: HostContainerHooks,
     registry: MfeRegistry,
     domainId: string,
     app: FrontXApp,
   ) {
     super();
+    this.hooks = hooks;
     this.strategy = new ExclusiveMountStrategy(ctx.mounter, hooks, registry, domainId);
     // The injected framework router's own settled-action report path (the
     // mount execution algorithm of the FrontX extension domain governance
@@ -162,18 +216,42 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
     ctx.registerHandler(
       FRONTX_ACTION_MOUNT_EXT,
       ActionHandler.fromFunction(async (_t, p) => {
+        const subject = p?.subject;
+        const screenId = typeof subject === 'string' ? subject : undefined;
+        // The shell's loader names the screen while its mount runs and its stylesheets settle, and the download of the screen's stylesheets starts here, before its JavaScript arrives.
+        // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+        if (screenId !== undefined) {
+          screenPending.begin(screenId);
+          const stylesheetUrls = screenStylesheets.get(screenId);
+          if (stylesheetUrls !== undefined) preloadStyles(stylesheetUrls);
+        }
+        // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
         try {
           // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
           await this.strategy.mount(p as ActionPayload);
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
         } catch (error) {
           // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
-          const subject = p?.subject;
+          if (screenId !== undefined) screenPending.end(screenId);
           const history = p?.history;
           screenLoadFailure.report(typeof subject === 'string' ? subject : undefined, history === 'replace' || history === 'none' ? history : 'push');
           throw error;
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
+        // The screen stays hidden until its own stylesheets have settled, so the visitor never reads unstyled text; a wait that runs out reveals the screen anyway and says so.
+        // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+        const container = screenId !== undefined ? this.hooks.element(screenId) : undefined;
+        if (container !== undefined) {
+          const outcome = await whenStylesReady(container);
+          if (outcome === 'timeout') {
+            console.warn(`[MFE Bootstrap] ${screenId} styles did not finish loading; the screen is shown unstyled`);
+          }
+          container.style.visibility = '';
+        }
+        // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
+        // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
+        if (screenId !== undefined) screenPending.end(screenId);
+        // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
         // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
         screenLoadFailure.clear();
         // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
@@ -502,6 +580,11 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
   }
   const manifests = (await response.json()) as MfeManifestConfig[];
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-fetch-aggregate
+
+  // The stylesheet addresses of every screen, read once from the aggregate, for the mount handler to preload at mount.
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  screenStylesheets = screenStylesheetUrls(manifests);
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-empty
   if (manifests.length === 0) {

@@ -1,0 +1,14 @@
+{
+  "description": "Every declaration in a stylesheet of the site screens' shared blocks that is not a layout property on a kit token, a keyword, 0, a percentage, fr or auto. Each row names what it waits for: a kit gap (a component or a prop the kit lacks) or a kit defect. A row whose selector no longer exists in its file is stale and is removed with the declaration.",
+  "rows": [
+    {
+      "file": "LoadingFill/LoadingFill.module.css",
+      "selector": ".fill",
+      "property": "min-block-size",
+      "value": "60vh",
+      "kind": "kit-gap",
+      "waitsFor": "Kit gap: no viewport-relative size token (60vh)",
+      "reason": "Declared value: 60vh"
+    }
+  ]
+}

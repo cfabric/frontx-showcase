@@ -387,6 +387,13 @@
       "reason": "Declared value: 7.5rem"
     },
     {
+      "block": "PagePlaceholder",
+      "selector": ".fill",
+      "property": "min-block-size",
+      "waitsFor": "Kit gap: no viewport-relative size token (60vh)",
+      "reason": "Declared value: 60vh"
+    },
+    {
       "block": "SectionTabs",
       "selector": ".bar",
       "property": "padding",

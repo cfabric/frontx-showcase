@@ -1,0 +1,182 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { preloaded, preloadStyles, screenPending, whenStylesReady } from './screenStyles';
+
+/** A stylesheet link the browser has not applied yet: jsdom never fills `sheet`, so the tests settle links through their events. */
+function stylesheetLink(href: string): HTMLLinkElement {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  return link;
+}
+
+/** Fires `load` or `error` on a link the way a browser does, as a task so fake timers can pass the time first. */
+function settle(link: HTMLLinkElement, outcome: 'load' | 'error' = 'load'): void {
+  setTimeout(() => link.dispatchEvent(new Event(outcome)), 0);
+}
+
+describe('whenStylesReady', () => {
+  afterEach(() => {
+    document.head.replaceChildren();
+    preloaded.clear();
+    vi.useRealTimers();
+  });
+
+  it('resolves ready at once when the root holds no stylesheet link', async () => {
+    const host = document.createElement('div');
+    await expect(whenStylesReady(host)).resolves.toBe('ready');
+  });
+
+  it('resolves ready at once when every link already has its sheet', async () => {
+    const host = document.createElement('div');
+    const link = stylesheetLink('a.css');
+    host.append(link);
+    Object.defineProperty(link, 'sheet', { value: {} });
+    await expect(whenStylesReady(host)).resolves.toBe('ready');
+  });
+
+  it('waits for a link whose sheet is null until it fires load', async () => {
+    const host = document.createElement('div');
+    const link = stylesheetLink('a.css');
+    host.append(link);
+    settle(link);
+
+    await expect(whenStylesReady(host)).resolves.toBe('ready');
+  });
+
+  it('an error settles a link the same way', async () => {
+    const host = document.createElement('div');
+    const link = stylesheetLink('missing.css');
+    host.append(link);
+    settle(link, 'error');
+
+    await expect(whenStylesReady(host)).resolves.toBe('ready');
+  });
+
+  it('waits for a stylesheet link appended to the shadow root after it started waiting', async () => {
+    const host = document.createElement('div');
+    host.attachShadow({ mode: 'open' });
+    const later = stylesheetLink('late.css');
+
+    const ready = whenStylesReady(host);
+    host.shadowRoot!.append(later);
+    settle(later);
+
+    await expect(ready).resolves.toBe('ready');
+  });
+
+  it('reads the document container itself when the element carries no shadow root', async () => {
+    const host = document.createElement('div');
+    const link = stylesheetLink('plain.css');
+    host.append(link);
+    settle(link);
+
+    await expect(whenStylesReady(host)).resolves.toBe('ready');
+  });
+
+  it('resolves timeout naming no ready state when a link never settles', async () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    host.append(stylesheetLink('never.css'));
+
+    const ready = whenStylesReady(host, { timeoutMs: 50 });
+    vi.advanceTimersByTime(51);
+
+    await expect(ready).resolves.toBe('timeout');
+  });
+
+  it('leaves no listener or timer behind after it resolves', async () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    const link = stylesheetLink('a.css');
+    host.append(link);
+    const removeListener = vi.spyOn(link, 'removeEventListener');
+
+    const ready = whenStylesReady(host, { timeoutMs: 100 });
+    link.dispatchEvent(new Event('load'));
+    await ready;
+
+    // Settled before its timeout: the timer is gone and the link's listeners are off it, so a later event and the expiry both land on nothing.
+    link.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(200);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(removeListener).toHaveBeenCalledWith('load', expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith('error', expect.any(Function));
+  });
+});
+
+describe('preloadStyles', () => {
+  afterEach(() => {
+    document.head.replaceChildren();
+    preloaded.clear();
+  });
+
+  it('adds one preload link per URL, exactly as given, with no crossorigin', () => {
+    preloadStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/two.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="preload"]')];
+    expect(links).toHaveLength(2);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/one.css',
+      'https://cdn.test/mfe/a/assets/two.css',
+    ]);
+    for (const link of links) {
+      expect(link.getAttribute('as')).toBe('style');
+      expect(link.hasAttribute('crossorigin')).toBe(false);
+    }
+  });
+
+  it('adds nothing for a URL an earlier call already preloaded', () => {
+    preloadStyles(['https://cdn.test/mfe/a/assets/one.css']);
+    preloadStyles(['https://cdn.test/mfe/a/assets/one.css', 'https://cdn.test/mfe/a/assets/three.css']);
+
+    const links = [...document.head.querySelectorAll('link[rel="preload"]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://cdn.test/mfe/a/assets/one.css',
+      'https://cdn.test/mfe/a/assets/three.css',
+    ]);
+  });
+});
+
+describe('screenPending', () => {
+  let changes: Array<string | undefined>;
+  let unsubscribe: (() => void) | undefined;
+
+  beforeEach(() => {
+    changes = [];
+    unsubscribe = screenPending.subscribe(() => changes.push(screenPending.current()));
+  });
+
+  afterEach(() => {
+    unsubscribe?.();
+    screenPending.end('ext.whatever');
+  });
+
+  it('names the screen whose mount has begun and none after it ends', () => {
+    expect(screenPending.current()).toBeUndefined();
+
+    screenPending.begin('ext.docs');
+    expect(screenPending.current()).toBe('ext.docs');
+
+    screenPending.end('ext.docs');
+    expect(screenPending.current()).toBeUndefined();
+  });
+
+  it('an end of a screen that is not the current one changes nothing', () => {
+    screenPending.begin('ext.docs');
+
+    screenPending.end('ext.home');
+    expect(screenPending.current()).toBe('ext.docs');
+
+    screenPending.begin('ext.home');
+    screenPending.end('ext.docs');
+    expect(screenPending.current()).toBe('ext.home');
+  });
+
+  it('tells its subscribers on every change', () => {
+    expect(changes).toEqual([]);
+
+    screenPending.begin('ext.docs');
+    screenPending.end('ext.docs');
+    expect(changes).toEqual(['ext.docs', undefined]);
+  });
+});

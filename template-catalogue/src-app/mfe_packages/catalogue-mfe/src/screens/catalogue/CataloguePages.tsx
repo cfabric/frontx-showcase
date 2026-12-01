@@ -38,7 +38,7 @@ export function CatalogueIndex() {
   const { search, setSearch, query } = useCatalogueSearch();
   const trail = useTrail(t('all_components'));
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-wait-for-strings
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-filter-components
   const matches = (entry: ComponentEntry) => query === '' || t(entry.labelKey).toLowerCase().includes(query) || t(`description.${entry.slug}`).toLowerCase().includes(query);
@@ -180,7 +180,7 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
   const source = useExampleSource(entry);
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-load-source
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-wait-for-strings
   const Example: ComponentType = entry.Component;
   return (
@@ -244,7 +244,7 @@ export function ExamplePage() {
   if (!entry) return <CatalogueNotFound />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-find-example
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-render-example
   const Page = entry.Component;
@@ -270,7 +270,7 @@ export function FoundationPage() {
   if (!entry) return <CatalogueNotFound />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-find-foundation
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-wait-for-strings
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-render-foundation
   const Page = entry.Component;

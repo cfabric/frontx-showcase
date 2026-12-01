@@ -150,6 +150,19 @@ describe('HomeScreen', () => {
     expect(chainOf(fixture, within(band).getByRole('link', { name: new RegExp(en['cta.getStarted']) }))).toEqual(guide('get-started'));
     expect(within(band).getByRole('link', { name: new RegExp(en['cta.source']) }).getAttribute('href')).toBe('https://github.com/constructorfabric/gears-frontx');
   });
+
+  // The loading state stands in for the whole page while the strings load, so its spinner is centred in the block the page has by the shared folder's LoadingFill block, not left in the top left corner.
+  it('centres the loading state in the block the page has while the strings load', async () => {
+    const { fill } = (await import('@site-shared/blocks/LoadingFill/LoadingFill.module.css')).default;
+    const fixture = bridge();
+    render(<HomeScreen bridge={fixture} />);
+
+    // The spinner is the loading state's status region, and it sits inside the centring block.
+    const spinner = screen.getByRole('status');
+    expect(spinner.closest(`.${fill}`)).not.toBeNull();
+    // The strings arrive and the page replaces the loading state.
+    expect(await screen.findByRole('heading', { level: 1, name: en['hero.title'] })).toBeTruthy();
+  });
 });
 
 describe('HomeScreen in a build that leaves the catalogue out and hides the logo strip', () => {

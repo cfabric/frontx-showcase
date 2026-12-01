@@ -11,6 +11,7 @@ export const BLOCK_SCOPES = [
   { root: 'template-inbox/src-app/mfe_packages/shared/inbox/blocks/', ledger: 'template-inbox/src-app/mfe_packages/shared/inbox/blocks/styles-exemptions.json', base: 'template-inbox/src-app/mfe_packages/shared/inbox/blocks/' },
   { root: 'template-mfe-demo/src-app/mfe_packages/demo-mfe/src/blocks/', ledger: 'template-mfe-demo/src-app/mfe_packages/demo-mfe/src/blocks/styles-exemptions.json', base: 'template-mfe-demo/src-app/mfe_packages/demo-mfe/src/blocks/' },
   { root: 'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/blocks/', ledger: 'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/blocks/styles-exemptions.json', base: 'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/blocks/' },
+  { root: 'template-site/src-app/mfe_packages/shared/site/blocks/', ledger: 'template-site/src-app/mfe_packages/shared/site/blocks/styles-exemptions.json', base: 'template-site/src-app/mfe_packages/shared/site/blocks/' },
 ];
 // @cpt-end:cpt-site-algo-repository-policies-classify-file:p3:inst-if-block
 

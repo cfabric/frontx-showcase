@@ -1,0 +1,164 @@
+/**
+ * Screen stylesheet readiness and the screen pending store.
+ *
+ * A screen is painted only after its stylesheets have loaded: the shell starts
+ * the download of a screen's stylesheets when its mount starts
+ * (`preloadStyles`), keeps the screen's container hidden while the mount runs
+ * and the stylesheets settle (`whenStylesReady`), and shows the shell's own
+ * centred loader meanwhile (`screenPending`, read by the screen container).
+ * The shell's own CSS is in the document, so that loader never depends on late
+ * CSS.
+ */
+import { useSyncExternalStore } from 'react';
+
+/** The default wait for a screen's stylesheets, long enough for a slow network and short enough to never look like a hang. */
+const DEFAULT_TIMEOUT_MS = 3000;
+
+type Listener = () => void;
+
+/** Every URL a `preloadStyles` call has already appended a link for, so a repeated call adds nothing. */
+export const preloaded = new Set<string>();
+
+/**
+ * Start the download of stylesheets before the screen's JavaScript arrives: for every URL not already preloaded by an earlier call, append one `<link rel="preload" as="style">` to the document head. The `href` is the URL exactly as given and carries no `crossorigin` attribute: a mismatch would make the browser download the file twice (once for the preload, once for the stylesheet link the loader injects).
+ * @param urls - the absolute stylesheet addresses of one screen
+ */
+// @cpt-dod:cpt-site-dod-production-build-layout-screen-styles:p2
+// @cpt-algo:cpt-site-algo-production-build-layout-screen-styles:p2
+export function preloadStyles(urls: readonly string[]): void {
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+  for (const url of urls) {
+    if (preloaded.has(url)) continue;
+    preloaded.add(url);
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.setAttribute('as', 'style');
+    link.href = url;
+    document.head.append(link);
+  }
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-preload-at-mount
+}
+
+/**
+ * Whether a stylesheet link has settled: its sheet exists, or its `load` or `error` event fired.
+ * @param link - a `link[rel="stylesheet"]` element
+ */
+function settled(link: HTMLLinkElement): boolean {
+  return link.sheet !== null || link.dataset.screenStylesSettled === 'true';
+}
+
+/** Marks a link settled for good; its `sheet` is still null in jsdom and before the browser applies the file. */
+function markSettled(link: HTMLLinkElement): void {
+  link.dataset.screenStylesSettled = 'true';
+}
+
+/**
+ * Resolves `'ready'` when every `link[rel="stylesheet"]` inside `container.shadowRoot` (or inside `container` when it has no shadow root) is settled: its `sheet` is not null, or it has fired `load` or `error`. Resolves at once when there is no such link, and `'timeout'` after `timeoutMs` if some link is still pending. Links added to the root while it waits are waited for too. No listener or timer is left behind after it resolves.
+ * @param container - the element a screen is mounted in
+ * @param options - `timeoutMs`, the wait before `'timeout'` (3000 by default)
+ */
+// @cpt-dod:cpt-site-dod-shell-layout-navigation-screen-styles:p1
+// @cpt-algo:cpt-site-algo-shell-layout-navigation-screen-styles:p1
+export function whenStylesReady(
+  container: Element,
+  options?: { timeoutMs?: number },
+): Promise<'ready' | 'timeout'> {
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+  const root = container.shadowRoot ?? container;
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  const pending = new Set<HTMLLinkElement>();
+  const links = () => [...root.querySelectorAll('link[rel="stylesheet"]')] as HTMLLinkElement[];
+  const collect = (onSettled: (event: Event) => void) => {
+    for (const link of links()) {
+      if (settled(link)) continue;
+      if (!pending.has(link)) {
+        pending.add(link);
+        link.addEventListener('load', onSettled);
+        link.addEventListener('error', onSettled);
+      }
+    }
+  };
+
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+  return new Promise((resolve) => {
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    const release = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      for (const link of links()) {
+        link.removeEventListener('load', onSettled);
+        link.removeEventListener('error', onSettled);
+      }
+    };
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    const observer = new MutationObserver(() => {
+      // A stylesheet link the loader appended while we wait is waited for too.
+      collect(onSettled);
+      check();
+    });
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    const check = () => {
+      for (const link of pending) if (settled(link)) pending.delete(link);
+      if (pending.size > 0) return;
+      release();
+      resolve('ready');
+    };
+    const onSettled = (event: Event) => {
+      markSettled(event.currentTarget as HTMLLinkElement);
+      check();
+    };
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    const timer = setTimeout(() => {
+      release();
+      resolve('timeout');
+    }, timeoutMs);
+
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+    observer.observe(root, { childList: true, subtree: true });
+    // A link that settled between the first `collect` and its listeners reads through the sheet or the mark on the first `check`; with no pending link at all the promise resolves at once.
+    collect(onSettled);
+    check();
+    // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
+  });
+}
+
+// @cpt-state:cpt-site-state-shell-layout-navigation-screen-pending:p1
+function createScreenPendingStore() {
+  let pending: string | undefined;
+  const listeners = new Set<Listener>();
+  const set = (next: string | undefined) => {
+    if (pending === next) return;
+    pending = next;
+    for (const listener of listeners) listener();
+  };
+  return {
+    current: (): string | undefined => pending,
+    /** Names the screen whose mount has begun; a newer navigation replaces an earlier one. */
+    // @cpt-begin:cpt-site-state-shell-layout-navigation-screen-pending:p1:inst-begin
+    begin: (extensionId: string): void => set(extensionId),
+    // @cpt-end:cpt-site-state-shell-layout-navigation-screen-pending:p1:inst-begin
+    /** Clears the name only when it is still the screen it was begun for. */
+    // @cpt-begin:cpt-site-state-shell-layout-navigation-screen-pending:p1:inst-end
+    end: (extensionId: string): void => {
+      if (pending === extensionId) set(undefined);
+    },
+    // @cpt-end:cpt-site-state-shell-layout-navigation-screen-pending:p1:inst-end
+    subscribe: (listener: Listener): (() => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+/** One per page, like the failure store it sits beside (`screenLoadFailure.ts`). */
+export const screenPending = createScreenPendingStore();
+
+/** The screen whose mount has begun and is not revealed yet, re-rendering on every change. */
+export function useScreenPending(): string | undefined {
+  return useSyncExternalStore(screenPending.subscribe, screenPending.current);
+}

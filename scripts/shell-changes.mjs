@@ -124,6 +124,8 @@ export const SHELL_CHANGES = {
     'src-app/app/mfe/hostTheme.test.ts',
     'src-app/app/mfe/hostTheme.ts',
     'src-app/app/mfe/screenLoadFailure.ts',
+    'src-app/app/mfe/screenStyles.ts',
+    'src-app/app/mfe/screenStyles.test.ts',
     'src/gts/schemas/nav_group.v1.json',
   ],
   removed: [

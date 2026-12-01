@@ -18,7 +18,12 @@ const executeActionsChain = vi.fn(() => undefined);
 // package owns: the order between a strategy settling and `routing.afterMount`
 // / `routing.afterUnmount` being called.
 const exclusiveMount = vi.fn().mockResolvedValue(undefined);
+// The container hooks a strategy was built with, so a case can stand in for the framework's own create call, which the real `ExclusiveMountStrategy` makes. A plain binding read lazily: the mock factory below runs before this module's body.
+const strategyHooksRef: { current: unknown } = { current: undefined };
 class FakeExclusiveMountStrategy {
+  constructor(_mounter: unknown, hooks: unknown) {
+    strategyHooksRef.current = hooks;
+  }
   mount = exclusiveMount;
 }
 const optionalMount = vi.fn().mockResolvedValue(undefined);
@@ -422,6 +427,195 @@ describe('bootstrapMFE (host-app)', () => {
       const { bootstrapMFE } = await import('./bootstrap');
       await bootstrapMFE(mockApp as never);
       expect(registeredPublicPaths()).toEqual(['http://localhost:3050/', 'http://localhost:3050/', 'http://localhost:3050/']);
+    });
+  });
+
+  describe('screen styles', () => {
+    /**
+     * A manifest aggregate naming one screen extension whose entry carries CSS, in the shape a real
+     * record has: the package's manifest with its `publicPath`, the entry with its `exposeAssets`, and
+     * the extension whose `entry` names the entry's id.
+     */
+    function aggregate(publicPath: string): unknown[] {
+      return [
+        {
+          manifest: { id: 'manifest.demo', metaData: { publicPath } },
+          entries: [
+            {
+              id: 'entry.demo',
+              actions: [],
+              domainActions: [],
+              exposeAssets: {
+                js: { sync: ['assets/lifecycle-x.js'], async: [] },
+                css: { sync: ['assets/lifecycle-x.css'], async: ['assets/lazy-y.css'] },
+              },
+            },
+            { id: 'entry.other', actions: [], domainActions: [] },
+          ],
+          extensions: [{ id: 'ext.demo', domain: 'screen-domain', entry: 'entry.demo' }],
+        },
+      ];
+    }
+
+    /** The container hooks of the latest built strategy, as the mount handler reads them. */
+    function strategyHooks(): { create: (extensionId: string) => Element } {
+      if (typeof strategyHooksRef.current !== 'object' || strategyHooksRef.current === null) {
+        throw new Error('the screen domain built no strategy with container hooks');
+      }
+      return strategyHooksRef.current as { create: (extensionId: string) => Element };
+    }
+
+    /** Bootstraps over the given aggregate and returns the screen domain's mount handler. */
+    async function screenMountHandlerFor(aggregateBody: unknown[]): Promise<(payload: unknown) => Promise<unknown>> {
+      getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+      fetchSpy.mockResolvedValue(new Response(JSON.stringify(aggregateBody), { status: 200 }));
+      const { bootstrapMFE } = await import('./bootstrap');
+      await bootstrapMFE(mockApp as never);
+      const [, screenFactory] = registerDomain.mock.calls[0];
+      const handlers = new Map<string, ActionHandler>();
+      screenFactory.build({
+        mounter: {},
+        registerHandler: (actionTypeId: string, handler: ActionHandler) => {
+          handlers.set(actionTypeId, handler);
+        },
+      });
+      const mountType = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
+      const handler = handlers.get(mountType);
+      if (!handler) throw new Error('the screen domain registered no mount handler');
+      return (payload: unknown) => handler.handleAction(mountType, payload as Record<string, unknown> | undefined);
+    }
+
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(async () => {
+      document.head.replaceChildren();
+      const { preloaded, screenPending } = await import('./screenStyles');
+      preloaded.clear();
+      screenPending.end('ext.demo');
+    });
+
+    it('preloads the screen stylesheet addresses resolved from a relative public path when its mount starts, with the container hidden and the pending screen named while the styles settle', async () => {
+            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let duringMount: { preloaded: string[]; visibility: string; pending: string | undefined } | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        // The real strategy creates the container through the hooks; the screen's own loader appends its stylesheet link inside it later in the mount.
+        const container = strategyHooks().create('ext.demo') as HTMLElement;
+        duringMount = {
+          preloaded: [...document.head.querySelectorAll('link[rel="preload"]')].map((link) => link.getAttribute('href') ?? ''),
+          visibility: container.style.visibility,
+          pending: (await import('./screenStyles')).screenPending.current(),
+        };
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
+      });
+
+      await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
+
+      expect(duringMount?.preloaded).toEqual([
+        'http://localhost:3000/mfe/demo-mfe/assets/lifecycle-x.css',
+        'http://localhost:3000/mfe/demo-mfe/assets/lazy-y.css',
+      ]);
+      expect(duringMount?.visibility).toBe('hidden');
+      expect(duringMount?.pending).toBe('ext.demo');
+      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      expect(screenLoadFailure.current()).toBeUndefined();
+    });
+
+    it('reveals the container once its stylesheet link settles', async () => {
+            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+
+      expect(container).toBeDefined();
+      expect(container!.style.visibility).toBe('');
+    });
+
+    it('reveals the container after the wait runs out and warns naming the screen', async () => {
+      vi.useFakeTimers();
+      const warnSpy = vi.mocked(console.warn);
+            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+      });
+
+      const mounted = mount({ subject: 'ext.demo' });
+      await vi.advanceTimersByTimeAsync(3001);
+      await expect(mounted).resolves.toBeUndefined();
+
+      expect(container!.style.visibility).toBe('');
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ext.demo'));
+    });
+
+    it('clears the pending screen when the mount fails, before the failure is reported', async () => {
+            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let pendingAtFailure: string | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        strategyHooks().create('ext.demo');
+        pendingAtFailure = (await import('./screenStyles')).screenPending.current();
+        throw new Error('offline');
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).rejects.toThrow(/offline/);
+
+      expect(pendingAtFailure).toBe('ext.demo');
+      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.demo', history: 'push' });
+    });
+
+    it('collects no stylesheet addresses for an extension without an entry, without CSS, or a package without a public path', async () => {
+      const { screenStylesheetUrls } = await import('./bootstrap');
+      const urls = screenStylesheetUrls(
+        [
+          {
+            manifest: { id: 'manifest.demo', metaData: { publicPath: 'mfe/demo-mfe/' } },
+            entries: [{ id: 'entry.demo', actions: [], domainActions: [] }],
+            extensions: [
+              { id: 'ext.no-entry', domain: 'screen-domain', entry: 'entry.missing' },
+              { id: 'ext.no-css', domain: 'screen-domain', entry: 'entry.demo' },
+            ],
+          },
+          {
+            manifest: { id: 'manifest.nopath' },
+            entries: [],
+            extensions: [{ id: 'ext.no-path', domain: 'screen-domain', entry: 'entry.demo' }],
+          },
+        ] as never,
+        'https://example.test/',
+      );
+      expect([...urls.keys()]).toEqual([]);
+    });
+
+    it('resolves a screen stylesheet against a relative public path the way the MFE handler builds its own base, so the preload names the exact address the loader injects', async () => {
+      const { directoryBase, screenStylesheetUrls } = await import('./bootstrap');
+      // The handler resolves `publicPath` against document.baseURI, adds the trailing slash, drops query
+      // and hash and joins the path (`injectRemoteStylesheets`,
+      // site/node_modules/@gears-frontx/mfes/dist/index.js).
+      expect(directoryBase('mfe/demo-mfe/', 'https://example.test/frontx/index.html')).toBe('https://example.test/frontx/mfe/demo-mfe/');
+      expect(directoryBase('mfe/demo-mfe', 'https://example.test/frontx/')).toBe('https://example.test/frontx/mfe/demo-mfe/');
+      expect(directoryBase('', 'https://example.test/frontx/?screen=docs')).toBe('https://example.test/frontx/');
+      expect(directoryBase('http://localhost:3050/', 'https://example.test/')).toBe('http://localhost:3050/');
+      expect(screenStylesheetUrls(aggregate('mfe/demo-mfe/') as never, 'https://example.test/frontx/index.html').get('ext.demo')).toEqual([
+        'https://example.test/frontx/mfe/demo-mfe/assets/lifecycle-x.css',
+        'https://example.test/frontx/mfe/demo-mfe/assets/lazy-y.css',
+      ]);
     });
   });
 

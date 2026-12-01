@@ -27,6 +27,8 @@ import { useScreenNavigation } from '@/app/layout/useScreenNavigation';
 import { bootstrapOnce } from './bootstrapOnce';
 import { stampHostTheme } from './hostTheme';
 import { screenLoadFailure, useScreenLoadFailure } from './screenLoadFailure';
+import { useScreenPending } from './screenStyles';
+import { Spinner } from '@gears-frontx/ui-kit/spinner';
 import styles from './MfeScreenContainer.module.css';
 
 /** The level-one heading a state takes when it stands in for a screen (an element, not JSX, so the heading rule reads its content from the kit part that renders it). */
@@ -62,6 +64,10 @@ export function MfeScreenContainer() {
   // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-read-failure
   const loadFailure = useScreenLoadFailure();
   // @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-read-failure
+  // The screen the shell holds back until its stylesheets have settled (screenStyles.ts): the loader stands in for it, centred over the screen container, while a failure state is not shown instead.
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader
+  const pendingScreen = useScreenPending();
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader
   const mountedScreens = useMountedExtensions(FRONTX_SCREEN_DOMAIN);
   const status = useDomainRouteStatus(bootstrapped ? app.mfeRegistry : undefined, FRONTX_SCREEN_DOMAIN);
   const { entries } = useScreenNavigation();
@@ -160,6 +166,13 @@ export function MfeScreenContainer() {
       {/* @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-load-failed */}
       {loadFailure ? <LoadFailed onRetry={retryScreen} /> : null}
       {/* @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-load-failed */}
+      {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
+      {pendingScreen !== undefined && !bootstrapFailed && !loadFailure ? (
+        <div className={styles.loadingCover} role="status">
+          <Spinner label={t(layoutKey('screens.loading'))} />
+        </div>
+      ) : null}
+      {/* @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
       {bootstrapped && app.mfeRegistry ? <ExtensionDomainSlot registry={app.mfeRegistry} domainId={screenDomain.id} className={styles.slot} onAttached={onSlotAttached} onDetached={onSlotDetached} /> : null}
       {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found */}
       {unresolvedOnly ? (

@@ -1,4 +1,6 @@
+/* The screen container: the loader's cover is laid inside it, so the loader never reaches the header. */
 .container {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -7,6 +9,14 @@
 
 .slot {
   flex: 1 1 auto;
+}
+
+/* The shell's loader while a screen's mount runs and its stylesheets settle: over the screen container only, its content centred, no click through to a screen that is not revealed yet. */
+.loadingCover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
 }
 
 .fallback {

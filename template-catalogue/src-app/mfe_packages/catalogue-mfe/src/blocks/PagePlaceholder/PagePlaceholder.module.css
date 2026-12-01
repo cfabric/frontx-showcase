@@ -4,3 +4,12 @@
   width: 100%;
   height: 7.5rem;
 }
+
+/* The placeholder of a page whose frame is not fully drawn yet: it spans the catalogue grid and centres the silhouette in the block the page has, instead of sitting in the side column the absent panel leaves empty. Layout only. */
+
+.fill {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-block-size: 60vh;
+}
