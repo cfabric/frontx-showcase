@@ -6,15 +6,15 @@
     "cliPackage": "@gears-frontx/cli",
     "cliVersion": "0.3.0",
     "templatesRepository": "constructorfabric/gears-frontx-templates",
-    "templatesRef": "8510e804ba9c6a28c4a31c279dbc747245d5b994",
-    "templatesRefShort": "8510e80",
+    "templatesRef": "4acc6462cdb0341f6979a54a141c8d5049702fe1",
+    "templatesRefShort": "4acc646",
     "shellIdentity": "@gears-frontx/frontx-template-shell",
-    "shellVersion": "0.1.0-alpha.5",
-    "shellSpec": "github:constructorfabric/gears-frontx-templates//template-shell@8510e804ba9c6a28c4a31c279dbc747245d5b994",
+    "shellVersion": "0.1.0-alpha.9",
+    "shellSpec": "github:constructorfabric/gears-frontx-templates//template-shell@4acc6462cdb0341f6979a54a141c8d5049702fe1",
     "mfeIdentity": "@gears-frontx/frontx-template-mfe",
-    "mfeVersion": "0.1.0-alpha.2",
-    "mfeSpec": "github:constructorfabric/gears-frontx-templates//template-mfe@8510e804ba9c6a28c4a31c279dbc747245d5b994",
-    "mfeBlobUrl": "https://github.com/constructorfabric/gears-frontx-templates/blob/8510e804ba9c6a28c4a31c279dbc747245d5b994/template-mfe",
+    "mfeVersion": "0.1.0-alpha.8",
+    "mfeSpec": "github:constructorfabric/gears-frontx-templates//template-mfe@4acc6462cdb0341f6979a54a141c8d5049702fe1",
+    "mfeBlobUrl": "https://github.com/constructorfabric/gears-frontx-templates/blob/4acc6462cdb0341f6979a54a141c8d5049702fe1/template-mfe",
     "aiKitUrl": "https://github.com/constructorfabric/gears-frontx/blob/00f71b2380ccbe7d12a68d0f021bb69112a25bda/packages/cyber-pilot-kit-frontx/README.md"
   }
 }
