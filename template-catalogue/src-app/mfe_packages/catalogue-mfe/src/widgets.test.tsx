@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { defaultGridConfig } from '@gears-frontx/ui-kit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DASHBOARDS } from './pages/widgets/cells';
@@ -399,10 +399,17 @@ describe('widget pages', () => {
     const view = render(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={PARAMS} />);
     await waitFor(() => expect(calls).toBe(1));
     view.rerender(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={{ period: '7d' }} />);
+    // The newer request answers first and draws its value while the older request is still pending.
     expect(await screen.findByText('222')).toBeTruthy();
+    // Now the stale answer arrives. The flush rides out the promise chain the cell reads its answer through and the timer queue, so the stale update has every chance to land before the assertions read the cell.
     settleFirst[0]({ value: 111 });
-    await waitFor(() => expect(screen.queryByLabelText('Loading')).toBeNull());
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    // The cell still shows the newer value: the stale answer never draws, and the cell never falls back to its loading frame either.
     expect(screen.getByText('222')).toBeTruthy();
+    expect(screen.queryByText('111')).toBeNull();
+    expect(screen.queryByLabelText('Loading')).toBeNull();
   });
 
   it('names the container steps a group on the dashboard page', async () => {
@@ -527,18 +534,31 @@ describe('widget pages, untrusted handler data', () => {
     });
   });
 
-  it('builds the data table of series of 20000 points without a test timeout', () => {
-    // The MFE suite's own test timeout is 120 s (a cold start budget), so this test pins a tighter one: a join that rescans every series for every x blows past it, a join that reads each series once does not. The later series share their x values, so the union stays the two thousand slots both grids of x fill.
-    const left = Array.from({ length: 20000 }, (_, index) => ({ x: index, y: index % 7 }));
-    const rest = Array.from({ length: 19 }, (_, seriesIndex) => ({
-      name: `Series ${seriesIndex}`,
-      points: Array.from({ length: 20000 }, (_, index) => ({ x: index + 0.5, y: index % 5 })),
-    }));
-    const table = dataTableOf(joinCell, { series: [{ name: 'Orders', points: left }, ...rest] });
-    expect(table?.columns).toHaveLength(21);
-    expect(table?.rows).toHaveLength(40000);
-    expect(table?.rows[19999]).toEqual([19999, 19999 % 7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]);
-  }, 2000);
+  it('joins many series with reads that grow with the number of points, not with their square', () => {
+    // Points that count their own reads, a getter for `x`, show how often the join touches them: a join that rescanned every series for every x would read the points a square number of times, a join that reads every series once a linear one. Twenty series share their x values, so the union keeps one row per distinct x.
+    const SERIES = 20;
+    const readsOf = (points: number) => {
+      let reads = 0;
+      const series = Array.from({ length: SERIES }, (_, seriesIndex) => ({
+        name: `Series ${seriesIndex}`,
+        points: Array.from({ length: points }, (_, index) => {
+          const x = seriesIndex === 0 ? index : index + 0.5;
+          return { get x() { reads += 1; return x; }, y: x % 7 };
+        }),
+      }));
+      const table = dataTableOf(joinCell, { series });
+      expect(table?.columns).toHaveLength(SERIES + 1);
+      expect(table?.rows).toHaveLength(points * 2);
+      expect(table?.rows[points - 1]).toEqual([points - 1, (points - 1) % 7, ...Array.from({ length: SERIES - 1 }, () => null)]);
+      return reads;
+    };
+    const small = readsOf(5000);
+    const large = readsOf(20000);
+    expect(small).toBeGreaterThan(0);
+    // Four times the points of every series read about four times as often; a square join would read about sixteen times as often.
+    expect(large).toBeGreaterThanOrEqual(small * 3);
+    expect(large).toBeLessThanOrEqual(small * 5);
+  });
 
   it('renders a grid link cell whose address the page may follow as a link and the rest as text', () => {
     const columns: GridColumn[] = [{ key: 'name', title: 'Name' }, { key: 'report', title: 'Report' }];

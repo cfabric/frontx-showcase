@@ -401,7 +401,7 @@ The system **MUST** route the index, an Examples pattern, a component pattern an
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-pages`
 
-The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract"), the Examples section's pages (the composition full width under the entry's title) and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components and the package's blocks, with no stylesheet of their own.
+The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract"), the Examples section's pages (the composition full width under the entry's title) and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components and the package's blocks, with no stylesheet of their own (the screen's layout and page components under `src/screens/` import none; the demo zone, `src/examples/` and `src/pages/`, carries its own).
 
 **Implements**:
 - `cpt-template-catalogue-flow-catalogue-screen-browse-index`

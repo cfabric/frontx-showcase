@@ -174,7 +174,8 @@ describe('DocsPage', () => {
     expect(cardsList).toBeTruthy();
     const titles = [en['overview.card.getStarted.title'], en['overview.card.firstChange.title'], en['overview.card.kit.title']];
     const cards = within(cardsList!).getAllByRole('listitem').map((item) => within(item).getByRole('link'));
-    expect(cards.map((card) => titles.some((title) => card.textContent?.includes(title)))).toEqual([true, true, true]);
+    // The exact titles, in the order the page draws them: a card twice over must not stand in for one that is missing.
+    expect(cards.map((card) => within(card).getByRole('heading', { level: 2 }).textContent)).toEqual(titles);
     for (const card of cards) {
       // The figure slot holds the 400 x 320 isometric drawing, hidden from assistive technology; an icon svg would carry the icon set's viewBox instead.
       const drawings = card.querySelectorAll('svg');

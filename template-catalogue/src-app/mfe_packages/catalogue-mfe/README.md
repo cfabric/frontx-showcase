@@ -23,7 +23,7 @@ A tab bar (Examples, Components, Foundations) runs across the screen. The naviga
 | `scripts/check-catalogue.mjs` | The check that every component of the installed kit has a page and that those files import only the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers (tests beside it) |
 | `src/catalog.ts` | The page list: components from the `examples/*.tsx` glob with their families and source loaders, the Examples section's pages, the foundations, labels, row and family icons |
 | `src/routes.tsx` | The route tree |
-| `src/screens/catalogue/` | Layout (tab bar, navigation panel, page select, toast region), pages, the screen's strings (`CatalogueText.tsx` loads `i18n/*.json` once for the route tree), CSS Modules |
+| `src/screens/catalogue/` | Layout (tab bar, navigation panel, page select, toast region), pages, the screen's strings (`CatalogueText.tsx` loads `i18n/*.json` once for the route tree); it imports no stylesheet of its own, the blocks and the demo zone carry the CSS Modules |
 | `src/frame/` | Screen frame (theme scope, direction, bridge), the translations hook, kit token anchoring, error boundary, the kit version and the `show_component` action handler (`showComponent.ts`). Named `frame/`, not `shared/`, because the examples import `../shared` and resolve it to `src/shared.tsx` |
 | `src/init.ts`, `src/lifecycle.tsx` | The package app with `microfrontends()`; the lifecycle puts the kit's tokens into the shadow root and renders the route tree through `<ExtensionRouter>` |
 | `src/test-support/` | Test helpers: route-tree rendering, the route tree's paths, jsdom stand-ins for browser APIs |

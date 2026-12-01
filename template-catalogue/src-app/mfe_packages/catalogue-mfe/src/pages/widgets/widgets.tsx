@@ -679,4 +679,3 @@ export function renderWidget(type: WidgetType, render: unknown, data: unknown, v
       return <MarkdownCard render={r} label={options?.label} />;
   }
 }
-
