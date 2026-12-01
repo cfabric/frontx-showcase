@@ -12,10 +12,10 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "x-gts-ref": "/$id"
+          "x-gts-type-ref": "/$id"
         },
         "target": {
-          "x-gts-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.catalogue.screens.catalogue.v1",
+          "x-gts-instance-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.catalogue.screens.catalogue.v1",
           "$comment": "The screen that shows the page: the only target of this action"
         },
         "payload": {
@@ -74,6 +74,7 @@
                 "page-header",
                 "pagination",
                 "popover",
+                "portal-container",
                 "progress",
                 "questionnaire",
                 "radio-group",
@@ -145,7 +146,7 @@
       },
       "seo": {
         "title": "UI Kit",
-        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 72 components and the design token foundations, grouped and searchable.",
+        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 73 components and the design token foundations, grouped and searchable.",
         "routes": {
           "/components/accordion": {
             "title": "Accordion",
@@ -342,6 +343,10 @@
           "/components/popover": {
             "title": "Popover",
             "description": "Popover examples: a floating panel that a trigger opens beside itself, for content and controls that do not need a modal."
+          },
+          "/components/portal-container": {
+            "title": "Portal Container",
+            "description": "Portal Container examples: a provider that names the node every kit popup below it portals into, read back with its hook."
           },
           "/components/progress": {
             "title": "Progress",

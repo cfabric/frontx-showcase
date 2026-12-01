@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@gears-frontx/site-brand": "0.1.0-alpha.0",
-    "@gears-frontx/ui-kit": "0.5.1",
+    "@gears-frontx/ui-kit": "0.7.1",
     "lucide-react": "1.33.0"
   },
   "peerDependencies": {
@@ -38,7 +38,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "typescript": "5.9.3",
-    "vite": "6.4.3",
+    "vite": "6.4.6",
     "vitest": "4.1.4"
   }
 }

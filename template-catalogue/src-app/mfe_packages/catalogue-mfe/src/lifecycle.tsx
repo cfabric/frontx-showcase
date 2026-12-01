@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react';
-import { ExtensionRouter, ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react/mfe';
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import { mfeApp } from './init';
 import { anchorKitThemeOnShadowHost } from './frame/anchorKitThemeOnShadowHost';
@@ -18,9 +19,9 @@ const kitThemeCssForShadowRoot = anchorKitThemeOnShadowHost(kitThemeCss);
 const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
 
 /**
- * The catalogue screen's lifecycle: the kit's tokens on the shadow host, and the screen's route tree rendered by the framework's `<ExtensionRouter>` over this package's registry.
+ * The catalogue screen's lifecycle: the kit's tokens on the shadow host, and the screen's route tree rendered by the routing package's `<ExtensionRouter>`.
  *
- * The module exports its lifecycle as the default export and nothing else. The lazily loaded example pages share code with this module's chunk, so Rollup consolidates the chunk and rewrites its default export; frontxMfGts() repairs that only when the module's namespace holds `default` alone.
+ * The module exports its lifecycle as the default export and nothing else: the loader reads the exposed chunk's own `default` export, and vitePluginMfeGts() emits the expose as an entry chunk that keeps its export signature as written.
  */
 // @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-mount:p1
 // @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-manifest-lifecycle:p1
@@ -50,18 +51,16 @@ class CatalogueLifecycle extends ThemeAwareReactLifecycle {
   override mount(container: Element | ShadowRoot, bridge: ChildMfeBridge, mountContext?: MfeMountContext): void {
     super.mount(container, bridge, mountContext);
     // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-mount:p1:inst-register-handler
-    bridge.registerActionHandler(SHOW_COMPONENT_ACTION, new ShowComponentHandler(mfeApp));
+    bridge.registerActionHandler(SHOW_COMPONENT_ACTION, new ShowComponentHandler());
     // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-mount:p1:inst-register-handler
   }
 
   protected renderContent(bridge: ChildMfeBridge): ReactNode {
     // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-mount:p1:inst-render-router
-    const registry = mfeApp.mfeRegistry;
-    if (!registry) throw new Error('catalogue-mfe: the app was built without microfrontends()');
     return (
       <ScreenFrame bridge={bridge}>
         <CatalogueTextProvider>
-          <ExtensionRouter registry={registry} routeTree={catalogueRouteTree} />
+          <ExtensionRouter routeTree={catalogueRouteTree} />
         </CatalogueTextProvider>
       </ScreenFrame>
     );

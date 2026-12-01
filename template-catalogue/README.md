@@ -19,7 +19,7 @@ The example files (`src/examples/*.tsx`), the foundation pages (`src/pages/`) an
 
 At the repository root it runs as `npm run catalogue:coverage`, after `npm run setup`, and its tests run with the package's `npm run test:unit`.
 
-Origin: the 72 examples, three of the foundation pages, `src/pages/token-utils.ts` and `src/shared.tsx` were taken from gears-frontx `packages/ui-kit/demo` at `9eac75d1` (the commit `@gears-frontx/ui-kit` 0.4.3 was published from). Every file had its long dashes replaced by "-", the design tool's vendor name by "the design source" and internal mail addresses by `example.com` addresses (the repository's text policy refuses all three); the Grid foundations page (`src/pages/grid-page.tsx`) is the catalogue's own. The files changed beyond that, and how (`mechanical`: the behaviour is the kit's, the edit meets a site rule such as jsx-a11y or links that stay on the page; `substantive`: the page does or shows something else):
+Origin: the 72 examples, three of the foundation pages, `src/pages/token-utils.ts` and `src/shared.tsx` were taken from gears-frontx `packages/ui-kit/demo` at `9eac75d1` (the commit `@gears-frontx/ui-kit` 0.4.3 was published from). Every file had its long dashes replaced by "-", the design tool's vendor name by "the design source" and internal mail addresses by `example.com` addresses (the repository's text policy refuses all three); the Grid foundations page (`src/pages/grid-page.tsx`) and the Portal Container example (`src/examples/portal-container.tsx`, for the component ui-kit 0.7 added) are the catalogue's own. The files changed beyond that, and how (`mechanical`: the behaviour is the kit's, the edit meets a site rule such as jsx-a11y or links that stay on the page; `substantive`: the page does or shows something else):
 
 | File | Kind | Change |
 |---|---|---|
@@ -47,7 +47,7 @@ Origin: the 72 examples, three of the foundation pages, `src/pages/token-utils.t
 
 ## Prerequisites
 
-A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts`, `src-app/__test-utils__/` and the `frontxMfGts()` build plugin). The package pins `@gears-frontx/ui-kit` `0.5.1`, `@gears-frontx/routing` `0.3.0`, `@gears-frontx/routing-tanstack` `0.3.0`, the shell's workspace versions and the kit's own `lucide-react` `1.33.0`, `react-day-picker` `10.0.1` and `recharts` `3.10.1` exactly.
+A project with template-shell and template-mfe applied (the shell supplies the host, the screen domain, `src-app/vitest.mfe.base.ts` and `src-app/__test-utils__/`; template-mfe supplies the `vitePluginMfeGts()` build plugin). The package depends on no shell package: the two shell ids it reads are written out in `src/shellContract.ts`. It pins `@gears-frontx/ui-kit` `0.7.1`, `@gears-frontx/routing` `0.4.1`, `@gears-frontx/routing-tanstack` `0.4.3`, `@gears-frontx/vite-plugin-mfe-gts` `0.1.0-alpha.2`, the shell's workspace versions and the kit's own `lucide-react` `1.33.0`, `react-day-picker` `10.0.1` and `recharts` `3.10.1` exactly.
 
 ## Screens and routes
 

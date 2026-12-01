@@ -51,7 +51,8 @@ describe('component page', () => {
   ])('%s puts each remove icon in the action button\'s icon slot', async (path, count) => {
     renderCatalogueAt(path);
     const page = await screen.findByTestId('catalogue-page');
-    const actions = await within(page).findAllByRole('button', { name: /^Remove / });
+    // The example loads lazily; after the earlier pages of this file its first import (the kit's dialog and utility stylesheet with it) outlasts the default one-second wait.
+    const actions = await within(page).findAllByRole('button', { name: /^Remove / }, { timeout: 10000 });
     expect(actions).toHaveLength(count);
     for (const action of actions) {
       expect(action.hasAttribute('data-icon-only')).toBe(true);

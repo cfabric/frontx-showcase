@@ -32,9 +32,6 @@ function routeTreePages(): string[] {
     .sort();
 }
 
-/** template-mfe's shared set plus the two routing packages, in this order, in every package of the site (the site's uniform screen package shape). */
-const SHARED_DEPS = ['react', 'react-dom', '@gears-frontx/react', '@gears-frontx/framework', '@gears-frontx/state', '@gears-frontx/mfes', '@gears-frontx/gts-plugin', '@gears-frontx/api', '@gears-frontx/i18n', '@gears-frontx/routing', '@gears-frontx/routing-tanstack', '@tanstack/react-query', '@reduxjs/toolkit', 'react-redux'];
-
 describe('catalogue-mfe mfe.json', () => {
   it('declares its show_component action on its entry, with a closed schema that names every component by its slug and targets only the catalogue screen', () => {
     expect(manifest.entries.map((entry) => entry.actions)).toEqual([[SHOW_COMPONENT_ACTION]]);
@@ -43,18 +40,22 @@ describe('catalogue-mfe mfe.json', () => {
     expect(schema?.$id).toBe(`gts://${SHOW_COMPONENT_ACTION}`);
     expect(schema?.additionalProperties).toBe(false);
     expect(schema?.properties.payload.additionalProperties).toBe(false);
-    expect(schema?.properties.target['x-gts-ref']).toBe(manifest.extensions[0]?.id);
+    expect(schema?.properties.type['x-gts-type-ref']).toBe('/$id');
+    expect(schema?.properties.target['x-gts-instance-ref']).toBe(manifest.extensions[0]?.id);
+    expect(JSON.stringify(manifest)).not.toMatch(/"x-gts-ref"/);
     expect(schema?.properties.payload.required).toEqual(['component']);
     expect(schema?.properties.payload.properties.component.enum).toEqual(COMPONENTS.map((entry) => entry.slug));
   });
 
-  it('declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts', () => {
+  it('declares shared dependencies the template-mfe way: none in mfe.json, and vite.config.ts names only its exposes for the plugin that derives the shared set', () => {
     expect(Object.keys(manifest.manifest).sort()).toEqual(['id', 'remoteEntry']);
     expect(JSON.stringify(manifest)).not.toMatch(/"shared"/);
-    const declared = /const sharedDeps = \[([\s\S]*?)\];/.exec(viteConfig)?.[1] ?? '';
-    expect(declared.match(/'[^']+'/g)?.map((name) => name.slice(1, -1))).toEqual(SHARED_DEPS);
-    expect(viteConfig).toMatch(/shared: \{\},/);
-    expect(viteConfig).toMatch(/external: sharedDeps,/);
+    expect(viteConfig).toMatch(/vitePluginMfeGts\(\{\s*exposes: \{\s*'\.\/lifecycle': '\.\/src\/lifecycle\.tsx',\s*\},\s*\}\)/);
+    expect(viteConfig).not.toMatch(/federation\(|sharedDeps|external:|frontx-template-shell/);
+  });
+
+  it('depends on no shell package: the shell ids it reads are written out in src/shellContract.ts', () => {
+    expect(JSON.stringify(pkg)).not.toMatch(/frontx-template-shell/);
   });
 
   it('carries GTS ids that parse, one entry exposing ./lifecycle', () => {

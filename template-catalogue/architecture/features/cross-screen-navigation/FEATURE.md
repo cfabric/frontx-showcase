@@ -67,13 +67,12 @@ A link from another screen must reach a component page with one history entry an
 **Error Scenarios**:
 - The host's mediator refuses a `show_component` whose target is not the catalogue or whose component is not one of the catalogue's slugs: the catalogue stays where `mount_ext` left it, its index on a fresh mount.
 - The payload carries no string component, which the schema forbids: the handler throws, naming the action.
-- The package app has no router: the handler throws.
+- The runtime has no access to the router (the host supplied no occupant value): the navigation facade throws and the handler rejects.
 
 **Steps**:
 1. [x] - `p1` - Read the component's slug from the action's payload; **IF** it is not a string, throw - `inst-read-component`
-2. [x] - `p1` - **IF** the package app has no MFE router, throw - `inst-require-router`
-3. [x] - `p1` - Replace the current history entry with `/components/<slug>` through the app's navigation facade, read when the action arrives - `inst-replace-entry`
-4. [x] - `p1` - **RETURN** a settled promise - `inst-return-settled`
+2. [x] - `p1` - Replace the current history entry with `/components/<slug>` through the routing package's navigation facade of the runtime's own subroute, read when the action arrives; the facade throws in a runtime with no access to the router - `inst-replace-entry`
+3. [x] - `p1` - **RETURN** a settled promise - `inst-return-settled`
 
 ## 3. Processes / Business Logic (CDSL)
 
@@ -109,6 +108,6 @@ The system **MUST** declare `gts.frontx.mfes.comm.action.v1~frontx.catalogue.nav
 
 - [x] The manifest declares `show_component` on the entry with a closed schema whose target is the catalogue's screen and whose payload enum equals the component slugs (`src/manifest.test.ts`, "declares its show_component action on its entry, with a closed schema that names every component by its slug and targets only the catalogue screen").
 - [x] The lifecycle registers the `show_component` handler on the bridge when the screen mounts (`src/lifecycle.test.tsx`, "registers its show_component handler on the bridge when it mounts, passing the mount context on to the base mount").
-- [x] The handler replaces the catalogue's entry with the named component's page and refuses a payload without a string component and an app without a router (`src/frame/showComponent.test.ts`).
+- [x] The handler replaces the catalogue's entry with the named component's page and refuses a payload without a string component, and rejects in a runtime with no access to the router (`src/frame/showComponent.test.ts`).
 - [x] The section bar and the panel list only the catalogue's own pages (`src/routes.test.tsx`, "underlines the section of the current page in the tab bar", "lists the families on the index and in the navigation panel in the same order, after the panel section groups"); review confirms that the package holds no reader of the host's screen list, no routing grammar and no link to another screen.
 - [x] Not applicable, with reasons: performance (one action per move), data (no stored state), operations (no diagnostics beyond the host mediator's refusal).

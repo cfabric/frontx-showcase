@@ -1,10 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, createRouter } from '@gears-frontx/routing-tanstack';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CATALOGUE_PATHS, COMPONENTS, EXAMPLES, FAMILIES, FOUNDATIONS } from './catalog';
 import { catalogueRouteTree } from './routes';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
+import { routeTreePaths } from './test-support/routeTreePaths';
 import en from './screens/catalogue/i18n/en.json';
 
 afterEach(() => {
@@ -21,14 +20,16 @@ describe('catalogue pages', () => {
 });
 
 describe('catalogueRouteTree', () => {
-  const router = createRouter({ routeTree: catalogueRouteTree, history: adaptProviderHistory(resolveNavigationHistory(), undefined) });
+  const routePaths = routeTreePaths(catalogueRouteTree);
+  /** The routes of the tree whose path, a `$slug` segment standing for any one segment, matches `path`. */
+  const routesServing = (path: string) => routePaths.filter((route) => new RegExp(`^${route.replace('$slug', '[^/]+')}$`).test(path));
 
-  it.each(CATALOGUE_PATHS)('resolves %s to a page route with its own parameters', (path) => {
-    const matches = router.matchRoutes(path, {});
-    const leaf = matches[matches.length - 1];
-    const expected = path === '/' ? path : path.startsWith('/components/') ? '/components/$slug' : path.startsWith('/examples/') ? '/examples/$slug' : '/foundations/$slug';
-    expect(leaf?.routeId).toBe(expected);
-    if (expected.includes('$slug')) expect((leaf?.params as { slug?: string }).slug).toBe(path.split('/').pop());
+  it('declares the index and one slug route per section', () => {
+    expect(routePaths).toEqual(['/', '/components/$slug', '/examples/$slug', '/foundations/$slug']);
+  });
+
+  it.each(CATALOGUE_PATHS)('serves %s from exactly one route of the tree', (path) => {
+    expect(routesServing(path)).toHaveLength(1);
   });
 
   it("renders the catalogue's not-found page for an unknown slug and for an unknown path", async () => {

@@ -1,5 +1,5 @@
 /**
- * The catalogue's pages: the 72 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), the two example pages of the Examples section (a composition of kit components shown full width), and the five foundation pages. Each page has its own route inside the screen: `/components/<slug>`, `/examples/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
+ * The catalogue's pages: the 73 component example pages, discovered from `examples/*.tsx` (one module per component, loaded lazily so a broken example stays contained to its own page), the two example pages of the Examples section (a composition of kit components shown full width), and the five foundation pages. Each page has its own route inside the screen: `/components/<slug>`, `/examples/<slug>` and `/foundations/<slug>`; `/` is the catalogue index.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 // Direct icon imports: the kit ships no icons, so each navigation row picks its own (one per row, plus the fallback).
@@ -66,6 +66,7 @@ import {
   PanelLeftIcon,
   PanelRightIcon,
   PaperclipIcon,
+  PictureInPicture2Icon,
   PilcrowIcon,
   ProportionsIcon,
   RectangleEllipsisIcon,
@@ -197,6 +198,7 @@ const FAMILY_OF: Record<string, Family> = {
   'aspect-ratio': 'layout',
   'direction': 'layout',
   'page-header': 'layout',
+  'portal-container': 'layout',
   'resizable': 'layout',
   'scroll-area': 'layout',
   'separator': 'layout',
@@ -299,6 +301,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   'page-header': PanelTopIcon,
   pagination: GalleryThumbnailsIcon,
   popover: MessageSquareDashedIcon,
+  'portal-container': PictureInPicture2Icon,
   progress: LoaderIcon,
   questionnaire: ClipboardListIcon,
   'radio-group': CircleDotIcon,

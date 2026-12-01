@@ -108,7 +108,7 @@ flowchart TB
 | Presentation | Layout, pages, blocks, the kit's components and the example files | React 19, `@gears-frontx/ui-kit`, layout CSS Modules on the kit's tokens in the blocks, lucide icons |
 | Application | Lifecycle, route tree, page registry, search, translations, cross-screen navigation | `@gears-frontx/react` (lifecycle base, extension router, actions), `@gears-frontx/routing-tanstack`, `@gears-frontx/routing` |
 | Domain | Catalogue entries, families, the kit version | TypeScript modules of the package |
-| Infrastructure | Module Federation remote, the example-source build plugin, the coverage check | Vite with Module Federation and the shell's GTS build plugin; Node built-ins for the check |
+| Infrastructure | Module Federation remote, the example-source build plugin, the coverage check | Vite with template-mfe's `vitePluginMfeGts()`, which owns Module Federation and the shared set; Node built-ins for the check |
 
 ## 2. Principles & Constraints
 
@@ -164,7 +164,7 @@ The MFE loader of `@gears-frontx/mfes` finds a chunk's imports by matching its t
 
 - [x] `p2` - **ID**: `cpt-template-catalogue-constraint-lifecycle-default-export`
 
-The lazily loaded example chunks share code with the lifecycle chunk, so the bundler consolidates it and rewrites its default export; the shell's build plugin repairs that only when the module's namespace holds `default` alone, and Module Federation ignores a package's own chunking settings. The lifecycle module exports its lifecycle as the default export and nothing else.
+The lazily loaded example chunks share code with the lifecycle chunk; `vitePluginMfeGts()` emits the exposed module as an entry chunk that keeps its export signature as written, so the loader finds the lifecycle as the chunk's own default export. The lifecycle module exports its lifecycle as the default export and nothing else.
 
 #### The kit carries no examples
 
@@ -434,8 +434,8 @@ Never runs during a build; uses Node built-ins and the package's own files only;
 
 | Dependency Module | Interface Used | Purpose |
 |-------------------|----------------|----------|
-| template-shell | screen domain, theme and language shared properties, `ThemeAwareReactLifecycle` through `@gears-frontx/react`, the `frontxMfGts()` build plugin, the shared test base | Hosting, registration, theme and language, the build and the tests |
-| `@gears-frontx/react` | `createFrontX`, `ExtensionRouter`, `ActionHandler`, the shared property ids, the navigation facade | The app, the route rendering, the `show_component` handler, theme and language |
+| template-shell and template-mfe | the host, the screen domain, the theme and language shared properties (their ids written out in `src/shellContract.ts`, no shell import), the `vitePluginMfeGts()` build plugin, the shared test base | Hosting, registration, theme and language, the build and the tests |
+| `@gears-frontx/react`, `@gears-frontx/react/mfe`, `@gears-frontx/routing-tanstack` | `createFrontX`, `microfrontends`, `ThemeAwareReactLifecycle`, `ActionHandler`; `ExtensionRouter` and the `navigation()` facade | The app, the lifecycle, the route rendering, the `show_component` handler |
 | `@gears-frontx/routing` | `resolveNavigationHistory` (tests only) | The navigation history the route-tree tests render with |
 | `@gears-frontx/routing-tanstack` | route tree, `Link`, `useNavigate`, `useParams`, `useRouterState` | Routes and links inside the screen |
 | `@gears-frontx/ui-kit` | components, `theme.css`, `package.json` version, dependencies and peer dependencies, `dist/index.d.ts` | The pages' UI, the tokens, the installed version, and the components and dependencies the coverage check reads |
@@ -529,7 +529,7 @@ Not applicable: the catalogue keeps no stored data. Its state is the current rou
 
 - [x] `p3` - **ID**: `cpt-template-catalogue-topology-remote`
 
-The package builds into a Module Federation remote exposing `./lifecycle`, with the shared dependencies left external for the host's MFE handler to link at runtime. In development it is served on port 3060 (the manifest's remote entry address); where the remote is placed in a production build is decided by the host application. The coverage check is not part of the built remote.
+The package builds into a Module Federation remote exposing `./lifecycle`; `vitePluginMfeGts()` derives the shared set from the build graph and writes it into the manifest for the host's MFE handler to link at runtime. In development it is served on port 3060 (the manifest's remote entry address); where the remote is placed in a production build is decided by the host application. The coverage check is not part of the built remote.
 
 ## 4. Additional context
 

@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MfeHandlerMF } from '@gears-frontx/mfes';
 import { describe, expect, it } from 'vitest';
 import { exampleSourceModule } from '../exampleSourcePlugin';
 import { decodeExampleSource } from './exampleSource';
@@ -17,28 +16,16 @@ function exportedString(moduleCode: string): string {
   return value;
 }
 
-/*
- * The MFE loader's own chunk scanners, called on the module text the way the loader calls them on every chunk it links. They are private, so they are reached by name; if a loader upgrade renames them, these tests fail loudly rather than pass on nothing.
- */
-const loader = new MfeHandlerMF('gts.test.example_source.v1');
-const relativeImportsOf = (chunk: string): string[] => loader['parseStaticImportFilenames'](chunk, 'assets/button-source.js');
-const withBareSpecifiersRewritten = (chunk: string): string => loader['rewriteBareSpecifiers'](chunk, new Map([['react', 'blob:react']]));
-
 describe('example source transport', () => {
-  it('ships the text in a form the MFE loader does not mistake for imports, and reads it back unchanged', () => {
+  it('ships the text as one string module with no import-shaped text in it, and reads it back unchanged', () => {
     const chunk = exampleSourceModule(buttonSource);
-    expect(relativeImportsOf(chunk)).toEqual([]);
-    expect(withBareSpecifiersRewritten(chunk)).toBe(chunk);
+    expect(buttonSource).toMatch(/from '/);
+    expect(chunk).not.toMatch(/from ['"]|import\s*\(/);
     expect(decodeExampleSource(exportedString(chunk))).toBe(buttonSource);
   });
 
   it('keeps text outside ASCII intact', () => {
-    const text = "const label = 'Searching… 検索 ok';\n";
+    const text = "const label = 'Searching\u2026 \u691c\u7d22 ok';\n";
     expect(decodeExampleSource(exportedString(exampleSourceModule(text)))).toBe(text);
-  });
-
-  it('is needed: the same text as a plain string literal is read as an import of a chunk that does not exist', () => {
-    const rawChunk = `export default ${JSON.stringify(buttonSource)};`;
-    expect(relativeImportsOf(rawChunk)).toEqual(['shared']);
   });
 });

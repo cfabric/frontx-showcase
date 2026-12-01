@@ -1,6 +1,7 @@
 import type React from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { ExtensionRouter, ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import { mfeApp } from './init';
 import { blocksRouteTree } from './routes';
@@ -16,7 +17,7 @@ const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
 // @cpt-dod:cpt-template-site-blocks-dod-blocks-showcase-screen:p1
 // @cpt-flow:cpt-template-site-blocks-flow-blocks-showcase-open:p1
 /**
- * The blocks showcase screen's lifecycle: the ui-kit tokens in the shadow root (the brand and the layout tokens arrive with the document's sheets), and the screen's own route tree rendered by the framework's `<ExtensionRouter>` over this package's registry.
+ * The blocks showcase screen's lifecycle: the ui-kit tokens in the shadow root (the brand and the layout tokens arrive with the document's sheets), and the screen's own route tree rendered by the routing package's `<ExtensionRouter>`.
  */
 export class SiteBlocksLifecycle extends ThemeAwareReactLifecycle {
   constructor() {
@@ -40,11 +41,9 @@ export class SiteBlocksLifecycle extends ThemeAwareReactLifecycle {
 
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
     // @cpt-begin:cpt-template-site-blocks-flow-blocks-showcase-open:p1:inst-render-router
-    const registry = mfeApp.mfeRegistry;
-    if (!registry) throw new Error('site-blocks-mfe: the app was built without microfrontends()');
     return (
       <ScreenFrame bridge={bridge}>
-        <ExtensionRouter registry={registry} routeTree={blocksRouteTree} />
+        <ExtensionRouter routeTree={blocksRouteTree} />
       </ScreenFrame>
     );
     // @cpt-end:cpt-template-site-blocks-flow-blocks-showcase-open:p1:inst-render-router

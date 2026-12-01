@@ -86,14 +86,14 @@ Every kit component and foundation gets its own page at its own address inside o
 - The host mounts into the same shadow root again: the existing token style node gets the text, no second node is added.
 
 **Error Scenarios**:
-- The package app has no MFE registry: rendering fails, naming the missing microfrontends plugin.
+- None of its own: the theme-aware lifecycle the framework provides reads the package app's registry first on mount.
 
 **Steps**:
 1. [x] - `p1` - When the entry first loads, build the package's own app with effects, the host's shared query cache and microfrontends over the GTS type system - `inst-create-app`
 2. [x] - `p1` - When the entry first loads, rewrite the kit's token stylesheet for a shadow root (Anchor the Kit Tokens on the Shadow Host) - `inst-anchor-tokens`
 3. [x] - `p1` - **IF** the shadow root already holds the kit's token style node, replace its text - `inst-replace-token-style`
 4. [x] - `p1` - **ELSE** append one style node, marked as the kit's tokens, with the rewritten text - `inst-append-token-style`
-5. [x] - `p1` - Render the screen frame, the screen's strings and the framework's extension router over the package registry and the catalogue's route tree; **IF** the app has no registry, fail naming the missing plugin - `inst-render-router`
+5. [x] - `p1` - Render the screen frame, the screen's strings and the routing package's extension router over the catalogue's route tree - `inst-render-router`
 6. [x] - `p1` - Register the `show_component` handler on the bridge before `mount()` returns - `inst-register-handler`
 7. [x] - `p1` - **RETURN** the lifecycle as the module's only export, its default - `inst-export-lifecycle`
 
@@ -478,8 +478,8 @@ The system **MUST** render each example, foundation and Examples page behind its
 - [x] The section bar has Examples, Components and Foundations, the panel lists no other screen of the application, and on a phone the page select opens the chosen page (`src/componentPage.test.tsx`, `src/routes.test.tsx`, `src/blocks/SectionTabs/SectionTabs.test.tsx`).
 - [x] The panel lists the Examples section's pages in their own group before the components, and an Examples page renders the entry's composition under the entry's title, the one `h1` of the content, with no error boundary reached (`src/routes.test.tsx`, `src/pages.test.tsx`).
 - [x] Every component has one family and a description, every page a name, and every type definitions link names a file the installed kit ships (`src/catalog.test.ts`).
-- [x] The example source survives the MFE loader and non-ASCII text (`src/exampleSource.test.ts`).
-- [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree over the package registry, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
+- [x] The example source ships as a string module with no import-shaped text and reads back unchanged, non-ASCII text included (`src/exampleSource.test.ts`).
+- [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree through the routing package's extension router, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
 - [x] The manifest declares metadata for exactly the routed pages, titled by their labels, unique, with descriptions of 50 to 160 characters (`src/manifest.test.ts`).
 - [x] Every block renders its showcase fixture with its roles and names and no axe violation (`src/blocks/<Block>/<Block>.test.tsx`); the screen's stylesheets live in its blocks, no composition imports one, every block declaration is layout or a ledger row with its kit gap, no ledger row outlives its declaration, and no text is set under 12px (`src/blocks/blocks-policy.test.ts`).
 - [x] The strings-loading placeholder fills the whole grid with the silhouette centred in it, and the placeholder a drawn frame shows keeps its plain silhouette (`src/blocks/PagePlaceholder/PagePlaceholder.test.tsx`); the page spans the grid only while the side panel is not drawn (layout, not visible to jsdom).
