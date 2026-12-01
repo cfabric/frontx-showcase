@@ -75,7 +75,67 @@ path = "scripts/"
 extensions = [".mjs"]
 
 [[systems.codebase]]
-path = "site/src-app/app/layout/"
+path = "site/src-app/app/layout/Footer.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Header.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Layout.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Menu.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Overlay.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Popup.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Screen.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/Sidebar.tsx"
+extensions = [".tsx"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/home.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/i18n.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/index.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/navGroups.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/navigation.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/site.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/useScreenNavigation.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/layout/ui/"
 extensions = [".ts", ".tsx"]
 
 [[systems.codebase]]
@@ -111,7 +171,15 @@ path = "site/src-app/app/documentEntries.ts"
 extensions = [".ts"]
 
 [[systems.codebase]]
-path = "site/src-app/app/themes/"
+path = "site/src-app/app/themes/dark.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/themes/index.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
+path = "site/src-app/app/themes/light.ts"
 extensions = [".ts"]
 
 [[systems.codebase]]

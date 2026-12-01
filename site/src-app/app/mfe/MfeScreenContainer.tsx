@@ -1,4 +1,3 @@
-// @cpt-flow:cpt-frontx-flow-request-lifecycle-query-client-lifecycle:p2
 
 /**
  * MFE Screen Container Component
