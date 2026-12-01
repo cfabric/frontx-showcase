@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -62,17 +62,31 @@ interface ManifestOverrides {
   omitEntries?: boolean;
   /** Writes both collections present but empty, which is what a contributing-nothing MFE emits. */
   emptyCollections?: boolean;
+  labelDictionaries?: unknown;
+  /** Extra fields merged into the enriched `manifest` object (e.g. `lists`). */
+  manifestExtras?: Record<string, unknown>;
+  /** The enriched manifest's `shared[]` entries; empty by default. */
+  shared?: unknown[];
+  /** Writes the manifest with no `shared` key, as a current producer does. */
+  omitShared?: boolean;
+  /** The built manifest's `metaData.publicPath`; a concrete address by default. */
+  publicPath?: string;
+  /** The authored mfe.json `manifest.remoteEntry`, when the case has one. */
+  authoredRemoteEntry?: string;
 }
 
 /**
  * Writes one package's enriched build output, with the ids a case wants to bend.
- * Everything else is the shape the frontxMfGts plugin emits, so a refusal in a
+ * Everything else is the shape the vitePluginMfeGts plugin emits, so a refusal in a
  * case can only come from the id under test.
  */
 function mfePackageWithIds(overrides: ManifestOverrides): void {
   const packagePath = join(mfePackagesDir, PACKAGE_NAME);
   mkdirSync(join(packagePath, 'dist'), { recursive: true });
-  writeFileSync(join(packagePath, 'mfe.json'), '{ "extensions": [] }', 'utf-8');
+  writeFileSync(join(packagePath, 'mfe.json'), JSON.stringify({
+      ...(overrides.authoredRemoteEntry !== undefined && { manifest: { id: 'x', remoteEntry: overrides.authoredRemoteEntry } }),
+      extensions: [],
+    }), 'utf-8');
 
   const manifestId = overrides.manifestId ?? VALID_MANIFEST_ID;
 
@@ -81,18 +95,13 @@ function mfePackageWithIds(overrides: ManifestOverrides): void {
     JSON.stringify({
       manifest: {
         id: manifestId,
-        name: PACKAGE_NAME,
-        remoteEntry: 'http://localhost:3010/assets/remoteEntry.js',
         metaData: {
-          name: PACKAGE_NAME,
-          type: 'app',
-          buildInfo: { buildVersion: '0', buildName: PACKAGE_NAME },
-          remoteEntry: { name: 'remoteEntry.js', path: 'assets', type: 'module' },
-          globalName: PACKAGE_NAME,
-          publicPath: 'http://localhost:3010/',
+          publicPath: overrides.publicPath ?? 'http://localhost:3010/',
         },
-        shared: [],
+        ...(overrides.omitShared ? {} : { shared: overrides.shared ?? [] }),
+        ...(overrides.manifestExtras ?? {}),
       },
+      ...(overrides.labelDictionaries !== undefined && { labelDictionaries: overrides.labelDictionaries }),
       ...(overrides.omitEntries
         ? {}
         : {
@@ -106,7 +115,7 @@ function mfePackageWithIds(overrides: ManifestOverrides): void {
                     domainActions: [],
                     manifest: manifestId,
                     exposedModule: './lifecycle',
-                    exposeAssets: { js: { async: [], sync: [] }, css: { async: [], sync: [] } },
+                    exposeAssets: { js: { sync: ['assets/lifecycle.js'] }, css: { async: [], sync: [] } },
                   },
                 ],
           }),
@@ -128,8 +137,18 @@ function mfePackageWithIds(overrides: ManifestOverrides): void {
   );
 }
 
-function generate(): void {
-  new ManifestGenerator(mfePackagesDir, outputFile, MFE_MANIFEST_PATH, null).run();
+function generate(baseUrl: string | null = null): void {
+  new ManifestGenerator(mfePackagesDir, outputFile, MFE_MANIFEST_PATH, baseUrl).run();
+}
+
+function writeDictionary(contents: unknown = {
+  type: 'gts.frontx.i18n.dict.screen_labels.v1~',
+  language: 'en',
+  labels: [{ extension: VALID_EXTENSION_ID, label: 'Home' }],
+}): void {
+  const labelsDir = join(mfePackagesDir, PACKAGE_NAME, 'public', 'labels');
+  mkdirSync(labelsDir, { recursive: true });
+  writeFileSync(join(labelsDir, 'en.json'), typeof contents === 'string' ? contents : JSON.stringify(contents));
 }
 
 /**
@@ -159,6 +178,104 @@ afterEach(() => {
 });
 
 describe('ManifestGenerator - GTS identifier validation', () => {
+  it('preserves each MFE label dictionary declaration in the served aggregate', () => {
+    const declared = [{ language: 'en', file: 'labels/en.json' }];
+    mfePackageWithIds({ labelDictionaries: declared });
+    writeDictionary();
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ labelDictionaries?: typeof declared }>;
+    expect(aggregate[0].labelDictionaries).toEqual(declared);
+  });
+
+  it('accepts an empty label dictionary declaration without a public directory', () => {
+    mfePackageWithIds({ labelDictionaries: [] });
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ labelDictionaries: unknown[] }>;
+    expect(aggregate[0].labelDictionaries).toEqual([]);
+  });
+
+  it.each([
+    ['non-array declaration', 'labels/en.json', 'must be an array'],
+    ['non-object item', [null], 'must be an object'],
+    ['non-string language', [{ language: 12, file: 'labels/en.json' }], 'requires only string language and file'],
+    ['non-string file', [{ language: 'en', file: 12 }], 'requires only string language and file'],
+    ['extra item field', [{ language: 'en', file: 'labels/en.json', id: 'extra' }], 'requires only string language and file'],
+    ['unsupported language', [{ language: 'xx', file: 'labels/en.json' }], 'unsupported language'],
+    ['repeated language', [{ language: 'en', file: 'labels/en.json' }, { language: 'en', file: 'labels/en.json' }], 'repeats language'],
+    ['missing file', [{ language: 'en', file: 'labels/missing.json' }], 'file not found'],
+  ])('refuses %s in label dictionaries', (_name, declared, message) => {
+    mfePackageWithIds({ labelDictionaries: declared });
+    writeDictionary();
+
+    expect(messageFromRefusal()).toContain(message);
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it.each(['https://example.com/en.json', '/labels/en.json', '//example.com/en.json', '../en.json', 'labels/../en.json', 'labels\\en.json', 'labels/%2e%2e/x.json', 'labels/en.json?x'])('refuses dictionary path %s outside public', (file) => {
+    mfePackageWithIds({ labelDictionaries: [{ language: 'en', file }] });
+    writeDictionary();
+
+    expect(messageFromRefusal()).toContain('relative path inside public/');
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it('refuses a public directory linked outside the package', () => {
+    mfePackageWithIds({ labelDictionaries: [{ language: 'en', file: 'labels/en.json' }] });
+    const external = join(workspace, 'external');
+    mkdirSync(external);
+    symlinkSync(external, join(mfePackagesDir, PACKAGE_NAME, 'public'), 'junction');
+
+    expect(messageFromRefusal()).toContain('public/ must be inside the package');
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it('refuses a declaration when the package has no public directory', () => {
+    mfePackageWithIds({ labelDictionaries: [{ language: 'en', file: 'labels/en.json' }] });
+
+    expect(messageFromRefusal()).toContain('public/ directory, which is missing');
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it('refuses a declared file that is a directory', () => {
+    mfePackageWithIds({ labelDictionaries: [{ language: 'en', file: 'labels' }] });
+    writeDictionary();
+
+    expect(messageFromRefusal()).toContain('file not found under public/: labels');
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it.each([
+    ['invalid JSON', '{', 'not valid JSON'],
+    ['wrong type', { type: 'wrong', language: 'en', labels: [] }, 'wrong type'],
+    ['wrong language', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'fr', labels: [] }, 'language does not match en'],
+    ['missing labels', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en' }, 'labels must be an array'],
+    ['non-object label', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: ['Home'] }, 'labels[0] must be an object'],
+    ['non-string extension', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: 12, label: 'Home' }] }, 'labels[0].extension must be a string'],
+    ['missing label', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: VALID_EXTENSION_ID }] }, 'labels[0].label must be a non-empty string'],
+    ['empty label', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: VALID_EXTENSION_ID, label: '' }] }, 'labels[0].label must be a non-empty string'],
+    ['foreign extension', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: `${EXTENSION_TYPE}~fixture.other.screens.home.v1`, label: 'Other' }] }, 'not owned'],
+    ['repeated extension', { type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: VALID_EXTENSION_ID, label: 'Home' }, { extension: VALID_EXTENSION_ID, label: 'Start' }] }, 'labels[1] repeats extension'],
+  ])('refuses dictionary file with %s', (_name, contents, message) => {
+    mfePackageWithIds({ labelDictionaries: [{ language: 'en', file: 'labels/en.json' }] });
+    writeDictionary(contents);
+
+    expect(messageFromRefusal()).toContain(message);
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
+  it('refuses a dictionary label for an owned extension that is not a screen', () => {
+    const widgetId = 'gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.widget.v1~fixture.billing.widgets.card.v1';
+    mfePackageWithIds({ extensionId: widgetId, labelDictionaries: [{ language: 'en', file: 'labels/en.json' }] });
+    writeDictionary({ type: 'gts.frontx.i18n.dict.screen_labels.v1~', language: 'en', labels: [{ extension: widgetId, label: 'Card' }] });
+
+    expect(messageFromRefusal()).toContain('labels[0].extension is not a screen extension');
+    expect(existsSync(outputFile)).toBe(false);
+  });
+
   it('refuses the run when an extension id carries a segment one dot-token short of five', () => {
     mfePackageWithIds({ extensionId: FOUR_TOKEN_EXTENSION_ID });
 
@@ -292,5 +409,97 @@ describe('ManifestGenerator - GTS identifier validation', () => {
     generate();
 
     expect(existsSync(outputFile)).toBe(true);
+  });
+});
+
+describe('ManifestGenerator - fetch-list manifest fields', () => {
+  it('carries the unit table and the per-expose lists into the aggregate unchanged', () => {
+    const units = [
+      { location: 'react@19.2.4/index.0123abcd.js', contentHash: 'a'.repeat(64), answers: ['react'], imports: [] },
+    ];
+    const lists = {
+      './lifecycle': { units: ['a'.repeat(64)], ownChunks: ['assets/own.js'] },
+    };
+    mfePackageWithIds({ manifestExtras: { units, lists } });
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{
+      manifest: { units?: unknown; lists?: unknown };
+      entries: Array<{ manifest: string }>;
+    }>;
+    expect(aggregate[0].manifest.units).toEqual(units);
+    expect(aggregate[0].manifest.lists).toEqual(lists);
+    expect(aggregate[0].entries[0].manifest).toBe(VALID_MANIFEST_ID);
+  });
+
+  it('writes no units or lists field when the build composed none', () => {
+    mfePackageWithIds({});
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ manifest: Record<string, unknown> }>;
+    expect('units' in aggregate[0].manifest).toBe(false);
+    expect('lists' in aggregate[0].manifest).toBe(false);
+  });
+
+  it('aggregates a manifest that carries no shared entry, and writes none', () => {
+    mfePackageWithIds({ omitShared: true });
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ manifest: Record<string, unknown> }>;
+    expect('shared' in aggregate[0].manifest).toBe(false);
+  });
+
+  it('carries only the closed manifest fields into the aggregate', () => {
+    mfePackageWithIds({
+      shared: [
+        {
+          name: 'react',
+          version: '19.2.4',
+          chunkPath: 'shared/react.js',
+          unwrapKey: null,
+          requires: [],
+          graphFile: { location: 'shared/react.graph.json', contentHash: 'ff' },
+        },
+      ],
+      manifestExtras: { entryRoots: { './lifecycle': [] }, lazyChunkRoots: {} },
+    });
+
+    generate();
+
+    const aggregate = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{
+      manifest: Record<string, unknown> & { shared: Array<Record<string, unknown>> };
+    }>;
+    expect('entryRoots' in aggregate[0].manifest).toBe(false);
+    expect('lazyChunkRoots' in aggregate[0].manifest).toBe(false);
+    expect('graphFile' in aggregate[0].manifest.shared[0]).toBe(false);
+    expect('requires' in aggregate[0].manifest.shared[0]).toBe(false);
+    expect('unwrapKey' in aggregate[0].manifest.shared[0]).toBe(false);
+  });
+
+  describe('publicPath when the build wrote the "auto" placeholder', () => {
+    const publicPathOf = (): string =>
+      (JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ manifest: { metaData: { publicPath: string } } }>)[0].manifest.metaData.publicPath;
+
+    it("addresses the package at the origin of its authored mfe.json remoteEntry", () => {
+      mfePackageWithIds({ publicPath: 'auto', authoredRemoteEntry: 'http://localhost:3010/assets/remoteEntry.js' });
+      generate();
+      expect(publicPathOf()).toBe('http://localhost:3010/');
+    });
+
+    it('lets --base-url override it', () => {
+      mfePackageWithIds({ publicPath: 'auto', authoredRemoteEntry: 'http://localhost:3010/assets/remoteEntry.js' });
+      generate('http://localhost:4999');
+      expect(publicPathOf()).toBe('http://localhost:4999/');
+    });
+
+    it('never writes the served manifest a remoteEntry', () => {
+      mfePackageWithIds({ publicPath: 'auto', authoredRemoteEntry: 'http://localhost:3010/assets/remoteEntry.js' });
+      generate();
+      const [config] = JSON.parse(readFileSync(outputFile, 'utf-8')) as Array<{ manifest: Record<string, unknown> }>;
+      expect('remoteEntry' in config.manifest).toBe(false);
+    });
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@gears-frontx/auth",
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0-alpha.4",
   "description": "Headless authentication contract and types for Gears FrontX SDK",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -45,5 +45,6 @@
     "typescript"
   ],
   "author": "Gears FrontX",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "sideEffects": false
 }

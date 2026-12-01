@@ -1,6 +1,6 @@
 {
   "name": "@gears-frontx/state",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.5",
   "description": "State management for FrontX SDK - event bus, store, and effects",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,5 +54,6 @@
     "typescript"
   ],
   "author": "Cyber Fabric",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "sideEffects": false
 }

@@ -8,27 +8,34 @@
 
 import { describe, it, expect, afterEach, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
-import type { Extension, ExtensionDomain, FrontXApp } from '@gears-frontx/framework';
+import type { FrontXApp } from '@gears-frontx/framework';
+import type { Extension, ExtensionDomain } from '@gears-frontx/framework/mfe';
+import { createFakeTypeSystem } from '../../../src/mfe/__tests__/fakeTypeSystem';
+
+const typeSystem = createFakeTypeSystem();
 
 // Each test loads a fresh module copy: a runtime builds one app.
 let FrontXProvider: typeof import('@gears-frontx/react')['FrontXProvider'];
-let useDomainExtensions: typeof import('@gears-frontx/react')['useDomainExtensions'];
+let useDomainExtensions: typeof import('@gears-frontx/react/mfe')['useDomainExtensions'];
 let createFrontX: typeof import('@gears-frontx/framework')['createFrontX'];
 let effects: typeof import('@gears-frontx/framework')['effects'];
-let gtsPlugin: typeof import('@gears-frontx/framework')['gtsPlugin'];
-let microfrontends: typeof import('@gears-frontx/framework')['microfrontends'];
+let microfrontends: typeof import('@gears-frontx/framework/mfe')['microfrontends'];
 let queryCache: typeof import('@gears-frontx/framework')['queryCache'];
-let TestContainerProvider: typeof import('@gears-frontx/framework')['TestContainerProvider'];
+let OptionalMountStrategy: typeof import('@gears-frontx/framework/mfe')['OptionalMountStrategy'];
+let TestContainerProvider: typeof import('@gears-frontx/framework/testing')['TestContainerProvider'];
 
 beforeEach(async () => {
   vi.resetModules();
-  ({ FrontXProvider, useDomainExtensions } = await import('@gears-frontx/react'));
-  ({ createFrontX, effects, gtsPlugin, microfrontends, queryCache, TestContainerProvider } = await import('@gears-frontx/framework'));
+  ({ FrontXProvider } = await import('@gears-frontx/react'));
+  ({ useDomainExtensions } = await import('@gears-frontx/react/mfe'));
+  ({ createFrontX, effects, queryCache } = await import('@gears-frontx/framework'));
+  ({ microfrontends, OptionalMountStrategy } = await import('@gears-frontx/framework/mfe'));
+  ({ TestContainerProvider } = await import('@gears-frontx/framework/testing'));
 });
 
 describe('useDomainExtensions hook - Phase 21.7', () => {
-  const sidebarDomainId = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.sidebar.v1';
-  const popupDomainId = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.popup.v1';
+  const sidebarDomainId = 'test.domain~frontx.screensets.layout.sidebar.v1';
+  const popupDomainId = 'test.domain~frontx.screensets.layout.popup.v1';
 
   // Track app instances for cleanup
   const apps: FrontXApp[] = [];
@@ -43,8 +50,9 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     id: sidebarDomainId,
     sharedProperties: [],
     actions: [
-      'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.load_ext.v1~',
-      'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~',
+      'test.action.load_ext',
+      'test.action.mount_ext',
+      'test.action.unmount_ext',
     ],
     extensionsActions: [],
     defaultActionTimeout: 5000,
@@ -56,8 +64,9 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     id: popupDomainId,
     sharedProperties: [],
     actions: [
-      'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.load_ext.v1~',
-      'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~',
+      'test.action.load_ext',
+      'test.action.mount_ext',
+      'test.action.unmount_ext',
     ],
     extensionsActions: [],
     defaultActionTimeout: 5000,
@@ -66,26 +75,26 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
   };
 
   const sidebarExtension1: Extension = {
-    id: 'gts.frontx.mfes.ext.extension.v1~test.sidebar.reg.ext1.v1',
+    id: 'test.extension~test.sidebar.reg.ext1.v1',
     domain: sidebarDomainId,
-    entry: 'gts.frontx.mfes.mfe.entry.v1~test.sidebar.reg.entry.v1',
+    entry: 'test.entry~test.sidebar.reg.entry.v1',
   };
 
   const sidebarExtension2: Extension = {
-    id: 'gts.frontx.mfes.ext.extension.v1~test.sidebar.reg.ext2.v1',
+    id: 'test.extension~test.sidebar.reg.ext2.v1',
     domain: sidebarDomainId,
-    entry: 'gts.frontx.mfes.mfe.entry.v1~test.sidebar.reg.entry.v1',
+    entry: 'test.entry~test.sidebar.reg.entry.v1',
   };
 
   const popupExtension: Extension = {
-    id: 'gts.frontx.mfes.ext.extension.v1~test.popup.reg.ext1.v1',
+    id: 'test.extension~test.popup.reg.ext1.v1',
     domain: popupDomainId,
-    entry: 'gts.frontx.mfes.mfe.entry.v1~test.sidebar.reg.entry.v1',
+    entry: 'test.entry~test.sidebar.reg.entry.v1',
   };
 
   /**
    * Helper: build app and mock registerExtension/unregisterExtension to bypass
-   * GTS validation while still dispatching store actions and tracking extensions.
+   * type-system validation while still dispatching store actions and tracking extensions.
    * The hook subscribes to store changes and calls getExtensionsForDomain(),
    * so we mock the registration methods to populate query results and dispatch
    * an action to trigger store subscribers.
@@ -94,7 +103,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     const app = createFrontX()
       .use(effects())
       .use(queryCache())
-      .use(microfrontends({ typeSystem: gtsPlugin }))
+      .use(microfrontends({ typeSystem }))
       .build();
     apps.push(app);
 
@@ -145,9 +154,9 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should return extensions for the specified domain', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
       const testContainerProvider2 = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.setRegistry(app.mfeRegistry!).prepareForDomain(mockPopupDomain));
+      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.prepareForDomain(mockPopupDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
       await app.mfeRegistry!.registerExtension(sidebarExtension1);
 
       const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
@@ -156,10 +165,37 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
       expect(result.current[0].id).toBe(sidebarExtension1.id);
     });
 
+    it('returns no element with an own route key for an extension registered with one', async () => {
+      // The real registry: its read surface is what the hook returns.
+      const app = createFrontX()
+        .use(effects())
+        .use(queryCache())
+        .use(microfrontends({ typeSystem }))
+        .build();
+      apps.push(app);
+      const testContainerProvider = new TestContainerProvider();
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
+      app.mfeRegistry!.typeSystem.register({
+        id: sidebarExtension1.entry,
+        requiredProperties: [],
+        optionalProperties: [],
+        actions: [],
+        domainActions: [],
+      });
+      await app.mfeRegistry!.registerExtension({ ...sidebarExtension1, route: '/own-route' });
+
+      const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
+
+      expect(result.current).toHaveLength(1);
+      for (const element of result.current) {
+        expect(Object.prototype.hasOwnProperty.call(element, 'route')).toBe(false);
+      }
+    });
+
     it('should update when extension is registered', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
 
@@ -181,7 +217,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should update when extension is unregistered', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
       await app.mfeRegistry!.registerExtension(sidebarExtension1);
 
       const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
@@ -202,9 +238,9 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should only return extensions for the specified domain', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
       const testContainerProvider2 = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.setRegistry(app.mfeRegistry!).prepareForDomain(mockPopupDomain));
+      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.prepareForDomain(mockPopupDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       await app.mfeRegistry!.registerExtension(sidebarExtension1);
       await app.mfeRegistry!.registerExtension(sidebarExtension2);
@@ -224,9 +260,9 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should not re-render when extensions in other domains change but list is same', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
       const testContainerProvider2 = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.setRegistry(app.mfeRegistry!).prepareForDomain(mockPopupDomain));
+      app.mfeRegistry!.registerDomain(mockPopupDomain, testContainerProvider2.prepareForDomain(mockPopupDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       await app.mfeRegistry!.registerExtension(sidebarExtension1);
 
@@ -257,7 +293,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should return all current extensions for domain', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       await app.mfeRegistry!.registerExtension(sidebarExtension1);
       await app.mfeRegistry!.registerExtension(sidebarExtension2);
@@ -272,7 +308,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should return empty array for domain with no extensions', () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
 
@@ -284,7 +320,7 @@ describe('useDomainExtensions hook - Phase 21.7', () => {
     it('should re-render when extensions change', async () => {
       const app = buildApp();
       const testContainerProvider = new TestContainerProvider();
-      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.setRegistry(app.mfeRegistry!).prepareForDomain(mockSidebarDomain));
+      app.mfeRegistry!.registerDomain(mockSidebarDomain, testContainerProvider.prepareForDomain(mockSidebarDomain, (ctx, hooks) => new OptionalMountStrategy(ctx.mounter, hooks)));
 
       const { result } = renderHook(() => useDomainExtensions(sidebarDomainId), { wrapper: buildWrapper(app) });
 

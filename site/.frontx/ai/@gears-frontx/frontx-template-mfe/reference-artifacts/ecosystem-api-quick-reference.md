@@ -5,8 +5,18 @@ Signatures a screen actually needs, so a run does not re-derive them from
 that declares it. A snippet is either quoted from a shipped file, which is then named,
 or it is a `BillingApiService`-shaped illustration of the pattern `_blank-mfe` and
 `demo-mfe` ship - a name that appears in no template is an illustration. Read the
-skeleton for anything not listed here. An MFE imports the whole ecosystem from
-`@gears-frontx/react`, which re-exports the framework and SDK surfaces; name another
+skeleton for anything not listed here. An MFE imports the ecosystem from
+`@gears-frontx/react`, which re-exports the framework and SDK surfaces, and from its
+subpath `@gears-frontx/react/mfe` for the MFE surface (`ThemeAwareReactLifecycle`,
+`ChildMfeBridge`, the MFE hooks and components, the MFE runtime types and classes, and
+the MFE host plugin `microfrontends()` a nested host adds). Both are type-system
+agnostic. The shell's GTS vocabulary - the shared-property, domain and entry type IDs
+(`FRONTX_SHARED_PROPERTY_*`, `FRONTX_SCREEN_DOMAIN`, `FRONTX_MFE_ENTRY_MF`, ...), the
+base domains such as `screenDomain` and the GTS schemas - is not importable: an MFE
+declares the ids it uses itself, in its own `src/shellContract.ts`, like an independent
+repository, and never imports shell code. The GTS type system itself (`gtsPlugin`, the
+`FRONTX_ACTION_*` constants, `JSONSchema`) comes from `@gears-frontx/gts-plugin`, which only a
+package that declares custom action schemas or builds a registry needs. Name another
 package only inside a `declare module` block.
 
 Four names below spell a shape without being importable from `@gears-frontx/react`:
@@ -66,6 +76,7 @@ declare module '@gears-frontx/react' {
 emit<K extends keyof TEvents>(event: K, ...args: TEvents[K] extends void ? [] : [TEvents[K]]): void;
 on<K extends keyof TEvents>(event: K, handler: EventHandler<TEvents[K]>): Subscription;  // { unsubscribe(): void }
 once(...): Subscription;  clear(event: string): void;  clearAll(): void;
+// emit runs every handler and never awaits one; a handler that throws or returns a rejected promise is logged, not rethrown
 ```
 
 Actions emit, effects subscribe and dispatch, components call actions. **No shipped file
@@ -134,7 +145,8 @@ export class BillingApiService extends BaseApiService {
 ## Mocks and bootstrap order
 
 `type MockMap = Record<string, MockResponseFactory<JsonValue, JsonCompatible>>`, keyed
-`'<METHOD> <full path including baseURL>'`. `mock()` in the plugin chain activates the
+`'<METHOD> <full path including baseURL>'`; in mock mode a request no key matches passes
+through to the network with one console warning per method and URL. `mock()` in the plugin chain activates the
 registered plugins; `apiRegistry.register` must run BEFORE `.build()`, because the mock
 plugin syncs during build, and `registerSlice` AFTER it, because it needs the store.
 
@@ -144,6 +156,7 @@ export const billingMockMap: MockMap = { 'GET /api/billing/status': (): GetStatu
 apiRegistry.register(BillingApiService);   // register<T extends BaseApiService>(serviceClass: new () => T): void
 apiRegistry.initialize();
 const mfeApp = createFrontX().use(effects()).use(queryCacheShared()).use(mock()).build();
+// The host's queryCache() clears the shared cache on a mock mode change and on login, logout or a session change the auth provider reports; an MFE never clears it itself
 registerSlice(homeSlice, initHomeEffects);
 ```
 
@@ -151,6 +164,7 @@ registerSlice(homeSlice, initHomeEffects);
 
 ```ts
 useApiQuery<TData = unknown, TError = Error>(descriptor: EndpointDescriptor<TData>, overrides?: ApiQueryOverrides): ApiQueryResult<TData, TError>;
+// overrides: { staleTime?, gcTime?, enabled? }; enabled: false keeps the query idle until it turns true
 // ApiQueryResult: { data, error, isLoading, isFetching, isError, refetch }
 useApiMutation<TData = unknown, TError = Error, TVariables = void, TContext = unknown>(options): ApiMutationResult<TData, TError, TVariables>;
 // options: { endpoint, cancelOnSupersede?, abortOnUnmount?, onMutate?, onSuccess?, onError?, onSettled? }
@@ -199,6 +213,13 @@ export const blankMockMap: MockMap = {
   'GET /api/blank/status': (): GetBlankStatusResponse => ({ message: '...', generatedAt: '...', capabilities: [] }),
 };
 const response = blankMockMap['GET /api/blank/status']() as GetBlankStatusResponse;  // mocks.test.ts
+
+// _BlankApiService.test.ts - one per service, beside the map test: it sends the
+// request the service really builds, so a key that misses that URL fails here,
+// while the map test above still passes.
+const service = new _BlankApiService() as ApiServiceWithRegisteredMocks;
+attachRegisteredRestMocks(service);
+expect(await service.getStatus.fetch()).toEqual(expect.objectContaining({ message: expect.any(String) }));
 
 // demo-mfe/src/api/mocks.ts is where a mutation mock ships, and it narrows the body
 // once, at the top of the factory:
@@ -252,7 +273,10 @@ are about the local hook.
 
 `useScreenTranslations(languageModules, bridge)` returns `{ t, loading }`. It starts
 `loading: true` with an EMPTY translation map, loads the locale module asynchronously, and
-only then flips `loading` to `false`. Inside the window, `t(key)` finds nothing, logs
+only then flips `loading` to `false`; a language already in the module-level dictionary
+cache renders its text on the first render with `loading` false, and a language switch
+keeps the words on screen with `loading` staying false until the new dictionary arrives.
+Inside the window, `t(key)` finds nothing, logs
 `[useScreenTranslations] Missing translation key: <key>` and returns the KEY as its value -
 no throw, no red gate, just raw keys on screen and a warning per call. Two rules keep a
 screen out of it:
@@ -263,11 +287,15 @@ first and read `t()` only after it - one early return covers the whole screen:
 ```tsx
 // _blank-mfe/src/screens/home/HomeScreen.tsx, with its skeleton branch shortened
 const { t, loading } = useScreenTranslations(languageModules, bridge);
-if (loading) return <div className="p-8"><Skeleton className="h-8 w-64 mb-4" /></div>;
+if (loading) return <div className={styles.screen}><Skeleton className={styles.placeholderTitle} /></div>;
 ```
 
-Class names are Tailwind utilities on the element: template-mfe ships no CSS module, so
-there is no `styles` object to reach for.
+`styles` is the screen's CSS Module (`HomeScreen.module.css`): it pads the screen and
+sizes the placeholder on kit tokens. A screen carries no global utility classes; the
+kit's own `@gears-frontx/ui-kit/utilities.css` classes are the one exception, and only
+once the package imports that file in its expose module (`src/lifecycle.tsx`), which
+delivers it with the package's own compiled CSS; nothing loads it by default. For text
+only screen readers should hear, use the kit's `VisuallyHidden` instead of `sr-only`.
 
 **2. Derive translated collections with `useMemo(..., [t])`, never a `useState`
 initializer.** `t` is a `useCallback` keyed on the loaded map, so its identity CHANGES when
@@ -300,7 +328,8 @@ in an effect body is what `react-hooks/set-state-in-effect` rejects. `bridge.dom
 and `bridge.instanceId` are plain string properties.
 
 ```ts
-import { FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
+// Declared in this MFE's own `src/shellContract.ts`, never imported from the shell.
+import { FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from './shellContract';
 
 const [theme, setTheme] = useState<string>(() => {
   const initial = bridge.getProperty(FRONTX_SHARED_PROPERTY_THEME);
@@ -319,11 +348,13 @@ declare at this revision; re-deriving them costs a red gate cycle each.
 ```tsx
 import React, { useState } from 'react';  // the default import is what puts React.FormEvent in scope
 import { apiRegistry, useApiMutation, useApiQuery, useAppSelector } from '@gears-frontx/react';
+import { Field, FieldLabel, Input } from '@gears-frontx/ui-kit';  // the kit field and its label: what the design check maps a text input and a label to
 import { Button } from '../../components/ui/button';  // the package's own components, not an ecosystem import
 import { Card, CardContent } from '../../components/ui/card';
 import { BillingApiService } from '../../api/BillingApiService';
 import type { GetStatusResponse } from '../../api/types';
 import { requestSave } from '../../actions/homeActions';
+import styles from './HomeScreen.module.css';  // screen-local layout on kit tokens
 
 export const HomeScreen = () => {
   const service = apiRegistry.getService(BillingApiService);
@@ -360,16 +391,18 @@ export const HomeScreen = () => {
 
   return (
     <Card>
-      <CardContent className="p-6">
+      <CardContent className={styles.content}>
         <form onSubmit={onSubmit}>
-          <label className="font-medium" htmlFor="name">Name</label>
-          <input
-            id="name"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            data-testid="screen-name-input"
-          />
+          <Field>
+            <FieldLabel htmlFor="name">Name</FieldLabel>
+            <Input
+              id="name"
+              required
+              value={name}
+              onValueChange={setName}
+              data-testid="screen-name-input"
+            />
+          </Field>
           <Button type="submit" disabled={isPending} data-testid="screen-submit">Save</Button>
         </form>
         <p data-testid="screen-status">{status ?? data?.message}</p>
@@ -377,6 +410,18 @@ export const HomeScreen = () => {
     </Card>
   );
 };
+```
+
+The one class the skeleton names lives in the screen's own `HomeScreen.module.css`, on the
+same kit tokens the shipped `_blank-mfe` module uses; a copied screen declares every class
+it names:
+
+```css
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
 ```
 
 The components under `src/components/ui/` belong to the MFE package that ships them,
