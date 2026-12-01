@@ -321,7 +321,8 @@ describe('the site build', () => {
     const { scripts } = JSON.parse(readFileSync(path.join(realSite, 'package.json'), 'utf8'));
     expect(buildScriptSteps(scripts.build, () => 'VITE_CLI', { scripts, tsxLoader: () => 'TSX' })).toEqual([
       { command: npm, args: ['run', 'prebuild:mfes'] },
-      { command: process.execPath, args: ['--import', 'TSX', 'scripts/build-mfes.ts'] },
+      // The site runs its own build pool with node directly; the steps the shell template ships run through tsx.
+      { command: process.execPath, args: ['scripts/build-mfes.ts'] },
       { command: process.execPath, args: ['--import', 'TSX', 'scripts/generate-mfe-manifests.ts'] },
       { command: process.execPath, args: ['VITE_CLI', 'build'] },
       { command: process.execPath, args: ['--import', 'TSX', 'scripts/layout-dist.ts'] },

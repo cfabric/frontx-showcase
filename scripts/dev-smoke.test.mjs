@@ -66,8 +66,8 @@ describe('the site install provides every tool the shell reaches through npx', (
   const scripts = Object.values(site.scripts).join('\n');
   const devAll = readFileSync(path.join(repoRoot, 'site', 'scripts', 'dev-all.ts'), 'utf8');
   const used = new Set([...scripts.matchAll(/\bnpx\s+([a-z@][\w@/.-]*)/g)].map((match) => match[1]));
-  // dev-all.ts passes concurrently to npx as an argument list: spawn('npx', ['concurrently', ...]).
-  if (/spawn\('npx'/.test(devAll) && /\['concurrently'/.test(devAll)) used.add('concurrently');
+  // dev-all.ts runs its servers with concurrently: imported as a module, or passed to npx as an argument list in an older shell (spawn('npx', ['concurrently', ...])).
+  if (/from 'concurrently'/.test(devAll) || (/spawn\('npx'/.test(devAll) && /\['concurrently'/.test(devAll))) used.add('concurrently');
 
   it('finds the tools of the dev path among them', () => {
     expect(DEV_NPX_TOOLS.filter((tool) => !used.has(tool))).toEqual([]);
