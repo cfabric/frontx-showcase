@@ -64,6 +64,8 @@ Screens are addressed in the query string: `/?screen=<token>[;route=<path inside
 | `npm run preview` | Serve `site/dist` at `http://localhost:4173`, the host and every MFE remote |
 | `npm start` | Install the site when it has no finished install from its current lockfile (`npm run setup`), build it when `site/dist` is not fresh: missing, built for another origin or indexing mode, or older than an input, a template, `site.config.json`, the root manifest, lockfile, scripts or assets, or a file of `site/`, added, changed or deleted (`npm run build`); then serve `site/dist` from Node on `$PORT` (8080 by default) and `$SERVE_HOST` (`0.0.0.0` by default; not `HOST`, which shells set to the hostname) with the headers, cache policy and content types of the image's server, uncompressed (`scripts/start.mjs`, `scripts/serve-dist.mjs`); `npm start -- --no-build` or `START_SKIP_BUILD=1` serves only |
 
+The build's output, `site/dist/`, is one self-contained folder: the host files and the shell's shared dependencies as content-addressed files under `shared/` at its root, and each screen under `mfe/<name>/` with its own shared files beside its `remoteEntry.js` and manifest. Every address inside is relative, so the folder serves from any static server at the root of an origin or under a sub-path, and the aggregate `generated-mfe-manifests.json` at the root lists every screen. The published folder holds about ten thousand small files.
+
 See `CONTRIBUTING.md` for the development loop and `architecture/DESIGN.md` for the design.
 
 ## What the site links

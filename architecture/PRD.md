@@ -498,9 +498,9 @@ Every page **MUST** have exactly one top-level heading, headed sections and link
 
 | Dependency | Description | Criticality |
 |------------|-------------|-------------|
-| gears-frontx releases on the npm registry (published from `main`: ui-kit at `cfc9e375`, the others at `00f71b23`) | ui-kit `0.5.1`, api `0.3.0`, routing `0.3.0`, routing-tanstack `0.3.0`, cli `0.3.0` | p1 |
-| gears-frontx releases on the npm registry (published from `main` `ec2a1dbf`) | mfes `0.3.2` and gts-plugin `0.3.3` | p1 |
-| gears-frontx-templates `main` `8510e80` | template-shell `0.1.0-alpha.5` with its own packages as workspace sources (framework `0.2.0-alpha.12`, react `0.2.0-alpha.10`, state and i18n `0.2.0-alpha.1`, auth and studio `0.2.0-alpha.2`), template-mfe `0.1.0-alpha.2`, template-design-guardrails `0.1.0-alpha.0` | p1 |
+| gears-frontx releases on the npm registry (published from `main`) | ui-kit `0.7.1`, api `0.3.2`, routing `0.4.1`, routing-tanstack `0.4.3`, cli `0.3.0` | p1 |
+| gears-frontx releases on the npm registry (published from `main`) | mfes `0.7.1` and gts-plugin `0.7.1` | p1 |
+| gears-frontx-templates `main` `4acc646` | template-shell `0.1.0-alpha.9` with its own packages as workspace sources (framework `0.2.0-alpha.21`, react `0.2.0-alpha.19`, state `0.2.0-alpha.5` and i18n `0.2.0-alpha.3`, auth `0.2.0-alpha.4` and studio `0.2.0-alpha.6`), template-mfe `0.1.0-alpha.8`, template-design-guardrails `0.1.0-alpha.10` | p1 |
 | gears-frontx-templates draft PR #13 | the inbox app | p2 |
 | Constructor Studio `v1.8.0` | artifact validation with the `sdlc` kit `v1.2.1` | p3 |
 | Designer site | the target look and information architecture; a design reference, never code | p2 |

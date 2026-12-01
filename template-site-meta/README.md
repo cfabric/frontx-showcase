@@ -12,7 +12,7 @@ One tooling package, `src-app/verify_packages/site-meta/` (`@gears-frontx/site-m
 
 ## Prerequisites
 
-A project with template-shell applied (its `src-app/verify_packages/*` workspace root, the screen domain instance `src/gts/instances/domains/screen.v1.json`, `src-app/mfe_packages/` and the `dist/` its build writes). The package pins `@gears-frontx/routing` `0.3.0` and `@gears-frontx/routing-tanstack` `0.3.0`, and the shared toolchain at the shell's versions, exactly. The head links the icon set under `public/brand/`, which the project supplies.
+A project with template-shell applied (its `src-app/verify_packages/*` workspace root, the screen domain instance `src/gts/instances/domains/screen.v1.json`, `src-app/mfe_packages/` and the `dist/` its build writes). The package pins `@gears-frontx/routing` `0.4.1` and `@gears-frontx/routing-tanstack` `0.4.3`, and the shared toolchain at the shell's versions, exactly. The head links the icon set under `public/brand/`, which the project supplies.
 
 ## Screens and routes
 

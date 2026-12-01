@@ -45,9 +45,9 @@ Local folder and working name: `frontx-site` (the root package name and the npm 
 
 | Source | Location | State |
 |---|---|---|
-| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) | npm registry releases, published from `constructorfabric/gears-frontx` `main` (api, routing, routing-tanstack and cli from the Release/0.3.0 merge, PR #666; ui-kit `0.5.1` from a later commit). The catalogue's examples are template-catalogue's own sources, checked against the installed kit (`npm run catalogue:coverage`) | `00f71b2380ccbe7d12a68d0f021bb69112a25bda` (ui-kit: `cfc9e3758fbceab374fac9ae25d1f1db53f298ca`) |
-| gears-frontx mfes `0.3.2` and gts-plugin `0.3.3` | npm registry releases, published from `constructorfabric/gears-frontx` `main` | `ec2a1dbf8e65f4701d55c3fb8b4989dc81366ed0` |
-| gears-frontx-templates (official templates) | `constructorfabric/gears-frontx-templates`, `main` | `8510e80` |
+| gears-frontx ecosystem packages (ui-kit, api, routing, routing-tanstack, cli) | npm registry releases, published from `constructorfabric/gears-frontx` `main` (cli from the Release/0.3.0 merge, PR #666; ui-kit `0.7.1`, api `0.3.2`, routing `0.4.1` and routing-tanstack `0.4.3` from later commits). The catalogue's examples are template-catalogue's own sources, checked against the installed kit (`npm run catalogue:coverage`) | the releases section 4.8 lists |
+| gears-frontx mfes `0.7.1` and gts-plugin `0.7.1` | npm registry releases, published from `constructorfabric/gears-frontx` `main` | the releases section 4.8 lists |
+| gears-frontx-templates (official templates) | `constructorfabric/gears-frontx-templates`, `main` | `4acc646` |
 | Inbox app (draft PR #13) | draft PR #13 of `constructorfabric/gears-frontx-templates`, head branch `feat/template-inbox` on a contributor fork | `3c468efe` |
 
 The demo apps in the site are the ui-kit catalogue (template-catalogue's own examples of the kit's components), the inbox app of PR #13 and template-mfe's MFE mechanics demo and widget fixtures. The calendar screen is a placeholder until a calendar kit is released. `packages/telemetry/demo` in gears-frontx is a consumer check of that package's public API, not a demo, and is not part of the site.
@@ -128,11 +128,11 @@ graph TD
         VIS --> PKG
         VIS --> SITE
         DATA[site-data] --> TS
-        DIST[site-dist] --> OUT
+        DIST[layout:dist] --> OUT
         SEO --> OUT[site/dist: host, manifest aggregate, mfe/package remotes, head, discovery files, plain-text twins]
     end
     REG[npm registry: @gears-frontx/* releases] --> SITE
-    subgraph Official[gears-frontx-templates@8510e80 via frontx CLI]
+    subgraph Official[gears-frontx-templates@4acc646 via frontx CLI]
         SH[template-shell] --> SITE
         MF[template-mfe] --> SITE
         GR[template-design-guardrails] --> SITE
@@ -147,9 +147,9 @@ graph TD
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
 | Presentation | Screens rendered inside the shell, each in its own Shadow DOM, built from blocks and kit components; the shell layout around them; the brand values and typeface in the document | React 19, `@gears-frontx/ui-kit`, the site-brand and site-blocks packages, CSS Modules, routing-tanstack route trees |
-| Application | Host, navigation, framework router, MFE registration, theme and language shared properties | template-shell (`@gears-frontx/framework`, `@gears-frontx/react`, `@gears-frontx/mfes`), Vite, Module Federation |
+| Application | Host, navigation, framework router, MFE registration, theme and language shared properties | template-shell (`@gears-frontx/framework`, `@gears-frontx/react`, `@gears-frontx/mfes`), Vite, the shell's own build plugin (`vitePluginShell`) |
 | Composition | Applying the official templates and composing this repository's templates into `site/` | FrontX CLI, `scripts/site-assemble.mjs` |
-| Build and metadata | Site build, production layout, page metadata outputs, head-sync runtime | Vite, `scripts/site-dist.mjs`, template-site-meta's `site-meta` package, esbuild |
+| Build and metadata | Site build, production layout, page metadata outputs, head-sync runtime | Vite, the site build's `layout:dist` step (`site/scripts/layout-dist.ts`), template-site-meta's `site-meta` package, esbuild |
 | Infrastructure | Ecosystem packages, install, validation | npm registry, npm, GitHub Actions, Constructor Studio |
 
 ## 2. Principles & Constraints
@@ -431,7 +431,7 @@ The shell's build fetches the manifest aggregate from a fixed place and its gene
 
 ##### Responsibility scope
 
-`scripts/site-dist.mjs`: copies every remote the manifest aggregate names from its package's build into `site/dist/mfe/<package>/` and rewrites each remote's `publicPath` relative to the aggregate; the shell bootstrap's side (`site/src-app/app/mfe/bootstrap.ts`): fetches the aggregate from the build base resolved against the document and registers each relative `publicPath` as written, which the MFE handler resolves against the document, in the aggregate's folder; the host's relative build base; `scripts/serve-dist.mjs` (`npm start`): serves `site/dist/` from Node's standard library with the image server's headers, cache policy and content types, for a Node host.
+`site/scripts/layout-dist.ts` (the site build's `layout:dist` step): copies every screen the manifest aggregate names from its package's build into `site/dist/mfe/<package>/` and writes each screen's `publicPath` as that folder, relative to the aggregate; the shell bootstrap's side (`site/src-app/app/mfe/bootstrap.ts`): fetches the aggregate from the build base resolved against the document and registers each relative `publicPath` as written, which the MFE handler resolves against the document, in the aggregate's folder; the host's relative build base; `scripts/serve-dist.mjs` (`npm start`): serves `site/dist/` from Node's standard library with the image server's headers, cache policy and content types, for a Node host.
 
 ##### Responsibility boundaries
 
@@ -747,7 +747,7 @@ The rules every class meets:
 
 #### 4.3.2 Provenance
 
-`site/.frontx/provenance.json` is written by the CLI only (the `.frontx/` namespace outside a template's own AI bundle is CLI-reserved). It holds one record per official template (template-shell, template-mfe, template-design-guardrails), each with a `github:constructorfabric/gears-frontx-templates//<template>@<commit>` source-spec pinned to the read commit `8510e80` (`cpt-site-contract-official-templates`).
+`site/.frontx/provenance.json` is written by the CLI only (the `.frontx/` namespace outside a template's own AI bundle is CLI-reserved). It holds one record per official template (template-shell, template-mfe, template-design-guardrails), each with a `github:constructorfabric/gears-frontx-templates//<template>@<commit>` source-spec pinned to the read commit `4acc646` (`cpt-site-contract-official-templates`).
 
 This repository's own templates are not recorded there. They are not acquired from elsewhere: the template and the site are one commit, so a provenance record would carry no baseline the repository does not already hold. Their composition is reproduced by `site:assemble` from the working tree; the CLI cannot apply them from here (G11). When the repository is published and another project applies one of these templates, that project gets an ordinary provenance record with this repository's source-spec.
 
@@ -772,7 +772,7 @@ The shell is built on React and `@gears-frontx/ui-kit` (`cpt-site-adr-shell-rebu
 - **Mount-independent addresses** (`cpt-site-component-deploy-layout`): the host is built with a relative base, the bootstrap fetches the manifest aggregate from the build base resolved against the document and the MFE handler resolves relative remote addresses against the document, and the shell's links are relative to the document (G8, G39).
 - **Development run** (`cpt-site-component-dev-run`): the shell's development script previews every remote on its fixed port with a strict port, so a taken port stops the run with the port's name.
 - **MFE builds** (`site/scripts/lib/mfe-tools.ts`, `site/scripts/build-mfes.ts`, `site/package.json`): the production build and the development run build the packages several at once (`FRONTX_BUILD_CONCURRENCY`, by default half the cores up to 6; `1` builds them one after another), each package's output buffered and printed whole when it finishes, and run Vite's CLI script on the running Node rather than through `npx`; `build:mfes` and `generate:mfe-manifests` run their scripts on plain `node`, which strips their types, and the production build (`scripts/site-publish.mjs build`) reads the steps of the site's `build` script from its `&&` chain and runs them itself: the workspace packages through `npm run build:packages`, which ends before any MFE build starts, then each later step as a direct `node` child, so no npm or tsx process sits between it and the MFE and Vite builds. On the first failure no new build starts and the run stops with that package's report.
-- **Lazy-chunk CSS in the manifest** (`site/src/build/mf-gts.ts`): the build plugin attributes to each expose the CSS files of every chunk it reaches, those of shared chunks in `css.sync` ahead of the expose's own and those of lazy chunks in `css.async`, each after its static dependencies, and writes `mf-manifest.json` back, so the host injects a screen's lazily loaded CSS into its shadow root; ported from template-shell 764d14d3 until the next shell upgrade (G55, G56).
+- **Lazy-chunk CSS in the manifest**: the screen build plugin (`vitePluginMfeGts`, `@gears-frontx/vite-plugin-mfe-gts`) attributes to each expose the CSS files of every chunk it reaches, those of shared chunks in `css.sync` ahead of the expose's own and those of lazy chunks in `css.async`, each after its static dependencies, and writes `mf-manifest.json` back, so the host injects a screen's lazily loaded CSS into its shadow root.
 - **Themes**: `light` (the default, rendered) and `dark`, each selecting the kit's own token set through `appearance`; the theme stays a FrontX shared property and the dark theme stays registered. The site's brand values (template-site-brand) sit on top of the kit's light set in the document and reach every screen through the head styles the lifecycle adopts (G33).
 - **Document entry** (`cpt-site-adr-document-entry-and-host-stamp`): `documentEntries.ts` loads every installed verify package's `src/document.css` through one glob, imported between the kit's tokens and the document styles, so the shell names no template and a project without such a package loads nothing; template-site-brand's entry carries the brand tokens and the typeface, template-site-blocks' entry the page layout tokens the blocks share (G52).
 - **Host theme stamp** (`cpt-site-adr-document-entry-and-host-stamp`): `mfe/hostTheme.ts` sets the theme registry's current appearance as `data-theme` on every screen host in the screen slot, on attach, on each host added and on every theme change, started and released through the slot's `onAttached` and `onDetached` in the screen container. The document's brand rules then match the host from outside, so the host and the popups a screen renders outside its themed frame take the site's theme instead of the operating system's colour scheme (G33).
@@ -815,7 +815,7 @@ FrontX addresses screens in the query string, not the pathname (`cpt-site-constr
 |---|---|---|---|
 | `home` | template-site | `/` | `/?screen=home` |
 | `templates` | template-site | `/`, `/<template>` (11) | `/?screen=templates;route=template-shell` |
-| `catalogue` | template-catalogue | `/`, `/examples/$slug` (2), `/components/$slug` (72), `/foundations/$slug` (5) | `/?screen=catalogue;route=components/button` |
+| `catalogue` | template-catalogue | `/`, `/examples/$slug` (2), `/components/$slug` (73), `/foundations/$slug` (5) | `/?screen=catalogue;route=components/button` |
 | `docs` | template-site | `/`, `/get-started`, `/first-change` | `/?screen=docs;route=get-started` |
 | `libs` | template-site | `/`, `/routing`, `/mfes`, `/screen-domain` | `/?screen=libs;route=routing` |
 | `blocks` | template-site-blocks | `/`, `/$block` (31) (noindex) | `/?screen=blocks;route=section-frame` |
@@ -876,7 +876,7 @@ All commands run from the repository root with Node `>=24.14.0` (`.nvmrc` pins `
 |---|---|---|
 | Install and compose | `npm ci`, `npm run setup`, `npm run site:assemble` (`-- --check`, `-- --watch`) | Install the tooling; compose the templates and install the site; check the copies for drift or re-copy on edits (`cpt-site-component-site-assemble`) |
 | Run | `npm run dev`, `npm run dev:smoke` | The development run of the host and every remote; its smoke check (`cpt-site-component-dev-run`) |
-| Build | `npm run build`, `npm run site:dist`, `npm run preview`, `npm start` | Compose, build the shell, lay out the remotes, generate the metadata outputs; serve the build locally, or from Node on `PORT` as the image's server does (`cpt-site-component-deploy-layout`) |
+| Build | `npm run build`, `npm run preview`, `npm start` | Compose, build the shell and lay the screens out, generate the metadata outputs; serve the build locally, or from Node on `PORT` as the image's server does (`cpt-site-component-deploy-layout`) |
 | Deploy | `docker build --build-arg SITE_ORIGIN=<origin> .`, `docker compose -f deploy/docker-compose.yml up -d --build` | Build the container image of `site/dist`; run it behind the edge proxy at the root and under a sub-path (section 3.8) |
 | Generated data | `npm run site:data` (`-- --check`) | The site data (`cpt-site-component-site-data`) |
 | Catalogue coverage | `npm run catalogue:coverage` | Every component of the installed ui-kit has a catalogue page, and the catalogue's examples import only the kit, React, the kit's dependencies and the catalogue's helpers (template-catalogue) |
@@ -889,16 +889,16 @@ All commands run from the repository root with Node `>=24.14.0` (`.nvmrc` pins `
 
 ### 4.8 Ecosystem dependencies
 
-Every gears-frontx ecosystem package the repository installs (ui-kit, api, routing, routing-tanstack, mfes, gts-plugin, cli) is a release on the npm registry, pinned at an exact version in every `package.json` that names it: the site's application, the shell's framework and react workspaces, every template package, the root tooling (`cli`) and template-site-meta's package (`cpt-site-adr-exact-registry-pins`). The shell's own packages are not registry installs: template-shell ships `framework` (`0.2.0-alpha.12`), `react` (`0.2.0-alpha.10`), `state` (`0.2.0-alpha.1`), `i18n` (`0.2.0-alpha.1`), `auth` (`0.2.0-alpha.2`) and `studio` (`0.2.0-alpha.2`) as sources in `site/packages/*`, npm workspaces of the site built before the application, and a template package that depends on one pins the version the applied shell carries. One version per package exists in each install, so no override is needed to deduplicate.
+Every gears-frontx ecosystem package the repository installs (ui-kit, api, routing, routing-tanstack, mfes, gts-plugin, cli) is a release on the npm registry, pinned at an exact version in every `package.json` that names it: the site's application, the shell's framework and react workspaces, every template package, the root tooling (`cli`) and template-site-meta's package (`cpt-site-adr-exact-registry-pins`). The shell's own packages are not registry installs: template-shell ships `framework` (`0.2.0-alpha.21`), `react` (`0.2.0-alpha.19`), `state` (`0.2.0-alpha.5`), `i18n` (`0.2.0-alpha.3`), `auth` (`0.2.0-alpha.4`) and `studio` (`0.2.0-alpha.6`) as sources in `site/packages/*`, npm workspaces of the site built before the application, and a template package that depends on one pins the version the applied shell carries. One version per package exists in each install, so no override is needed to deduplicate.
 
 | Package | Version | Published from (gears-frontx `main`) |
 |---|---|---|
-| `@gears-frontx/ui-kit` | `0.5.1` | `cfc9e375` |
-| `@gears-frontx/api` | `0.3.0` | `00f71b23` |
-| `@gears-frontx/routing`, `@gears-frontx/routing-tanstack` | `0.3.0` | `00f71b23` |
+| `@gears-frontx/ui-kit` | `0.7.1` | a later `main` release |
+| `@gears-frontx/api` | `0.3.2` | a later `main` release |
+| `@gears-frontx/routing`, `@gears-frontx/routing-tanstack` | `0.4.1`, `0.4.3` | later `main` releases |
 | `@gears-frontx/cli` | `0.3.0` | `00f71b23` |
-| `@gears-frontx/mfes` | `0.3.2` | `ec2a1dbf` |
-| `@gears-frontx/gts-plugin` | `0.3.3` | `ec2a1dbf` |
+| `@gears-frontx/mfes` | `0.7.1` | a later `main` release |
+| `@gears-frontx/gts-plugin` | `0.7.1` | a later `main` release |
 
 The site's `package.json` pins its six direct `@gears-frontx/*` dependencies (ui-kit, api, routing, routing-tanstack, mfes, gts-plugin; routing-tanstack added as a direct dependency) at the versions above, keeps only template-shell's own overrides, and declares `concurrently` `9.2.4`, which the shell's development script runs through `npx` without declaring it (G22). A new release is taken by moving every pin of the package at once (the pin check names any pin left behind), updating both lockfiles as section 4.3.3 describes, and regenerating the site data, which reads the commit each release was published from.
 
@@ -982,7 +982,7 @@ Every screen is built: the production build carries the remote and the registrat
 The filter sits in the build, not in composition. Composition stays whole, so `npm run dev`, the unit tests of every package and the UI gate, which runs against the development server, keep linking every screen; only `npm run build` takes the links out, in four places that each own one part:
 
 - `scripts/site-publish.mjs build` resolves the tokens to the composed screens' extension ids (refusing an unknown token, the home screen and a screen `footerScreens` links, and the key's former name `unpublishedScreens`) and runs the site build with the choices in the build variables `VITE_SITE_HIDDEN_SCREENS` and `VITE_SITE_HIDDEN_ENTRIES`. template-site's screens prune their outlines with them before rendering: a link to an unlisted screen goes with what holds it (a card, a labelled link, a section whose list empties), a map node keeps its title without a link, and the libraries page keeps the UI kit card without its catalogue link. The shell's header reads the same variable and leaves the unlisted screens out of its menu; the footer links only `footerScreens`, which may not name one.
-- `scripts/site-dist.mjs` lays out every remote of the aggregate and keeps every registration, the unlisted screens' included.
+- `site/scripts/layout-dist.ts` (the site build's `layout:dist` step) lays out every screen of the aggregate and keeps every registration, the unlisted screens' included.
 - template-site-meta reads the same config: the page map holds the unlisted screens' pages, each not indexable, so head-sync writes their own title, description and canonical with `noindex`; the sitemap, `llms.txt`, `seo-manifest.json` and the twins leave them out, and the twins prune their outlines with a code-identical copy of template-site's rule (`scripts/publish-prune.test.mjs` holds the two copies to one result). Generation removes a twin an earlier generation wrote that the sources no longer generate, and the check reports one.
 - `npm run site:publish-check`, the last step of the build before its stamp, fails while an unlisted screen's address is left in the document outside its page map, in the discovery files or the twins, or its extension id in the generated machine files, while a listed screen's content or outline links one, while the shell's sources or the shared content name such an address, while an unlisted screen has no registration in the aggregate or the remote entry file it names is missing from `dist/mfe/`, while the page map lacks a page it declares or lets one be indexed, while a twin is left in its folder, and on a code fence that never closes, so a stray backtick cannot hide a link. Links between the pages of unlisted screens (a demo's own navigation) stay: no listed page leads to them.
 
