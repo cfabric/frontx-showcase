@@ -84,7 +84,36 @@ describe('whenStylesReady', () => {
     await expect(ready).resolves.toBe('timeout');
   });
 
-  it('leaves no listener or timer behind after it resolves', async () => {
+  it('resolves ready at once when the last pending link is removed from the root, without waiting out the timeout', async () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    const link = stylesheetLink('gone.css');
+    host.append(link);
+
+    const ready = whenStylesReady(host, { timeoutMs: 3000 });
+    host.removeChild(link);
+
+    // No timer advanced: the removal itself ends the wait, as ready, not as a timeout.
+    await expect(ready).resolves.toBe('ready');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('removes its listeners even from a link that left the root before the wait resolved', async () => {
+    const host = document.createElement('div');
+    const link = stylesheetLink('gone.css');
+    host.append(link);
+
+    const ready = whenStylesReady(host);
+    const removeListener = vi.spyOn(link, 'removeEventListener');
+    host.removeChild(link);
+
+    await expect(ready).resolves.toBe('ready');
+
+    expect(removeListener).toHaveBeenCalledWith('load', expect.any(Function));
+    expect(removeListener).toHaveBeenCalledWith('error', expect.any(Function));
+  });
+
+  it('leaves no listener, timer or observer behind after it resolves', async () => {
     vi.useFakeTimers();
     const host = document.createElement('div');
     const link = stylesheetLink('a.css');
@@ -101,6 +130,13 @@ describe('whenStylesReady', () => {
     expect(vi.getTimerCount()).toBe(0);
     expect(removeListener).toHaveBeenCalledWith('load', expect.any(Function));
     expect(removeListener).toHaveBeenCalledWith('error', expect.any(Function));
+
+    // The observer is disconnected with the rest: a link appended after the resolve starts no new wait, so its listeners are never added.
+    const late = stylesheetLink('late.css');
+    const lateAddListener = vi.spyOn(late, 'addEventListener');
+    host.append(late);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lateAddListener).not.toHaveBeenCalled();
   });
 });
 

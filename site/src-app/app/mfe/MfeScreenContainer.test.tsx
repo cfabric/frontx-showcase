@@ -323,8 +323,9 @@ describe('MfeScreenContainer', () => {
 
       act(() => screenPending.begin('ext.docs'));
 
-      // The outer status region is the loader's cover; the kit spinner's own status block sits inside it and carries the layout string.
-      expect(screen.getAllByRole('status')[0].textContent).toBe('layout:screens.loading');
+      // The loader is the one status region while pending, and it is the kit spinner's own block: its announcement is the label text (the kit's status block takes its name from the author, not its content, so the query goes by the one region and its announcement), and the cover around it carries no role of its own.
+      expect(screen.getByRole('status').textContent).toBe('layout:screens.loading');
+      expect(screen.getAllByRole('status')).toHaveLength(1);
 
       act(() => screenPending.end('ext.docs'));
 

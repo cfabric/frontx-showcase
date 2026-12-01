@@ -68,12 +68,15 @@ export function whenStylesReady(
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   const pending = new Set<HTMLLinkElement>();
+  // Every link a listener was added to, so `release` takes the listeners off exactly those links, also when one has left the root (and maybe the document) by then.
+  const listened = new Set<HTMLLinkElement>();
   const links = () => [...root.querySelectorAll('link[rel="stylesheet"]')] as HTMLLinkElement[];
   const collect = (onSettled: (event: Event) => void) => {
     for (const link of links()) {
       if (settled(link)) continue;
       if (!pending.has(link)) {
         pending.add(link);
+        listened.add(link);
         link.addEventListener('load', onSettled);
         link.addEventListener('error', onSettled);
       }
@@ -86,10 +89,11 @@ export function whenStylesReady(
     const release = () => {
       observer.disconnect();
       clearTimeout(timer);
-      for (const link of links()) {
+      for (const link of listened) {
         link.removeEventListener('load', onSettled);
         link.removeEventListener('error', onSettled);
       }
+      listened.clear();
     };
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
     // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
@@ -101,7 +105,8 @@ export function whenStylesReady(
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
     // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
     const check = () => {
-      for (const link of pending) if (settled(link)) pending.delete(link);
+      // A link removed from the root can never settle here, so it stops counting as pending: the MutationObserver fires on the removal, and the wait resolves instead of running out on a link that is gone.
+      for (const link of pending) if (settled(link) || !root.contains(link)) pending.delete(link);
       if (pending.size > 0) return;
       release();
       resolve('ready');
@@ -120,7 +125,7 @@ export function whenStylesReady(
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
     // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles
     observer.observe(root, { childList: true, subtree: true });
-    // A link that settled between the first `collect` and its listeners reads through the sheet or the mark on the first `check`; with no pending link at all the promise resolves at once.
+    // A link whose `sheet` is already set reads as settled on the first `check`; the links are appended in the same task as the mount, before `load` or `error` can fire, so none of them fires unheard. With no pending link at all the promise resolves at once.
     collect(onSettled);
     check();
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-await-styles

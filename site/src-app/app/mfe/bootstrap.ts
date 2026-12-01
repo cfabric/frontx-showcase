@@ -97,14 +97,22 @@ interface MfeManifestConfig {
 
 class HostContainerHooks implements ContainerHooks {
   private readonly elements = new Map<string, HTMLElement>();
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
+  // Only a domain whose mount handler reveals its containers opts in: an optional domain (a sidebar, a popup, an overlay) has nothing to reveal its container, so one hidden here would stay hidden for good.
+  private readonly hiddenUntilRevealed: boolean;
+
+  constructor(options: { hiddenUntilRevealed?: boolean } = {}) {
+    this.hiddenUntilRevealed = options.hiddenUntilRevealed ?? false;
+  }
 
   create(extensionId: string): Element {
     const el = document.createElement('div');
     el.dataset.extensionId = extensionId;
     el.style.height = '100%';
-    // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
     // Hidden with visibility, not display, so the screen lays out and loads its own stylesheet links while the shell shows its loader; the mount handler reveals it once the links have settled.
-    el.style.visibility = 'hidden';
+    if (this.hiddenUntilRevealed) {
+      el.style.visibility = 'hidden';
+    }
     // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-hide-container
     this.elements.set(extensionId, el);
     return el;
@@ -238,19 +246,30 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           throw error;
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
-        // The screen stays hidden until its own stylesheets have settled, so the visitor never reads unstyled text; a wait that runs out reveals the screen anyway and says so.
+        // The screen stays hidden until its own stylesheets have settled, so the visitor never reads unstyled text; a wait that runs out reveals the screen anyway and says so. The reveal is detached, never awaited: the framework runs one mount of a domain at a time and writes the address only after this handler settles, so awaiting the stylesheets here would hold the next navigation for up to the whole wait.
         // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
         const container = screenId !== undefined ? this.hooks.element(screenId) : undefined;
-        if (container !== undefined) {
-          const outcome = await whenStylesReady(container);
-          if (outcome === 'timeout') {
-            console.warn(`[MFE Bootstrap] ${screenId} styles did not finish loading; the screen is shown unstyled`);
-          }
-          container.style.visibility = '';
+        if (container !== undefined && screenId !== undefined) {
+          const revealedScreen = screenId;
+          void whenStylesReady(container)
+            .then((outcome) => {
+              if (outcome === 'timeout') {
+                console.warn(`[MFE Bootstrap] ${revealedScreen} styles did not finish loading; the screen is shown unstyled`);
+              }
+              container.style.visibility = '';
+              screenPending.end(revealedScreen);
+            })
+            .catch((error: unknown) => {
+              // The continuation runs outside the action chain, so its own failure must not surface as an unhandled rejection.
+              console.error(`[MFE Bootstrap] revealing ${revealedScreen} failed:`, error);
+            });
+        } else if (screenId !== undefined) {
+          // No container to reveal: nothing else will end the pending state, so it ends at once.
+          screenPending.end(screenId);
         }
         // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-reveal-container
         // @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
-        if (screenId !== undefined) screenPending.end(screenId);
+        // The detached reveal above ends the pending state for the screen it reveals; a late end of a screen a newer mount superseded clears nothing, because `screenPending.end` matches the name the store currently holds.
         // @cpt-end:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-track-pending
         // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
         screenLoadFailure.clear();
@@ -323,7 +342,8 @@ class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
     private readonly app: FrontXApp,
   ) { super(); }
   build(ctx: DomainContext): ScreenDomainImpl {
-    return new ScreenDomainImpl(ctx, new HostContainerHooks(), this.registry, screenDomain.id, this.app);
+    // Only the screen domain's containers start hidden; its mount handler reveals each one once the screen's stylesheets have settled.
+    return new ScreenDomainImpl(ctx, new HostContainerHooks({ hiddenUntilRevealed: true }), this.registry, screenDomain.id, this.app);
   }
 }
 

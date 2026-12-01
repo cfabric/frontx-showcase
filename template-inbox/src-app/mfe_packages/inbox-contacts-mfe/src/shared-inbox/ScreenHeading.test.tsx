@@ -31,6 +31,32 @@ const stubResizeObserver = () => {
   return { resize: () => callbacks.forEach((callback) => callback()) };
 };
 
+/**
+ * A `requestAnimationFrame` stand-in whose queued callbacks the test fires,
+ * since jsdom runs no frames of its own. The heading checks a request it
+ * cannot answer yet on each frame, so the test decides when a frame passes.
+ */
+const stubFrames = () => {
+  const callbacks = new Map<number, () => void>();
+  let next = 1;
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+    const id = next++;
+    callbacks.set(id, callback);
+    return id;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    callbacks.delete(id);
+  });
+  return {
+    // One frame per call, from a snapshot: a callback that re-queues itself (the heading still not ready) stays queued for the next frame instead of looping within this one.
+    fire: () => {
+      const queued = [...callbacks.values()];
+      callbacks.clear();
+      for (const callback of queued) callback();
+    },
+  };
+};
+
 describe('ScreenHeading', () => {
   it('leaves a focus request to the heading with a visible box when the other is squeezed to zero width', () => {
     render(
@@ -93,5 +119,38 @@ describe('ScreenHeading', () => {
     squeezed.mockRestore();
     act(() => observer.resize());
     expect(document.activeElement).toBe(thread);
+  });
+
+  // The shell holds a freshly mounted screen back with `visibility` while its
+  // stylesheets settle: the heading has its box (visibility hides without
+  // removing layout), but nothing of it shows, so the request stays open
+  // until the shell reveals the screen.
+  it('leaves the request open while the heading is not shown, and answers it on the next frame once it is', () => {
+    const frames = stubFrames();
+    render(<ScreenHeading>Thread</ScreenHeading>);
+    const heading = screen.getByRole('heading', { name: 'Thread' });
+    const checkVisibility = vi.fn((): boolean => false);
+    heading.checkVisibility = checkVisibility;
+
+    act(() => requestScreenHeadingFocus());
+    expect(document.activeElement).not.toBe(heading);
+
+    // A frame while it is still not shown consumes nothing.
+    act(() => frames.fire());
+    expect(document.activeElement).not.toBe(heading);
+
+    checkVisibility.mockReturnValue(true);
+    act(() => frames.fire());
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('behaves as before in an environment without checkVisibility', () => {
+    render(<ScreenHeading>Thread</ScreenHeading>);
+    const heading = screen.getByRole('heading', { name: 'Thread' });
+    expect(heading.checkVisibility).toBeUndefined();
+
+    act(() => requestScreenHeadingFocus());
+
+    expect(document.activeElement).toBe(heading);
   });
 });

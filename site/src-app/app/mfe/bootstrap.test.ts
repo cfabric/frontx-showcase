@@ -28,7 +28,12 @@ class FakeExclusiveMountStrategy {
 }
 const optionalMount = vi.fn().mockResolvedValue(undefined);
 const optionalUnmount = vi.fn().mockResolvedValue(undefined);
+// The container hooks an optional strategy was built with, read the same way as `strategyHooksRef` above.
+const optionalHooksRef: { current: unknown } = { current: undefined };
 class FakeOptionalMountStrategy {
+  constructor(_mounter: unknown, hooks: unknown) {
+    optionalHooksRef.current = hooks;
+  }
   mount = optionalMount;
   unmount = optionalUnmount;
 }
@@ -465,6 +470,9 @@ describe('bootstrapMFE (host-app)', () => {
       return strategyHooksRef.current as { create: (extensionId: string) => Element };
     }
 
+    /** Lets the detached reveal's continuation and a link's own settle timer run: the mount handler resolves before either. */
+    const flushReveal = (): Promise<void> => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
     /** Bootstraps over the given aggregate and returns the screen domain's mount handler. */
     async function screenMountHandlerFor(aggregateBody: unknown[]): Promise<(payload: unknown) => Promise<unknown>> {
       getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
@@ -494,6 +502,23 @@ describe('bootstrapMFE (host-app)', () => {
       const { preloaded, screenPending } = await import('./screenStyles');
       preloaded.clear();
       screenPending.end('ext.demo');
+      screenPending.end('ext.other');
+    });
+
+    it('hides only the screen domain\u0027s containers: an optional domain\u0027s container starts visible, since nothing ever reveals it', async () => {
+      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+
+      const { bootstrapMFE } = await import('./bootstrap');
+      await bootstrapMFE(mockApp as never);
+
+      // Sidebar is the second `registerDomain` call (screen, sidebar, popup, overlay).
+      const [, sidebarFactory] = registerDomain.mock.calls[1];
+      sidebarFactory.build({ mounter: {}, registerHandler: () => undefined });
+      const hooks = optionalHooksRef.current as { create: (extensionId: string) => Element };
+
+      const container = hooks.create('ext.sidebar-thing') as HTMLElement;
+
+      expect(container.style.visibility).toBe('');
     });
 
     it('preloads the screen stylesheet addresses resolved from a relative public path when its mount starts, with the container hidden and the pending screen named while the styles settle', async () => {
@@ -521,6 +546,8 @@ describe('bootstrapMFE (host-app)', () => {
       ]);
       expect(duringMount?.visibility).toBe('hidden');
       expect(duringMount?.pending).toBe('ext.demo');
+      // The handler resolved before the detached reveal ran; the link settles a task later and the reveal then ends the pending state.
+      await flushReveal();
       expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
       const { screenLoadFailure } = await import('./screenLoadFailure');
       expect(screenLoadFailure.current()).toBeUndefined();
@@ -539,8 +566,93 @@ describe('bootstrapMFE (host-app)', () => {
 
       await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
 
+      // The link settles a task after the handler resolved, so the detached reveal needs its own turn.
+      await flushReveal();
+
       expect(container).toBeDefined();
       expect(container!.style.visibility).toBe('');
+    });
+
+    it('resolves the mount while a stylesheet link is still pending, leaving the container hidden and the screen named', async () => {
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+      });
+
+      await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
+
+      expect(container!.style.visibility).toBe('hidden');
+      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
+
+      // Nothing holds the wait open for the test: the link settles and the detached reveal finishes its work.
+      container!.querySelector('link')!.dispatchEvent(new Event('load'));
+      await flushReveal();
+      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
+    });
+
+    it('reveals the container and clears the pending screen only when the link settles after the mount resolved', async () => {
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let container: HTMLElement | undefined;
+      let link: HTMLLinkElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        container = strategyHooks().create('ext.demo') as HTMLElement;
+        link = document.createElement('link');
+        link.rel = 'stylesheet';
+        container.append(link);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      expect(container!.style.visibility).toBe('hidden');
+      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
+
+      link!.dispatchEvent(new Event('load'));
+      await flushReveal();
+
+      expect(container!.style.visibility).toBe('');
+      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
+    });
+
+    it('a second mount runs without waiting for the first screen\'s stylesheets, whose late end clears nothing of the second', async () => {
+      const { screenPending } = await import('./screenStyles');
+      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
+      let aContainer: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        aContainer = strategyHooks().create('ext.demo') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        aContainer.append(link);
+      });
+
+      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
+      expect(aContainer!.style.visibility).toBe('hidden');
+
+      let bContainer: HTMLElement | undefined;
+      exclusiveMount.mockImplementationOnce(async () => {
+        bContainer = strategyHooks().create('ext.other') as HTMLElement;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        bContainer.append(link);
+      });
+
+      // B's handler runs while A's stylesheet link is still pending.
+      await expect(mount({ subject: 'ext.other' })).resolves.toBeUndefined();
+      expect(bContainer!.style.visibility).toBe('hidden');
+      expect(screenPending.current()).toBe('ext.other');
+
+      // A's link settles while B is the pending screen: A's late end leaves B's state alone.
+      aContainer!.querySelector('link')!.dispatchEvent(new Event('load'));
+      await flushReveal();
+      expect(screenPending.current()).toBe('ext.other');
+
+      // B's own link settles: B is revealed and the pending state ends.
+      bContainer!.querySelector('link')!.dispatchEvent(new Event('load'));
+      await flushReveal();
+      expect(bContainer!.style.visibility).toBe('');
+      expect(screenPending.current()).toBeUndefined();
     });
 
     it('reveals the container after the wait runs out and warns naming the screen', async () => {
@@ -556,8 +668,11 @@ describe('bootstrapMFE (host-app)', () => {
       });
 
       const mounted = mount({ subject: 'ext.demo' });
-      await vi.advanceTimersByTimeAsync(3001);
+      // The handler resolves while the link is still pending; the reveal runs detached from it.
       await expect(mounted).resolves.toBeUndefined();
+      expect(container!.style.visibility).toBe('hidden');
+
+      await vi.advanceTimersByTimeAsync(3001);
 
       expect(container!.style.visibility).toBe('');
       expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ext.demo'));

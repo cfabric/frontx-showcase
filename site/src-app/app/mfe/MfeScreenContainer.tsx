@@ -168,7 +168,8 @@ export function MfeScreenContainer() {
       {/* @cpt-end:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-if-load-failed */}
       {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-screen-styles:p1:inst-render-loader */}
       {pendingScreen !== undefined && !bootstrapFailed && !loadFailure ? (
-        <div className={styles.loadingCover} role="status">
+        // No role here: the kit spinner's labelled status block inside it is the loader's one live region, so a screen being waited for is announced once.
+        <div className={styles.loadingCover}>
           <Spinner label={t(layoutKey('screens.loading'))} />
         </div>
       ) : null}
