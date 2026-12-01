@@ -338,9 +338,25 @@ export function CartesianChart({ render, data, valueFormat, options }: { render:
     );
   }
 
-  const rows = (data.series[0]?.points ?? []).map((point, index) => {
-    const row: Record<string, string | number | null> = { x: point.x };
-    for (const series of data.series) row[key(series.name)] = series.points[index]?.y ?? null;
+  // The x axis is the union of every series' x values in first-seen order, so an x only a later series has keeps its slot; each series is read by x through its own Map, as the data table joins, so a gap reads as null and a point never lands under a neighbour's x.
+  const xs: (string | number)[] = [];
+  const seen = new Set<string | number>();
+  const ysOf = data.series.map((series) => {
+    const ys = new Map<string | number, number | null>();
+    for (const point of series.points) {
+      if (!seen.has(point.x)) {
+        seen.add(point.x);
+        xs.push(point.x);
+      }
+      if (!ys.has(point.x)) ys.set(point.x, point.y);
+    }
+    return ys;
+  });
+  const rows = xs.map((x) => {
+    const row: Record<string, string | number | null> = { x };
+    data.series.forEach((series, index) => {
+      row[key(series.name)] = ysOf[index]?.get(x) ?? null;
+    });
     return row;
   });
   const secondary = render.series.some((series) => series.y_axis === 'secondary');
@@ -464,8 +480,19 @@ export function Heatmap({ render, data, options }: { render: { x_axis_label?: st
         </EmptyHeader>
       </Empty>
     );
-  const max = Math.max(...data.rows.map((row) => row.value ?? 0), 1);
-  const at = new Map(data.rows.map((row) => [`${row.x}|${row.y}`, row.value]));
+  // The largest value over every row, walked instead of spread: a long answer with repeated coordinates must not become one call with a row per argument.
+  let max = 1;
+  for (const row of data.rows) {
+    const value = row.value ?? 0;
+    if (value > max) max = value;
+  }
+  // A pair is keyed by a nested Map (x, then y): a flat `${x}|${y}` key lets coordinates that carry a | collide ('a|b', 'c' and 'a', 'b|c').
+  const at = new Map<string, Map<string, number | null>>();
+  for (const row of data.rows) {
+    const column = at.get(row.x) ?? new Map<string, number | null>();
+    column.set(row.y, row.value);
+    at.set(row.x, column);
+  }
   const pick = options?.onPick;
   // Pickable tiles are real buttons, so the grid reads as a named group and not as one picture; without both axis labels the name keeps the one label there is, or falls back to the widget's own name.
   const name = [render.y_axis_label, render.x_axis_label].filter(Boolean).join(' by ') || 'Heatmap';
@@ -476,7 +503,7 @@ export function Heatmap({ render, data, options }: { render: { x_axis_label?: st
           // Every other day is labelled, as GitHub's activity tiles do: seven labels would not fit a low cell.
           <Row key={y} label={index % 2 === 0 ? y : ''}>
             {xs.map((x) => {
-              const value = at.get(`${x}|${y}`) ?? null;
+              const value = at.get(x)?.get(y) ?? null;
               const level = value === null ? 0 : Math.ceil((value / max) * 4);
               const text = `${y} ${x}: ${value ?? 'no data'}`;
               // The value is drawn at the kit's label size and only in a tile wide enough for it (see .heatValue); the title and the button's name always carry it.

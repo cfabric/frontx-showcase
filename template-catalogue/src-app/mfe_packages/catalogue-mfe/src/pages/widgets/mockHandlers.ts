@@ -73,17 +73,25 @@ const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0
 
 function wait<T>(signal: AbortSignal, value: () => T): Promise<T> {
   return new Promise((resolve, reject) => {
+    // A request cancelled before the call never starts: it rejects at once, instead of scheduling a timer and computing an answer nobody reads.
+    if (signal.aborted) {
+      reject(new DOMException('aborted', 'AbortError'));
+      return;
+    }
+    const abort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('aborted', 'AbortError'));
+    };
+    signal.addEventListener('abort', abort, { once: true });
     const timer = setTimeout(() => {
+      // The listener has nothing left to watch once the answer is here.
+      signal.removeEventListener('abort', abort);
       try {
         resolve(value());
       } catch (error) {
         reject(error);
       }
     }, DELAY_MS);
-    signal.addEventListener('abort', () => {
-      clearTimeout(timer);
-      reject(new DOMException('aborted', 'AbortError'));
-    });
   });
 }
 
@@ -499,7 +507,14 @@ export function mockHandlers(modes: Record<string, MockMode>): DataHandlers {
       if (mode === 'data') return [key, handler];
       const replaced: DataHandlers[string] = (_params, signal) =>
         mode === 'loading'
-          ? new Promise<never>(() => undefined)
+          ? // The loading mode holds the answer back, but a cell that leaves must not leave its request hanging: the abort settles it.
+            new Promise<never>((_resolve, reject) => {
+              if (signal.aborted) {
+                reject(new DOMException('aborted', 'AbortError'));
+                return;
+              }
+              signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+            })
           : wait(signal, () => {
           if (mode === 'error') throw new Error(`${key}: the service did not answer`);
           return emptyFor(key);

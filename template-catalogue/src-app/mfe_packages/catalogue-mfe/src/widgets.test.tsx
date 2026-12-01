@@ -128,6 +128,64 @@ describe('mock handlers', () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(settled).toBe(false);
   });
+
+  it('reject a request whose signal was already aborted at once, and schedule no timer for it', async () => {
+    vi.useFakeTimers();
+    const handlers = mockHandlers({ visits: 'empty' });
+    const controller = new AbortController();
+    controller.abort();
+    const add = vi.spyOn(controller.signal, 'addEventListener');
+    let outcome: 'pending' | 'data' | 'aborted' = 'pending';
+    handlers.visits(PARAMS, controller.signal).then(
+      () => {
+        outcome = 'data';
+      },
+      (error: unknown) => {
+        // A DOMException is no Error instance in the runtime, so the name is read off it directly.
+        outcome = (error as { name?: string }).name === 'AbortError' ? 'aborted' : 'data';
+      },
+    );
+    // No timer may sit under a request that was never alive, and no listener may be attached to a signal that is already done.
+    expect(vi.getTimerCount()).toBe(0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(outcome).toBe('aborted');
+    expect(add).not.toHaveBeenCalled();
+  });
+
+  it('detach the abort listener when the wait finishes normally', async () => {
+    vi.useFakeTimers();
+    const handlers = mockHandlers({ visits: 'empty' });
+    const controller = new AbortController();
+    const add = vi.spyOn(controller.signal, 'addEventListener');
+    const remove = vi.spyOn(controller.signal, 'removeEventListener');
+    const probe = handlers.visits(PARAMS, controller.signal);
+    expect(add).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1000);
+    await expect(probe).resolves.toEqual({ value: null });
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(remove.mock.calls[0]?.slice(0, 2)).toEqual(['abort', expect.any(Function)]);
+  });
+
+  it('settle a loading-mode request when its cell aborts it, so nothing is left pending', async () => {
+    vi.useFakeTimers();
+    const handlers = mockHandlers({ visits: 'loading' });
+    const controller = new AbortController();
+    let outcome: 'pending' | 'data' | 'aborted' = 'pending';
+    handlers.visits(PARAMS, controller.signal).then(
+      () => {
+        outcome = 'data';
+      },
+      (error: unknown) => {
+        // A DOMException is no Error instance in the runtime, so the name is read off it directly.
+        outcome = (error as { name?: string }).name === 'AbortError' ? 'aborted' : 'data';
+      },
+    );
+    await Promise.resolve();
+    expect(outcome).toBe('pending');
+    controller.abort();
+    await Promise.resolve();
+    expect(outcome).toBe('aborted');
+  });
 });
 
 describe('dashboard cells', () => {
@@ -295,6 +353,38 @@ describe('widget pages', () => {
     expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
+  it('resets a caught failure when the request parameters change, so a valid answer draws after a misshapen one', async () => {
+    // One period answers with no metric at all (the metric card throws reading `value` off it), the other with a valid one.
+    const handlers: DataHandlers = {
+      ...GOOD_HANDLERS,
+      probe: (params) => (params.period === '30d' ? Promise.resolve(null as unknown as MetricCardData) : Promise.resolve<MetricCardData>({ value: 5 })),
+    };
+    const view = render(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={PARAMS} />);
+    expect(await screen.findByRole('alert', {}, ANSWER_TIMEOUT)).toBeTruthy();
+    view.rerender(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={{ period: '7d' }} />);
+    expect(await screen.findByText('5', {}, ANSWER_TIMEOUT)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the failure of a refresh that fails while the larger view shows the data table', async () => {
+    let calls = 0;
+    const handlers: DataHandlers = {
+      probe: () => {
+        calls += 1;
+        return calls === 1 ? Promise.resolve<MetricCardData>({ value: 111 }) : Promise.reject(new Error('probe: the service did not answer'));
+      },
+    };
+    render(<Dashboard config={ONE_CELL_CONFIG} handlers={handlers} params={PARAMS} />);
+    expect(await screen.findByText('111')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Visits larger' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Show data' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Refresh Visits' }));
+    expect(await within(dialog).findByText('This widget cannot be shown')).toBeTruthy();
+    expect(within(dialog).getByText('probe: the service did not answer')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
   it('keeps the newer answer when a handler that ignores the abort signal settles an older request late', async () => {
     const settleFirst: ((data: MetricCardData) => void)[] = [];
     let calls = 0;
@@ -400,7 +490,7 @@ describe('widget pages, untrusted handler data', () => {
   };
 
   it('joins the series of a cartesian chart on x and puts a null where a series has no point', () => {
-    // The rows follow the x values of the first series: an x only a later series has draws no row of its own.
+    // The x axis is the union of every series' x values: an x only a later series has keeps its row, and a gap reads as null.
     const data: CartesianData = {
       series: [
         { name: 'Orders', points: [{ x: 'Mon', y: 1 }, { x: 'Tue', y: 2 }, { x: 'Wed', y: 3 }] },
@@ -413,20 +503,40 @@ describe('widget pages, untrusted handler data', () => {
         ['Mon', 1, null],
         ['Tue', 2, 20],
         ['Wed', 3, null],
+        ['Thu', null, 40],
+      ],
+    });
+  });
+
+  it('draws the chart over the union of the series x values, so each series reads by x', () => {
+    // The chart draws from the same join the table builds: a bar of a later series sits under its own x, not under a neighbour's, and an x only a later series has keeps its slot on the axis.
+    const data: CartesianData = {
+      series: [
+        { name: 'Orders', points: [{ x: 'Mon', y: 1 }, { x: 'Tue', y: 2 }] },
+        { name: 'Visits', points: [{ x: 'Tue', y: 20 }, { x: 'Thu', y: 40 }] },
+      ],
+    };
+    // The chart's own rows are a local step of the CartesianChart render and never leave it, and recharts draws nothing in jsdom (its container has no layout, so it warns of a width(0) and height(0) chart and paints no axis ticks), so the pairing is asserted through the data dialog's table, the surface the larger view and the data dialog build from the same answer.
+    expect(dataTableOf({ ...joinCell, render: { ...joinCell.render, x_axis: { type: 'category', tick_labels: 'every' } } }, data)).toEqual({
+      columns: ['x', 'Orders', 'Visits'],
+      rows: [
+        ['Mon', 1, null],
+        ['Tue', 2, 20],
+        ['Thu', null, 40],
       ],
     });
   });
 
   it('builds the data table of series of 20000 points without a test timeout', () => {
-    // The MFE suite's own test timeout is 120 s (a cold start budget), so this test pins a tighter one: a join that rescans every series for every x of the first blows past it, a join that reads each series once does not.
+    // The MFE suite's own test timeout is 120 s (a cold start budget), so this test pins a tighter one: a join that rescans every series for every x blows past it, a join that reads each series once does not. The later series share their x values, so the union stays the two thousand slots both grids of x fill.
     const left = Array.from({ length: 20000 }, (_, index) => ({ x: index, y: index % 7 }));
     const rest = Array.from({ length: 19 }, (_, seriesIndex) => ({
       name: `Series ${seriesIndex}`,
-      points: Array.from({ length: 20000 }, (_, index) => ({ x: index + seriesIndex + 0.5, y: index % 5 })),
+      points: Array.from({ length: 20000 }, (_, index) => ({ x: index + 0.5, y: index % 5 })),
     }));
     const table = dataTableOf(joinCell, { series: [{ name: 'Orders', points: left }, ...rest] });
     expect(table?.columns).toHaveLength(21);
-    expect(table?.rows).toHaveLength(20000);
+    expect(table?.rows).toHaveLength(40000);
     expect(table?.rows[19999]).toEqual([19999, 19999 % 7, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]);
   }, 2000);
 
@@ -467,5 +577,28 @@ describe('widget pages, untrusted handler data', () => {
     expect(screen.getByText('The data has too many columns or rows to draw.')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
     expect(document.querySelectorAll('[data-level]')).toHaveLength(0);
+  });
+
+  it('renders 200000 rows over a 2 x 2 grid without tripping the maximum of its tile levels', () => {
+    // Many rows over a few coordinates: the bounds on distinct columns and rows hold, so only the largest value over the rows must survive, and without spreading the rows into a call.
+    const rows = Array.from({ length: 200000 }, (_, index) => ({
+      x: index % 2 === 0 ? 'a' : 'b',
+      y: index % 4 < 2 ? 'Mon' : 'Tue',
+      value: (index % 5) + 1,
+    }));
+    render(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day' }} data={{ rows }} />);
+    const grid = screen.getByRole('img');
+    expect(grid.querySelectorAll('[data-level]')).toHaveLength(4);
+  });
+
+  it('keeps coordinates that carry the pair separator apart', () => {
+    // 'a|b' then 'c' and 'a' then 'b|c' built the same flat key once; each pair must find its own value.
+    const rows = [
+      { x: 'a|b', y: 'c', value: 10 },
+      { x: 'a', y: 'b|c', value: 20 },
+    ];
+    render(<Heatmap render={{ x_axis_label: 'Hour', y_axis_label: 'Day' }} data={{ rows }} />);
+    expect(screen.getByTitle('c a|b: 10')).toBeTruthy();
+    expect(screen.getByTitle('b|c a: 20')).toBeTruthy();
   });
 });

@@ -57,12 +57,18 @@ function CellFailure({ message, onRetry }: { message: string; onRetry: () => voi
  * data dialog), and without a fence of its own the throw would reach the
  * page-level boundary and replace the whole page. The fence shows the cell's
  * failure frame in the cell's place; Try again clears the caught failure, which
- * mounts the cell anew and calls its handler again.
+ * mounts the cell anew and calls its handler again. New request parameters are
+ * a new request: the fence clears a failure it holds when the cell's `resetKey`
+ * changes, so a valid answer draws after a misshapen one without remounting the
+ * cell on every render.
  */
-class CellBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class CellBoundary extends Component<{ children: ReactNode; resetKey?: string }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
   static getDerivedStateFromError(error: unknown): { error: Error } {
     return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
+  componentDidUpdate(previous: { resetKey?: string }) {
+    if (previous.resetKey !== this.props.resetKey && this.state.error !== null) this.setState({ error: null });
   }
   render() {
     return this.state.error ? (
@@ -210,18 +216,17 @@ function WidgetExpandDialog({
           </div>
         </DialogHeader>
         <div className={styles.expandBody}>
-          {showData ? (
-            <>
-              {table && table.rows.length > 0 ? (
-                <WidgetDataGrid key={picked ? JSON.stringify(picked) : 'all'} cell={cell} table={table} container={container} picked={picked} />
-              ) : (
-                <Text tone="muted" render={<p />}>
-                  No data to show
-                </Text>
-              )}
-            </>
-          ) : state.status === 'error' ? (
+          {/* The failure leads in both views of the dialog: a refresh that fails while the table shows would otherwise print its empty state over the failure and its retry. */}
+          {state.status === 'error' ? (
             <CellFailure message={state.message} onRetry={onRefresh} />
+          ) : showData ? (
+            table && table.rows.length > 0 ? (
+              <WidgetDataGrid key={picked ? JSON.stringify(picked) : 'all'} cell={cell} table={table} container={container} picked={picked} />
+            ) : (
+              <Text tone="muted" render={<p />}>
+                No data to show
+              </Text>
+            )
           ) : data === undefined ? (
             <Text tone="muted" render={<p />}>
               The data has not arrived yet
@@ -325,7 +330,7 @@ export function Dashboard({
     <Grid flexible={flexible} className={styles.dashboard}>
       {config.cells.map((cell) => (
         <GridItem key={cell.id} layoutId={cell.id} size={cell.size} height={cell.height}>
-          <CellBoundary>
+          <CellBoundary resetKey={JSON.stringify(params)}>
             <WidgetCell cell={cell} handlers={handlers} params={params} />
           </CellBoundary>
         </GridItem>
