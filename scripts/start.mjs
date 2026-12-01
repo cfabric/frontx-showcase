@@ -22,8 +22,8 @@ const stampFile = (root) => path.join(root, 'site', '.dist-stamp');
 
 /** Directories that hold outputs or installs, never build inputs. */
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'dist-lib', '@mf-types', 'coverage']);
-/** Files the build itself writes inside an input directory. */
-const SKIPPED_FILES = new Set(['generated-mfe-manifests.json']);
+/** Files the build itself writes inside an input directory: the manifest aggregate and the menu icon bundle, which the site's `generate:mfe-manifests` writes into `site/public/`. */
+const SKIPPED_FILES = new Set(['generated-mfe-manifests.json', 'generated-menu-icons.json']);
 
 /**
  * The build's inputs under the repository root: every template (a directory with `frontx-template.json`), the site's config, the root manifests and lockfile, the root scripts and assets, and the whole of `site/`.

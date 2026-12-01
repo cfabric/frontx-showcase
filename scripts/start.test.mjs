@@ -204,6 +204,7 @@ describe('isFresh', () => {
     'template-site/.cache/c',
     'site/src-app/coverage/c.json',
     'site/public/generated-mfe-manifests.json',
+    'site/public/generated-menu-icons.json',
     'other/a.ts',
     'template-like/a.ts',
   ])('ignores a new %s', (file) => {
