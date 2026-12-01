@@ -36,7 +36,7 @@ describe('widgets-fixture-a vite.config.ts shared-dep mechanism', () => {
     // into rollupOptions.external itself.
     expect(source).not.toMatch(/\bexternal\s*:/);
     // No non-empty federation `shared` list: `shared: {}` (or absence) is the
-    // only accepted shape — MF 2.0's own sharing is bypassed.
+    // only accepted shape - MF 2.0's own sharing is bypassed.
     const sharedMatch = /\bshared\s*:\s*([\s\S]*?)\n?\s*,/m.exec(source);
     if (sharedMatch) {
       expect(sharedMatch[1]!.trim()).toBe('{}');
