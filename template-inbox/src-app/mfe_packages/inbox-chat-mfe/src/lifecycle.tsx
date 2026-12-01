@@ -6,7 +6,9 @@ import { chatRouteTree } from './routes';
 /** The chat screen: channels, the conversation list, the thread and the customer details. */
 export class ChatLifecycle extends InboxScreenLifecycle {
   constructor() {
+    // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
     super(mfeApp, { catalogues: chatCatalogues, routeTree: chatRouteTree });
+    // @cpt-end:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
   }
 }
 

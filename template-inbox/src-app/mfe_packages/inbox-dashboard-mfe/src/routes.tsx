@@ -18,7 +18,9 @@ function DashboardOverview() {
 
 const rootRoute = createRootRoute({
   component: SinglePageRoot,
+  // @cpt-begin:cpt-template-inbox-flow-screen-frame-not-found:p1:inst-render-not-found
   notFoundComponent: () => <ScreenNotFound testId="dashboard-route-not-found" />,
+  // @cpt-end:cpt-template-inbox-flow-screen-frame-not-found:p1:inst-render-not-found
 });
 
 const overviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: DashboardOverview });

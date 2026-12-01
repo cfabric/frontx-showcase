@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gtsPlugin } from '@gears-frontx/gts-plugin';
-import { FRONTX_SCREEN_EXTENSION_TYPE, extensionScreenSchema, navGroupSchema } from './shellContract';
+import { FRONTX_SCREEN_EXTENSION_TYPE, extensionScreenSchema, languageSchema, navGroupSchema, screenDomain, themeSchema } from './shellContract';
 import manifest from '../mfe.json';
 import pkg from '../package.json';
 import viteConfig from '../vite.config.ts?raw';
@@ -97,8 +97,33 @@ describe('demo-mfe mfe.json', () => {
   it('registers every screen extension against the shell screen schema and the schemas it carries', () => {
     gtsPlugin.registerSchema(extensionScreenSchema);
     gtsPlugin.registerSchema(navGroupSchema);
+    // Entry stand-ins reference the shared property types the shell defines; their schemas must
+    // be in the store before the entries that require them.
+    gtsPlugin.registerSchema(themeSchema);
+    gtsPlugin.registerSchema(languageSchema);
     gtsPlugin.register({ id: DEMOS_NAV_GROUP_ID, name: 'demos' });
     for (const schema of manifest.schemas) gtsPlugin.registerSchema(schema as never);
+    // gts-plugin 0.7.1 resolves x-gts-instance-ref targets at register time: a screen names its
+    // domain and its entry, and an entry names the manifest, so those must exist first. The
+    // registry also validates each instance against the built-in type schemas, which the authored
+    // mfe.json does not fully carry (metaData on the manifest, exposeAssets on an entry), so the
+    // stand-ins below add the schema-required fields the producing build supplies at runtime.
+    gtsPlugin.register({
+      ...manifest.manifest,
+      metaData: { publicPath: new URL('.', manifest.manifest.remoteEntry).href },
+    });
+    for (const entry of manifest.entries) {
+      gtsPlugin.register({
+        id: entry.id,
+        requiredProperties: entry.requiredProperties,
+        actions: entry.actions,
+        domainActions: entry.domainActions,
+        manifest: entry.manifest,
+        exposedModule: entry.exposedModule,
+        exposeAssets: { js: { sync: [entry.exposedModule] }, css: { sync: [], async: [] } },
+      });
+    }
+    gtsPlugin.register(screenDomain);
     for (const screen of screens) expect(() => gtsPlugin.register(screen), screen.id).not.toThrow();
   });
 

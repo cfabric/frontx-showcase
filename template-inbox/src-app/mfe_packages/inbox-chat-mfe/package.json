@@ -24,6 +24,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@gears-frontx/gts-plugin": "0.7.1",
     "@module-federation/vite": "1.20.5",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.0.3",

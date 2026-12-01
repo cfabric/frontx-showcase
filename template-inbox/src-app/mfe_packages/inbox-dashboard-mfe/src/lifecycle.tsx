@@ -6,7 +6,9 @@ import { dashboardRouteTree } from './routes';
 /** The dashboard screen: KPIs, charts and the recent activity table. */
 export class DashboardLifecycle extends InboxScreenLifecycle {
   constructor() {
+    // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
     super(mfeApp, { catalogues: dashboardCatalogues, routeTree: dashboardRouteTree });
+    // @cpt-end:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
   }
 }
 

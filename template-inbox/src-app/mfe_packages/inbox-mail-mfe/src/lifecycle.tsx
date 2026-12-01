@@ -6,7 +6,9 @@ import { mailRouteTree } from './routes';
 /** The mail screen: the mailboxes, the mail list and the reading pane. */
 export class MailLifecycle extends InboxScreenLifecycle {
   constructor() {
+    // @cpt-begin:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
     super(mfeApp, { catalogues: mailCatalogues, routeTree: mailRouteTree });
+    // @cpt-end:cpt-template-inbox-flow-screen-frame-mount:p1:inst-construct-lifecycle
   }
 }
 
