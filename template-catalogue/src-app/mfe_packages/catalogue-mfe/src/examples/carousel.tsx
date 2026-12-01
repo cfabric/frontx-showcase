@@ -86,7 +86,7 @@ function ApiDemo() {
   }, [api]);
 
   return (
-    <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+    <div style={{ width: '100%', maxWidth: 320, marginInline: 'auto' }}>
       <Carousel setApi={setApi}>
         <Slides />
         <CarouselPrevious />

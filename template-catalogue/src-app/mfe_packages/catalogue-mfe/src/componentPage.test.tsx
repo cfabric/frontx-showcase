@@ -43,6 +43,21 @@ describe('component page', () => {
     expect(await within(page).findByRole('heading', { level: 2, name: 'Sizes' })).toBeTruthy();
     expect(page.textContent).not.toMatch(/\d+x\d+ radius/);
   });
+
+  // The kit's Button sizes only an icon passed in its `icon` slot and squares only that icon-only button; an icon given as children lands in the label with no size of its own.
+  it.each([
+    ['/components/attachment', 2],
+    ['/components/message', 1],
+  ])('%s puts each remove icon in the action button\'s icon slot', async (path, count) => {
+    renderCatalogueAt(path);
+    const page = await screen.findByTestId('catalogue-page');
+    const actions = await within(page).findAllByRole('button', { name: /^Remove / });
+    expect(actions).toHaveLength(count);
+    for (const action of actions) {
+      expect(action.hasAttribute('data-icon-only')).toBe(true);
+      expect(action.querySelector('svg')).not.toBeNull();
+    }
+  });
 });
 
 describe('catalogue index', () => {

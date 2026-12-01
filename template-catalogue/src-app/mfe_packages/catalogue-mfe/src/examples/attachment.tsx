@@ -40,9 +40,7 @@ export default function AttachmentExample() {
               <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
-              <AttachmentAction aria-label="Remove sales-dashboard.pdf">
-                <CloseIcon />
-              </AttachmentAction>
+              <AttachmentAction aria-label="Remove sales-dashboard.pdf" icon={<CloseIcon />} />
             </AttachmentActions>
           </Attachment>
         </Row>
@@ -199,9 +197,7 @@ export default function AttachmentExample() {
                 <AttachmentDescription>PDF · 1.8 MB</AttachmentDescription>
               </AttachmentContent>
               <AttachmentActions>
-                <AttachmentAction aria-label="Remove research-summary.pdf">
-                  <CloseIcon />
-                </AttachmentAction>
+                <AttachmentAction aria-label="Remove research-summary.pdf" icon={<CloseIcon />} />
               </AttachmentActions>
               <DialogTrigger render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />} />
             </Attachment>
