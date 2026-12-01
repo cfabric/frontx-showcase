@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gtsPlugin } from '@gears-frontx/gts-plugin';
-import { extensionScreenSchema } from '../../../src/index';
+import { extensionScreenSchema, languageCodeSchema, languageSchema, screenDomain, themeSchema } from '../../../src/index';
 import { DEMOS_NAV_GROUP, NAV_GROUP_NAMES, NAV_GROUPS, registerNavGroups } from './navGroups';
 import { HEADER_HIDDEN_GROUPS } from './site';
 
@@ -9,9 +9,19 @@ const SCREEN_DOMAIN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.sc
 const ENTRY = 'gts.frontx.mfes.mfe.entry.v1~frontx.mfes.mfe.entry_mf.v1~fixture.billing.mfe.home.v1';
 
 /** The type system as the host has it after bootstrap: the shell's screen extension schema and the host's nav groups. App-layer code reaches only the host's singleton, so every case registers extensions under ids of its own. */
+const MANIFEST = { id: 'gts.frontx.mfes.mfe.mf_manifest.v1~fixture.billing.mfe.manifest.v1', metaData: { publicPath: 'http://localhost:3999/' }, shared: [] };
+
+/** The type system as the host has it after bootstrap. An instance reference must find its entity (gts-plugin 0.7), so the screen domain and the fixture's manifest and entry are on the store before any screen that names them. */
 function typeSystem(): typeof gtsPlugin {
   gtsPlugin.registerSchema(extensionScreenSchema);
   registerNavGroups(gtsPlugin);
+  // The screen domain names the theme and language shared property types.
+  gtsPlugin.registerSchema(themeSchema);
+  gtsPlugin.registerSchema(languageCodeSchema);
+  gtsPlugin.registerSchema(languageSchema);
+  gtsPlugin.register(screenDomain);
+  gtsPlugin.register(MANIFEST);
+  gtsPlugin.register({ id: ENTRY, requiredProperties: [], actions: [], domainActions: [], manifest: MANIFEST.id, exposedModule: './screen', exposeAssets: { js: { sync: ['assets/screen.js'] }, css: { sync: [], async: [] } } });
   return gtsPlugin;
 }
 

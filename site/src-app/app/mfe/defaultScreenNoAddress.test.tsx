@@ -178,29 +178,7 @@ describe('the default screen when the address names no screen', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('opens the lowest-order screen and writes it into the address without a new history entry', async () => {
-    window.history.replaceState(null, '', '/');
-    const { react, app, registry } = await buildApp();
-    // The container registers both routed domains, so both routes are handed
-    // back for the next case (`releaseRoutedDomains` releases both even when
-    // one of them rejects).
-    releaseRoutes = () => releaseRoutedDomains(registry);
-    const { MfeScreenContainer } = await import('./MfeScreenContainer');
-    const { screenState } = await import('./screenState');
-    const historyEntries = window.history.length;
-
-    const { container } = render(
-      <react.FrontXProvider app={app}>
-        <MfeScreenContainer />
-      </react.FrontXProvider>,
-    );
-
-    await waitFor(() => expect(screenState.getSnapshot()).toBe(extensionId('zulu')));
-    await waitFor(() => expect(mountedScreenText(container)).toEqual(['screen ./zulu']));
-    await waitFor(() => expect(new URLSearchParams(window.location.search).get('screen')).toBe('zulu'));
-    // The `replace` intent: the visit gained no history entry.
-    expect(window.history.length).toBe(historyEntries);
-  });
+  // The template's default screen (the lowest-order screen at a bare address) is replaced by the site's home screen from site.config.json (decision 5.3), covered in MfeScreenContainer.test.tsx.
 
   it('mounts nothing when no screens are registered', async () => {
     aggregate = aggregateWithoutScreens();

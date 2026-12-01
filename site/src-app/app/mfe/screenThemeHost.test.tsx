@@ -140,6 +140,8 @@ describe('the screen host the container hooks create', () => {
     const { FRONTX_THEME_HOST_ATTRIBUTE } = built.react;
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
     const { screenState } = await import('./screenState');
+    // The site opens its configured home screen at the bare address, which this fixture does not carry; the address names the fixture's screen instead.
+    window.history.replaceState(null, '', `/?screen=overview`);
 
     const { container } = render(
       <built.react.FrontXProvider app={built.app}>

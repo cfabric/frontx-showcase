@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ActionHandler } from '@gears-frontx/react';
+import type { FrontXActions, FrontXApp } from '@gears-frontx/react';
+import type { ActionHandler, Extension, MfeRegistry } from '@gears-frontx/react/mfe';
 
 const registerDomain = vi.fn();
 const updateSharedProperty = vi.fn();
@@ -8,78 +9,141 @@ const registerInstance = vi.fn();
 const registerExtension = vi.fn().mockResolvedValue(undefined);
 const getDomain = vi.fn();
 const getExtension = vi.fn();
-const getExtensionsForDomain = vi.fn((_domainId: string): unknown[] => []);
-const getMountedExtensions = vi.fn(() => []);
+const getExtensionsForDomain = vi.fn((_domainId: string): Array<Omit<Extension, 'route'>> => []);
 const executeActionsChain = vi.fn(() => undefined);
-// Real `ExclusiveMountStrategy`/`OptionalMountStrategy` need a fully wired
+// A real `ExclusiveMountStrategy` needs a fully wired
 // `mfes` registry/mounter/bridge to mount anything - out of scope here (that
-// machinery is `mfes`'s own tested behaviour, Global Constraints). These
-// fakes stand in for them so the cases below can exercise only what this
+// machinery is `mfes`'s own tested behaviour, Global Constraints). A
+// fake stands in for it so the cases below can exercise only what this
 // package owns: the order between a strategy settling and `routing.afterMount`
 // / `routing.afterUnmount` being called.
-const exclusiveMount = vi.fn().mockResolvedValue(undefined);
-// The container hooks a strategy was built with, so a case can stand in for the framework's own create call, which the real `ExclusiveMountStrategy` makes. A plain binding read lazily: the mock factory below runs before this module's body.
-const strategyHooksRef: { current: unknown } = { current: undefined };
+//
+// The Exclusive fake follows the call points of `ExclusiveMountStrategy`
+// (mfes `ExclusiveMountStrategy.ts`) on the container hooks it was built with:
+// `destroy(occupant)` when a mount evicts it, `create(subject)` before the
+// physical mount, `destroy(subject)` when that mount fails, and
+// `destroy(occupant)` when the slot detaches (`detach()` stands for the
+// screen mounter's detach releasing its occupant). `exclusiveMount` records
+// the call the handler makes on the strategy and is awaited first, so a case
+// can make the strategy fail or hang through it; `physicalMount` is the
+// mounter's own mount the strategy awaits.
+const exclusiveMount = vi.fn();
+const physicalMount = vi.fn().mockResolvedValue(undefined);
+interface RecordedHooks {
+  create(subject: string): unknown;
+  destroy(subject: string, container?: Element): void;
+}
 class FakeExclusiveMountStrategy {
-  constructor(_mounter: unknown, hooks: unknown) {
-    strategyHooksRef.current = hooks;
+  static last: FakeExclusiveMountStrategy | undefined;
+  private occupant: string | undefined;
+  constructor(_mounter: unknown, private readonly hooks: RecordedHooks) {
+    FakeExclusiveMountStrategy.last = this;
   }
-  mount = exclusiveMount;
-}
-const optionalMount = vi.fn().mockResolvedValue(undefined);
-const optionalUnmount = vi.fn().mockResolvedValue(undefined);
-// The container hooks an optional strategy was built with, read the same way as `strategyHooksRef` above.
-const optionalHooksRef: { current: unknown } = { current: undefined };
-class FakeOptionalMountStrategy {
-  constructor(_mounter: unknown, hooks: unknown) {
-    optionalHooksRef.current = hooks;
+  async mount(payload: { subject: string }): Promise<void> {
+    await exclusiveMount(payload);
+    const subject = payload.subject;
+    if (this.occupant !== undefined && this.occupant !== subject) {
+      this.hooks.destroy(this.occupant);
+      this.occupant = undefined;
+    }
+    this.hooks.create(subject);
+    try {
+      await physicalMount(subject);
+    } catch (error) {
+      this.hooks.destroy(subject);
+      throw error;
+    }
+    this.occupant = subject;
   }
-  mount = optionalMount;
-  unmount = optionalUnmount;
+  detach(): void {
+    if (this.occupant !== undefined) {
+      this.hooks.destroy(this.occupant);
+      this.occupant = undefined;
+    }
+  }
+}
+/**
+ * The real host app, its registry's members replaced by the recording mocks
+ * above, so the code under test receives the real `FrontXApp` type.
+ */
+async function mockHostApp(): Promise<FrontXApp> {
+  // Built once per file, as a runtime builds one app, and imported here
+  // because the module mocks below are hoisted above a static import.
+  if (host === undefined) {
+    host = (await import('@frontx-test-utils/createHostApp')).createHostApp();
+    // From the module graph the app was built in, so it listens on the event
+    // bus the app's actions emit on.
+    publishOnHost = (await import('./sharedProperties')).publishThemeAndLanguage;
+  }
+  const { app, registry } = host;
+  vi.spyOn(registry, 'registerDomain').mockImplementation(registerDomain);
+  vi.spyOn(registry, 'updateSharedProperty').mockImplementation(updateSharedProperty);
+  vi.spyOn(registry, 'registerExtension').mockImplementation(registerExtension);
+  vi.spyOn(registry, 'getDomain').mockImplementation(getDomain);
+  vi.spyOn(registry, 'getExtension').mockImplementation(getExtension);
+  vi.spyOn(registry, 'getExtensionsForDomain').mockImplementation(getExtensionsForDomain);
+  vi.spyOn(registry, 'executeActionsChain').mockImplementation(executeActionsChain);
+  vi.spyOn(registry.typeSystem, 'register').mockImplementation(registerInstance);
+  vi.spyOn(registry.typeSystem, 'registerSchema').mockImplementation(registerSchema);
+  vi.spyOn(app.themeRegistry, 'getCurrent').mockReturnValue(undefined);
+  vi.spyOn(app.i18nRegistry, 'getLanguage').mockReturnValue(null);
+  return app;
 }
 
-const mockMfeRegistry = {
-  registerDomain,
-  updateSharedProperty,
-  registerExtension,
-  getDomain,
-  getExtension,
-  getExtensionsForDomain,
-  getMountedExtensions,
-  executeActionsChain,
-  typeSystem: {
-    register: registerInstance,
-    registerSchema,
-  },
-};
+let host: { app: FrontXApp; registry: MfeRegistry } | undefined;
+/** `publishThemeAndLanguage` as `main.tsx` calls it, for the host app. */
+let publishOnHost: ((app: FrontXApp, registry: MfeRegistry) => () => void) | undefined;
 
-const mockApp = {
-  mfeRegistry: mockMfeRegistry,
-  themeRegistry: { getCurrent: () => undefined },
-  i18nRegistry: { getLanguage: () => null },
-};
+/** The app's own actions, as the case found them: chrome cases add and remove some. */
+let originalActions: FrontXApp['actions'] | undefined;
+let app: FrontXApp;
 
-// Each domain needs a valid `route` - the injected router rejects a routed
-// domain that declares none, and `bootstrapMFE` would then throw before ever
-// reaching the manifest fetch these cases exercise.
-vi.mock('@gears-frontx/react', async (importOriginal) => {
+// The screen domain needs a valid `route`: the injected router rejects a
+// routed domain that declares none, and `bootstrapMFE` would then throw before
+// ever reaching the manifest fetch these cases exercise.
+vi.mock('../../../src/index', async (importOriginal) => {
   const real = await importOriginal<Record<string, never>>();
   return {
     ...real,
     // `actions` is spread by the host bootstrap to append the chrome actions.
     screenDomain: { id: 'screen-domain', route: 'screen', actions: [] },
-    sidebarDomain: { id: 'sidebar-domain', route: 'sidebar' },
-    popupDomain: { id: 'popup-domain', route: 'popup' },
-    overlayDomain: { id: 'overlay-domain', route: 'overlay' },
-    ExclusiveMountStrategy: FakeExclusiveMountStrategy,
-    OptionalMountStrategy: FakeOptionalMountStrategy,
   };
 });
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => {
+  const real = await importOriginal<Record<string, never>>();
+  return {
+    ...real,
+    ExclusiveMountStrategy: FakeExclusiveMountStrategy,
+  };
+});
+
+// The reload seam of the refresh_page handler, replaced wholesale: jsdom
+// implements no navigation, and the point of the cases below is that the
+// handler reaches the reload, not that the page navigates.
+const reloadPage = vi.hoisted(() => vi.fn());
+vi.mock('./pageReload', () => ({ reloadPage }));
+
+/** `bootstrapMFE` freshly imported, run with the screen domain the shell implements. */
+async function loadBootstrap(): Promise<{ bootstrapMFE: (app: FrontXApp) => Promise<void> }> {
+  const { bootstrapMFE } = await import('./bootstrap');
+  const { registerScreenDomain } = await import('./screenDomain');
+  return { bootstrapMFE: (hostApp) => bootstrapMFE(hostApp, [registerScreenDomain]) };
+}
 
 describe('bootstrapMFE (host-app)', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
-  beforeEach(() => {
+  /**
+   * Serves a fresh Response per fetch call, the way a real server does:
+   * bootstrap now starts a menu icons fetch beside the manifest aggregate
+   * fetch, and `mockResolvedValue(new Response(...))` would hand both calls
+   * one Response object whose body the first reader consumes.
+   */
+  function serve(body: string, init?: ResponseInit): void {
+    fetchSpy.mockImplementation(async () => new Response(body, init));
+  }
+
+  beforeEach(async () => {
     vi.resetModules();
     registerDomain.mockReset();
     updateSharedProperty.mockReset();
@@ -91,58 +155,146 @@ describe('bootstrapMFE (host-app)', () => {
     getExtension.mockReset();
     getExtensionsForDomain.mockReset();
     getExtensionsForDomain.mockReturnValue([]);
-    getMountedExtensions.mockReset();
-    getMountedExtensions.mockReturnValue([]);
     executeActionsChain.mockClear();
     exclusiveMount.mockClear();
-    exclusiveMount.mockResolvedValue(undefined);
-    optionalMount.mockClear();
-    optionalMount.mockResolvedValue(undefined);
-    optionalUnmount.mockClear();
-    optionalUnmount.mockResolvedValue(undefined);
+    physicalMount.mockReset();
+    physicalMount.mockResolvedValue(undefined);
+    FakeExclusiveMountStrategy.last = undefined;
 
     fetchSpy = vi.spyOn(globalThis, 'fetch');
+    app = await mockHostApp();
+    originalActions ??= { ...app.actions };
   });
 
   afterEach(() => {
     fetchSpy.mockRestore();
     vi.restoreAllMocks();
+    Object.assign(app.actions, originalActions);
   });
 
-  it('registers the four base domains before fetching manifests', async () => {
-    fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+  it('registers the screen domain and the screen extension type before fetching manifests', async () => {
+    serve('[]', { status: 200 });
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await bootstrapMFE(mockApp as never);
+    const { bootstrapMFE } = await loadBootstrap();
+    const { extensionScreenSchema } = await import('../../../src/index');
+    await bootstrapMFE(app);
 
-    expect(registerDomain).toHaveBeenCalledTimes(4);
+    expect(registerDomain).toHaveBeenCalledTimes(1);
+    expect(registerDomain.mock.calls[0][0].id).toBe('screen-domain');
+    expect(registerSchema).toHaveBeenCalledWith(extensionScreenSchema);
+    // The type goes on the type system before the domain that names it.
+    expect(registerSchema.mock.invocationCallOrder[0]).toBeLessThan(registerDomain.mock.invocationCallOrder[0]);
+    expect(registerDomain.mock.invocationCallOrder[0]).toBeLessThan(fetchSpy.mock.invocationCallOrder[0]);
     expect(updateSharedProperty.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(warnSpy).toHaveBeenCalled();
   });
 
-  it('opts the screen domain into the host chrome actions', async () => {
-    fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+  it('fetches no menu icons bundle: the site\'s header shows no icons, so the aggregate is the one request', async () => {
+    serve('[]', { status: 200 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
+
+    expect(fetchSpy.mock.calls.map(([input]: unknown[]) => String(input))).toEqual([expect.stringContaining('generated-mfe-manifests.json')]);
+  });
+
+  it('requests the extension manifest aggregate with high fetch priority, asking the server to confirm a stored copy so an earlier build\'s list is never reused unchecked', async () => {
+    serve('[]', { status: 200 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
+
+    // One request: the aggregate, fetched once, with high priority and no-cache.
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const aggregateCalls = fetchSpy.mock.calls.filter(([input]: unknown[]) =>
+      String(input).includes('generated-mfe-manifests.json'),
+    );
+    expect(aggregateCalls).toHaveLength(1);
+    expect(aggregateCalls[0][1]).toEqual({ cache: 'no-cache', priority: 'high' });
+  });
+
+  it('configures menu labels on the registry type system', async () => {
+    const aggregate = [{
+      manifest: { id: 'manifest.demo', metaData: { publicPath: '/mfe/demo/' } },
+      entries: [],
+      extensions: [{ id: 'ext.demo', domain: 'foreign-domain' }],
+      labelDictionaries: [{ language: 'fr', file: 'labels/fr.json' }],
+    }];
+    serve(JSON.stringify(aggregate), { status: 200 });
+    const { bootstrapMFE } = await loadBootstrap();
+    const { menuLabels } = await import('./menuLabels');
+    const configure = vi.spyOn(menuLabels, 'configure');
+
+    await bootstrapMFE(app);
+
+    expect(configure).toHaveBeenCalledTimes(1);
+    const [manifests, aggregateUrl, typeSystem] = configure.mock.calls[0];
+    expect(manifests).toEqual(aggregate);
+    expect(aggregateUrl).toMatch(/generated-mfe-manifests\.json$/);
+    expect(typeSystem).toBe(app.mfeRegistry?.typeSystem);
+  });
+
+  it('registers no domain and no screen type when the host implements none', async () => {
+    serve('[]', { status: 200 });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     const { bootstrapMFE } = await import('./bootstrap');
-    const { CHROME_SET_MENU_COLLAPSED, CHROME_SET_THEME } = await import('./chrome-actions');
-    await bootstrapMFE(mockApp as never);
+    await bootstrapMFE(app, []);
+
+    expect(registerDomain).not.toHaveBeenCalled();
+    expect(registerSchema).not.toHaveBeenCalled();
+  });
+
+  it('opts the screen domain into the host chrome actions', async () => {
+    serve('[]', { status: 200 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { bootstrapMFE } = await loadBootstrap();
+    const {
+      CHROME_ACTION_SCHEMAS,
+      CHROME_REFRESH_PAGE,
+      CHROME_SET_LANGUAGE,
+      CHROME_SET_MENU_COLLAPSED,
+      CHROME_SET_THEME,
+    } = await import('./chrome-actions');
+    const { languageCodeSchema } = await import('../../../src/index');
+    await bootstrapMFE(app);
 
     const [screenDeclaration] = registerDomain.mock.calls[0];
-    expect(screenDeclaration.actions).toEqual([CHROME_SET_THEME, CHROME_SET_MENU_COLLAPSED]);
+    expect(screenDeclaration.actions).toEqual([
+      CHROME_SET_THEME,
+      CHROME_SET_MENU_COLLAPSED,
+      CHROME_SET_LANGUAGE,
+      CHROME_REFRESH_PAGE,
+    ]);
     // Making them domain actions must not make them mandatory for the
     // extensions that mount into the domain.
     expect(screenDeclaration.extensionsActions).toBeUndefined();
-    expect(registerSchema).toHaveBeenCalledTimes(2);
+    // The screen extension type, the language code type the set_language
+    // schema references, and the four chrome action types.
+    expect(registerSchema).toHaveBeenCalledTimes(6);
+    expect(registerSchema).toHaveBeenCalledWith(languageCodeSchema);
+    // The language code type has to precede the chrome schemas: registerSchema
+    // resolves no $refs, and the set_language payload points at that type.
+    // Assert the order, not just that both were registered at some point.
+    const registeredSchemas = registerSchema.mock.calls.map(([schema]) => schema);
+    const languageCodeAt = registeredSchemas.indexOf(languageCodeSchema);
+    const setLanguageAt = registeredSchemas.indexOf(
+      CHROME_ACTION_SCHEMAS.find((schema) => schema.$id === `gts://${CHROME_SET_LANGUAGE}`),
+    );
+    expect(languageCodeAt).toBeGreaterThanOrEqual(0);
+    expect(setLanguageAt).toBeGreaterThan(languageCodeAt);
   });
 
-  it("the screen mount handler only calls the strategy's own mount - URL reflection is the injected router's own settled-action report now (ADR 0036), not this handler's concern", async () => {
-    fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+  it("the screen mount handler only calls the strategy's own mount - URL reflection is the runtime's `reflect` commands to the injected router (ADR 0036), not this handler's concern", async () => {
+    serve('[]', { status: 200 });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await bootstrapMFE(mockApp as never);
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
 
     const [, screenFactory] = registerDomain.mock.calls[0];
     const handlers = new Map<string, { handleAction: (t: string, p: unknown) => unknown }>();
@@ -162,42 +314,124 @@ describe('bootstrapMFE (host-app)', () => {
     expect(exclusiveMount).toHaveBeenCalledWith({ subject: 'ext.hello-world' });
   });
 
-  it("an optional domain's mount and unmount handlers only call their own strategy - URL reflection is the injected router's own settled-action report now (ADR 0036)", async () => {
-    fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+  async function buildScreen(): Promise<{
+    mountId: string;
+    mount: (subject: string) => Promise<unknown>;
+    screenState: { getSnapshot(): string | undefined };
+  }> {
+    serve('[]', { status: 200 });
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await bootstrapMFE(mockApp as never);
+    const { bootstrapMFE } = await loadBootstrap();
+    const { screenState } = await import('./screenState');
+    await bootstrapMFE(app);
 
-    // Sidebar is the second `registerDomain` call (screen, sidebar, popup, overlay).
-    const [, sidebarFactory] = registerDomain.mock.calls[1];
+    const [, screenFactory] = registerDomain.mock.calls[0];
     const handlers = new Map<string, { handleAction: (t: string, p: unknown) => unknown }>();
-    sidebarFactory.build({
+    screenFactory.build({
       mounter: {},
       registerHandler: (actionTypeId: string, handler: { handleAction: (t: string, p: unknown) => unknown }) => {
         handlers.set(actionTypeId, handler);
       },
     });
-    const mountHandler = handlers.get('gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~');
-    const unmountHandler = handlers.get('gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.unmount_ext.v1~');
-    expect(mountHandler).toBeDefined();
-    expect(unmountHandler).toBeDefined();
+    const mountId = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
+    return {
+      mountId,
+      mount: (subject) => Promise.resolve(handlers.get(mountId)!.handleAction(mountId, { subject })),
+      screenState,
+    };
+  }
 
-    await mountHandler!.handleAction('mount', { subject: 'ext.sidebar-thing' });
-    await unmountHandler!.handleAction('unmount', { subject: 'ext.sidebar-thing' });
+  describe("the shell's screen state, driven by the screen strategy's container hooks", () => {
+    it('is empty before any mount and holds the screen once it is mounted', async () => {
+      const { mount, screenState } = await buildScreen();
+      expect(screenState.getSnapshot()).toBeUndefined();
 
-    expect(optionalMount).toHaveBeenCalledWith({ subject: 'ext.sidebar-thing' });
-    expect(optionalUnmount).toHaveBeenCalledWith({ subject: 'ext.sidebar-thing' });
+      await mount('ext.screen-a');
+
+      expect(screenState.getSnapshot()).toBe('ext.screen-a');
+    });
+
+    it('holds the new screen after a successful mount evicts the previous one', async () => {
+      const { mount, screenState } = await buildScreen();
+
+      await mount('ext.screen-a');
+      await mount('ext.screen-b');
+
+      expect(screenState.getSnapshot()).toBe('ext.screen-b');
+    });
+
+    it('is empty after a mount that fails once it has evicted the previous screen', async () => {
+      const { mount, screenState } = await buildScreen();
+      await mount('ext.screen-a');
+      expect(screenState.getSnapshot()).toBe('ext.screen-a');
+
+      physicalMount.mockRejectedValueOnce(new Error('mount refused'));
+      await expect(mount('ext.screen-b')).rejects.toThrow('mount refused');
+
+      expect(screenState.getSnapshot()).toBeUndefined();
+    });
+
+    it('is empty after a first mount that fails', async () => {
+      const { mount, screenState } = await buildScreen();
+
+      physicalMount.mockRejectedValueOnce(new Error('mount refused'));
+      await expect(mount('ext.bad')).rejects.toThrow('mount refused');
+
+      expect(screenState.getSnapshot()).toBeUndefined();
+    });
+
+    it('is empty after the screen slot detaches', async () => {
+      const { mount, screenState } = await buildScreen();
+      await mount('ext.screen-a');
+      expect(screenState.getSnapshot()).toBe('ext.screen-a');
+
+      FakeExclusiveMountStrategy.last!.detach();
+
+      expect(screenState.getSnapshot()).toBeUndefined();
+    });
+
+    it('is left alone when a screen other than the one it holds is destroyed', async () => {
+      const { mount, screenState } = await buildScreen();
+      await mount('ext.screen-a');
+
+      const hooks = (FakeExclusiveMountStrategy.last as unknown as { hooks: RecordedHooks }).hooks;
+      hooks.destroy('ext.other');
+
+      expect(screenState.getSnapshot()).toBe('ext.screen-a');
+    });
+  });
+
+  it('the screen domain registers no unmount_ext handler: an Exclusive domain declares none (ADR 0009)', async () => {
+    serve('[]', { status: 200 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
+
+    const [screenDeclaration, screenFactory] = registerDomain.mock.calls[0];
+    const handlers = new Map<string, unknown>();
+    screenFactory.build({
+      mounter: {},
+      registerHandler: (actionTypeId: string, handler: unknown) => {
+        handlers.set(actionTypeId, handler);
+      },
+    });
+
+    const unmountActionId = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.unmount_ext.v1~';
+    expect(handlers.has('gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~')).toBe(true);
+    expect(handlers.has(unmountActionId)).toBe(false);
+    expect(screenDeclaration.actions).not.toContain(unmountActionId);
   });
 
   it('throws when the manifest fetch fails', async () => {
-    fetchSpy.mockResolvedValue(new Response('not found', { status: 404, statusText: 'Not Found' }));
+    serve('not found', { status: 404, statusText: 'Not Found' });
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await expect(bootstrapMFE(mockApp as never)).rejects.toThrow(/Failed to load MFE manifests/);
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).rejects.toThrow(/Failed to load MFE manifests/);
   });
 
-  it('registers schemas, manifest, entries, and extensions for each package', async () => {
+  it('registers the aggregate action schemas before entries so entry type-refs validate', async () => {
     const screenDomainId = 'screen-domain';
     getDomain.mockImplementation((id: string) => (id === screenDomainId ? { id } : undefined));
 
@@ -208,8 +442,7 @@ describe('bootstrapMFE (host-app)', () => {
     const schemaActionB = { $id: 'gts://act.b' };
     const schemaUnrelated = { $id: 'gts://other' };
 
-    fetchSpy.mockResolvedValue(
-      new Response(
+    serve(
         JSON.stringify([
           {
             manifest: manifestEntity,
@@ -219,17 +452,23 @@ describe('bootstrapMFE (host-app)', () => {
           },
         ]),
         { status: 200 },
-      ),
     );
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await bootstrapMFE(mockApp as never);
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
 
-    // Action schemas registered by scoped pass (act.a/act.b match entry actions/domainActions).
+    // The aggregate's `schemas` (the action schemas entries' type-refs
+    // name) must be on the type system BEFORE the entries register, or
+    // entry validation fails with "Referenced entity not found". The MFE
+    // still registers its own solution schemas at mount for dispatch.
     expect(registerSchema).toHaveBeenCalledWith(schemaActionA);
     expect(registerSchema).toHaveBeenCalledWith(schemaActionB);
-    // Non-action schemas are registered up-front via the first pass too.
     expect(registerSchema).toHaveBeenCalledWith(schemaUnrelated);
+    // Schemas land before the manifest - entry registration reads the
+    // type system later, so the types it names resolve.
+    expect(
+      registerSchema.mock.invocationCallOrder[0],
+    ).toBeLessThan(registerInstance.mock.invocationCallOrder[0]);
     expect(registerInstance).toHaveBeenCalledWith(manifestEntity);
     expect(registerInstance).toHaveBeenCalledWith(entry);
     expect(registerExtension).toHaveBeenCalledWith(ext);
@@ -239,26 +478,337 @@ describe('bootstrapMFE (host-app)', () => {
     const extA = { id: 'ext.a', domain: 'screen-domain' };
     const extB = { id: 'ext.b', domain: 'screen-domain' };
     getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
-    fetchSpy.mockResolvedValue(
-      new Response(
+    serve(
         JSON.stringify([
           { manifest: { $id: 'manifest.demo', id: 'manifest.demo' }, entries: [], extensions: [extA, extB] },
         ]),
         { status: 200 },
-      ),
     );
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await expect(bootstrapMFE(mockApp as never)).resolves.toBeUndefined();
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
 
     expect(registerExtension).toHaveBeenCalledWith(extA);
     expect(registerExtension).toHaveBeenCalledWith(extB);
   });
 
+  it("registers every package's schemas before any entity, and every domain before any extension", async () => {
+    // The widget package comes first, the package declaring its domain and the
+    // action type its entry names second. The real store refuses a reference to
+    // an entity or type it does not hold yet (screenDomainOrder.test.tsx runs
+    // it); this mocked one cannot, so the case pins the registration order.
+    getDomain.mockReturnValue(undefined);
+    const widget = { id: 'ext.widget', domain: 'widgets-domain', entry: 'entry.widget' };
+    const widgetEntry = { id: 'entry.widget', actions: ['act.ping'], domainActions: [] };
+    const widgetsDomain = { id: 'widgets-domain' };
+    // The host entry declares act.ping: a walk that held declared action schemas
+    // back until their own package's turn would register it after entry.widget.
+    const hostEntry = { id: 'entry.host', actions: ['act.ping'], domainActions: [] };
+    const pingSchema = { $id: 'gts://act.ping' };
+    serve(
+        JSON.stringify([
+          { manifest: { id: 'manifest.widget' }, entries: [widgetEntry], extensions: [widget] },
+          { manifest: { id: 'manifest.host' }, domains: [widgetsDomain], entries: [hostEntry], schemas: [pingSchema] },
+        ]),
+        { status: 200 },
+    );
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
+
+    const orderOf = (id: string): number => {
+      const index = registerInstance.mock.calls.findIndex(([instance]) => (instance as { id: string }).id === id);
+      expect(index).toBeGreaterThan(-1);
+      return registerInstance.mock.invocationCallOrder[index];
+    };
+    const schemaIndex = registerSchema.mock.calls.findIndex(([schema]) => (schema as { $id?: string }).$id === pingSchema.$id);
+    expect(schemaIndex).toBeGreaterThan(-1);
+    expect(registerSchema.mock.invocationCallOrder[schemaIndex]).toBeLessThan(orderOf('manifest.widget'));
+    expect(orderOf('widgets-domain')).toBeLessThan(orderOf('ext.widget'));
+    expect(orderOf('entry.widget')).toBeLessThan(orderOf('ext.widget'));
+  });
+
+  it('disables only the package whose manifest the type system rejects, and registers every other package', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'manifest.broken') throw new Error('rejected manifest');
+    });
+    const goodExt = { id: 'ext.good', domain: 'screen-domain', entry: 'entry.good' };
+    const brokenExt = { id: 'ext.broken', domain: 'screen-domain', entry: 'entry.broken' };
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.broken' }, entries: [{ id: 'entry.broken' }], extensions: [brokenExt] },
+        { manifest: { id: 'manifest.good' }, entries: [{ id: 'entry.good' }], extensions: [goodExt] },
+      ]),
+      { status: 200 },
+    );
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(goodExt);
+    expect(registerExtension).not.toHaveBeenCalledWith(brokenExt);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('manifest.broken'), expect.any(Error));
+  });
+
+  it.each([
+    ['an entry that is null', { entries: [null] }],
+    ['entries that are not a list', { entries: {} }],
+    ['domains that are not a list', { entries: [], domains: {} }],
+    ['extensions that are not a list', { entries: [], extensions: {} }],
+  ])('disables only a package with %s, and registers every other package', async (_label, malformed) => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    const goodExt = { id: 'ext.good', domain: 'screen-domain', entry: 'entry.good' };
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.malformed' }, extensions: [], ...malformed },
+        { manifest: { id: 'manifest.good' }, entries: [{ id: 'entry.good' }], extensions: [goodExt] },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(goodExt);
+  });
+
+  it('disables only the package whose entry the type system rejects', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'entry.broken') throw new Error('rejected entry');
+    });
+    const goodExt = { id: 'ext.good', domain: 'screen-domain' };
+    const brokenExt = { id: 'ext.broken', domain: 'screen-domain' };
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.broken' }, entries: [{ id: 'entry.broken' }], extensions: [brokenExt] },
+        { manifest: { id: 'manifest.good' }, entries: [], extensions: [goodExt] },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(goodExt);
+    expect(registerExtension).not.toHaveBeenCalledWith(brokenExt);
+  });
+
+  it('disables only the extension the registry rejects', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    const bad = { id: 'ext.bad', domain: 'screen-domain' };
+    const good = { id: 'ext.good', domain: 'screen-domain' };
+    registerExtension.mockImplementation(async (extension: { id: string }) => {
+      if (extension.id === 'ext.bad') throw new Error('rejected extension');
+    });
+    serve(JSON.stringify([{ manifest: { id: 'manifest.demo' }, entries: [], extensions: [bad, good] }]), { status: 200 });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(good);
+  });
+
+  it('disables an extension whose domain is on no package and not on the host, and the shell boots', async () => {
+    getDomain.mockReturnValue(undefined);
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'ext.lost') throw new Error("Referenced entity 'domain.nobody' not found");
+    });
+    serve(
+      JSON.stringify([
+        {
+          manifest: { id: 'manifest.demo' },
+          entries: [],
+          extensions: [{ id: 'ext.fine', domain: 'screen-domain' }, { id: 'ext.lost', domain: 'domain.nobody' }],
+        },
+      ]),
+      { status: 200 },
+    );
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('ext.lost'), expect.any(Error));
+  });
+
+  it('disables only the extension whose foreign domain a package declares but the type system rejects at that extension', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'ext.bad') throw new Error('rejected extension');
+    });
+    const good = { id: 'ext.good', domain: 'screen-domain' };
+    serve(
+      JSON.stringify([
+        {
+          manifest: { id: 'manifest.demo' },
+          domains: [{ id: 'domain.foreign' }],
+          entries: [],
+          extensions: [{ id: 'ext.bad', domain: 'domain.foreign' }, good],
+        },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+    expect(registerExtension).toHaveBeenCalledWith(good);
+  });
+
+  it('logs one summary naming every package and extension it disabled', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'manifest.broken') throw new Error('rejected manifest');
+    });
+    registerExtension.mockImplementation(async (extension: { id: string }) => {
+      if (extension.id === 'ext.bad') throw new Error('rejected extension');
+    });
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.broken' }, entries: [], extensions: [] },
+        {
+          manifest: { id: 'manifest.good' },
+          entries: [],
+          extensions: [{ id: 'ext.bad', domain: 'screen-domain' }, { id: 'ext.good', domain: 'screen-domain' }],
+        },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith('[MFE Bootstrap] Disabled 2: manifest.broken, ext.bad');
+  });
+
+  it.each([
+    ['entry', { id: 'ext.user', domain: 'screen-domain', entry: 'entry.broken' }, /entry 'entry\.broken'.*manifest\.broken/],
+    ['domain', { id: 'ext.user', domain: 'domain.broken', entry: 'entry.fine' }, /domain 'domain\.broken'.*manifest\.broken/],
+  ])('rejects a later extension whose %s belongs to a disabled package, with a clear message', async (_kind, user, message) => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'entry.broken') throw new Error('rejected entry');
+    });
+    const fine = { id: 'ext.fine', domain: 'screen-domain', entry: 'entry.fine' };
+    serve(
+      JSON.stringify([
+        {
+          manifest: { id: 'manifest.broken' },
+          domains: [{ id: 'domain.broken' }],
+          entries: [{ id: 'entry.broken' }],
+          extensions: [],
+        },
+        { manifest: { id: 'manifest.good' }, entries: [{ id: 'entry.fine' }], extensions: [user, fine] },
+      ]),
+      { status: 200 },
+    );
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(fine);
+    expect(registerExtension).not.toHaveBeenCalledWith(user);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('ext.user'),
+      expect.objectContaining({ message: expect.stringMatching(message) }),
+    );
+  });
+
+  it('keeps a host domain and an entry another package registered usable when a package naming them is disabled', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'entry.broken') throw new Error('rejected entry');
+    });
+    const shared = { id: 'ext.shared', domain: 'screen-domain', entry: 'entry.shared' };
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.good' }, entries: [{ id: 'entry.shared' }], extensions: [shared] },
+        {
+          manifest: { id: 'manifest.broken' },
+          domains: [{ id: 'screen-domain' }],
+          entries: [{ id: 'entry.shared' }, { id: 'entry.broken' }],
+          extensions: [],
+        },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(shared);
+  });
+
+  it('registers a later package\'s extension on an entry a disabled earlier package only declared', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'entry.broken') throw new Error('rejected entry');
+    });
+    const shared = { id: 'ext.shared', domain: 'screen-domain', entry: 'entry.shared' };
+    serve(
+      JSON.stringify([
+        {
+          manifest: { id: 'manifest.broken' },
+          entries: [{ id: 'entry.broken' }, { id: 'entry.shared' }],
+          extensions: [],
+        },
+        { manifest: { id: 'manifest.good' }, entries: [{ id: 'entry.shared' }], extensions: [shared] },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    expect(registerExtension).toHaveBeenCalledWith(shared);
+  });
+
+  it('hands the menu only the packages that were not disabled', async () => {
+    getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+    registerInstance.mockImplementation((instance: { id: string }) => {
+      if (instance.id === 'manifest.broken') throw new Error('rejected manifest');
+    });
+    serve(
+      JSON.stringify([
+        { manifest: { id: 'manifest.broken' }, entries: [], extensions: [], labelDictionaries: [{ id: 'labels.broken' }] },
+        {
+          manifest: { id: 'manifest.good' },
+          entries: [],
+          extensions: [{ id: 'ext.good', domain: 'screen-domain' }],
+          labelDictionaries: [{ id: 'labels.good' }],
+        },
+      ]),
+      { status: 200 },
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    const { bootstrapMFE } = await loadBootstrap();
+    const { menuLabels } = await import('./menuLabels');
+    const configure = vi.spyOn(menuLabels, 'configure').mockImplementation(() => undefined);
+    await expect(bootstrapMFE(app)).resolves.toBeUndefined();
+
+    const handed = configure.mock.calls[0]![0];
+    expect(handed.map((config) => Reflect.get(config.manifest, 'id'))).toEqual(['manifest.good']);
+  });
+
   it('skips extension registration when host does not own the target domain', async () => {
     getDomain.mockReturnValue(undefined);
-    fetchSpy.mockResolvedValue(
-      new Response(
+    serve(
         JSON.stringify([
           {
             manifest: { $id: 'manifest.foreign', id: 'manifest.foreign' },
@@ -267,11 +817,10 @@ describe('bootstrapMFE (host-app)', () => {
           },
         ]),
         { status: 200 },
-      ),
     );
 
-    const { bootstrapMFE } = await import('./bootstrap');
-    await bootstrapMFE(mockApp as never);
+    const { bootstrapMFE } = await loadBootstrap();
+    await bootstrapMFE(app);
 
     expect(registerExtension).not.toHaveBeenCalled();
   });
@@ -284,12 +833,19 @@ describe('bootstrapMFE (host-app)', () => {
      * under test are the ones the real bootstrap would have installed.
      */
     async function chromeHandlersFor(
-      actions: Record<string, unknown>,
+      actions: Pick<Partial<FrontXActions>, 'changeTheme' | 'toggleMenuCollapsed' | 'setLanguage'>,
     ): Promise<Map<string, ActionHandler>> {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+      // A host runs a chrome plugin or it does not: the actions the case
+      // names are present, the other chrome actions are absent.
+      for (const name of ['changeTheme', 'toggleMenuCollapsed', 'setLanguage'] as const) {
+        const action = actions[name];
+        if (action === undefined) Reflect.deleteProperty(app.actions, name);
+        else Reflect.set(app.actions, name, action);
+      }
+      serve('[]', { status: 200 });
 
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE({ ...mockApp, actions } as never);
+      const { bootstrapMFE } = await loadBootstrap();
+      await bootstrapMFE(app);
 
       const handlers = new Map<string, ActionHandler>();
       const [, screenFactory] = registerDomain.mock.calls[0];
@@ -347,9 +903,50 @@ describe('bootstrapMFE (host-app)', () => {
       expect(toggleMenuCollapsed).toHaveBeenCalledWith({ collapsed: true });
     });
 
+    it('changes the language a set_language action names through the host i18n plugin, and the language shared property follows', async () => {
+      const { CHROME_SET_LANGUAGE } = await import('./chrome-actions');
+      const { FRONTX_SHARED_PROPERTY_LANGUAGE } = await import('../../../src/index');
+      // The real host app is the only witness for both halves of this case.
+      // The handler forwards the code to `app.actions.setLanguage`, the action
+      // the i18n plugin provides, and the event that action emits is what the
+      // shell republishes the `language` shared property from, wired the way
+      // `main.tsx` wires it, through the registry's `updateSharedProperty` the
+      // cases record. The i18n registry reads the real language here, not the
+      // cases' stub.
+      vi.mocked(app.i18nRegistry.getLanguage).mockRestore();
+      const before = app.i18nRegistry.getLanguage();
+      const setLanguage = originalActions!.setLanguage;
+      const stopPublishing = publishOnHost!(app, app.mfeRegistry!);
+
+      try {
+        const handlers = await chromeHandlersFor({ setLanguage });
+
+        // A code the shell lists: the handler forwards it to the i18n plugin.
+        // `es` below in the refusal cases is admitted by the schema but never
+        // reaches the plugin, since the shell carries no words for it.
+        await handlerFor(handlers, CHROME_SET_LANGUAGE).handleAction(CHROME_SET_LANGUAGE, {
+          language: 'de',
+        });
+
+        // The registry holds the new language, and the microfrontends plugin
+        // passed it on as the `language` shared property value.
+        await vi.waitFor(() => {
+          expect(app.i18nRegistry.getLanguage()).toBe('de');
+          expect(updateSharedProperty).toHaveBeenCalledWith(FRONTX_SHARED_PROPERTY_LANGUAGE, 'de');
+        });
+      } finally {
+        stopPublishing();
+        // One app per runtime: the next case finds the language it started with.
+        if (before !== null && before !== app.i18nRegistry.getLanguage()) {
+          setLanguage({ language: before });
+        }
+      }
+    });
+
     it.each([
       ['set_theme', 'CHROME_SET_THEME', { themeId: 'dark' }],
       ['set_menu_collapsed', 'CHROME_SET_MENU_COLLAPSED', { collapsed: true }],
+      ['set_language', 'CHROME_SET_LANGUAGE', { language: 'es' }],
     ] as const)(
       'resolves %s on a host that runs no plugin for it, leaving the chain to continue',
       async (_name, constantName, payload) => {
@@ -357,8 +954,8 @@ describe('bootstrapMFE (host-app)', () => {
         const actionTypeId = chromeActions[constantName];
 
         // An empty `actions` surface is the shell that opted into neither the
-        // themes nor the layout plugin - the only case these handlers still
-        // guard against.
+        // themes, the layout nor the i18n plugin - the only case these
+        // handlers still guard against.
         const handlers = await chromeHandlersFor({});
 
         await expect(
@@ -366,6 +963,18 @@ describe('bootstrapMFE (host-app)', () => {
         ).resolves.toBeUndefined();
       },
     );
+
+    it('reloads the page a refresh_page action asks for, through the reload seam', async () => {
+      const { CHROME_REFRESH_PAGE } = await import('./chrome-actions');
+
+      const handlers = await chromeHandlersFor({});
+      reloadPage.mockClear();
+
+      // No payload: whatever failed, the answer is the same page reloaded.
+      await handlerFor(handlers, CHROME_REFRESH_PAGE).handleAction(CHROME_REFRESH_PAGE, undefined);
+
+      expect(reloadPage).toHaveBeenCalledTimes(1);
+    });
 
     it('refuses a set_theme payload carrying no theme id rather than driving the plugin with it', async () => {
       const changeTheme = vi.fn();
@@ -381,66 +990,260 @@ describe('bootstrapMFE (host-app)', () => {
       ).toThrow(/no string themeId/);
       expect(changeTheme).not.toHaveBeenCalled();
     });
+
+    it('refuses a set_language payload carrying no language rather than driving the plugin with it', async () => {
+      const setLanguage = vi.fn();
+      const { CHROME_SET_LANGUAGE } = await import('./chrome-actions');
+
+      const handlers = await chromeHandlersFor({ setLanguage });
+
+      // The action schema marks `language` required, so the mediator refuses
+      // this action before any handler sees it; reaching the throw means schema
+      // and handler have drifted apart.
+      expect(() =>
+        handlerFor(handlers, CHROME_SET_LANGUAGE).handleAction(CHROME_SET_LANGUAGE, {}),
+      ).toThrow(/no string language/);
+      expect(setLanguage).not.toHaveBeenCalled();
+    });
+
+    it('refuses a set_language payload carrying an unknown language code, and passes a listed one to the plugin', async () => {
+      // `handleAction` is the call a dispatch makes only after it has admitted
+      // the action on the type system, which the direct calls above skip. This
+      // case makes both calls in the mediator's order against the real type
+      // system: the schema's `$ref` to the language code type refuses the
+      // payload, so the handler never reaches the i18n plugin.
+      const actual = await vi.importActual<typeof import('../../../src/index')>(
+        '../../../src/index',
+      );
+      const {
+        themeSchema,
+        languageCodeSchema,
+        languageSchema,
+        extensionScreenSchema,
+      } = await import('../../../src/index');
+      const { CHROME_ACTION_SCHEMAS, CHROME_SET_LANGUAGE } = await import('./chrome-actions');
+      const setLanguage = vi.fn();
+      const handlers = await chromeHandlersFor({ setLanguage });
+      const screenDomainTypeId = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
+      // The host's own type system, its registration stubs taken off so it
+      // validates what this case registers.
+      const typeSystem = app.mfeRegistry!.typeSystem;
+      vi.mocked(typeSystem.register).mockRestore();
+      vi.mocked(typeSystem.registerSchema).mockRestore();
+
+      // The real screen domain instance is what the schema's `target` ref
+      // resolves against; the file's `src/index` mock replaces the export, so take the actual one.
+      for (const schema of [
+        themeSchema,
+        languageCodeSchema,
+        languageSchema,
+        extensionScreenSchema,
+        ...CHROME_ACTION_SCHEMAS,
+      ]) {
+        typeSystem.registerSchema(schema);
+      }
+      typeSystem.register(actual.screenDomain);
+
+      const dispatch = (language: string) => {
+        typeSystem.register({
+          type: CHROME_SET_LANGUAGE,
+          target: screenDomainTypeId,
+          payload: { language },
+        });
+        return handlerFor(handlers, CHROME_SET_LANGUAGE).handleAction(CHROME_SET_LANGUAGE, {
+          language,
+        });
+      };
+
+      expect(() => dispatch('xx')).toThrow(/to be one of/);
+      expect(setLanguage).not.toHaveBeenCalled();
+
+      // Positive control: through this same setup, a listed code is admitted
+      // and does reach the plugin. Without it the refusal above would also
+      // pass if the domain registration or the target `$ref` were broken, and
+      // the assertion that the plugin was never called would say nothing.
+      await dispatch('de');
+      expect(setLanguage).toHaveBeenCalledWith({ language: 'de' });
+    });
+
+    it('ignores a set_language code the schema admits but the shell does not list, and warns', async () => {
+      // The schema checks the code against the SDK's language list, which is
+      // wider than the languages the shell carries words for. `'es'` is one of
+      // the SDK's codes and `'xx'` is not, so unlike the case above this
+      // dispatch passes the type system and reaches the handler: the guard in
+      // the handler is what refuses it, and the plugin is never called.
+      const actual = await vi.importActual<typeof import('../../../src/index')>(
+        '../../../src/index',
+      );
+      const {
+        themeSchema,
+        languageCodeSchema,
+        languageSchema,
+        extensionScreenSchema,
+      } = await import('../../../src/index');
+      const { CHROME_ACTION_SCHEMAS, CHROME_SET_LANGUAGE } = await import('./chrome-actions');
+      const setLanguage = vi.fn();
+      const handlers = await chromeHandlersFor({ setLanguage });
+      const screenDomainTypeId = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
+      // The host's own type system, its registration stubs taken off so it
+      // validates what this case registers.
+      const typeSystem = app.mfeRegistry!.typeSystem;
+      vi.mocked(typeSystem.register).mockRestore();
+      vi.mocked(typeSystem.registerSchema).mockRestore();
+
+      for (const schema of [
+        themeSchema,
+        languageCodeSchema,
+        languageSchema,
+        extensionScreenSchema,
+        ...CHROME_ACTION_SCHEMAS,
+      ]) {
+        typeSystem.registerSchema(schema);
+      }
+      typeSystem.register(actual.screenDomain);
+
+      typeSystem.register({
+        type: CHROME_SET_LANGUAGE,
+        target: screenDomainTypeId,
+        payload: { language: 'es' },
+      });
+      await handlerFor(handlers, CHROME_SET_LANGUAGE).handleAction(CHROME_SET_LANGUAGE, {
+        language: 'es',
+      });
+
+      expect(setLanguage).not.toHaveBeenCalled();
+      expect(vi.mocked(console.warn)).toHaveBeenCalledWith(
+        expect.stringContaining('es is not a language this shell offers'),
+      );
+    });
   });
-  describe('production layout addressing', () => {
-    function config(publicPath: string) {
-      const manifest = { id: 'manifest.demo', metaData: { publicPath } };
-      const entry = (id: string) => ({ id, actions: [], domainActions: [], manifest: { ...manifest, metaData: { ...manifest.metaData } } });
-      return { manifest, entries: [entry('entry.demo'), entry('entry.other')], extensions: [] };
-    }
 
-    function registeredPublicPaths(): string[] {
-      return registerInstance.mock.calls
-        .map(([instance]) => (instance as { metaData?: { publicPath?: string }; manifest?: { metaData?: { publicPath?: string } } }))
-        .map((instance) => instance.metaData?.publicPath ?? instance.manifest?.metaData?.publicPath)
-        .filter((value): value is string => value !== undefined);
-    }
-
-    it('resolves the aggregate from the build base against the document, so a sub-path mount reads its own copy', async () => {
+  describe('manifestsUrl', () => {
+    it.each([
+      ['https://example.com/', 'https://example.com/?screen=docs'],
+      ['https://example.com/frontx/', 'https://example.com/frontx/?screen=catalogue;route=components/button'],
+      ['https://example.com/frontx/pr-15/', 'https://example.com/frontx/pr-15/index.html'],
+    ])('gives the address the site\'s document-relative rule gave for a relative base at %s', async (shellFolder, documentUrl) => {
       const { manifestsUrl } = await import('./bootstrap');
-      expect(manifestsUrl('./', 'https://example.test/frontx/?screen=docs')).toBe('https://example.test/frontx/generated-mfe-manifests.json');
-      expect(manifestsUrl('./', 'https://example.test/?screen=docs')).toBe('https://example.test/generated-mfe-manifests.json');
-      // The dev server's base is absolute and keeps the aggregate at the origin's root.
-      expect(manifestsUrl('/', 'http://localhost:5173/?screen=docs')).toBe('http://localhost:5173/generated-mfe-manifests.json');
+      // The site resolved the aggregate as `${base}generated-mfe-manifests.json` against the document; the
+      // template resolves it one level up from the module, which a build puts in the shell's `assets/`.
+      // For the site's relative base, at a root or a sub-path, both give the same address.
+      const siteRule = new URL('./generated-mfe-manifests.json', documentUrl).href;
+      expect(manifestsUrl('./', `${shellFolder}assets/index-a1b2c3.js`)).toBe(siteRule);
     });
 
-    it('fetches the aggregate from manifestsUrl(), not from a root-absolute path', async () => {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { bootstrapMFE, manifestsUrl } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      expect(fetchSpy.mock.calls[0]?.[0]).toBe(manifestsUrl());
+    it('reads the aggregate next to the shell at the root of a domain', async () => {
+      const { manifestsUrl } = await import('./bootstrap');
+
+      expect(manifestsUrl('./', 'https://example.com/assets/index-a1b2c3.js')).toBe(
+        'https://example.com/generated-mfe-manifests.json',
+      );
     });
 
-    it('asks the server to confirm a stored copy of the aggregate, so an earlier build\'s list is never reused unchecked', async () => {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { bootstrapMFE, manifestsUrl } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      expect(fetchSpy).toHaveBeenCalledWith(manifestsUrl(), { cache: 'no-cache' });
+    it('reads the aggregate next to the shell under a sub-path', async () => {
+      const { manifestsUrl } = await import('./bootstrap');
+
+      expect(manifestsUrl('./', 'https://example.com/apps/console/assets/index-a1b2c3.js')).toBe(
+        'https://example.com/apps/console/generated-mfe-manifests.json',
+      );
     });
 
-    it('registers a relative publicPath unchanged on the manifest and on every entry, for the MFE handler to resolve', async () => {
-      fetchSpy.mockResolvedValue(new Response(JSON.stringify([config('mfe/demo-mfe/')]), { status: 200 }));
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      expect(registeredPublicPaths()).toEqual(['mfe/demo-mfe/', 'mfe/demo-mfe/', 'mfe/demo-mfe/']);
-    });
+    it('uses an absolute base (the dev server) as it is', async () => {
+      const { manifestsUrl } = await import('./bootstrap');
 
-    it('keeps an absolute publicPath on the manifest and on every entry, the dev aggregate pointing at the remotes\' preview servers', async () => {
-      fetchSpy.mockResolvedValue(new Response(JSON.stringify([config('http://localhost:3050/')]), { status: 200 }));
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      expect(registeredPublicPaths()).toEqual(['http://localhost:3050/', 'http://localhost:3050/', 'http://localhost:3050/']);
+      expect(manifestsUrl('/', 'http://localhost:5173/src-app/app/mfe/bootstrap.ts')).toBe(
+        'http://localhost:5173/generated-mfe-manifests.json',
+      );
     });
   });
 
-  describe('screen styles', () => {
-    /**
-     * A manifest aggregate naming one screen extension whose entry carries CSS, in the shape a real
-     * record has: the package's manifest with its `publicPath`, the entry with its `exposeAssets`, and
-     * the extension whose `entry` names the entry's id.
-     */
+  describe('screen load failure report', () => {
+    const MOUNT_EXT = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
+
+    async function screenMountHandler(): Promise<ActionHandler> {
+      serve('[]', { status: 200 });
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const { bootstrapMFE } = await loadBootstrap();
+      await bootstrapMFE(app);
+      const handlers = new Map<string, ActionHandler>();
+      const [, screenFactory] = registerDomain.mock.calls[0];
+      screenFactory.build({
+        mounter: {},
+        registerHandler: (actionTypeId: string, handler: ActionHandler) => {
+          handlers.set(actionTypeId, handler);
+        },
+      });
+      const handler = handlers.get(MOUNT_EXT);
+      if (!handler) throw new Error('the screen domain registered no mount handler');
+      return handler;
+    }
+
+    it.each([
+      [{ subject: 'ext.orders' }, 'push'],
+      [{ subject: 'ext.orders', history: 'push' }, 'push'],
+      [{ subject: 'ext.orders', history: 'replace' }, 'replace'],
+      [{ subject: 'ext.orders', history: 'none' }, 'none'],
+    ])('reports a failed mount of %j with history intent %s and still fails the action', async (payload, history) => {
+      const handler = await screenMountHandler();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      exclusiveMount.mockRejectedValueOnce(new Error('remote unreachable'));
+
+      await expect(handler.handleAction(MOUNT_EXT, payload)).rejects.toThrow('remote unreachable');
+
+      expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.orders', history });
+    });
+
+    it('ignores an earlier mount that settles after a later one, whichever way each ends', async () => {
+      const handler = await screenMountHandler();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      let failEarlier: (error: Error) => void = () => {};
+      exclusiveMount.mockImplementationOnce(
+        () => new Promise<void>((_resolve, reject) => {
+          failEarlier = reject;
+        }),
+      );
+      const earlier = handler.handleAction(MOUNT_EXT, { subject: 'ext.slow' });
+      await handler.handleAction(MOUNT_EXT, { subject: 'ext.fast' });
+
+      failEarlier(new Error('remote unreachable'));
+      await expect(earlier).rejects.toThrow('remote unreachable');
+
+      expect(screenLoadFailure.current()).toBeUndefined();
+    });
+
+    it('reports nothing for a mount that fails after a history step left its address', async () => {
+      const handler = await screenMountHandler();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      let fail: (error: Error) => void = () => {};
+      exclusiveMount.mockImplementationOnce(
+        () => new Promise<void>((_resolve, reject) => {
+          fail = reject;
+        }),
+      );
+      const pending = handler.handleAction(MOUNT_EXT, { subject: 'ext.orders' });
+
+      screenLoadFailure.leave();
+      fail(new Error('remote unreachable'));
+      await expect(pending).rejects.toThrow('remote unreachable');
+
+      expect(screenLoadFailure.current()).toBeUndefined();
+    });
+
+    it('clears the report as soon as the next mount starts', async () => {
+      const handler = await screenMountHandler();
+      const { screenLoadFailure } = await import('./screenLoadFailure');
+      exclusiveMount.mockRejectedValueOnce(new Error('remote unreachable'));
+      await expect(handler.handleAction(MOUNT_EXT, { subject: 'ext.orders' })).rejects.toThrow();
+      exclusiveMount.mockImplementationOnce(() => new Promise<void>(() => {}));
+
+      void handler.handleAction(MOUNT_EXT, { subject: 'ext.billing' });
+
+      expect(screenLoadFailure.current()).toBeUndefined();
+    });
+  });
+
+  describe('the site\'s reads of the aggregate', () => {
+    /** A manifest aggregate naming one screen extension whose entry carries CSS, as a real record has it: the manifest with its `publicPath`, the entry naming it, and the extension naming the entry. */
     function aggregate(publicPath: string): unknown[] {
       return [
         {
@@ -448,491 +1251,67 @@ describe('bootstrapMFE (host-app)', () => {
           entries: [
             {
               id: 'entry.demo',
+              manifest: 'manifest.demo',
               actions: [],
               domainActions: [],
               exposeAssets: {
-                js: { sync: ['assets/lifecycle-x.js'], async: [] },
+                js: { sync: ['assets/lifecycle-x.js'] },
                 css: { sync: ['assets/lifecycle-x.css'], async: ['assets/lazy-y.css'] },
               },
             },
-            { id: 'entry.other', actions: [], domainActions: [] },
           ],
-          extensions: [{ id: 'ext.demo', domain: 'screen-domain', entry: 'entry.demo' }],
+          extensions: [{ id: 'ext.demo', domain: 'screen-domain', entry: 'entry.demo', route: '/demo' }],
         },
       ];
     }
 
-    /** The container hooks of the latest built strategy, as the mount handler reads them. */
-    function strategyHooks(): { create: (extensionId: string) => Element } {
-      if (typeof strategyHooksRef.current !== 'object' || strategyHooksRef.current === null) {
-        throw new Error('the screen domain built no strategy with container hooks');
-      }
-      return strategyHooksRef.current as { create: (extensionId: string) => Element };
-    }
-
-    /**
-     * Lets the detached reveal's continuation and a link's own settle timer run, then the animation frames the reveal needs: one for the drawn wait to see the screen's content, and the next one, which ends the pending state a frame after the container is revealed.
-     */
-    const flushReveal = async (): Promise<void> => {
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-    };
-
-    /** A content element a screen's first render would have put into the container, as opposed to the stylesheet links the loader injects. */
-    function contentElement(): HTMLElement {
-      return document.createElement('div');
-    }
-
-    /** Bootstraps over the given aggregate and returns the screen domain's mount handler. */
-    async function screenMountHandlerFor(aggregateBody: unknown[]): Promise<(payload: unknown) => Promise<unknown>> {
+    it('registers a relative publicPath unchanged on the manifest, for the MFE handler to resolve against the document', async () => {
       getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
-      fetchSpy.mockResolvedValue(new Response(JSON.stringify(aggregateBody), { status: 200 }));
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      const [, screenFactory] = registerDomain.mock.calls[0];
-      const handlers = new Map<string, ActionHandler>();
-      screenFactory.build({
-        mounter: {},
-        registerHandler: (actionTypeId: string, handler: ActionHandler) => {
-          handlers.set(actionTypeId, handler);
-        },
-      });
-      const mountType = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
-      const handler = handlers.get(mountType);
-      if (!handler) throw new Error('the screen domain registered no mount handler');
-      return (payload: unknown) => handler.handleAction(mountType, payload as Record<string, unknown> | undefined);
-    }
-
-    beforeEach(() => {
+      serve(JSON.stringify(aggregate('mfe/demo-mfe/')), { status: 200 });
       vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const { bootstrapMFE } = await loadBootstrap();
+      await bootstrapMFE(app);
+
+      expect(registerInstance).toHaveBeenCalledWith(expect.objectContaining({ id: 'manifest.demo', metaData: { publicPath: 'mfe/demo-mfe/' } }));
     });
 
-    afterEach(async () => {
-      document.head.replaceChildren();
-      const { preloaded, prefetched, screenPending } = await import('./screenStyles');
-      preloaded.clear();
-      prefetched.clear();
-      screenPending.end('ext.demo');
-      screenPending.end('ext.other');
-      vi.useRealTimers();
-      vi.unstubAllGlobals();
+    it('keeps each extension\'s declared route, which the registry hands out without it, for the header\'s links', async () => {
+      getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+      serve(JSON.stringify(aggregate('mfe/demo-mfe/')), { status: 200 });
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const { bootstrapMFE } = await loadBootstrap();
+      const { declaredRouteOf } = await import('./bootstrap');
+      expect(declaredRouteOf('ext.demo')).toBeUndefined();
+      await bootstrapMFE(app);
+
+      expect(declaredRouteOf('ext.demo')).toBe('/demo');
+      expect(declaredRouteOf('ext.unknown')).toBeUndefined();
     });
 
-    it('hides only the screen domain\u0027s containers: an optional domain\u0027s container starts visible and in the flow, since nothing ever reveals it', async () => {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
+    it('keeps each screen\'s stylesheet addresses for the screen mount handler', async () => {
+      getDomain.mockImplementation((id: string) => (id === 'screen-domain' ? { id } : undefined));
+      serve(JSON.stringify(aggregate('mfe/demo-mfe/')), { status: 200 });
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
+      const { bootstrapMFE } = await loadBootstrap();
+      const { screenStylesheetsOf } = await import('./bootstrap');
+      await bootstrapMFE(app);
 
-      // Sidebar is the second `registerDomain` call (screen, sidebar, popup, overlay).
-      const [, sidebarFactory] = registerDomain.mock.calls[1];
-      sidebarFactory.build({ mounter: {}, registerHandler: () => undefined });
-      const hooks = optionalHooksRef.current as { create: (extensionId: string) => Element };
-
-      const container = hooks.create('ext.sidebar-thing') as HTMLElement;
-
-      expect(container.style.visibility).toBe('');
-      expect(container.style.position).toBe('');
-      expect(container.style.inset).toBe('');
-      expect(container.style.overflow).toBe('');
+      expect(screenStylesheetsOf('ext.demo')).toEqual({
+        sync: [new URL('mfe/demo-mfe/assets/lifecycle-x.css', document.baseURI).href],
+        async: [new URL('mfe/demo-mfe/assets/lazy-y.css', document.baseURI).href],
+      });
     });
 
-    it('holds the screen container back out of the flow: hidden, absolute over the screen area, clipped, so a long page laid out while hidden does not stretch the area the loader is centred in', async () => {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
-
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-
-      const [, screenFactory] = registerDomain.mock.calls[0];
-      screenFactory.build({ mounter: {}, registerHandler: () => undefined });
-      const hooks = strategyHooksRef.current as { create: (extensionId: string) => Element };
-
-      const container = hooks.create('ext.demo') as HTMLElement;
-
-      expect(container.style.visibility).toBe('hidden');
-      expect(container.style.position).toBe('absolute');
-      expect(container.style.inset).toBe('0');
-      expect(container.style.overflow).toBe('hidden');
-    });
-
-    it('preloads exactly the sync stylesheet addresses resolved from a relative public path when its mount starts, with the container held back and the pending screen named while the styles settle', async () => {
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let duringMount: { preloaded: string[]; prefetched: string[]; visibility: string; position: string; inset: string; overflow: string; pending: string | undefined } | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        // The real strategy creates the container through the hooks; the screen's own loader appends its stylesheet link inside it later in the mount.
-        const container = strategyHooks().create('ext.demo') as HTMLElement;
-        duringMount = {
-          preloaded: [...document.head.querySelectorAll('link[rel="preload"]')].map((link) => link.getAttribute('href') ?? ''),
-          prefetched: [...document.head.querySelectorAll('link[rel="prefetch"]')].map((link) => link.getAttribute('href') ?? ''),
-          visibility: container.style.visibility,
-          position: container.style.position,
-          inset: container.style.inset,
-          overflow: container.style.overflow,
-          pending: (await import('./screenStyles')).screenPending.current(),
-        };
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
-      });
-
-      await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
-
-      // The sync list preloaded, the async list prefetched: the loader puts both into the shadow root at mount and the reveal waits for all of them, but the prefetch is the lowest priority, so the async files do not compete with the screen's JavaScript.
-      expect(duringMount?.preloaded).toEqual([
-        'http://localhost:3000/mfe/demo-mfe/assets/lifecycle-x.css',
-      ]);
-      expect(duringMount?.prefetched).toEqual([
-        'http://localhost:3000/mfe/demo-mfe/assets/lazy-y.css',
-      ]);
-      expect(duringMount?.visibility).toBe('hidden');
-      expect(duringMount?.position).toBe('absolute');
-      expect(duringMount?.inset).toBe('0');
-      expect(duringMount?.overflow).toBe('hidden');
-      expect(duringMount?.pending).toBe('ext.demo');
-      // The handler resolved before the detached reveal ran; the link settles a task later and the reveal then ends the pending state.
-      await flushReveal();
-      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
-      const { screenLoadFailure } = await import('./screenLoadFailure');
-      expect(screenLoadFailure.current()).toBeUndefined();
-    });
-
-    it('reveals the container once its stylesheet link settles and its first content is drawn, giving the flow layout back', async () => {
-            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      expect(container!.style.visibility).toBe('hidden');
-      expect(container!.style.position).toBe('absolute');
-      expect(container!.style.inset).toBe('0');
-      expect(container!.style.overflow).toBe('hidden');
-
-      // The link settles a task after the handler resolved, so the detached reveal needs its own turn and a frame.
-      await flushReveal();
-
-      expect(container).toBeDefined();
-      expect(container!.style.visibility).toBe('');
-      expect(container!.style.position).toBe('');
-      expect(container!.style.inset).toBe('');
-      expect(container!.style.overflow).toBe('');
-    });
-
-    it('stays held back with the screen named while the stylesheets have settled but no content is drawn yet, and reveals once the content appears and a frame passes', async () => {
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      let link: HTMLLinkElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link);
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      link!.dispatchEvent(new Event('load'));
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-      // The stylesheets are settled, but the screen has rendered nothing yet: the reveal waits, the container is still held back and the pending store still names the screen.
-      expect(container!.style.visibility).toBe('hidden');
-      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
-
-      container!.append(contentElement());
-      await flushReveal();
-
-      expect(container!.style.visibility).toBe('');
-      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
-    });
-
-    it('resolves the mount while a stylesheet link is still pending, leaving the container held back and the screen named', async () => {
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-      });
-
-      await expect(mount({ subject: 'ext.demo', history: 'replace' })).resolves.toBeUndefined();
-
-      expect(container!.style.visibility).toBe('hidden');
-      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
-
-      // Nothing holds the wait open for the test: the link settles and the detached reveal finishes its work.
-      container!.querySelector('link')!.dispatchEvent(new Event('load'));
-      await flushReveal();
-      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
-    });
-
-    it('reveals the container and clears the pending screen only when the link settles after the mount resolved', async () => {
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      let link: HTMLLinkElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      expect(container!.style.visibility).toBe('hidden');
-      expect((await import('./screenStyles')).screenPending.current()).toBe('ext.demo');
-
-      link!.dispatchEvent(new Event('load'));
-      await flushReveal();
-
-      expect(container!.style.visibility).toBe('');
-      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
-    });
-
-    it('a second mount runs without waiting for the first screen\'s stylesheets, whose late end clears nothing of the second', async () => {
-      const { screenPending } = await import('./screenStyles');
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let aContainer: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        aContainer = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        aContainer.append(link, contentElement());
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      expect(aContainer!.style.visibility).toBe('hidden');
-
-      let bContainer: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        bContainer = strategyHooks().create('ext.other') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        bContainer.append(link, contentElement());
-      });
-
-      // B's handler runs while A's stylesheet link is still pending.
-      await expect(mount({ subject: 'ext.other' })).resolves.toBeUndefined();
-      expect(bContainer!.style.visibility).toBe('hidden');
-      expect(screenPending.current()).toBe('ext.other');
-
-      // A's link settles while B is the pending screen: A's late end leaves B's state alone.
-      aContainer!.querySelector('link')!.dispatchEvent(new Event('load'));
-      await flushReveal();
-      expect(screenPending.current()).toBe('ext.other');
-
-      // B's own link settles: B is revealed and the pending state ends.
-      bContainer!.querySelector('link')!.dispatchEvent(new Event('load'));
-      await flushReveal();
-      expect(bContainer!.style.visibility).toBe('');
-      expect(screenPending.current()).toBeUndefined();
-    });
-
-    /**
-     * Fake timers and a frame queue the test fires by hand: the continuation's
-     * own animation frame (and the one the drawn wait asks for) come only when
-     * the test passes them, so it can hold one back and let another through.
-     */
-    function stubFrames(): { fire: () => void; passAll: () => Promise<void> } {
-      const queued: Array<() => void> = [];
-      vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
-        queued.push(callback);
-        return queued.length;
-      });
-      vi.stubGlobal('cancelAnimationFrame', () => {});
-      const fire = (): void => {
-        // One frame per call: the tests decide which of the queued frames (a drawn wait's, the reveal's own) passes.
-        const callback = queued.shift();
-        callback?.();
-      };
-      return {
-        fire,
-        // One frame at a time, until a round passes none: a fired frame resolves a wait whose continuation queues the next one (the reveal's own frame), and the microtasks between them need a timer turn.
-        passAll: async () => {
-          for (let round = 0; round < 10; round += 1) {
-            if (queued.length === 0) return;
-            fire();
-            await vi.advanceTimersByTimeAsync(0);
-          }
-        },
-      };
-    }
-
-    it('a first mount of a screen the visitor opens again leaves the second mount\u0027s pending state alone', async () => {
-      vi.useFakeTimers();
-      const warnSpy = vi.mocked(console.warn);
-      const frames = stubFrames();
-      const { screenPending } = await import('./screenStyles');
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-
-      // A's first mount, with a stylesheet link that never settles: its waits stay open.
-      let aFirst: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        aFirst = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        aFirst.append(link, contentElement());
-        document.body.append(aFirst);
-      });
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      expect(screenPending.current()).toBe('ext.demo');
-
-      // B mounts and reveals while A's first waits are still open.
-      exclusiveMount.mockImplementationOnce(async () => {
-        const bContainer = strategyHooks().create('ext.other') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        bContainer.append(link, contentElement());
-        document.body.append(bContainer);
-        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
-      });
-      await expect(mount({ subject: 'ext.other' })).resolves.toBeUndefined();
-      await vi.advanceTimersByTimeAsync(0);
-      await frames.passAll();
-      expect(screenPending.current()).toBeUndefined();
-
-      // A again: a new element takes the first one's place in the document. Its stylesheet settles at once, but it renders nothing yet, so its drawn wait stays open past the first mount's waits.
-      let aSecond: HTMLElement | undefined;
-      let aSecondLink: HTMLLinkElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        aFirst!.remove();
-        aSecond = strategyHooks().create('ext.demo') as HTMLElement;
-        aSecondLink = document.createElement('link');
-        aSecondLink.rel = 'stylesheet';
-        aSecond.append(aSecondLink);
-        document.body.append(aSecond);
-      });
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      expect(screenPending.current()).toBe('ext.demo');
-      aSecondLink!.dispatchEvent(new Event('load'));
-
-      // A's first waits finish late: the styles run out on the element the second mount removed. The frame its continuation asked to end the state on passes next.
-      await vi.advanceTimersByTimeAsync(3001);
-      frames.fire();
-
-      // The detached element is revealed, but its end of the pending state does nothing: the second mount's drawn wait is still open, and its state must still name the screen.
-      expect(aFirst!.style.visibility).toBe('');
-      expect(warnSpy).not.toHaveBeenCalled();
-      expect(screenPending.current()).toBe('ext.demo');
-
-      // A's second waits finish too (its content never arrives; a content timeout reveals silently), and the state clears when their continuation ends it.
-      await vi.advanceTimersByTimeAsync(150);
-      expect(aSecond!.style.visibility).toBe('');
-      expect(screenPending.current()).toBeUndefined();
-    });
-
-    it('ends the pending state with the frame after the reveal, not in the frame of the reveal itself', async () => {
-      vi.useFakeTimers();
-      const frames = stubFrames();
-      const { screenPending } = await import('./screenStyles');
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      // The link settles, then the frame the drawn wait asked for passes: the continuation reveals the container.
-      await vi.advanceTimersByTimeAsync(0);
-      frames.fire();
-      await vi.advanceTimersByTimeAsync(0);
-
-      // The reveal and the end of the pending state are a frame apart: the loader still names the screen.
-      expect(container!.style.visibility).toBe('');
-      expect(screenPending.current()).toBe('ext.demo');
-
-      // The next frame ends it.
-      frames.fire();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(screenPending.current()).toBeUndefined();
-    });
-
-    it('ends the pending state 100 ms after the reveal when no frame ever comes, as in a background tab', async () => {
-      vi.useFakeTimers();
-      const frames = stubFrames();
-      const { screenPending } = await import('./screenStyles');
-      const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link, contentElement());
-        setTimeout(() => link.dispatchEvent(new Event('load')), 0);
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).resolves.toBeUndefined();
-      // The drawn wait's one frame passes and the container is revealed; the frame the end waits for never comes.
-      await vi.advanceTimersByTimeAsync(0);
-      frames.fire();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(container!.style.visibility).toBe('');
-      expect(screenPending.current()).toBe('ext.demo');
-
-      // 100 ms without a frame: the timer of the race ends the state.
-      await vi.advanceTimersByTimeAsync(100);
-      expect(screenPending.current()).toBeUndefined();
-    });
-
-    it('reveals the container after the wait runs out and warns naming the screen', async () => {
-      vi.useFakeTimers();
-      const warnSpy = vi.mocked(console.warn);
-            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let container: HTMLElement | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        container = strategyHooks().create('ext.demo') as HTMLElement;
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        container.append(link);
-        // The framework puts the container into the document; the wait runs out while the element is still connected there.
-        document.body.append(container);
-      });
-
-      const mounted = mount({ subject: 'ext.demo' });
-      // The handler resolves while the link is still pending; the reveal runs detached from it.
-      await expect(mounted).resolves.toBeUndefined();
-      expect(container!.style.visibility).toBe('hidden');
-
-      await vi.advanceTimersByTimeAsync(3001);
-
-      expect(container!.style.visibility).toBe('');
-      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ext.demo'));
-    });
-
-    it('clears the pending screen when the mount fails, before the failure is reported', async () => {
-            const mount = await screenMountHandlerFor(aggregate('mfe/demo-mfe/'));
-      let pendingAtFailure: string | undefined;
-      exclusiveMount.mockImplementationOnce(async () => {
-        strategyHooks().create('ext.demo');
-        pendingAtFailure = (await import('./screenStyles')).screenPending.current();
-        throw new Error('offline');
-      });
-
-      await expect(mount({ subject: 'ext.demo' })).rejects.toThrow(/offline/);
-
-      expect(pendingAtFailure).toBe('ext.demo');
-      expect((await import('./screenStyles')).screenPending.current()).toBeUndefined();
-      const { screenLoadFailure } = await import('./screenLoadFailure');
-      expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.demo', history: 'push' });
-    });
-
-    it('collects no stylesheet addresses for an extension without an entry, without CSS, or a package without a public path', async () => {
+    it('collects no stylesheet addresses for an extension without an entry, without CSS, or whose manifest has no public path', async () => {
       const { screenStylesheetUrls } = await import('./bootstrap');
       const urls = screenStylesheetUrls(
         [
           {
             manifest: { id: 'manifest.demo', metaData: { publicPath: 'mfe/demo-mfe/' } },
-            entries: [{ id: 'entry.demo', actions: [], domainActions: [] }],
+            entries: [{ id: 'entry.demo', manifest: 'manifest.demo', actions: [], domainActions: [] }],
             extensions: [
               { id: 'ext.no-entry', domain: 'screen-domain', entry: 'entry.missing' },
               { id: 'ext.no-css', domain: 'screen-domain', entry: 'entry.demo' },
@@ -940,8 +1319,8 @@ describe('bootstrapMFE (host-app)', () => {
           },
           {
             manifest: { id: 'manifest.nopath' },
-            entries: [],
-            extensions: [{ id: 'ext.no-path', domain: 'screen-domain', entry: 'entry.demo' }],
+            entries: [{ id: 'entry.nopath', manifest: 'manifest.nopath', actions: [], domainActions: [], exposeAssets: { js: { sync: ['a.js'] }, css: { sync: ['a.css'], async: [] } } }],
+            extensions: [{ id: 'ext.no-path', domain: 'screen-domain', entry: 'entry.nopath' }],
           },
         ] as never,
         'https://example.test/',
@@ -949,11 +1328,11 @@ describe('bootstrapMFE (host-app)', () => {
       expect([...urls.keys()]).toEqual([]);
     });
 
-    it('resolves a screen stylesheet against a relative public path the way the MFE handler builds its own base, so the preload names the exact address the loader injects', async () => {
+    it('resolves a screen stylesheet against a relative public path the way the 0.7.1 MFE handler builds its own base, so the preload names the exact address the loader injects', async () => {
       const { directoryBase, screenStylesheetUrls } = await import('./bootstrap');
-      // The handler resolves `publicPath` against document.baseURI, adds the trailing slash, drops query
-      // and hash and joins the path (`injectRemoteStylesheets`,
-      // site/node_modules/@gears-frontx/mfes/dist/index.js).
+      // The handler resolves `publicPath` against document.baseURI (the empty string as './'), makes it a directory
+      // (trailing slash, no query or hash: `AssetBaseUrl.directory`) and joins the path (`injectRemoteStylesheets`,
+      // site/node_modules/@gears-frontx/mfes/dist/handler/mfe-handler-mf/MfeHandlerMF.js).
       expect(directoryBase('mfe/demo-mfe/', 'https://example.test/frontx/index.html')).toBe('https://example.test/frontx/mfe/demo-mfe/');
       expect(directoryBase('mfe/demo-mfe', 'https://example.test/frontx/')).toBe('https://example.test/frontx/mfe/demo-mfe/');
       expect(directoryBase('', 'https://example.test/frontx/?screen=docs')).toBe('https://example.test/frontx/');
@@ -962,53 +1341,6 @@ describe('bootstrapMFE (host-app)', () => {
         sync: ['https://example.test/frontx/mfe/demo-mfe/assets/lifecycle-x.css'],
         async: ['https://example.test/frontx/mfe/demo-mfe/assets/lazy-y.css'],
       });
-    });
-  });
-
-  describe('screen load failures', () => {
-    async function screenMountHandler() {
-      fetchSpy.mockResolvedValue(new Response('[]', { status: 200 }));
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { bootstrapMFE } = await import('./bootstrap');
-      await bootstrapMFE(mockApp as never);
-      const [, screenFactory] = registerDomain.mock.calls[0];
-      const handlers = new Map<string, { handleAction: (t: string, p: unknown) => Promise<unknown> }>();
-      screenFactory.build({
-        mounter: {},
-        registerHandler: (actionTypeId: string, handler: { handleAction: (t: string, p: unknown) => Promise<unknown> }) => {
-          handlers.set(actionTypeId, handler);
-        },
-      });
-      const type = 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~';
-      return (payload: unknown) => handlers.get(type)!.handleAction(type, payload);
-    }
-
-    it('reports the screen whose mount failed and still fails the action', async () => {
-      const mount = await screenMountHandler();
-      const { screenLoadFailure } = await import('./screenLoadFailure');
-      exclusiveMount.mockRejectedValueOnce(new Error('HTTP 404 fetching chunk source'));
-
-      await expect(mount({ subject: 'ext.docs' })).rejects.toThrow(/HTTP 404/);
-      expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.docs', history: 'push' });
-    });
-
-    it.each(['push', 'replace', 'none'] as const)('records the failed action history intent %s for the retry', async (history) => {
-      const mount = await screenMountHandler();
-      const { screenLoadFailure } = await import('./screenLoadFailure');
-      exclusiveMount.mockRejectedValueOnce(new Error('offline'));
-
-      await expect(mount({ subject: 'ext.docs', history })).rejects.toThrow();
-      expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.docs', history });
-    });
-
-    it('clears the report once a screen mounts', async () => {
-      const mount = await screenMountHandler();
-      const { screenLoadFailure } = await import('./screenLoadFailure');
-      exclusiveMount.mockRejectedValueOnce(new Error('offline'));
-      await expect(mount({ subject: 'ext.docs' })).rejects.toThrow();
-
-      await mount({ subject: 'ext.home' });
-      expect(screenLoadFailure.current()).toBeUndefined();
     });
   });
 });

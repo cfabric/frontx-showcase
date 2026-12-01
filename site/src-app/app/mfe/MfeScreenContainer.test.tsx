@@ -1,19 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
 
 const mockBootstrapMFE = vi.fn();
 const mockUseFrontX = vi.fn();
-const mockUseMountedExtensions = vi.fn((_domainId: string): Array<{ id: string }> => []);
-const mockUseDomainRouteStatus = vi.fn(
-  (_registry: unknown, _domainId: string): { entries: number; unresolved: number } => ({
-    entries: 0,
-    unresolved: 0,
-  }),
-);
-const mockScreenDomain = { id: 'screen-domain', route: 'screen' };
 const FRONTX_SCREEN_DOMAIN = 'screen-domain';
-const FRONTX_ACTION_MOUNT_EXT = 'mount-ext';
 const mockNavigation = vi.fn((): { entries: unknown[] | undefined } => ({ entries: undefined }));
 
 vi.mock('@/app/layout/useScreenNavigation', () => ({
@@ -24,21 +16,27 @@ vi.mock('./bootstrap', () => ({
   bootstrapMFE: (...args: never[]) => mockBootstrapMFE(...args),
 }));
 
-vi.mock('@gears-frontx/react', async (importOriginal) => {
+vi.mock('../../../src/index', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, never>>()),
+  screenDomain: { id: 'screen-domain', route: 'screen', actions: [] },
+  popupDomain: { id: 'popup-domain', route: 'popup', actions: [] },
+  FRONTX_SCREEN_DOMAIN: 'screen-domain',
+}));
+
+vi.mock('@gears-frontx/react', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, never>>()),
+  useFrontX: () => mockUseFrontX(),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => {
   const { useEffect, useRef } = await import('react');
   return {
     ...(await importOriginal<Record<string, never>>()),
-    useFrontX: () => mockUseFrontX(),
-    useMountedExtensions: (domainId: string) => mockUseMountedExtensions(domainId),
-    useDomainRouteStatus: (registry: unknown, domainId: string) => mockUseDomainRouteStatus(registry, domainId),
-    useTranslation: () => ({ t: (key: string) => key }),
-    screenDomain: mockScreenDomain,
-    FRONTX_SCREEN_DOMAIN,
-    FRONTX_ACTION_MOUNT_EXT,
     // `ExtensionDomainSlot` itself owns starting/stopping a routed domain's
-    // observer (ADR 0036, D10/D11) - its own suite covers that; this fake
-    // only stands in for the DOM root this container renders around, handing
-    // it to `onAttached` and calling `onDetached` as the real slot does.
+    // observer; its own suite covers that. This fake only stands in for the
+    // DOM root this container renders around, handing it to `onAttached` and
+    // calling `onDetached` as the real slot does.
     ExtensionDomainSlot: ({
       registry,
       domainId,
@@ -60,7 +58,7 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
       return (
         <div
           ref={ref}
-          data-testid="extension-domain-slot"
+          data-testid={domainId === 'screen-domain' ? 'extension-domain-slot' : `slot-${domainId}`}
           data-registry-present={registry ? 'yes' : 'no'}
           data-domain-id={domainId}
           data-class-name={className}
@@ -70,16 +68,23 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
   };
 });
 
+/** The address the document shows when the bootstrap settles, which is where the container reads a deep link. */
+function setAddress(search: string): void {
+  window.history.replaceState(null, '', `/${search}`);
+}
+
+/** Records a mounted screen the way the screen domain's container hooks do. */
+async function setMounted(id: string | undefined): Promise<void> {
+  (await import('./screenState')).screenState.set(id);
+}
+
 describe('MfeScreenContainer', () => {
   let app: {
-    mfeRegistry: { executeActionsChain: ReturnType<typeof vi.fn> };
-    mfeRouter: { navigation: () => { location: () => { pathname: string; search: string } } };
+    mfeRegistry: { executeActionsChain: ReturnType<typeof vi.fn>; getExtensionsForDomain: ReturnType<typeof vi.fn> };
     themeRegistry: { getCurrent: () => { appearance?: 'light' | 'dark' } | undefined; subscribe: (callback: () => void) => () => void };
   };
   // The theme registry's subscribers, so a test can see the stamp unsubscribe.
   let themeListeners: Set<() => void>;
-  // The composed address as the shell app's navigation facade reads it.
-  let address: { pathname: string; search: string };
   let bootstrap: { resolve: () => void; reject: (error: Error) => void };
 
   // The first import of the container loads its whole graph cold (the inlined ui-kit barrel among it), which took 25 to 72 s under load; doing it once here keeps that out of the first test's budget.
@@ -94,11 +99,10 @@ describe('MfeScreenContainer', () => {
     // instead of leaking the previous test's (already-settled) promise into
     // this one via the dynamic `import('./MfeScreenContainer')` below.
     vi.resetModules();
-    address = { pathname: '/', search: '' };
+    setAddress('');
     themeListeners = new Set();
     app = {
-      mfeRegistry: { executeActionsChain: vi.fn() },
-      mfeRouter: { navigation: () => ({ location: () => address }) },
+      mfeRegistry: { executeActionsChain: vi.fn(), getExtensionsForDomain: vi.fn(() => []) },
       themeRegistry: {
         getCurrent: () => ({ appearance: 'light' }),
         subscribe: (callback) => {
@@ -123,14 +127,11 @@ describe('MfeScreenContainer', () => {
           bootstrap.reject = reject;
         }),
     );
-    mockUseMountedExtensions.mockReset();
-    mockUseMountedExtensions.mockReturnValue([]);
-    mockUseDomainRouteStatus.mockReset();
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 0, unresolved: 0 });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    setAddress('');
   });
 
   async function settleBootstrap(): Promise<void> {
@@ -155,7 +156,7 @@ describe('MfeScreenContainer', () => {
     rerender(<MfeScreenContainer />);
 
     expect(mockBootstrapMFE).toHaveBeenCalledTimes(1);
-    expect(mockBootstrapMFE).toHaveBeenCalledWith(app);
+    expect(mockBootstrapMFE).toHaveBeenCalledWith(app, expect.any(Array));
   });
 
   it('renders the screen-domain ExtensionDomainSlot after bootstrap succeeds', async () => {
@@ -165,7 +166,7 @@ describe('MfeScreenContainer', () => {
     await settleBootstrap();
 
     const slot = screen.getByTestId('extension-domain-slot');
-    expect(slot.dataset.domainId).toBe(mockScreenDomain.id);
+    expect(slot.dataset.domainId).toBe('screen-domain');
     expect(slot.dataset.registryPresent).toBe('yes');
     expect(slot.dataset.className).toBeTruthy();
   });
@@ -186,21 +187,6 @@ describe('MfeScreenContainer', () => {
 
     view.unmount();
     expect(themeListeners.size).toBe(0);
-  });
-
-  it('reads the screen domain status only once bootstrap has settled, not before', async () => {
-    const { MfeScreenContainer } = await import('./MfeScreenContainer');
-
-    render(<MfeScreenContainer />);
-
-    // Every call before settling is gated to `undefined` (C1 - no
-    // observer-backed status to read before this container's own
-    // `ExtensionDomainSlot` has anywhere to mount into).
-    expect(mockUseDomainRouteStatus).toHaveBeenLastCalledWith(undefined, FRONTX_SCREEN_DOMAIN);
-
-    await settleBootstrap();
-
-    expect(mockUseDomainRouteStatus).toHaveBeenLastCalledWith(app.mfeRegistry, FRONTX_SCREEN_DOMAIN);
   });
 
   it('reuses the settled bootstrap across a real remount rather than re-invoking it (C8)', async () => {
@@ -279,11 +265,11 @@ describe('MfeScreenContainer', () => {
       expect(screen.getByTestId('extension-domain-slot')).not.toBeNull();
     });
 
-    // The failed action's own history intent is replayed, so a failed header click (push) keeps the previous page's entry; a URL-driven mount (`none`) retries with push, which the router turns into no write because the address already names the screen.
+    // The failed action's own history intent is replayed (the template's retry, decision 5.4): a failed header click (push) keeps the previous page's entry, and a URL-driven mount (`none`) writes nothing, the address already naming the screen.
     it.each([
       ['push', 'push'],
       ['replace', 'replace'],
-      ['none', 'push'],
+      ['none', 'none'],
     ] as const)('retries a failed mount whose history intent was %s by mounting the same screen again with %s', async (failed, retried) => {
       const { MfeScreenContainer } = await import('./MfeScreenContainer');
       const { screenLoadFailure } = await import('./screenLoadFailure');
@@ -372,9 +358,11 @@ describe('MfeScreenContainer', () => {
     });
   });
 
-  it('renders the fallback when every URL entry for the screen domain is unresolved and nothing mounted', async () => {
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 1, unresolved: 1 });
-    mockUseMountedExtensions.mockReturnValue([]);
+  const home = { kind: 'screen', id: 'ext.home', token: 'home', label: 'Home', order: 10, href: './?screen=home', active: false };
+
+  it('renders the fallback when the address names a screen token no registered screen carries and nothing mounted', async () => {
+    setAddress('?screen=missing');
+    mockNavigation.mockReturnValue({ entries: [home] });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);
@@ -385,8 +373,8 @@ describe('MfeScreenContainer', () => {
 
   // The fallback stands in for a screen, so it carries the page's top-level heading, as every screen does.
   it('titles the not-found fallback with the page heading and passes axe', async () => {
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 1, unresolved: 1 });
-    mockUseMountedExtensions.mockReturnValue([]);
+    setAddress('?screen=missing');
+    mockNavigation.mockReturnValue({ entries: [home] });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     const { container } = render(<MfeScreenContainer />);
@@ -409,9 +397,8 @@ describe('MfeScreenContainer', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('renders no fallback when the screen domain carries no URL entry', async () => {
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 0, unresolved: 0 });
-    mockUseMountedExtensions.mockReturnValue([]);
+  it('renders no fallback when the address names no screen', async () => {
+    mockNavigation.mockReturnValue({ entries: [home] });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);
@@ -421,10 +408,11 @@ describe('MfeScreenContainer', () => {
     expect(screen.queryByTestId('screen-route-fallback')).toBeNull();
   });
 
-  it('renders no fallback once a screen is mounted, even with an unresolved sibling entry', async () => {
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 1, unresolved: 1 });
-    mockUseMountedExtensions.mockReturnValue([{ id: 'ext.hello-world' }]);
+  it('renders no fallback once a screen is mounted, even when the address named an unknown token', async () => {
+    setAddress('?screen=missing');
+    mockNavigation.mockReturnValue({ entries: [home] });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
+    await setMounted('ext.hello-world');
 
     render(<MfeScreenContainer />);
     await settleBootstrap();
@@ -432,13 +420,10 @@ describe('MfeScreenContainer', () => {
     expect(screen.getByTestId('extension-domain-slot')).not.toBeNull();
     expect(screen.queryByTestId('screen-route-fallback')).toBeNull();
   });
-
-  const home = { kind: 'screen', id: 'ext.home', token: 'home', label: 'Home', order: 10, href: './?screen=home', active: false };
 
   it('opens the screen site.config.json names as home, not the first entry, in place of the bare address, through the mount action with a replace intent', async () => {
     const earlier = { kind: 'screen', id: 'ext.about', token: 'about', label: 'About', order: 1, href: './?screen=about', active: false };
     mockNavigation.mockReturnValue({ entries: [earlier, { kind: 'group', id: 'demos', order: 5, active: false, items: [] }, home] });
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 0, unresolved: 0 });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);
@@ -452,7 +437,6 @@ describe('MfeScreenContainer', () => {
   it('reports a configured home that no registered screen carries and opens nothing else', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     mockNavigation.mockReturnValue({ entries: [{ ...home, id: 'ext.other', token: 'other' }] });
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 0, unresolved: 0 });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);
@@ -462,23 +446,21 @@ describe('MfeScreenContainer', () => {
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('names no registered screen'));
   });
 
-  it('opens no screen at a deep link while the domain status still counts no entry, reading the address through the navigation facade', async () => {
-    // The document URL stays bare: only the facade names the deep link, so a container that read `window.location` would open the home screen.
-    address = { pathname: '/', search: '?screen=libs;route=routing' };
-    mockNavigation.mockReturnValue({ entries: [home] });
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 0, unresolved: 0 });
+  it('opens no screen at a deep link, reading the address when the bootstrap settles', async () => {
+    setAddress('?screen=libs;route=routing');
+    mockNavigation.mockReturnValue({ entries: [home, { ...home, id: 'ext.libs', token: 'libs' }] });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);
     await settleBootstrap();
 
-    expect(window.location.search).toBe('');
     expect(app.mfeRegistry.executeActionsChain).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('screen-route-fallback')).toBeNull();
   });
 
   it('opens no screen when the address already names one', async () => {
+    setAddress('?screen=home');
     mockNavigation.mockReturnValue({ entries: [home] });
-    mockUseDomainRouteStatus.mockReturnValue({ entries: 1, unresolved: 0 });
     const { MfeScreenContainer } = await import('./MfeScreenContainer');
 
     render(<MfeScreenContainer />);

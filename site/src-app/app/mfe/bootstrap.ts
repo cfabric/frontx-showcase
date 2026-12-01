@@ -109,14 +109,16 @@ export function screenStylesheetUrls(
 ): Map<string, ScreenStylesheetUrls> {
   const publicPaths = new Map<string, string>();
   const entries = new Map<string, MfeEntryMF>();
-  for (const config of manifests) {
+  // The aggregate is read before the bootstrap disables a malformed package, so every list and item is checked here.
+  const listOf = <T,>(items: unknown): T[] => (Array.isArray(items) ? items.filter((item): item is T => typeof item === 'object' && item !== null) : []);
+  for (const config of listOf<MfeManifestConfig>(manifests)) {
     const publicPath = config.manifest?.metaData?.publicPath;
     if (typeof config.manifest?.id === 'string' && typeof publicPath === 'string') publicPaths.set(config.manifest.id, publicPath);
-    for (const entry of config.entries ?? []) entries.set(entry.id, entry);
+    for (const entry of listOf<MfeEntryMF>(config.entries)) entries.set(entry.id, entry);
   }
   const urls = new Map<string, ScreenStylesheetUrls>();
-  for (const config of manifests) {
-    for (const extension of config.extensions ?? []) {
+  for (const config of listOf<MfeManifestConfig>(manifests)) {
+    for (const extension of listOf<Extension>(config.extensions)) {
       const entry = entries.get(extension.entry);
       const publicPath = entry ? publicPaths.get(entry.manifest) : undefined;
       if (entry === undefined || publicPath === undefined) continue;
@@ -153,10 +155,11 @@ export function declaredRouteOf(extensionId: string): string | undefined {
  */
 export function extensionRoutes(manifests: readonly MfeManifestConfig[]): Map<string, string> {
   const routes = new Map<string, string>();
-  for (const config of manifests) {
-    for (const extension of config.extensions ?? []) {
-      const route = (extension as { route?: unknown } | null)?.route;
-      if (typeof extension?.id === 'string' && typeof route === 'string') routes.set(extension.id, route);
+  for (const config of Array.isArray(manifests) ? manifests : []) {
+    const extensions: unknown = config?.extensions;
+    if (!Array.isArray(extensions)) continue;
+    for (const extension of extensions as Array<{ id?: unknown; route?: unknown } | null>) {
+      if (typeof extension?.id === 'string' && typeof extension.route === 'string') routes.set(extension.id, extension.route);
     }
   }
   return routes;

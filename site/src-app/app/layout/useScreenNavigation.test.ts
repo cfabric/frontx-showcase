@@ -6,22 +6,33 @@ const executeActionsChain = vi.fn();
 let registered: Array<Record<string, unknown>> = [];
 let bootstrap: Promise<void> = Promise.resolve();
 
-vi.mock('@/app/mfe/bootstrapOnce', () => ({ bootstrapOnce: () => bootstrap }));
+vi.mock('@/app/mfe/bootstrapOnce', () => ({ bootstrapSettled: () => bootstrap }));
+// The registry hands extensions out without their `route` (mfes 0.7.1); the bootstrap keeps the routes the manifest aggregate declares.
+vi.mock('@/app/mfe/bootstrap', () => ({ declaredRouteOf: (id: string) => routes.get(id) }));
 vi.mock('@gears-frontx/react', async (importOriginal) => ({
   ...(await importOriginal<Record<string, never>>()),
   useFrontX: () => app,
-  useMountedExtensions: () => [],
-  useDomainExtensions: () => registered,
+}));
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, never>>()),
+  useDomainExtensions: () => registered.map(({ route: _route, ...rest }) => rest),
 }));
 
 const app = { mfeRegistry: { executeActionsChain } };
+let routes = new Map<string, string>();
 
 const screenExtension = (id: string, route: string, order: number, group?: string) => ({ id, domain: 'd', entry: 'e', route, presentation: { label: id, order, ...(group ? { group } : {}) } });
+
+/** Records the routes the aggregate would declare for the registered extensions. */
+function declareRoutes(): void {
+  routes = new Map(registered.filter((extension) => typeof extension.route === 'string').map((extension) => [String(extension.id), String(extension.route)]));
+}
 
 describe('useScreenNavigation', () => {
   beforeEach(() => {
     executeActionsChain.mockReset();
     registered = [screenExtension('ext.home', '/home', 10)];
+    declareRoutes();
     bootstrap = Promise.resolve();
   });
 
@@ -42,12 +53,14 @@ describe('useScreenNavigation', () => {
     const { result, rerender } = renderHook(() => useScreenNavigation());
     await waitFor(() => expect(result.current.entries).toBeDefined());
     registered = [...registered, screenExtension('ext.late', '/late', 20)];
+    declareRoutes();
     rerender();
     expect(result.current.entries?.map((entry) => entry.id)).toEqual(['ext.home', 'ext.late']);
   });
 
   it('leaves out an extension without the route or presentation the screen schema requires', async () => {
     registered = [{ id: 'ext.bare', domain: 'd', entry: 'e' }, screenExtension('ext.home', '/home', 10)];
+    declareRoutes();
     const { useScreenNavigation } = await import('./useScreenNavigation');
     const { result } = renderHook(() => useScreenNavigation());
     await waitFor(() => expect(result.current.entries).toBeDefined());
@@ -56,6 +69,7 @@ describe('useScreenNavigation', () => {
 
   it('folds the screens that name a group the host defines into that group', async () => {
     registered = [screenExtension('ext.home', '/home', 10), screenExtension('ext.mail', '/mail', 61, DEMOS_NAV_GROUP.id)];
+    declareRoutes();
     const { useScreenNavigation } = await import('./useScreenNavigation');
     const { result } = renderHook(() => useScreenNavigation());
     await waitFor(() => expect(result.current.entries).toBeDefined());
