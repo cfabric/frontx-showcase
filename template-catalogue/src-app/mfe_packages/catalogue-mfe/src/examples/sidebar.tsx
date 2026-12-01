@@ -70,6 +70,11 @@ function ShellFrame({ height, children }: { height: string; children: ReactNode 
       style={{
         contain: 'layout paint',
         height,
+        // A frame is a grid item of its Section, so it carries an automatic
+        // content-based minimum; without min-width:0 it would refuse to
+        // shrink under that minimum instead of taking the card's width.
+        // contain's paint clipping keeps the demo inside the frame.
+        minWidth: 0,
         border: 'var(--border-width) solid var(--border)',
         borderRadius: 'var(--radius-xl)',
       }}
@@ -579,7 +584,7 @@ export default function SidebarExample() {
       </Section>
 
       <Section title="Collapsible modes">
-        <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-3)' }}>
           <ModeShell collapsible="offcanvas" title='collapsible="offcanvas" - slides fully out' />
           <ModeShell collapsible="icon" title='collapsible="icon" - shrinks to a 48px rail' />
           <ModeShell
@@ -592,7 +597,7 @@ export default function SidebarExample() {
       </Section>
 
       <Section title="Variants">
-        <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-3)' }}>
           <VariantShell variant="sidebar" />
           <VariantShell variant="floating" />
           <VariantShell variant="inset" />
