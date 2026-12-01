@@ -163,6 +163,10 @@ path = "site/src-app/app/mfe/screenStyles.ts"
 extensions = [".ts"]
 
 [[systems.codebase]]
+path = "site/src-app/app/mfe/screenDomain.ts"
+extensions = [".ts"]
+
+[[systems.codebase]]
 path = "site/src-app/app/mfe/hostTheme.ts"
 extensions = [".ts"]
 
