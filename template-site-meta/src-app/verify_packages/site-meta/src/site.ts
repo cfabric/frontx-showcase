@@ -84,7 +84,7 @@ export function sitePaths(project: string, config: string = path.join(project, '
     project,
     config,
     packages: path.join(project, 'src-app', 'mfe_packages'),
-    screenDomain: path.join(project, 'packages', 'framework', 'src', 'plugins', 'microfrontends', 'gts', 'frontx.screensets', 'instances', 'domains', 'screen.v1.json'),
+    screenDomain: path.join(project, 'src', 'gts', 'instances', 'domains', 'screen.v1.json'),
     dist: path.join(project, 'dist'),
   };
   // @cpt-end:cpt-template-site-meta-algo-page-map-project-paths:p1:inst-return-paths
