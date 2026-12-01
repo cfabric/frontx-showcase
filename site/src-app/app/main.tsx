@@ -26,8 +26,6 @@ import { AccountsApiService } from '@/app/api';
 import '@gears-frontx/ui-kit/theme.css'; // UI-kit design tokens (imported exactly once, at the app entry)
 import './documentEntries'; // Every src/document.css an installed verify package delivers (the brand's tokens and typeface on this site), after the kit's tokens
 import './globals.css'; // Document-level styles on the kit's tokens
-// Dev only: every kit component's CSS in the host document, where MFE shadow roots adopt it (ThemeAwareReactLifecycle); a lazy screen page whose kit CSS its remote does not deliver still renders styled under `vite dev`. A build resolves this import to an empty module (`devOnlyModules` in vite.config.ts), so the kit's barrel never enters its graph; the shell imports each component it renders from its own module, and a build ships the CSS of those components only, as it did with this import.
-import '@gears-frontx/ui-kit';
 // @cpt-end:cpt-site-algo-shell-layout-navigation-look-and-strings:p1:inst-import-styles
 import '@/app/events/bootstrapEvents'; // Register app-level events (type augmentation)
 import '@/app/i18n/shellTranslations'; // Register the shell namespace's translation loader (the words of the shell's own chrome around screens) before the first render

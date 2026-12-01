@@ -55,7 +55,6 @@ vi.mock('../../src/index', () => ({
   FRONTX_MFE_ENTRY_MF: 'frontx.mfes.mfe.entry_mf.v1',
 }));
 
-vi.mock('@gears-frontx/ui-kit', () => ({}));
 vi.mock('@gears-frontx/ui-kit/toast', () => ({ Toaster: () => null }));
 vi.mock('@/app/layout/state', () => ({ layout: () => ({ name: 'layout' }) }));
 vi.mock('@/app/api', () => ({ AccountsApiService: class AccountsApiServiceStub {} }));

@@ -69,7 +69,7 @@ const VERIFY_DEV_ENTRY = /(^|[\\/])verify_packages[\\/][^\\/]+[\\/]src[\\/]dev-e
 const DEV_ONLY_EMPTY = '\0frontx-site:dev-only-empty';
 
 /**
- * Resolves the imports the app entry makes for `vite dev` only to an empty module in a build: the kit's root, imported for its side effects (every component's CSS in the host document), and the verify packages' dev entries with the checkers they load (axe-core among them). An import in a dead `if (import.meta.env.DEV)` branch or behind a literal `false` still makes Rollup load and parse its whole graph before it drops the code, so a condition in main.tsx cannot keep it out; resolved here, it never enters the build. The bundle is the same.
+ * Resolves the imports the app entry makes for `vite dev` only to an empty module in a build: the verify packages' dev entries with the checkers they load (axe-core among them). An import in a dead `if (import.meta.env.DEV)` branch or behind a literal `false` still makes Rollup load and parse its whole graph before it drops the code, so a condition in main.tsx cannot keep it out; resolved here, it never enters the build. The bundle is the same.
  */
 function devOnlyModules(): Plugin {
   return {
@@ -78,7 +78,7 @@ function devOnlyModules(): Plugin {
     enforce: 'pre',
     resolveId(source, importer) {
       if (!importer || !APP_ENTRY.test(importer)) return null;
-      return source === '@gears-frontx/ui-kit' || VERIFY_DEV_ENTRY.test(source) ? DEV_ONLY_EMPTY : null;
+      return VERIFY_DEV_ENTRY.test(source) ? DEV_ONLY_EMPTY : null;
     },
     load(id) {
       return id === DEV_ONLY_EMPTY ? 'export {};' : null;
