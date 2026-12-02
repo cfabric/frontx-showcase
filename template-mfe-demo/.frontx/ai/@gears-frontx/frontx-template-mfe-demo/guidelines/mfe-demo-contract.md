@@ -13,6 +13,11 @@ What the MFE mechanics demo guarantees and how to change it without breaking the
 - Every screen entry has a `routes-<entry>.tsx` route tree (page at `/`, not-found otherwise) rendered through `<ExtensionRouter>` over the app registry. A new internal route goes into the route tree and into the screen's `seo.routes`; the manifest test reads the pages from the route tree and fails until the two agree.
 - `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` are shared at runtime like every bare package the build imports (`vitePluginMfeGts` provides the shared set; a package declares no shared list), so the router and the route tree share one copy and one context.
 
+## Mocks
+
+- Every app of the three packages adds `mock({ enabledByDefault: true })`: the demo has no backend, so its mocks answer in every build, a production one included. A project that gives these screens a real backend removes the option in all four app builders (`demo-mfe/src/init.ts`, `demo-mfe/src/lifecycle-widgets-host.tsx`, both widget lifecycles) together, so every runtime on the page starts in the same mock state; mocks then answer on a local host only. Left in place next to a real backend, the option serves fixture data as API answers.
+- `mock()` stays before `queryCacheShared()` in each builder.
+
 ## Metadata
 
 - Each screen extension carries `seo.title` and `seo.description` (50 to 160 characters). Widget extensions carry none.
