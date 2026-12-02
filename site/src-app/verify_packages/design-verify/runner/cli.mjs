@@ -46,7 +46,7 @@ import {
   sweepState,
 } from './report.mjs';
 import { appliedThemeExpression, themeSeedExpression } from './theme.mjs';
-import { pageSignatureExpression, waitForPageSettled } from './settle.mjs';
+import { pageSignatureExpression, pinAnimationsExpression, waitForPageSettled } from './settle.mjs';
 import { ContractError, designMdParser, isEntryPoint, projectRoot, readSkillJson } from './skill.mjs';
 import { CONTRAST_CHECK, contrastPairs, contrastState, ContrastInputError, probeExpression } from './contrast.mjs';
 import { coversRendered, loadWaivers, waiverReport, WaiverError } from './waivers.mjs';
@@ -554,6 +554,13 @@ export async function main(argv = process.argv.slice(2)) {
       }
       const before = session.consoleLines.length;
       const applied = await session.evaluate(appliedThemeExpression(config.themeKey));
+      // A settled page can still be moving: a looping animation (an
+      // indeterminate progress bar) sweeps its content across the layout, and
+      // the overflow the sweep reads depends on the phase it catches. Pin the
+      // animations to a fixed state first, so the measurement is the layout
+      // the page settles into, not an animation frame
+      // (runner/settle.mjs pinAnimationsExpression).
+      await session.evaluate(pinAnimationsExpression());
       const sweep = await session.evaluate('window.__frontxDesignDefects()', {
         awaitPromise: true,
       });

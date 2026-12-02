@@ -35,6 +35,44 @@ export function pageSignatureExpression() {
 }
 
 /**
+ * The expression that pins every animation of the page (over the document and
+ * every open shadow root) to a fixed state, so the measurement that follows is
+ * independent of the phase the sweep happens to catch. A finite animation
+ * jumps to its end state; a looping one (an indeterminate progress bar) has no
+ * end, so it is paused at the middle of an iteration, and its element reads at
+ * the frame the page settles into instead of a transient one. Measured overflow
+ * from a loop's sweep phase - a bar translated across its track mid-flight -
+ * reads clean on one run and an overflow finding on the next; this makes the
+ * read the same on every run. Every step is guarded: an animation that refuses
+ * to be pinned is left as it is, and the page answers with the counts.
+ */
+export function pinAnimationsExpression() {
+  return (
+    '(() => {' +
+    'const animations = new Set(document.getAnimations ? document.getAnimations() : []);' +
+    'const walk = (root) => { for (const el of root.querySelectorAll("*")) {' +
+    'if (el.shadowRoot) { try { el.shadowRoot.getAnimations({ subtree: true }).forEach((a) => animations.add(a)); } catch {} walk(el.shadowRoot); } } };' +
+    'try { walk(document); } catch {}' +
+    'let finished = 0, pinned = 0, skipped = 0;' +
+    'for (const animation of animations) {' +
+    'try {' +
+    'const timing = animation.effect.getComputedTiming();' +
+    'const duration = Number(timing.duration);' +
+    'if (Number.isFinite(timing.endTime)) { animation.finish(); finished += 1; continue; }' +
+    'if (Number.isFinite(duration) && duration > 0) {' +
+    'let at = (Number(timing.delay) || 0) + duration * 0.5;' +
+    'if (at < 0) at += duration * Math.ceil(-at / duration);' +
+    'animation.pause();' +
+    'animation.currentTime = at;' +
+    'pinned += 1;' +
+    'continue; }' +
+    'skipped += 1;' +
+    '} catch { skipped += 1; } }' +
+    'return { animations: animations.size, finished, pinned, skipped }; })()'
+  );
+}
+
+/**
  * Whether a value a page gave back is a signature this wait can compare.
  *
  * @param {unknown} value

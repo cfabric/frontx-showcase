@@ -1074,6 +1074,36 @@ describe('cli main: the page measured is the one asked for', () => {
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state).toMatchObject({ findings: [], mountRetries: 0, settleMs: 0 });
   });
+
+  // A page that stopped changing can still be moving: a looping animation
+  // (an indeterminate progress bar) sweeps its content across the layout, and
+  // the overflow a sweep reads depends on the phase it happens to catch - the
+  // same page and width reads clean on one run and an overflow finding on the
+  // next. The runner pins every animation to a fixed state after the settle
+  // wait and before it calls the checker, so the measurement is the layout
+  // the page settles into, not an animation frame.
+  it('pins the page animations after the settle wait and before the sweep', async () => {
+    const route = '/?screen=orders';
+    const { code, sent, errors } = await run(route, { hrefAfterLoad: (asked) => asked });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    const evaluates = sent.filter((c) => c.method === 'Runtime.evaluate');
+    const index = (test: (expression: string) => boolean, last = false) => {
+      const matches = evaluates
+        .map((c, i) => (test(String(c.params.expression)) ? i : -1))
+        .filter((i) => i >= 0);
+      return last ? matches[matches.length - 1] : matches[0];
+    };
+    const pin = index((e) => e.includes('getAnimations'));
+    const sweep = index((e) => e.includes('__frontxDesignDefects'));
+    const lastSignature = index(
+      (e) => e.includes("performance.getEntriesByType('resource')"),
+      true,
+    );
+    expect(pin).toBeGreaterThan(-1);
+    expect(pin).toBeGreaterThan(lastSignature);
+    expect(sweep).toBeGreaterThan(pin);
+  });
 });
 
 describe('config', () => {
