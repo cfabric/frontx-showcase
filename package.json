@@ -21,6 +21,7 @@
     "verify:ui:baseline": "node scripts/design-verify-baseline.mjs",
     "build": "npm run site:assemble && node scripts/start.mjs --stamp-begin && node scripts/site-publish.mjs build && npm run seo:generate && npm run site:publish-check && node scripts/start.mjs --stamp",
     "site:publish-check": "node scripts/site-publish.mjs check",
+    "site:mount-check": "node scripts/mount-check.mjs",
     "preview": "npm run preview --prefix site",
     "start": "node scripts/start.mjs",
     "type-check": "tsc --noEmit && npm run type-check --prefix site",

@@ -48,6 +48,7 @@ export const SHELL_CHANGES = {
     'src-app/app/mfe/bootstrap.ts',
     'src-app/app/mfe/defaultScreenNoAddress.test.tsx',
     'src-app/app/mfe/screenDomain.ts',
+    'src-app/app/mfe/screenDomain.test.ts',
     'src-app/app/mfe/screenDomainOrder.test.tsx',
     'src-app/app/mfe/screenLoadFailure.ts',
     'src-app/app/mfe/screenThemeHost.test.tsx',

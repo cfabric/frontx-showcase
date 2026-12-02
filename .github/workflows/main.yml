@@ -128,6 +128,10 @@ jobs:
     - name: Build the site
       run: npm run build
 
+    # The built site's own screens must mount: the same headless browser the Verify UI step runs below opens every screen of the build's registry and fails on one that never renders or shows the shell's failure state.
+    - name: Check every screen mounts
+      run: npm run site:mount-check
+
     - name: Check the baseline's reasons
       run: npm run verify:ui:baseline -- check
 

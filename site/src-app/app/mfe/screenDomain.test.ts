@@ -15,11 +15,13 @@
  * below states that premise, so the case cannot pass on a store some other test
  * filled in.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createFrontX } from '@gears-frontx/react';
 import { microfrontends } from '@gears-frontx/react/mfe';
+import type { ActionHandler, DomainContext, ExtensionDomainImplementationFactory } from '@gears-frontx/react/mfe';
 import { FRONTX_SCREEN_DOMAIN } from '../../../src/index';
 import { gtsPlugin } from '@gears-frontx/gts-plugin';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
 import { languageSchema, themeSchema } from '../../../src/index';
 
 import { CHROME_ACTION_SCHEMAS, CHROME_SET_LANGUAGE } from './chrome-actions';
@@ -57,5 +59,45 @@ describe('registerScreenDomain on a type system without main.tsx schema block', 
     // The payload constraint is enforced, not skipped: the reference resolves
     // to the language code type and its enum refuses a code it does not list.
     expect(() => gtsPlugin.register({ ...SET_LANGUAGE_ACTION, payload: { language: 'xx' } })).toThrow();
+  });
+});
+
+describe('the screen domain mount handler on a mount that fails', () => {
+  /**
+   * The registered mount handler, read off the registry's `registerDomain` call with a domain context that hands the handlers out. The registry is a recording fake (`registerScreenDomain` needs only the type system and `registerDomain`), while the mount strategy is the real one whose mounter no runtime ever registered, so the mount fails the way a screen whose files never arrive fails. No second FrontX runtime is built: a runtime builds exactly one app, and the schema case above built this file's one.
+   */
+  async function mountHandler() {
+    const registerDomain = vi.fn();
+    registerScreenDomain({
+      mfeRegistry: {
+        typeSystem: { registerSchema: () => undefined },
+        registerDomain,
+      },
+    } as unknown as Parameters<typeof registerScreenDomain>[0]);
+    const [declaration, factory] = registerDomain.mock.calls[0] as [unknown, ExtensionDomainImplementationFactory];
+    expect((declaration as { id: string }).id).toBe(FRONTX_SCREEN_DOMAIN);
+    const handlers = new Map<string, ActionHandler>();
+    factory.build({ mounter: {}, registerHandler: (type: string, handler: ActionHandler) => handlers.set(type, handler) } as unknown as DomainContext);
+    const handler = handlers.get(FRONTX_ACTION_MOUNT_EXT);
+    if (!handler) throw new Error('the screen domain registered no mount handler');
+    return handler;
+  }
+
+  it('logs the failed mount once, with the fixed prefix, the screen id and the error, and still fails the action', async () => {
+    const handler = await mountHandler();
+    const { screenLoadFailure } = await import('./screenLoadFailure');
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(handler.handleAction(FRONTX_ACTION_MOUNT_EXT, { subject: 'ext.docs' })).rejects.toThrow(/mounter was never registered/);
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const [prefix, screenId, logged] = errorSpy.mock.calls[0];
+    expect(prefix).toBe('[screen] mount failed:');
+    expect(screenId).toBe('ext.docs');
+    expect((logged as Error).message).toMatch(/mounter was never registered/);
+    // The report the container's error state reads is unchanged by the log.
+    expect(screenLoadFailure.current()).toEqual({ extensionId: 'ext.docs', history: 'push' });
+    screenLoadFailure.clear();
+    errorSpy.mockRestore();
   });
 });

@@ -261,6 +261,8 @@ class ScreenDomainImpl extends ExtensionDomainImplementation {
           if (mount === this.latestMount && screenId !== undefined) {
             screenLoadFailure.report(screenId, readHistoryIntent(p), visit);
           }
+          // The failure is reported above only for the latest mount of the current visit; whatever the report decides, the failed mount is logged: a silent failure of a superseded mount would leave no trace of why the screen is not there.
+          console.error('[screen] mount failed:', screenId, error);
           throw error;
           // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
         }
