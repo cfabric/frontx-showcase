@@ -171,6 +171,9 @@ export const GUARDRAILS_CHANGES = {
     // address is expected (the not-found screen), beside the flags it already
     // had.
     'src-app/verify_packages/design-verify/runner/config.mjs',
+    // The summary names the routes whose page load needed a reload before the
+    // screen mounted, from the reload count every state record carries.
+    'src-app/verify_packages/design-verify/runner/report.mjs',
     'src-app/verify_packages/design-verify/__tests__/runner.test.ts',
     // The shipped-shell-layout test accepts the declarations the site's own exemption registry lists for its chrome (the brand lockup's literal sizes among them), and nothing else.
     'src-app/verify_packages/design-verify/__tests__/static.test.ts',

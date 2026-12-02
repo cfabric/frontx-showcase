@@ -690,14 +690,16 @@ describe('cli main: the page measured is the one asked for', () => {
   /**
    * A CDP target whose page behaves like the framework shell: after a
    * navigation it announces the checker's console sweep line, and its address
-   * ends at whatever `hrefAfterLoad` says the router left there. With
-   * `mountsAfterReads`, the first that many reads of the address still show
-   * what the router left (the bare base while the screen mounts) and every
-   * later read shows `hrefWhenMounted`, the address the router writes back
-   * once the screen has mounted.
+   * ends at whatever `hrefAfterLoad` says the router left there. The second
+   * argument counts the page loads this target has served (1 = the first
+   * navigation, the boot one before the theme seed), so a test can script the
+   * address per load. With `mountsAfterReads`, the first that many reads of
+   * the address still show what the router left (the bare base while the
+   * screen mounts) and every later read shows `hrefWhenMounted`, the address
+   * the router writes back once the screen has mounted.
    */
   function fakeTarget(options: {
-    hrefAfterLoad: (asked: string) => string;
+    hrefAfterLoad: (asked: string, load: number) => string;
     theme?: string;
     mountsAfterReads?: number;
     hrefWhenMounted?: string;
@@ -705,6 +707,7 @@ describe('cli main: the page measured is the one asked for', () => {
     const sent: SentCommand[] = [];
     let href = 'about:blank';
     let hrefReads = 0;
+    let loads = 0;
     const theme = options.theme ?? 'light';
     const valueFor = (expression: string): unknown => {
       if (expression === 'location.href') {
@@ -740,7 +743,8 @@ describe('cli main: the page measured is the one asked for', () => {
           queueMicrotask(() => this.onmessage?.({ data: JSON.stringify(payload) }));
         if (String(msg.method).endsWith('.enable')) return reply({});
         if (msg.method === 'Page.navigate') {
-          href = options.hrefAfterLoad(String(msg.params.url));
+          loads += 1;
+          href = options.hrefAfterLoad(String(msg.params.url), loads);
           // The checker's line, once the page has mounted.
           event({
             method: 'Runtime.consoleAPICalled',
@@ -788,6 +792,17 @@ describe('cli main: the page measured is the one asked for', () => {
     return { code, report, sent: target.sent, errors: errors.join('\n'), logged: logSpy.mock.calls.flat().join('\n'), errorSpy };
   }
 
+  /** The Page.navigate urls the run sent after the theme seed: the loads of the page that is measured. */
+  function loadsAfterSeed(sent: SentCommand[]) {
+    const seed = sent.findIndex(
+      (c) => c.method === 'Runtime.evaluate' && c.params.expression?.includes('localStorage.setItem'),
+    );
+    expect(seed).toBeGreaterThan(-1);
+    return sent
+      .filter((c, index) => index > seed && c.method === 'Page.navigate')
+      .map((c) => c.params.url);
+  }
+
   // After the theme seed the requested address is loaded again, so the page
   // that is measured is the one asked for even while the router still shows
   // the bare base - never a Page.reload of whatever the page shows.
@@ -796,16 +811,11 @@ describe('cli main: the page measured is the one asked for', () => {
     const { code, sent, report, errors } = await run(route, { hrefAfterLoad: (asked) => asked });
     expect(errors).toBe('');
     expect(code).toBe(0);
-    const seed = sent.findIndex(
-      (c) => c.method === 'Runtime.evaluate' && c.params.expression?.includes('localStorage.setItem'),
-    );
-    expect(seed).toBeGreaterThan(-1);
-    const loadsAfterSeed = sent
-      .filter((c, index) => index > seed && c.method === 'Page.navigate')
-      .map((c) => c.params.url);
-    expect(loadsAfterSeed).toEqual([askedUrl(route)]);
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route)]);
     expect(sent.some((c) => c.method === 'Page.reload')).toBe(false);
-    expect(report.states[0]).toMatchObject({ route, theme: 'light', width: 1440, findings: [] });
+    expect(report.states[0]).toMatchObject({
+      route, theme: 'light', width: 1440, findings: [], mountRetries: 0,
+    });
   });
 
   // The sweep ran, but on another screen the router had opened: those findings
@@ -819,6 +829,7 @@ describe('cli main: the page measured is the one asked for', () => {
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state.finalUrl).toBe(shown);
     expect(state.environmentError).toBe(`measured another screen: asked ${route}, the page shows ${shown}`);
+    expect(state.mountRetries).toBe(0);
     expect(state).not.toHaveProperty('findings');
   });
 
@@ -836,7 +847,7 @@ describe('cli main: the page measured is the one asked for', () => {
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state.finalUrl).toBe(BASE);
     expect(state.environmentError).toBeUndefined();
-    expect(state).toMatchObject({ findings: [] });
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
   });
 
   // The router writes ?screen=<token> back only after the screen has mounted
@@ -860,19 +871,75 @@ describe('cli main: the page measured is the one asked for', () => {
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state.finalUrl).toBe(mounted);
     expect(state.environmentError).toBeUndefined();
-    expect(state).toMatchObject({ findings: [] });
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
   });
 
-  // A screen the address never names (it never mounted) is an environment
-  // failure carrying no findings, never a clean pass of an almost clean page.
-  it('fails a state whose screen never appears in the address as an environment error, without findings', async () => {
+  // A slow machine can leave the address bare past the whole wait on a screen
+  // that did mount, and the run would go red on that one miss: the requested
+  // address is loaded again and the waits are made once more, and the state
+  // is measured once the screen is named, with the reload it needed recorded.
+  it('reloads the address when the screen never names itself in the first wait, and measures the state then', async () => {
     const route = '/?screen=orders';
-    const { code, report } = await run(route, { hrefAfterLoad: () => BASE }, ['--mount-timeout-ms', '300']);
+    const mounted = askedUrl(route);
+    const { code, report, sent, errors, logged } = await run(
+      route,
+      // The address stays bare for the whole first wait and names the screen
+      // from the reload on (load 1 is the boot one before the seed, load 2
+      // the measured one whose wait runs out).
+      { hrefAfterLoad: (asked, load) => (load < 3 ? BASE : asked) },
+      ['--mount-timeout-ms', '300'],
+    );
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    // The measured load was made once more, to the same requested address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route)]);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(mounted);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 1 });
+    // The summary names the route, so a route that always needs a reload is
+    // not hidden behind a clean-looking state line.
+    expect(logged).toContain(
+      `design-verify: 1 state(s) needed a reload before the screen mounted: ${route} x1`,
+    );
+  });
+
+  // The screen never mounts: after the first wait and the reloads the state
+  // is an environment failure carrying no findings, and the error says how
+  // long it waited and how many reloads it made.
+  it('fails a state whose screen never appears in the address after all reloads, and counts them', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, [
+      '--mount-timeout-ms', '300',
+    ]);
     expect(code).toBe(2);
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state.finalUrl).toBe(BASE);
-    expect(state.environmentError).toBe(`the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s`);
+    expect(state.environmentError).toBe(
+      `the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s, 2 retries`,
+    );
+    expect(state.mountRetries).toBe(2);
     expect(state).not.toHaveProperty('findings');
+    // The measured load plus one reload per retry, of the same address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route), askedUrl(route)]);
+  });
+
+  // --mount-retries 0 turns the reload off: one load, one wait, and the error
+  // still says how many retries were made, none.
+  it('makes no reload with --mount-retries 0 and reports 0 retries', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, [
+      '--mount-timeout-ms', '300',
+      '--mount-retries', '0',
+    ]);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBe(
+      `the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s, 0 retries`,
+    );
+    expect(state.mountRetries).toBe(0);
+    expect(state).not.toHaveProperty('findings');
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route)]);
   });
 });
 
@@ -945,6 +1012,11 @@ describe('config', () => {
     ).toEqual(['/?screen=does-not-exist', '/a', '/b']);
     expect(parseArgs(['--mount-timeout-ms', '500']).config.mountTimeoutMs).toBe(500);
     expect(parseArgs(['--mount-timeout-ms', '1e3']).errors[0]).toMatch(/non-negative integer/);
+    // The reload of an address whose screen never named itself: on by default,
+    // off at 0, parsed like the other counts.
+    expect(parseArgs([]).config.mountRetries).toBe(2);
+    expect(parseArgs(['--mount-retries', '1']).config.mountRetries).toBe(1);
+    expect(parseArgs(['--mount-retries', '2x']).errors[0]).toMatch(/non-negative integer/);
     // Screenshots are opt-in: findings.json is the evidence channel.
     expect(parseArgs([]).config.screenshots).toBe(false);
     expect(parseArgs(['--screenshots']).config.screenshots).toBe(true);

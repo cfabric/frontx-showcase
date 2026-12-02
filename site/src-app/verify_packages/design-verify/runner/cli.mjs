@@ -305,11 +305,15 @@ export async function main(argv = process.argv.slice(2)) {
     const bareAddressRoutes = new Set(config.bareAddressRoutes);
     const states = [];
     let currentKey = '';
+    // The reloads the page load of the current route/theme needed: a state on
+    // a reused page (a further width of the same route/theme) carries the
+    // value of the load it reuses.
+    let pageMountRetries = 0;
     stateLoop: for (const state of expandMatrix({ ...config, routes: menuMode ? config.menus : config.routes })) {
       const { route, theme, width } = state;
       const pageKey = JSON.stringify([route, theme]);
       /** @type {StateRecord} */
-      const record = { route, theme, width };
+      const record = { route, theme, width, mountRetries: 0 };
 
       // A route/theme change reloads the page; width changes reuse it.
       if (pageKey !== currentKey) {
@@ -334,55 +338,87 @@ export async function main(argv = process.argv.slice(2)) {
         // first navigation used again, so the page that is measured is the one
         // asked for. In menu mode that address is the base one, and the menu
         // click below still follows this load - the same order a reload kept.
-        const beforeReload = session.consoleLines.length;
-        await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
-        const sweepLine = await session.waitForConsoleLine(
-          SWEEP_LINE,
-          beforeReload,
-          config.sweepTimeoutMs,
-        );
-        const failure = session.consoleLines
-          .slice(beforeReload)
-          .find((line) => VERIFY_PKG_FAILURE.test(line));
-        if (failure) {
-          record.environmentError = failure;
-          states.push(record);
-          continue;
-        }
-        if (!sweepLine) {
-          console.warn(
-            `design-verify: no [design-defects] line within ${config.sweepTimeoutMs}ms ` +
-              `at ${route} (${theme}) - attempting on-demand sweep anyway`,
-          );
-        }
         // The framework router rewrites the address to the bare base while a
         // screen mounts and writes ?screen=<token> back only after the screen
-        // has mounted, so the address a load leaves can still be the bare one:
-        // sweeping then would measure an almost clean page under this route's
-        // name. Wait once per page load (this block runs only when the page
-        // reloaded; a reused page already names the screen and passes at once)
-        // for the asked screen to appear in the address. An address naming a
-        // screen already is not waited for, whichever screen it names: the
-        // asked one means the screen mounted, another one is failed below
-        // without waiting the rest of the time. A route listed in
-        // --bare-address-route expects the bare address (a screen the router
-        // never names back, the not-found one) and is measured as it lands.
+        // has mounted, so the address a load leaves can still be the bare
+        // one: sweeping then would measure an almost clean page under this
+        // route's name. A route listed in --bare-address-route expects the
+        // bare address (a screen the router never names back, the not-found
+        // one) and is measured as it lands.
         const askedUrl = joinUrl(config.url, route);
-        if (!menuMode && screenOf(askedUrl) !== undefined && !bareAddressRoutes.has(route)) {
+        const waitsForScreen =
+          !menuMode && screenOf(askedUrl) !== undefined && !bareAddressRoutes.has(route);
+        /**
+         * One page load of this state and the waits a fresh page load of it
+         * makes: the checker's console line, the verify-packages failure
+         * check, and the wait for the asked screen to appear in the address.
+         * These are the steps of the measured load (the first navigation
+         * above only boots the page for the theme seed); a retry repeats them
+         * unchanged.
+         *
+         * @returns {Promise<{mounted: boolean, sweepLine: string | undefined,
+         *   failure?: string}>} `mounted` false: the address never named a
+         *   screen within --mount-timeout-ms - the only outcome a reload
+         *   retries. `failure`: a verify-packages line, which is never
+         *   retried
+         */
+        const loadPage = async () => {
+          const before = session.consoleLines.length;
+          await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
+          const sweepLine = await session.waitForConsoleLine(
+            SWEEP_LINE,
+            before,
+            config.sweepTimeoutMs,
+          );
+          const failure = session.consoleLines
+            .slice(before)
+            .find((line) => VERIFY_PKG_FAILURE.test(line));
+          if (failure) return { mounted: true, sweepLine, failure };
+          if (!sweepLine) {
+            console.warn(
+              `design-verify: no [design-defects] line within ${config.sweepTimeoutMs}ms ` +
+                `at ${route} (${theme}) - attempting on-demand sweep anyway`,
+            );
+          }
+          if (!waitsForScreen) return { mounted: true, sweepLine };
           const deadline = Date.now() + config.mountTimeoutMs;
           for (;;) {
             const poll = await session.evaluate('location.href');
             if (typeof poll.value === 'string') record.finalUrl = poll.value;
-            if (screenOf(record.finalUrl) !== undefined) break;
-            if (Date.now() >= deadline) {
-              record.environmentError =
-                `the screen did not mount: asked ${route}, the page shows ${record.finalUrl} ` +
-                `after ${config.mountTimeoutMs / 1000} s`;
-              states.push(record);
-              continue stateLoop;
-            }
+            if (screenOf(record.finalUrl) !== undefined) return { mounted: true, sweepLine };
+            if (Date.now() >= deadline) return { mounted: false, sweepLine };
             await new Promise((r) => setTimeout(r, MOUNT_POLL_MS));
           }
+        };
+        // A slow machine can leave the address bare past the whole wait on a
+        // screen that did mount, and the run would go red on that one miss:
+        // load the requested address again (the theme seed is already stored,
+        // so the waits are all a fresh load makes) and wait again, at most
+        // --mount-retries times.
+        let load = await loadPage();
+        let mountRetries = 0;
+        while (!load.mounted && mountRetries < config.mountRetries) {
+          mountRetries += 1;
+          console.log(
+            `design-verify: the screen did not mount at ${route} (${theme}) within ` +
+              `${config.mountTimeoutMs}ms - loading the address again ` +
+              `(retry ${mountRetries} of ${config.mountRetries})`,
+          );
+          load = await loadPage();
+        }
+        record.mountRetries = mountRetries;
+        pageMountRetries = mountRetries;
+        if (load.failure) {
+          record.environmentError = load.failure;
+          states.push(record);
+          continue;
+        }
+        if (!load.mounted) {
+          record.environmentError =
+            `the screen did not mount: asked ${route}, the page shows ${record.finalUrl} ` +
+            `after ${config.mountTimeoutMs / 1000} s, ${mountRetries} retries`;
+          states.push(record);
+          continue stateLoop;
         }
         // Tokens are page-wide: probe the DESIGN.md pairs once per theme, on
         // the first page that theme loads.
@@ -423,6 +459,9 @@ export async function main(argv = process.argv.slice(2)) {
         currentKey = pageKey;
       }
 
+      // A state measured on a page its route/theme loaded earlier (a further
+      // width) carries the reload count of the load it reuses.
+      record.mountRetries = pageMountRetries;
       await session.setWidth(width);
       await new Promise((r) => setTimeout(r, config.settleMs));
       // The address the measured page ended at. The framework clears the
@@ -526,7 +565,12 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 /**
- * @typedef {{route: string, theme: string, width: number,
+ * One measured state of the matrix. `mountRetries` is how many times the page
+ * load this state measured (or reuses) had to load the requested address
+ * again before the asked screen appeared in the address: 0 when the first
+ * load was enough.
+ *
+ * @typedef {{route: string, theme: string, width: number, mountRetries?: number,
  *   findings?: Array<{id?: string, detail?: string, target?: string}>,
  *   needsReview?: Array<{id?: string, detail?: string, target?: string}>,
  *   environmentError?: string, appliedTheme?: string | null, finalUrl?: string, screenshot?: string,

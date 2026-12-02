@@ -29,7 +29,7 @@ import { applyWaivers, waiverLines } from './waivers.mjs';
  *   needsReview?: Array<{id?: string, detail?: string, target?: string}>,
  *   waived?: Array<{id?: string, gate?: string, target?: string, waiver: {index: number, reason: string}}>,
  *   environmentError?: string, appliedTheme?: string | null, screenshot?: string, screenshotError?: string,
- *   consoleLines?: string[]}} StateResult
+ *   consoleLines?: string[], mountRetries?: number}} StateResult
  */
 
 /**
@@ -333,6 +333,21 @@ export function summaryLines(report, diff) {
       `${s.environmentFailures} environment failure(s), ` +
       `${s.screenshotFailures} screenshot failure(s)`,
   ];
+  // A state whose load needed a reload before the screen mounted is measured
+  // all the same, but a route that always needs one is a slow-machine smell
+  // the run would otherwise hide: name every route and its reload count. A
+  // route measured in several states is listed once, with the largest count.
+  const reloadedStates = report.states.filter((state) => state.mountRetries);
+  if (reloadedStates.length > 0) {
+    const perRoute = new Map();
+    for (const state of reloadedStates) {
+      perRoute.set(state.route, Math.max(perRoute.get(state.route) ?? 0, state.mountRetries));
+    }
+    lines.push(
+      `design-verify: ${reloadedStates.length} state(s) needed a reload before the screen mounted: ` +
+        [...perRoute].map(([route, retries]) => `${route} x${retries}`).join(', '),
+    );
+  }
   if (diff) {
     const total = (/** @type {Array<{count: number}>} */ entries) =>
       entries.reduce((sum, entry) => sum + entry.count, 0);

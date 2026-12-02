@@ -28,7 +28,11 @@ export const DEFAULTS = Object.freeze({
   sweepTimeoutMs: 20_000,
   // The framework router writes ?screen=<token> back only after the screen
   // has mounted; a slow machine may need seconds for it.
-  mountTimeoutMs: 10_000,
+  mountTimeoutMs: 15_000,
+  // When the asked screen is still missing from the address after that wait,
+  // the requested address is loaded again this many times before the state
+  // fails: one slow mount on a CI runner must not turn the whole run red.
+  mountRetries: 2,
   settleMs: 700,
   screenshots: false,
   failOnFindings: false,
@@ -52,6 +56,7 @@ const VALUE_FLAGS = new Set([
   '--server-timeout-ms',
   '--sweep-timeout-ms',
   '--mount-timeout-ms',
+  '--mount-retries',
   '--settle-ms',
   '--baseline',
   '--waivers',
@@ -168,6 +173,7 @@ export function parseArgs(argv) {
       case '--server-timeout-ms':
       case '--sweep-timeout-ms':
       case '--mount-timeout-ms':
+      case '--mount-retries':
       case '--settle-ms': {
         const ms = parseWholeInteger(value);
         if (ms === null || ms < 0) {
@@ -175,6 +181,7 @@ export function parseArgs(argv) {
         } else if (flag === '--server-timeout-ms') config.serverTimeoutMs = ms;
         else if (flag === '--sweep-timeout-ms') config.sweepTimeoutMs = ms;
         else if (flag === '--mount-timeout-ms') config.mountTimeoutMs = ms;
+        else if (flag === '--mount-retries') config.mountRetries = ms;
         else config.settleMs = ms;
         break;
       }
@@ -250,6 +257,16 @@ Usage: node runner/cli.mjs [flags]
                             address after a page load (default ${DEFAULTS.mountTimeoutMs}); a
                             screen the address never names fails the state as
                             an environment error
+  --mount-retries <n>       When the asked screen is still missing from the
+                            address after that wait, the requested address is
+                            loaded again and the waits are made once more,
+                            this many times at most (default
+                            ${DEFAULTS.mountRetries}; 0 turns the reload off). A slow
+                            machine can leave the address bare past the whole
+                            wait on a screen that did mount, and one such miss
+                            must not fail the whole run. Every state records
+                            how many reloads its load needed, and the summary
+                            names the routes that needed one
   --settle-ms <ms>          Settle delay after a resize (default ${DEFAULTS.settleMs})
   --screenshots             Capture PNGs per state (default off during the fix
                             loop: findings.json is the evidence channel; pass
