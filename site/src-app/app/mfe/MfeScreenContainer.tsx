@@ -52,7 +52,7 @@ export function SiteLoadFailed({ onRetry }: LoadFailedProps) {
   // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-render-error-state
   const { t } = useTranslation();
   return (
-    <Empty role="alert">
+    <Empty role="alert" className={styles.loadFailed}>
       <EmptyHeader>
         <EmptyTitle render={pageHeading}>{t(layoutKey('screens.loadFailed.title'))}</EmptyTitle>
         <EmptyDescription>{t(layoutKey('screens.loadFailed.description'))}</EmptyDescription>

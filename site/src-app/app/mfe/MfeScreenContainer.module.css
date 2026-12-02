@@ -23,6 +23,11 @@
   padding: var(--space-6);
 }
 
+/* The failed screen's error state: the kit Empty's own width is capped at 32rem, so the container's column layout pins the frame to the left edge; auto inline margins centre it in the content area and keep its width. */
+.loadFailed {
+  margin-inline: auto;
+}
+
 /* The dialog layer of the popup domain (modalDomain.ts): a fixed layer above
    the app that holds the domain's slot. While no modal is mounted it is
    closed, drawing nothing. */
