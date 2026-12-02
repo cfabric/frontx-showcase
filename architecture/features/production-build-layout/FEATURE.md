@@ -13,6 +13,7 @@
   - [Serve the build from Node](#serve-the-build-from-node)
   - [Build when needed, then serve](#build-when-needed-then-serve)
   - [Build and check what the site publishes](#build-and-check-what-the-site-publishes)
+  - [Check that every screen mounts](#check-that-every-screen-mounts)
 - [3. Processes / Business Logic (CDSL)](#3-processes--business-logic-cdsl)
   - [Report a failed screen mount](#report-a-failed-screen-mount)
   - [Start a screen's stylesheet download at its mount](#start-a-screens-stylesheet-download-at-its-mount)
@@ -21,6 +22,8 @@
   - [Resolve what the site publishes](#resolve-what-the-site-publishes)
   - [Find links to unlisted screens](#find-links-to-unlisted-screens)
   - [Check the indexing of a build](#check-the-indexing-of-a-build)
+  - [List the screens' routes from the aggregate](#list-the-screens-routes-from-the-aggregate)
+  - [Decide one route's verdict](#decide-one-routes-verdict)
 - [4. States (CDSL)](#4-states-cdsl)
   - [No Lifecycle to Model](#no-lifecycle-to-model)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -30,6 +33,7 @@
   - [The build served as the image serves it](#the-build-served-as-the-image-serves-it)
   - [A start that builds when needed](#a-start-that-builds-when-needed)
   - [Every screen built, only listed screens linked](#every-screen-built-only-listed-screens-linked)
+  - [Every screen mounts](#every-screen-mounts)
 - [6. Acceptance Criteria](#6-acceptance-criteria)
 
 <!-- /toc -->
@@ -67,7 +71,7 @@ The shell's build fetches the aggregate from a fixed place while its generator w
 - **Design**: [DESIGN.md](../../DESIGN.md), section 3.2 (deploy layout component), section 3.6 (compose and build the site, crawl the site), section 3.8 (deployment topology), section 4.3.4 (mount-independent addresses)
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.6
 - **Dependencies**: `cpt-site-feature-template-composition`, `cpt-site-feature-shell-layout-navigation`
-- **Code**: `scripts/site-publish.mjs`, `scripts/indexing-check.mjs`, `site/src-app/app/mfe/bootstrap.ts`, `site/src-app/app/mfe/screenDomain.ts`, `scripts/serve-dist.mjs`, `scripts/start.mjs`
+- **Code**: `scripts/site-publish.mjs`, `scripts/indexing-check.mjs`, `scripts/mount-check.mjs`, `site/src-app/app/mfe/bootstrap.ts`, `site/src-app/app/mfe/screenDomain.ts`, `scripts/serve-dist.mjs`, `scripts/start.mjs`
 
 ## 2. Actor Flows (CDSL)
 
@@ -175,6 +179,33 @@ Temporary: remove once FrontX templates share the UI kit across MFEs and the bui
 3. [x] - `p2` - **IF** the command is `check`, check the built site against the unlisted screens (`cpt-site-algo-production-build-layout-check-links`); print each finding and fail, or print that nothing links an unlisted screen and each one is built, registered and not indexable - `inst-check-site`
 4. [x] - `p2` - **IF** the config cannot be read or refuses its rules, print the message and exit with a failure - `inst-report-error`
 
+### Check that every screen mounts
+
+- [x] `p2` - **ID**: `cpt-site-flow-production-build-layout-screen-mounts`
+
+**Actor**: `cpt-site-actor-site-developer`
+
+**Use case**: `cpt-site-usecase-change-screen`
+
+**Success Scenarios**:
+- The developer, or CI, runs `node scripts/mount-check.mjs` after `npm run build`; every screen of the built site mounts, the command prints `mount-check: <mounted>/<total> screen(s) mount` and exits with success.
+
+**Error Scenarios**:
+- A route fails: the command prints the route with its reasons, and exits with a failure while any route fails.
+- `site/dist/` is missing or registers no screen: the command fails naming the build step to run first.
+- A page target of the browser crashes on attach, which a hardened CI or agent sandbox causes: the check relaunches Chrome once without its own sandbox, and says so.
+- `--base` is given without an address: the command prints its usage and exits with a failure.
+
+**Steps**:
+1. [x] - `p2` - Take the base address: the one `--base` names, or `site/dist/` served by `cpt-site-flow-production-build-layout-serve-dist` on a free local port; **IF** the build is missing, fail naming `npm run build` - `inst-open-base`
+2. [x] - `p2` - Read the build's own aggregate and the shell's screen domain instance, and list one route per screen extension of the screen domain (`cpt-site-algo-production-build-layout-screen-routes`); **IF** the build registers no screen, fail - `inst-list-routes`
+3. [x] - `p2` - Launch headless Chrome the design-verify runner launches it; **IF** a page target of that browser cannot answer a command, relaunch it once without its own sandbox and say so - `inst-launch-browser`
+4. [x] - `p2` - Open each route in a fresh page of the browser, the error collector injected before anything loads - `inst-open-route`
+5. [x] - `p2` - Wait for the screen's content: probe the screen's container until it holds rendered content, the shell shows its load-failure text, or the wait runs out - `inst-wait-content`
+6. [x] - `p2` - Collect the page's signals: the thrown exceptions and the failed requests the session captures, the console errors, the final address (a mount failure that also rewrites the address stays visible), and the time the route took - `inst-collect-signals`
+7. [x] - `p2` - Decide the route's verdict (`cpt-site-algo-production-build-layout-route-verdict`) - `inst-decide-route`
+8. [x] - `p2` - Print one line per route and the summary `mount-check: <mounted>/<total> screen(s) mount`, write the records when `--json` names a file, and exit 1 while any route failed, 0 otherwise - `inst-print-exit`
+
 ## 3. Processes / Business Logic (CDSL)
 
 ### Report a failed screen mount
@@ -275,6 +306,34 @@ The framework loader injects a screen's stylesheet links into its shadow root on
 5. [x] - `p2` - **RETURN** the messages - `inst-return-findings`
 6. [x] - `p2` - Run the mode the command names on `site/dist/`; print each message and fail, or print that the build holds; refuse an unknown mode or an indexed check without an origin - `inst-run-check`
 
+### List the screens' routes from the aggregate
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-screen-routes`
+
+**Input**: The build's parsed manifest aggregate, and the shell's screen domain instance.
+
+**Output**: One route per screen extension of the screen domain, the listed and the unlisted screens alike.
+
+**Steps**:
+1. [x] - `p2` - Walk the aggregate's package configs, taking an aggregate that is not a list as an empty one - `inst-walk-configs`
+2. [x] - `p2` - Keep the extensions of the screen domain only (the widgets of the demo fixtures live in another domain and mount no screen) - `inst-keep-screen-extensions`
+3. [x] - `p2` - Read the route token off the extension's declared route, a leading slash dropped; an extension without a token or an id mounts no route - `inst-read-token`
+4. [x] - `p2` - **RETURN** the routes, each with its token, its extension id and its `/?screen=<token>` address - `inst-return-routes`
+
+### Decide one route's verdict
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-route-verdict`
+
+**Input**: One route's record: whether it rendered, whether the shell showed its load-failure text, the page errors, the failed requests.
+
+**Output**: Whether the route holds, and the reasons it does not.
+
+**Steps**:
+1. [x] - `p2` - **IF** the screen never rendered content, keep the reason - `inst-if-not-rendered`
+2. [x] - `p2` - **IF** the shell showed its load-failure text, keep the reason - `inst-if-failure-text`
+3. [x] - `p2` - Keep a reason for every page error and every failed request; console errors alone never fail a route, a screen may log while it still mounts - `inst-keep-errors`
+4. [x] - `p2` - **RETURN** that the route holds when no reason was kept, and the reasons - `inst-return-verdict`
+
 ## 4. States (CDSL)
 
 ### No Lifecycle to Model
@@ -365,6 +424,21 @@ The system **MUST** list every screen unless `site.config.json` names it in `unl
 **Touches**:
 - API: `npm run build`, `npm run site:publish-check`, `node scripts/site-publish.mjs build | check`, `node scripts/indexing-check.mjs indexed <origin> | unindexed`, `unlistedScreens` and `hiddenEntries` in `site.config.json`, `VITE_SITE_HIDDEN_SCREENS`, `VITE_SITE_HIDDEN_ENTRIES`, `SITE_INDEXING`
 - Entities: Production build (`site/dist/`), manifest aggregate, site config
+
+### Every screen mounts
+
+- [x] `p2` - **ID**: `cpt-site-dod-production-build-layout-screen-mounts`
+
+The system **MUST** check every screen of the built site by its `/?screen=<token>` address in a headless browser, reading the routes from the build's own aggregate and the shell's screen domain (the unlisted screens included), **MUST** fail a route whose screen never renders content, whose shell shows its load-failure text, that threw, or that failed a request, **MUST** record the final address of each route and **MUST** exit with a failure while any route fails, so a screen that breaks at mount fails the check before the site is served or published.
+
+**Implements**:
+- `cpt-site-flow-production-build-layout-screen-mounts`
+- `cpt-site-algo-production-build-layout-screen-routes`
+- `cpt-site-algo-production-build-layout-route-verdict`
+
+**Touches**:
+- API: `node scripts/mount-check.mjs [--base <url>] [--json <file>]`
+- Entities: Production build (`site/dist/`), manifest aggregate, Screen extension
 
 ## 6. Acceptance Criteria
 

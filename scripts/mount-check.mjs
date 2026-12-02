@@ -6,17 +6,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isEntryPoint } from './entry-point.mjs';
 import { createServer, DIST, missingBuild } from './serve-dist.mjs';
-import { findChrome, launchChrome } from '../site/src-app/verify_packages/design-verify/runner/chrome.mjs';
-import { CdpSession, newTarget } from '../site/src-app/verify_packages/design-verify/runner/cdp.mjs';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import { mkdtempSync, rmSync } from 'node:fs';
 
 /** The repository root, resolved from this file so the working directory does not matter. */
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** The design-verify runner's folder, whose browser and protocol modules the check borrows: applied template territory, whose files the root type-check does not read and this script does not edit. */
+const RUNNER_DIR = path.join(ROOT, 'site', 'src-app', 'verify_packages', 'design-verify', 'runner');
+/** The file URL of the runner's browser module, held in a variable so the dynamic import's specifier is computed and never followed statically. */
+const RUNNER_CHROME_URL = pathToFileURL(path.join(RUNNER_DIR, 'chrome.mjs')).href;
+/** The file URL of the runner's protocol module, held in a variable so the dynamic import's specifier is computed and never followed statically. */
+const RUNNER_CDP_URL = pathToFileURL(path.join(RUNNER_DIR, 'cdp.mjs')).href;
 /** The build's registry of screens: the aggregate the shell registers the screens from. */
 const AGGREGATE_FILE = path.join(ROOT, 'site', 'dist', 'generated-mfe-manifests.json');
 /** The shell's screen domain instance: its `id` names the domain its extensions belong to, its `route` is the address key (`screen`). */
@@ -29,22 +33,124 @@ const PROBE_INTERVAL_MS = 250;
 const FAILURE_TEXTS = Object.freeze(['This page could not be loaded', 'This screen could not be loaded']);
 
 /**
+ * The design-verify runner's browser module, the members the check borrows. The module belongs to an applied template, which the root type-check does not read and this script does not edit, so it is imported over a computed file URL and its shape is described here, once, at the cast.
+ * @typedef {object} RunnerChromeModule
+ * @property {(options?: { chromePath?: string, env?: Record<string, string | undefined>, exists?: (p: string) => boolean, home?: string, listDir?: (dir: string) => string[] }) => string} findChrome - the Chrome executable of this machine, found the runner's way
+ * @property {(execPath: string, options?: { timeoutMs?: number }) => Promise<{ endpoint: string, stop: () => void }>} launchChrome - headless Chrome launched with a throwaway profile, resolved to its DevTools HTTP endpoint
+ */
+
+/**
+ * The runner's CDP session, the members the check uses on a session.
+ * @typedef {object} RunnerCdpSession
+ * @property {() => Promise<void>} connect
+ * @property {(data: string) => void} handleMessage
+ * @property {(method: string, params?: object) => Promise<any>} send
+ * @property {(expression: string, options?: { awaitPromise?: boolean }) => Promise<{ value?: any, error?: string | undefined }>} evaluate
+ * @property {(url: string) => Promise<void>} navigate
+ * @property {(reason?: Error) => void} close
+ * @property {string[]} consoleLines
+ */
+
+/**
+ * The design-verify runner's protocol module: its session class, which the check's own session extends, and the target factory.
+ * @typedef {object} RunnerCdpModule
+ * @property {{ new (wsUrl: string, options?: { WebSocketImpl?: typeof WebSocket, commandTimeoutMs?: number }): RunnerCdpSession }} CdpSession
+ * @property {(cdpHttpUrl: string, fetchImpl?: typeof fetch) => Promise<string>} newTarget
+ */
+
+/**
+ * The check's own session: the runner's session with the two lists its message handler keeps.
+ * @typedef {RunnerCdpSession & { pageErrors: string[], failedRequests: string[] }} MountCdpSessionInstance
+ */
+
+/**
+ * @typedef {{ new (wsUrl: string, options?: { commandTimeoutMs?: number }): MountCdpSessionInstance }} MountCdpSessionClass
+ */
+
+/** @type {{ chrome: RunnerChromeModule, cdp: RunnerCdpModule, MountCdpSession: MountCdpSessionClass } | undefined} */
+let runner;
+
+/**
+ * Loads the two runner modules once, the first check that needs them. Their specifiers are the computed file URLs held above, so no static import ever leads the root type-check into the runner's files.
+ * @returns {Promise<{ chrome: RunnerChromeModule, cdp: RunnerCdpModule, MountCdpSession: MountCdpSessionClass }>}
+ */
+async function loadRunner() {
+  let loaded = runner;
+  if (loaded === undefined) {
+    const chrome = /** @type {RunnerChromeModule} */ (await import(RUNNER_CHROME_URL));
+    const cdp = /** @type {RunnerCdpModule} */ (await import(RUNNER_CDP_URL));
+    loaded = { chrome, cdp, MountCdpSession: createMountSessionClass(cdp) };
+    runner = loaded;
+  }
+  return loaded;
+}
+
+/**
+ * The check's own CDP session class, built on the runner's: it also keeps the page's thrown exceptions and the network's failed requests, which the design-verify runner's session leaves to the console log. A factory builds it after the dynamic import, because the runner's class exists only then.
+ * @param {RunnerCdpModule} runner - the runner's protocol module
+ * @returns {MountCdpSessionClass}
+ */
+function createMountSessionClass(runner) {
+  return class MountCdpSession extends runner.CdpSession {
+    /**
+     * @param {string} wsUrl - the target's webSocketDebuggerUrl
+     * @param {{ commandTimeoutMs?: number }} [options]
+     */
+    constructor(wsUrl, options = {}) {
+      super(wsUrl, options);
+      /** @type {string[]} */
+      this.pageErrors = [];
+      /** @type {string[]} */
+      this.failedRequests = [];
+    }
+
+    /** The runner's message handling with the two lists kept: a field, so it matches the session's property-shaped member. @param {string} data */
+    handleMessage = (data) => {
+      try {
+        const msg = JSON.parse(data);
+        if (msg.method === 'Runtime.exceptionThrown') {
+          const details = msg.params?.exceptionDetails;
+          this.pageErrors.push(String(details?.exception?.description ?? details?.text ?? 'an exception the page threw'));
+        } else if (msg.method === 'Network.loadingFailed') {
+          this.failedRequests.push(`${msg.params?.errorText ?? 'failed'} (${msg.params?.type ?? 'request'})`);
+        } else if (msg.method === 'Network.responseReceived') {
+          const status = msg.params?.response?.status ?? 0;
+          if (status >= 400) this.failedRequests.push(`HTTP ${status} ${msg.params?.response?.url ?? ''}`);
+        }
+      } catch {
+        /* not JSON: the base class ignores it too */
+      }
+      super.handleMessage(data);
+    };
+  };
+}
+
+/**
  * One route per screen extension of the aggregate: the extensions of the screen domain only (the widgets of the demo fixtures live in another domain and mount no screen), their token read off the declared route, listed and unlisted screens alike.
  * @param {unknown} aggregate - the parsed generated-mfe-manifests.json
  * @param {{ id: string, route: string }} domain - the shell's screen domain instance
  * @returns {{ token: string, id: string, route: string }[]}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-screen-routes:p2
 export function screenRoutesFromAggregate(aggregate, domain) {
   const routes = [];
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-walk-configs
   for (const config of Array.isArray(aggregate) ? aggregate : []) {
+    // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-walk-configs
+    // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-keep-screen-extensions
     for (const extension of /** @type {{ extensions?: { id?: unknown, domain?: unknown, route?: unknown }[] }} */ (config)?.extensions ?? []) {
       if (extension?.domain !== domain.id) continue;
+      // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-keep-screen-extensions
+      // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-read-token
       const token = String(extension.route ?? '').replace(/^\//, '');
       if (token === '' || typeof extension.id !== 'string') continue;
+      // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-read-token
       routes.push({ token, id: extension.id, route: `/?screen=${token}` });
     }
   }
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-return-routes
   return routes;
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-return-routes
 }
 
 /**
@@ -52,13 +158,22 @@ export function screenRoutesFromAggregate(aggregate, domain) {
  * @param {{ rendered: boolean, failureTextShown: boolean, pageErrors: string[], failedRequests: string[] }} record
  * @returns {{ ok: boolean, reasons: string[] }}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-route-verdict:p2
 export function routeVerdict(record) {
   const reasons = [];
+  // @cpt-begin:cpt-site-algo-production-build-layout-route-verdict:p2:inst-if-not-rendered
   if (!record.rendered) reasons.push('the screen never rendered content');
+  // @cpt-end:cpt-site-algo-production-build-layout-route-verdict:p2:inst-if-not-rendered
+  // @cpt-begin:cpt-site-algo-production-build-layout-route-verdict:p2:inst-if-failure-text
   if (record.failureTextShown) reasons.push('the shell shows its load-failure text');
+  // @cpt-end:cpt-site-algo-production-build-layout-route-verdict:p2:inst-if-failure-text
+  // @cpt-begin:cpt-site-algo-production-build-layout-route-verdict:p2:inst-keep-errors
   for (const error of record.pageErrors) reasons.push(`page error: ${error}`);
   for (const request of record.failedRequests) reasons.push(`failed request: ${request}`);
+  // @cpt-end:cpt-site-algo-production-build-layout-route-verdict:p2:inst-keep-errors
+  // @cpt-begin:cpt-site-algo-production-build-layout-route-verdict:p2:inst-return-verdict
   return reasons.length === 0 ? { ok: true, reasons } : { ok: false, reasons };
+  // @cpt-end:cpt-site-algo-production-build-layout-route-verdict:p2:inst-return-verdict
 }
 
 /**
@@ -73,38 +188,6 @@ function errorText(error) {
 /** Unique values in their first-seen order. @param {string[]} values */
 function unique(values) {
   return [...new Set(values)];
-}
-
-/**
- * A CDP session that also keeps the page's thrown exceptions and the network's failed requests, which the design-verify runner's session leaves to the console log.
- */
-class MountCdpSession extends CdpSession {
-  constructor(wsUrl, options = {}) {
-    super(wsUrl, options);
-    /** @type {string[]} */
-    this.pageErrors = [];
-    /** @type {string[]} */
-    this.failedRequests = [];
-  }
-
-  /** @param {string} data */
-  handleMessage(data) {
-    try {
-      const msg = JSON.parse(data);
-      if (msg.method === 'Runtime.exceptionThrown') {
-        const details = msg.params?.exceptionDetails;
-        this.pageErrors.push(String(details?.exception?.description ?? details?.text ?? 'an exception the page threw'));
-      } else if (msg.method === 'Network.loadingFailed') {
-        this.failedRequests.push(`${msg.params?.errorText ?? 'failed'} (${msg.params?.type ?? 'request'})`);
-      } else if (msg.method === 'Network.responseReceived') {
-        const status = msg.params?.response?.status ?? 0;
-        if (status >= 400) this.failedRequests.push(`HTTP ${status} ${msg.params?.response?.url ?? ''}`);
-      }
-    } catch {
-      /* not JSON: the base class ignores it too */
-    }
-    super.handleMessage(data);
-  }
 }
 
 /** The error collector injected into the page before anything loads: the window's error events and unhandled rejections, which the CDP session's own capture does not separate from the console. */
@@ -157,16 +240,20 @@ const SCREEN_PROBE = `
  * @returns {Promise<{ route: string, address: string | undefined, rendered: boolean, failureTextShown: boolean, pageErrors: string[], consoleErrors: string[], failedRequests: string[], elapsedMs: number }>}
  */
 async function checkRoute(endpoint, base, screen, options = {}) {
+  const { cdp, MountCdpSession } = await loadRunner();
   const timeoutMs = options.timeoutMs ?? RENDER_TIMEOUT_MS;
   const started = Date.now();
   /** @type {{ route: string, address: string | undefined, rendered: boolean, failureTextShown: boolean, pageErrors: string[], consoleErrors: string[], failedRequests: string[], elapsedMs: number }} */
   const record = { route: screen.route, address: undefined, rendered: false, failureTextShown: false, pageErrors: [], consoleErrors: [], failedRequests: [], elapsedMs: 0 };
-  const session = new MountCdpSession(await newTarget(endpoint));
+  const session = new MountCdpSession(await cdp.newTarget(endpoint));
   try {
+    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-route
     await session.connect();
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: ERROR_COLLECTOR });
     await session.send('Network.enable');
     await session.navigate(`${base}${screen.route.slice(1)}`);
+    // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-route
+    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-wait-content
     for (;;) {
       const probe = await session.evaluate(SCREEN_PROBE);
       if (probe.error !== undefined) {
@@ -186,6 +273,8 @@ async function checkRoute(endpoint, base, screen, options = {}) {
       if (Date.now() - started >= timeoutMs) break;
       await new Promise((resolve) => setTimeout(resolve, PROBE_INTERVAL_MS));
     }
+    // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-wait-content
+    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-collect-signals
     const final = await session.evaluate('({ address: location.href, pageErrors: window.__mountCheck ? window.__mountCheck.pageErrors : [] })');
     if (final.error !== undefined) record.pageErrors.push(`the check's final read failed: ${final.error}`);
     else {
@@ -202,6 +291,7 @@ async function checkRoute(endpoint, base, screen, options = {}) {
     record.elapsedMs = Date.now() - started;
     session.close();
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-collect-signals
   return record;
 }
 
@@ -211,6 +301,7 @@ async function checkRoute(endpoint, base, screen, options = {}) {
  * @returns {Promise<{ base: string, close: () => void }>}
  */
 async function openBase(baseArg) {
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
   if (baseArg !== undefined) {
     return { base: baseArg.endsWith('/') ? baseArg : `${baseArg}/`, close: () => {} };
   }
@@ -225,7 +316,9 @@ async function openBase(baseArg) {
     });
   });
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
-  return { base: `http://127.0.0.1:${port}/`, close: () => server.close() };
+  const opened = { base: `http://127.0.0.1:${port}/`, close: () => server.close() };
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
+  return opened;
 }
 
 /**
@@ -234,7 +327,8 @@ async function openBase(baseArg) {
  * @returns {Promise<boolean>}
  */
 async function targetAnswers(endpoint) {
-  const session = new CdpSession(await newTarget(endpoint), { commandTimeoutMs: 5_000 });
+  const { cdp } = await loadRunner();
+  const session = new cdp.CdpSession(await cdp.newTarget(endpoint), { commandTimeoutMs: 5_000 });
   try {
     await session.connect();
     await session.send('Runtime.enable');
@@ -313,12 +407,15 @@ function launchChromeWithArgs(execPath, extraArgs) {
  * @returns {Promise<{ endpoint: string, stop: () => void }>}
  */
 async function launchBrowser() {
-  const execPath = findChrome();
-  const running = await launchChrome(execPath);
+  const { chrome } = await loadRunner();
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
+  const execPath = chrome.findChrome();
+  const running = await chrome.launchChrome(execPath);
   if (await targetAnswers(running.endpoint)) return running;
   running.stop();
   console.log('mount-check: a page target of the browser crashes on attach; relaunching Chrome without its own sandbox');
   return launchChromeWithArgs(execPath, ['--no-sandbox']);
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
 }
 
 /**
@@ -326,11 +423,14 @@ async function launchBrowser() {
  * @param {{ base?: string, timeoutMs?: number }} [options]
  * @returns {Promise<{ records: object[], failed: number }>}
  */
+// @cpt-dod:cpt-site-dod-production-build-layout-screen-mounts:p2
 export async function mountCheck(options = {}) {
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-list-routes
   const aggregate = JSON.parse(fs.readFileSync(AGGREGATE_FILE, 'utf8'));
   const domain = JSON.parse(fs.readFileSync(SCREEN_DOMAIN_FILE, 'utf8'));
   const screens = screenRoutesFromAggregate(aggregate, domain);
   if (screens.length === 0) throw new Error('mount-check: the build registers no screen; run npm run build first');
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-list-routes
   const { base, close } = await openBase(options.base);
   const browser = launchBrowser();
   try {
@@ -340,8 +440,10 @@ export async function mountCheck(options = {}) {
       let failed = 0;
       for (const screen of screens) {
         const record = await checkRoute(endpoint, base, screen, { timeoutMs: options.timeoutMs });
+        // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-decide-route
         const verdict = routeVerdict(record);
         if (!verdict.ok) failed += 1;
+        // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-decide-route
         console.log(`${verdict.ok ? 'ok  ' : 'fail'} ${screen.route}${verdict.ok ? '' : `: ${verdict.reasons.join('; ')}`}`);
         records.push({ ...record, ok: verdict.ok, reasons: verdict.reasons });
       }
@@ -355,6 +457,7 @@ export async function mountCheck(options = {}) {
 }
 
 /** @returns {Promise<void>} */
+// @cpt-flow:cpt-site-flow-production-build-layout-screen-mounts:p2
 async function main() {
   const argv = process.argv.slice(2);
   const baseArg = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : undefined;
@@ -364,10 +467,12 @@ async function main() {
     process.exitCode = 2;
     return;
   }
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-print-exit
   const { records, failed } = await mountCheck({ base: baseArg });
   if (jsonArg !== undefined) fs.writeFileSync(jsonArg, `${JSON.stringify(records, null, 2)}\n`);
   console.log(`mount-check: ${records.length - failed}/${records.length} screen(s) mount`);
   if (failed > 0) process.exitCode = 1;
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-print-exit
 }
 
 if (isEntryPoint(import.meta.url)) {

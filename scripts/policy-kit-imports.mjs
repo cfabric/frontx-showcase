@@ -26,6 +26,7 @@ const SKIPPED_DIRS = new Set(['dist', 'node_modules', 'coverage', '.git']);
 const MESSAGE = 'move the types to a separate `import type` line: an inline type next to a value in a bundled package leaves a bare import of the kit\'s barrel in the built screen';
 
 /** Whether a module specifier is the kit's barrel or one of its subpaths. */
+// @cpt-algo:cpt-site-algo-repository-policies-check-kit-imports:p3
 function isKitModule(specifier) {
   return specifier === KIT || specifier.startsWith(`${KIT}/`);
 }
@@ -36,6 +37,7 @@ function isKitModule(specifier) {
  * @returns {boolean}
  */
 export function isMixedKitImport(node) {
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-judge-import
   const clause = node.importClause;
   if (!clause || clause.isTypeOnly) return false;
   if (!isKitModule(ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : '')) return false;
@@ -43,6 +45,7 @@ export function isMixedKitImport(node) {
   const values = (clause.name ? 1 : 0) + elements.filter((element) => !element.isTypeOnly).length;
   const inlineTypes = elements.filter((element) => element.isTypeOnly).length;
   return values > 0 && inlineTypes > 0;
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-judge-import
 }
 
 /**
@@ -51,6 +54,7 @@ export function isMixedKitImport(node) {
  * @returns {{ lines: number[], errors: string[] }}
  */
 export function mixedKitImportLines(file) {
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-check-file
   let text;
   try {
     text = fs.readFileSync(file, 'utf8');
@@ -66,6 +70,7 @@ export function mixedKitImportLines(file) {
     }
   }
   return { lines, errors: [] };
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-check-file
 }
 
 /**
@@ -77,6 +82,7 @@ export function bundledPackages(root) {
   /** @type {Map<string, string>} */
   const names = new Map();
   const errors = [];
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-read-excludes
   for (const templateDir of findTemplateDirs(root)) {
     const packagesDir = path.join(templateDir, SCREEN_PACKAGES);
     if (!fs.existsSync(packagesDir)) continue;
@@ -104,6 +110,7 @@ export function bundledPackages(root) {
       ts.forEachChild(source, visit);
     }
   }
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-read-excludes
   return { names, errors };
 }
 
@@ -115,6 +122,7 @@ export function bundledPackages(root) {
  */
 export function packageSourceDirs(root, name) {
   const dirs = [];
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-find-sources
   for (const templateDir of findTemplateDirs(root)) {
     const packagesDir = path.join(templateDir, SOURCE_PACKAGES);
     if (!fs.existsSync(packagesDir)) continue;
@@ -131,11 +139,13 @@ export function packageSourceDirs(root, name) {
       if (pkg.name === name) dirs.push(path.join(packagesDir, entry.name));
     }
   }
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-find-sources
   return dirs;
 }
 
 /** Every source file under a directory, as absolute paths, sorted, the installs and the build output out. */
 function sourceFiles(dir) {
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-list-files
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir, { withFileTypes: true })
@@ -145,41 +155,56 @@ function sourceFiles(dir) {
       if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : sourceFiles(child);
       return entry.isFile() && SOURCE_FILE.test(entry.name) ? [child] : [];
     });
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-list-files
 }
 
 /**
  * @param {string} root - repository root
  * @returns {{ errors: string[], checked: number, packages: number }} - `checked` counts the source files read, `packages` the bundled packages found
  */
+// @cpt-dod:cpt-site-dod-repository-policies-kit-imports:p3
 export function runPolicyKitImports(root) {
   const { names, errors: discoveryErrors } = bundledPackages(root);
   const errors = [...discoveryErrors];
   let checked = 0;
   for (const [name, config] of [...names].sort(([a], [b]) => a.localeCompare(b))) {
     const dirs = packageSourceDirs(root, name);
+    // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-if-no-source
     if (dirs.length === 0) {
       errors.push(`${config}: excludes ${name}, whose sources no template delivers under ${SOURCE_PACKAGES.split(path.sep).join('/')}; the policy cannot check them`);
       continue;
     }
+    // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-if-no-source
     for (const dir of dirs) {
       for (const file of sourceFiles(dir)) {
         checked += 1;
         const { lines, errors: readErrors } = mixedKitImportLines(file);
         errors.push(...readErrors);
+        // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-report-mixed
         const where = path.relative(root, file).split(path.sep).join('/');
         for (const line of lines) errors.push(`${where}:${line}: ${MESSAGE} (npm run policy:kit-imports)`);
+        // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-report-mixed
       }
     }
   }
+  // @cpt-begin:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-return-result
   return { errors, checked, packages: names.size };
+  // @cpt-end:cpt-site-algo-repository-policies-check-kit-imports:p3:inst-return-result
 }
 
+// @cpt-flow:cpt-site-flow-repository-policies-run-policy:p3
 if (isEntryPoint(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-run-policy
   const { errors, checked, packages } = runPolicyKitImports(root);
+  // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-run-policy
+  // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-if-findings
   if (errors.length > 0) {
     for (const error of errors) console.error(`policy:kit-imports: ${error}`);
     process.exit(1);
   }
+  // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-if-findings
+  // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-report-checked
   console.log(`policy:kit-imports: ${packages} bundled package(s), ${checked} source files, no kit import mixes a value and an inline type`);
+  // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-report-checked
 }

@@ -23,6 +23,7 @@
   - [Check an exemptions ledger](#check-an-exemptions-ledger)
   - [Check colour literals](#check-colour-literals)
   - [Check the text rules](#check-the-text-rules)
+  - [Check the kit imports of the bundled packages](#check-the-kit-imports-of-the-bundled-packages)
 - [4. States (CDSL)](#4-states-cdsl)
   - [No Lifecycle to Model](#no-lifecycle-to-model)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -30,6 +31,7 @@
   - [CSS Modules on the kit's tokens, no Tailwind](#css-modules-on-the-kits-tokens-no-tailwind)
   - [No CSS in compositions, layout-only blocks](#no-css-in-compositions-layout-only-blocks)
   - [Brand and text rules over the repository](#brand-and-text-rules-over-the-repository)
+  - [No mixed kit import in a bundled package](#no-mixed-kit-import-in-a-bundled-package)
 - [6. Acceptance Criteria](#6-acceptance-criteria)
 
 <!-- /toc -->
@@ -271,6 +273,24 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 6. [x] - `p3` - Check every line against the file's rules (long dashes everywhere; the design-tool vendor name, the internal company domains and workspace name and the former product name in the owned scope), skipping a lock file's integrity and resolved lines - `inst-check-lines`
 7. [x] - `p3` - **RETURN** the findings, the number of files checked and the number of applied files left out - `inst-return-text-result`
 
+### Check the kit imports of the bundled packages
+
+- [x] `p3` - **ID**: `cpt-site-algo-repository-policies-check-kit-imports`
+
+**Input**: The repository root.
+
+**Output**: Every finding of the kit import rule, the number of source files checked and the number of bundled packages found.
+
+**Steps**:
+1. [x] - `p3` - Read the bundled package names out of the `exclude` list of every template screen's `vitePluginMfeGts({...})` call, each with the config that excludes it, and no hard-coded package list - `inst-read-excludes`
+2. [x] - `p3` - Find each name's source directories among the packages the templates deliver under `src-app/verify_packages/`, by the name in their package.json - `inst-find-sources`
+3. [x] - `p3` - **IF** no template delivers a name's sources, report the config and go on to the next name - `inst-if-no-source`
+4. [x] - `p3` - List each directory's source files, sorted, the installs and the build output out - `inst-list-files`
+5. [x] - `p3` - Judge one import declaration: an import from the kit's barrel or one of its subpaths that is not a whole-statement `import type` and carries both a value binding and an inline `type` element is mixed - `inst-judge-import`
+6. [x] - `p3` - Read and parse each source file, count it checked, and collect the lines of its mixed kit imports, or the error when the file cannot be read - `inst-check-file`
+7. [x] - `p3` - Report every mixed import with the file and its line, under the policy's name - `inst-report-mixed`
+8. [x] - `p3` - **RETURN** the errors, the files checked and the packages found - `inst-return-result`
+
 ## 4. States (CDSL)
 
 ### No Lifecycle to Model
@@ -349,6 +369,20 @@ The system **MUST** fail on a long dash in any text file git would record outsid
 **Touches**:
 - API: `npm run policy:text`, `npm run lint`
 - Entities: Shell change ledger
+
+### No mixed kit import in a bundled package
+
+- [x] `p3` - **ID**: `cpt-site-dod-repository-policies-kit-imports`
+
+The system **MUST** read the packages a screen's remote bundles out of the screens' `exclude` lists alone, **MUST** check every source file each one delivers under `src-app/verify_packages/`, and **MUST** fail on an import from `@gears-frontx/ui-kit`, its barrel or one of its subpaths, that mixes a value and an inline `type` in one statement, while a whole-statement `import type` and a package no screen bundles stay out, so a built screen never loads the kit's whole barrel behind a bare import.
+
+**Implements**:
+- `cpt-site-flow-repository-policies-run-policy`
+- `cpt-site-algo-repository-policies-check-kit-imports`
+
+**Touches**:
+- API: `npm run policy:kit-imports`, `npm run lint`
+- Entities: Template, Screen MFE package
 
 ## 6. Acceptance Criteria
 
