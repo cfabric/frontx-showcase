@@ -3,7 +3,7 @@
  */
 
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiRegistry } from '@gears-frontx/react';
 import { AccountsApiService } from './api/AccountsApiService';
 import { createDefaultAccountsMockUser } from './api/mock-user-store';
@@ -25,6 +25,11 @@ function stubProductionWindow(): void {
 }
 
 describe('demo mocks outside development', () => {
+  // The stubbed window must not reach a test added after this one.
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('answers the current-user request from its mock on a production origin', async () => {
     expect(window.location.hostname).toBe('localhost');
     stubProductionWindow();

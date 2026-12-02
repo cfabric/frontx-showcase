@@ -128,5 +128,7 @@ describe('catalogueRouteTree', () => {
     const filled = Array.from(nav.querySelectorAll('[data-section-current]'));
     expect(filled.map((row) => row.getAttribute('data-testid'))).toEqual(testId ? [testId] : []);
     if (testId) expect(filled[0]?.getAttribute('aria-current')).toBe('page');
+    // The filled row is a working link to the page it marks.
+    if (testId) expect(filled[0]?.getAttribute('href')).toBe(path);
   });
 });

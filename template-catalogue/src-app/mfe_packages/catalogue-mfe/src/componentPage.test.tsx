@@ -100,9 +100,10 @@ describe('navigation on a phone', () => {
     expect(select).toHaveProperty('value', '/foundations/typography');
   });
 
-  it('falls back to All components on a path with no option of its own', async () => {
+  // One path inside a section and one outside every section: neither has an option of its own.
+  it.each(['/components/no-such', '/elsewhere/entirely'])('falls back to All components on %s, a path with no option of its own', async (path) => {
     phoneViewport();
-    renderCatalogueAt('/components/no-such');
+    renderCatalogueAt(path);
     const select = await screen.findByTestId('page-select');
     expect(select).toHaveProperty('value', '/');
   });
