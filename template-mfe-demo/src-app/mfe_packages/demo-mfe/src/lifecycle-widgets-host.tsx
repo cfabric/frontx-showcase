@@ -27,42 +27,13 @@
  * module builds no routing wiring of its own.
  */
 import React, { useEffect, useState } from 'react';
-import {
-  createFrontX,
-  effects,
-  microfrontends,
-  queryCacheShared,
-  mock,
-  gtsPlugin,
-  ConcurrentMountStrategy,
-  ExtensionDomainImplementation,
-  ExtensionDomainImplementationFactory,
-  ActionHandler,
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_ACTION_UNMOUNT_EXT,
-  FRONTX_MFE_ENTRY_MF,
-  MfeHandlerMF,
-  ExtensionRouter,
-  screenDomain,
-  type ContainerHooks,
-  type DomainContext,
-  type ActionPayload,
-  type MountStrategy,
-  type ExtensionDomain,
-  type Extension,
-  type FrontXApp,
-  type MfManifest,
-  type MfeEntryMF,
-  type JSONSchema,
-  type ChildMfeBridge,
-  type MfeMountContext,
-  type MfeRegistry,
-} from '@gears-frontx/react';
-import {
-  themeSchema,
-  languageSchema,
-  extensionScreenSchema,
-} from '@gears-frontx/frontx-template-shell';
+import { createFrontX, effects, queryCacheShared, mock, type FrontXApp } from '@gears-frontx/react';
+import { ConcurrentMountStrategy, ExtensionDomainImplementation, ExtensionDomainImplementationFactory, type ContainerHooks, type DomainContext, type ActionPayload, type MountStrategy, type MfManifest, type MfeEntryMF } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_UNMOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { microfrontends, ActionHandler, MfeHandlerMF, type ExtensionDomain, type Extension, type ChildMfeBridge, type MfeMountContext, type MfeRegistry } from '@gears-frontx/react/mfe';
+import { gtsPlugin, FRONTX_ACTION_MOUNT_EXT, type JSONSchema } from '@gears-frontx/gts-plugin';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
+import { FRONTX_MFE_ENTRY_MF, extensionScreenSchema, languageSchema, screenDomain, themeSchema } from './shellContract';
 import { Alert, AlertDescription, Button, Spinner } from '@gears-frontx/ui-kit';
 import { WidgetsHostNotFound, WidgetsHostPage, widgetsHostRouteTree } from './routes-widgets-host';
 import { KitThemedLifecycle } from './shared/KitThemedLifecycle';
@@ -89,8 +60,9 @@ export const widgetsHostApp = createFrontX()
     typeSystem: gtsPlugin,
     mfeHandlers: [new MfeHandlerMF(FRONTX_MFE_ENTRY_MF)],
   }))
-  .use(mock())
-  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on every mock toggle it hears).
+  // enabledByDefault - no API service is registered here, but every runtime on the page must start in the same mock state: a mock toggle that changes it would clear the page's shared query cache (the framework's queryCache handler clears on a toggle that differs from the scope's state).
+  .use(mock({ enabledByDefault: true }))
+  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on a mock toggle that differs from its scope's state).
   .use(queryCacheShared())
   .build();
   // @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-nested-app:p1:inst-build-app
@@ -211,7 +183,9 @@ export async function bootstrapWidgetsRuntime(
   console.info(
     `[demo-mfe widgets-host] Fetching MFE manifests from ${manifestsUrl}`,
   );
-  const response = await fetch(manifestsUrl);
+  // As in the host bootstrap: the file keeps its name across builds and names content-hashed chunks, so a stored
+  // copy is confirmed with the server before it is used.
+  const response = await fetch(manifestsUrl, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(
       `[demo-mfe widgets-host] Failed to load MFE manifests from ${manifestsUrl}: ${response.status} ${response.statusText}`,
@@ -237,7 +211,7 @@ export async function bootstrapWidgetsRuntime(
   // onto the shell's own `gtsPlugin` singleton (see
   // `loader.ts`'s comment: "application-specific derived schemas ...
   // registered at the application layer"). They MUST be registered here
-  // before ANY domain that references them by `x-gts-ref` in its own
+  // before ANY domain that references them by `x-gts-instance-ref` in its own
   // `sharedProperties` - not only the well-known `screenDomain` registered
   // below, but also the manifest-declared widgets domain in the loop that
   // follows. Registering these three ahead of the manifest-driven domain loop
@@ -276,7 +250,7 @@ export async function bootstrapWidgetsRuntime(
   // package's mfe.json), so it is registered directly here rather than
   // sourced from the fetched manifest - this registry never takes ownership
   // of it (no `registerDomain` call), it only needs the declaration present
-  // for `x-gts-ref` resolution (e.g. widget-a's "mount Hello World in the
+  // for `x-gts-instance-ref` resolution (e.g. widget-a's "mount Hello World in the
   // shell's screen domain" escalates through here on its way up, and
   // admission validation for that action checks referenced entities against
   // the store before the action ever reaches cross-hop routing). Its own
@@ -308,7 +282,7 @@ export async function bootstrapWidgetsRuntime(
     for (const extension of config.extensions ?? []) {
       // Register every extension declared by any fetched manifest opaquely
       // on this nested type system - not just the widgets-domain ones this
-      // registry owns and mounts below - so `x-gts-ref` validation for an
+      // registry owns and mounts below - so `x-gts-instance-ref` validation for an
       // action referencing a foreign-domain extension instance (e.g. the
       // shell's Hello World screen extension) resolves; in the shell the
       // realm's shared store already holds them, and an identical
@@ -635,7 +609,7 @@ class DemoMfeWidgetsHostLifecycle extends KitThemedLifecycle {
         }
       >
         <WidgetsHostNotFound.Provider value={this.onDomainAttached}>
-          <ExtensionRouter registry={registry} routeTree={widgetsHostRouteTree} />
+          <ExtensionRouter routeTree={widgetsHostRouteTree} />
         </WidgetsHostNotFound.Provider>
       </WidgetsHostPage.Provider>
     );

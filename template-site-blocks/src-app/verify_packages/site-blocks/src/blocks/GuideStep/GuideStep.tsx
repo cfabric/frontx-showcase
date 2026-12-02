@@ -1,7 +1,6 @@
 import { createElement, type ReactNode } from 'react';
 import { Check, FileCode } from 'lucide-react';
-import { Badge, Card, CardContent, CardHeader, Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, Separator } from '@gears-frontx/ui-kit';
-import { CardTitle, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Text, VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Badge, Card, CardContent, CardHeader, Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, Separator, CardTitle, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Text, VisuallyHidden } from '@gears-frontx/ui-kit';
 
 import styles from './GuideStep.module.css';
 
@@ -57,7 +56,7 @@ export function GuideStep({ id, number, title, lead, code, files, result, expect
           <Badge variant="accent" aria-hidden="true" className={styles.number}>
             {number}
           </Badge>
-          <Heading id={id} size="heading-1" tabIndex={-1} className={styles.title}>
+          <Heading id={id} typography="heading-1" tabIndex={-1} className={styles.title}>
             {title}
           </Heading>
         </div>
@@ -65,11 +64,17 @@ export function GuideStep({ id, number, title, lead, code, files, result, expect
         {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-guide-step:p1:inst-heading */}
         {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-guide-step:p1:inst-code */}
         {code ? (
-          <CodeBlock code={code.code} label={code.title} wrap>
+          <CodeBlock>
             <CodeBlockHeader>
               <CodeBlockTitle>{code.title}</CodeBlockTitle>
-              <CodeBlockCopyButton copyLabel={copyLabel} copiedLabel={copiedLabel} />
+              <CodeBlockActions>
+                <CodeBlockCopyButton value={code.code} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+              </CodeBlockActions>
             </CodeBlockHeader>
+            {/* A wrapped command has nothing to scroll, so it is no tab stop: the kit's content is focusable by default. */}
+            <CodeBlockContent wrap tabIndex={undefined}>
+              {code.code}
+            </CodeBlockContent>
           </CodeBlock>
         ) : null}
         {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-guide-step:p1:inst-code */}
@@ -84,7 +89,7 @@ export function GuideStep({ id, number, title, lead, code, files, result, expect
                 <ItemContent>
                   <ItemTitle>{file.name}</ItemTitle>
                   <ItemDescription>{file.text}</ItemDescription>
-                  <Text variant="mono" tone="muted" render={createElement('code')}>
+                  <Text typography="mono" tone="muted" render={createElement('code')}>
                     {file.path}
                   </Text>
                 </ItemContent>
@@ -96,7 +101,7 @@ export function GuideStep({ id, number, title, lead, code, files, result, expect
         {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-guide-step:p1:inst-result */}
         {result}
         {expected ? (
-          <Text variant="meta" tone="muted" className={styles.expected}>
+          <Text typography="meta" tone="muted" className={styles.expected}>
             <Check aria-hidden="true" className={styles.icon} />
             <span>
               <VisuallyHidden>{expected.label} </VisuallyHidden>

@@ -8,6 +8,9 @@
     // describe the library build, and without this a check-only run writes
     // build output into dist/.
     "noEmit": true,
+    // The tests import scripts that run under plain node (build-mfes,
+    // generate-mfe-manifests), whose specifiers name the .ts files.
+    "allowImportingTsExtensions": true,
     "declaration": false,
     "declarationMap": false,
     "sourceMap": false

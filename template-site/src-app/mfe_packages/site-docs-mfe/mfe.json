@@ -12,10 +12,10 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "x-gts-ref": "/$id"
+          "x-gts-type-ref": "/$id"
         },
         "target": {
-          "x-gts-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.site_docs.screens.docs.v1",
+          "x-gts-instance-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.site_docs.screens.docs.v1",
           "$comment": "The screen that shows the page: the only target of this action"
         },
         "payload": {

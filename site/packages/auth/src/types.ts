@@ -2,7 +2,7 @@
 // Session types
 // ---------------------------------------------------------------------------
 
-/** Bearer token session - Authorization header transport */
+/** Bearer token session — Authorization header transport */
 export interface BearerAuthSession {
   kind: 'bearer';
   /** Access token (required for bearer) */
@@ -13,7 +13,7 @@ export interface BearerAuthSession {
   expiresAt?: number;
 }
 
-/** Cookie session - withCredentials transport */
+/** Cookie session — withCredentials transport */
 export interface CookieAuthSession {
   kind: 'cookie';
   /** CSRF token (if server requires it) */
@@ -22,7 +22,7 @@ export interface CookieAuthSession {
   expiresAt?: number;
 }
 
-/** Custom session - provider-defined, no standard transport */
+/** Custom session — provider-defined, no standard transport */
 export interface CustomAuthSession {
   kind: 'custom';
   /** Provider-specific data */
@@ -129,14 +129,14 @@ export interface AuthCheckResult {
   session?: AuthSession;
 }
 
-/** Redirect transition - requires redirectUrl */
+/** Redirect transition — requires redirectUrl */
 export interface AuthTransitionRedirect {
   type: 'redirect';
-  /** Plain URL / path - no router semantics */
+  /** Plain URL / path — no router semantics */
   redirectUrl: string;
 }
 
-/** No-op transition - login/logout completed without navigation */
+/** No-op transition — login/logout completed without navigation */
 export interface AuthTransitionNone {
   type: 'none';
 }
@@ -176,7 +176,7 @@ export interface AuthIdentity {
 }
 
 // ---------------------------------------------------------------------------
-// Transport adapter (interfaces only - for future @gears-frontx/api binding)
+// Transport adapter (interfaces only — for future @gears-frontx/api binding)
 // ---------------------------------------------------------------------------
 
 export interface AuthTransportRequest {

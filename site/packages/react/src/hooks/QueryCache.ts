@@ -1,5 +1,5 @@
 /**
- * QueryCache - restricted interface for interacting with the shared QueryClient.
+ * QueryCache — restricted interface for interacting with the shared QueryClient.
  *
  * MFEs and screen-set components access the cache only through this sanctioned
  * public interface. It is injected as { queryCache } into useApiMutation

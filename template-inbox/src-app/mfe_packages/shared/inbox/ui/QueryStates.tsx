@@ -1,6 +1,5 @@
 import { CircleAlertIcon } from 'lucide-react';
-import { Alert, AlertAction, AlertDescription, Button, Spinner } from '@gears-frontx/ui-kit';
-import { AlertTitle } from '@gears-frontx/kit-candidates';
+import { Alert, AlertAction, AlertDescription, Button, Spinner, AlertTitle } from '@gears-frontx/ui-kit';
 import type { ApiQueryResult } from '@gears-frontx/react';
 import type { Translate } from '../i18n/translate';
 import { PaneState } from '../blocks/PaneState';

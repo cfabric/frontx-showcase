@@ -24,8 +24,8 @@ The call to action that closes an index: an open row under a rule, the title and
 |------|------|
 | Region | `aside` named by its heading |
 | Rule | kit `Separator` |
-| Title | kit-candidates `Heading` (`display`) as `h2` |
-| Sentence | kit-candidates `Text` (muted) |
+| Title | kit `Heading` (`display`) as `h2` |
+| Sentence | kit `Text` (muted) |
 
 ## Layout
 

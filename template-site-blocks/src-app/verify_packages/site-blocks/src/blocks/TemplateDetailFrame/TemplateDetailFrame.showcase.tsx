@@ -1,5 +1,4 @@
-import { Card, CardContent, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle, Text } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, CardHeader, CardTitle, Text } from '@gears-frontx/ui-kit';
 import { TemplateDetailFrame } from './TemplateDetailFrame';
 
 export const showcase = { title: 'Template detail frame', group: 'docs', summary: 'The frame of a template page: the file explorer across the column, then the body beside the facts.', ownsPageTitle: true } as const;

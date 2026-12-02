@@ -695,7 +695,7 @@
       "property": "text-align",
       "value": "center",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit candidate Text and Heading have no alignment option for a centred summary"
+      "waitsFor": "Kit gap: the kit Text and Heading have no alignment option for a centred summary"
     },
     {
       "file": "DataTableSection/DataTableSection.module.css",
@@ -703,7 +703,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "DataTableSection/DataTableSection.module.css",
@@ -711,7 +711,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ListPane/ListPane.module.css",
@@ -719,7 +719,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ListPane/ListPane.module.css",
@@ -727,7 +727,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "NavColumn/NavColumn.module.css",
@@ -735,7 +735,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "NavColumn/NavColumn.module.css",
@@ -743,7 +743,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "PagePane/PagePane.module.css",
@@ -751,7 +751,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "PagePane/PagePane.module.css",
@@ -759,7 +759,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "RecordList/RecordList.module.css",
@@ -767,7 +767,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "RecordList/RecordList.module.css",
@@ -775,7 +775,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "StatCard/StatCard.module.css",
@@ -791,7 +791,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "StatCard/StatCard.module.css",
@@ -799,7 +799,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "StatCard/StatCard.module.css",
@@ -823,7 +823,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ThreadListItem/ThreadListItem.module.css",
@@ -831,7 +831,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ThreadPane/ThreadPane.module.css",
@@ -839,7 +839,7 @@
       "property": "text-overflow",
       "value": "ellipsis",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ThreadPane/ThreadPane.module.css",
@@ -847,7 +847,7 @@
       "property": "white-space",
       "value": "nowrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit text parts (the kit candidate Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
+      "waitsFor": "Kit gap: the kit text parts (the kit Text, ItemTitle, ItemDescription, a table cell) have no single-line truncation option with an ellipsis"
     },
     {
       "file": "ThreadPane/ThreadPane.module.css",
@@ -855,7 +855,7 @@
       "property": "white-space",
       "value": "pre-wrap",
       "kind": "kit-gap",
-      "waitsFor": "Kit gap: the kit candidate Text has no option that keeps the authored line breaks of a plain-text message"
+      "waitsFor": "Kit gap: the kit Text has no option that keeps the authored line breaks of a plain-text message"
     },
     {
       "file": "TranscriptMessage/TranscriptMessage.module.css",

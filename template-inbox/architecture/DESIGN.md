@@ -69,7 +69,7 @@ What the four packages share is a plain folder, `shared/inbox/`, imported throug
 |--------|-------------|--------------|-----------------|----------------------|
 | `cpt-template-inbox-nfr-accessibility` | One top-level heading, focus on arrival, 4.5:1 text contrast in both themes | screen frame, shared UI, each screen | One heading component per screen with focus requested on every mount of the screen and on a change of page; a hidden list pane's title is plain text; only badge and avatar tones that keep 4.5:1 in both themes | screen tests counting top-level headings; design guardrails checks |
 | `cpt-template-inbox-nfr-container-layout` | Layout from the screen's own width | screen frame, shared UI | The frame root is a named size container, measured before the first paint; panes follow container rules on one breakpoint table; layout decisions in code read the measured layout | the shared layout test holds every package's stylesheet to the breakpoint table |
-| `cpt-template-inbox-nfr-kit-only` | Kit controls and tokens only | every screen, shared UI | Components from `@gears-frontx/ui-kit` and the kit candidates (`@gears-frontx/kit-candidates`); screen components import no stylesheet and draw their panes, lists, threads, composers and cards through the blocks of the shared folder, whose stylesheets are layout on kit tokens with every other declaration a row of the exemptions ledger; logical properties only; kit gaps recorded in section 4.4 | checked by the hosting repository's own-styles check and lint |
+| `cpt-template-inbox-nfr-kit-only` | Kit controls and tokens only | every screen, shared UI | Components from `@gears-frontx/ui-kit`; screen components import no stylesheet and draw their panes, lists, threads, composers and cards through the blocks of the shared folder, whose stylesheets are layout on kit tokens with every other declaration a row of the exemptions ledger; logical properties only; kit gaps recorded in section 4.4 | checked by the hosting repository's own-styles check and lint |
 
 ### 1.3 Architecture Layers
 
@@ -108,11 +108,11 @@ graph TD
 
 | Layer | Responsibility | Technology |
 |-------|---------------|------------|
-| Presentation | Screens, blocks and shared components in each screen's shadow root | React 19, `@gears-frontx/ui-kit`, `@gears-frontx/kit-candidates`, block CSS modules on kit tokens, Recharts (dashboard) |
+| Presentation | Screens, blocks and shared components in each screen's shadow root | React 19, `@gears-frontx/ui-kit`, block CSS modules on kit tokens, Recharts (dashboard) |
 | Routing | Each screen's route tree inside its address entry | `@gears-frontx/routing`, `@gears-frontx/routing-tanstack`, the framework's extension router |
 | Application | Package app, store and slices, query hooks, actions chains | `@gears-frontx/react` (framework, state, query cache, microfrontends) |
 | Data | Services, mock maps, each package's mock state, seeds | `@gears-frontx/api` services through the framework, the host template's mock transport |
-| Build | One Module Federation remote per package | Vite, the host's build plugin |
+| Build | One Module Federation remote per package | Vite, `vitePluginMfeGts` from `@gears-frontx/vite-plugin-mfe-gts` |
 
 ## 2. Principles & Constraints
 
@@ -150,7 +150,7 @@ Pane layout follows the width the host leaves the screen, read from the frame's 
 
 - [x] `p2` - **ID**: `cpt-template-inbox-principle-kit-first`
 
-Every control is a kit component or a kit candidate (the proposed kit component, delivered by template-kit-candidates until the kit releases it), every colour and size a kit token, and every popup renders into the frame's portal container so it stays inside the shadow root. Screens compose kit parts and blocks and carry no stylesheet; a block's stylesheet is layout on kit tokens. Where the kit has no fitting token, variant or part, the block that needs it keeps the declaration and the exemptions ledger (`shared/inbox/blocks/styles-exemptions.json`) names the gap it waits for.
+Every control is a kit component, every colour and size a kit token, and every popup renders into the frame's portal container so it stays inside the shadow root. Screens compose kit parts and blocks and carry no stylesheet; a block's stylesheet is layout on kit tokens. Where the kit has no fitting token, variant or part, the block that needs it keeps the declaration and the exemptions ledger (`shared/inbox/blocks/styles-exemptions.json`) names the gap it waits for.
 
 ### 2.2 Constraints
 
@@ -206,7 +206,7 @@ The mount action carries only the extension, so a page of another screen is reac
 
 - [x] `p3` - **ID**: `cpt-template-inbox-constraint-kit-gaps`
 
-In the light theme the kit's success, warning and danger badge tones stay under 4.5:1 text contrast; its item group takes the list role while a row rendered as a button cannot be the list item, so each such row sits in a list item box that lays nothing out; its chat bubble has no tail-at-bottom variant and no trailing time inside the bubble; it has no pane chrome, no static sidebar for a bounded container, no item density between its two smallest steps, no selected row state, no chart size and no tokens for the dashboard's large figures. The screens use only passing tones, and the blocks work around the rest, each declaration a row of the exemptions ledger.
+In the light theme the kit's success, warning and danger badge tones stay under 4.5:1 text contrast; its chat bubble has no tail-at-bottom variant and no trailing time inside the bubble; it has no pane chrome, no static sidebar for a bounded container, no item density between its two smallest steps, no selected row state, no chart size and no tokens for the dashboard's large figures. The screens use only passing tones, and the blocks work around the rest, each declaration a row of the exemptions ledger.
 
 ## 3. Technical Architecture
 
@@ -303,11 +303,11 @@ The four screens draw the same pieces: headings, avatars, field rows, loading an
 
 ##### Responsibility scope
 
-The screen heading and its focus request; the route roots with their per-page error boundary and the not-found page; the first-paint gate over the queries a screen needs, the loading pane and the load-error pane with retry; identity and presence avatars on contrast-safe tones; field rows on the kit candidate description list; the side column toggle; the breakpoint table and the layout hook; date, time and label formatting; the submit shortcut; the automatic first selection. And the blocks (`shared/inbox/blocks/`), the section-level compositions every screen draws with, each a folder with its component, a layout-only stylesheet, a card and a test: the state pane (`PaneState`), the page pane (`PagePane`), the side column (`NavColumn`), the list and detail panes (`ListPane`, `ThreadListItem`, `DetailPane`), the thread (`ThreadPane`, `TranscriptMessage`, `ReplyComposer`), the side panel (`InspectorPanel`), the contact summary and the presence avatar (`ContactSummary`, `PresenceAvatar`), the chip row (`ChipRow`), the contact page's columns and record lists (`ColumnsLayout`, `RecordList`), the table cells and sections (`CellActions`, `DataTableSection`), and the dashboard's board and cards (`CardGrid`, `StatCard`); the exemptions ledger next to them.
+The screen heading and its focus request; the route roots with their per-page error boundary and the not-found page; the first-paint gate over the queries a screen needs, the loading pane and the load-error pane with retry; identity and presence avatars on contrast-safe tones; field rows on the kit description list; the side column toggle; the breakpoint table and the layout hook; date, time and label formatting; the submit shortcut; the automatic first selection. And the blocks (`shared/inbox/blocks/`), the section-level compositions every screen draws with, each a folder with its component, a layout-only stylesheet, a card and a test: the state pane (`PaneState`), the page pane (`PagePane`), the side column (`NavColumn`), the list and detail panes (`ListPane`, `ThreadListItem`, `DetailPane`), the thread (`ThreadPane`, `TranscriptMessage`, `ReplyComposer`), the side panel (`InspectorPanel`), the contact summary and the presence avatar (`ContactSummary`, `PresenceAvatar`), the chip row (`ChipRow`), the contact page's columns and record lists (`ColumnsLayout`, `RecordList`), the table cells and sections (`CellActions`, `DataTableSection`), and the dashboard's board and cards (`CardGrid`, `StatCard`); the exemptions ledger next to them.
 
 ##### Responsibility boundaries
 
-Holds no data and no state beyond a component's own; every piece is built from kit components and kit candidates. A block takes content and behaviour props only: a different arrangement is a different block or part, never a variant prop.
+Holds no data and no state beyond a component's own; every piece is built from kit components. A block takes content and behaviour props only: a different arrangement is a different block or part, never a variant prop.
 
 ##### Related components (by ID)
 
@@ -459,7 +459,6 @@ The host contract is the screen domain with its mount action, the theme and lang
 | `@gears-frontx/react` | app builder plugins, query and mutation hooks, store and slices, actions chains and handlers, the extension router | Data, state, navigation and routing inside each screen |
 | `@gears-frontx/routing`, `@gears-frontx/routing-tanstack` | route trees, route hooks | Pages inside a screen, as one shared copy |
 | `@gears-frontx/ui-kit` | components and tokens | Every control |
-| `@gears-frontx/kit-candidates` (template-kit-candidates) | `Heading`, `Text`, `Link`, `VisuallyHidden`, `DescriptionList`, and `EmptyTitle`, `AlertTitle` with `render` | Typography, description lists and titles that are the screen's heading, until the kit releases them |
 
 **Dependency Rules**:
 - A package imports only its own code, the shared folder and ecosystem packages; never another package

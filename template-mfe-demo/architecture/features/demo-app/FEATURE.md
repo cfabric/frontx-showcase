@@ -35,7 +35,7 @@
 
 ### 1.2 Purpose
 
-Every `demo-mfe` screen renders through the registry of one package app, and the data loading screen needs an API service with mocks in the browser. The order in which the app adds its plugins decides whether loading the package clears the page's cached data.
+Every `demo-mfe` screen renders inside one package app, and the data loading screen needs an API service with mocks in the browser. The order in which the app adds its plugins decides whether loading the package clears the page's cached data.
 
 **Requirements**: `cpt-template-mfe-demo-nfr-cache-continuity`
 
@@ -45,7 +45,7 @@ Every `demo-mfe` screen renders through the registry of one package app, and the
 
 **Components**: `cpt-template-mfe-demo-component-demo-app`
 
-**Scope**: the package app built once at module level with the effects, mock, shared query cache and microfrontends plugins, in that order, and the accessor for its registry; the accounts API service with its types, mock map and in-browser mock user store; the refresh function that invalidates the current user query. The widgets host and both widget packages build their own apps by the same rule in their own features.
+**Scope**: the package app built once at module level with the effects, mock, shared query cache and microfrontends plugins, in that order; the accounts API service with its types, mock map and in-browser mock user store; the refresh function that invalidates the current user query. The widgets host and both widget packages build their own apps by the same rule in their own features.
 
 **Out of scope**: the data loading screen's states and optimistic edit (mechanics screens feature); registering the refresh handler on the data loading entry (screen entries feature); the nested app of the widgets host and the widget apps.
 
@@ -83,12 +83,11 @@ Internal system functions and procedures that do not interact with actors direct
 
 **Input**: None (module evaluation of the package's entry modules)
 
-**Output**: The package app and the accessor of its registry
+**Output**: The package app
 
 **Steps**:
 1. [x] - `p1` - Register the accounts API service and initialize the API registry before the build, so the mock plugin finds the service when it syncs during the build - `inst-register-services`
 2. [x] - `p1` - Build the app once with the effects plugin, the mock plugin, then the plugin that joins the host's shared query cache, then the microfrontends plugin over the GTS type system; the mock plugin's initial toggle passes before the shared cache listens, so the page's cached data is not cleared - `inst-build-app`
-3. [x] - `p1` - **RETURN** the app's registry from the accessor read at render time, failing loudly when the app was built without the microfrontends plugin - `inst-return-registry`
 
 ### Accounts API Service
 
@@ -100,7 +99,7 @@ Internal system functions and procedures that do not interact with actors direct
 
 **Steps**:
 1. [x] - `p1` - Create a REST protocol with a 30 second timeout and the endpoint protocol over it, under the base address `/api/accounts` - `inst-create-protocol`
-2. [x] - `p1` - Register the shell's REST mock plugin with the accounts mock map and a 100 ms delay; the framework's mock toggle decides when it answers - `inst-register-mock`
+2. [x] - `p1` - Provide the package's own REST mock plugin (`src/api/RestMockPlugin.ts`, the copy each MFE carries since it imports no shell code) and register it with the accounts mock map and a 100 ms delay; the framework's mock toggle decides when it answers - `inst-register-mock`
 3. [x] - `p1` - Declare the current user query `GET /user/current` and the profile mutation `PUT /user/profile` with first name, last name and an optional department - `inst-declare-endpoints`
 4. [x] - `p1` - Type the user as the API returns it: identifier, email, names, role, language, optional avatar, timestamps and open extra fields such as the department - `inst-user-types`
 
@@ -146,7 +145,7 @@ Specific implementation tasks derived from flows and algorithms above.
 
 - [x] `p1` - **ID**: `cpt-template-mfe-demo-dod-demo-app-package-app`
 
-The system **MUST** build exactly one FrontX app per loaded copy of `demo-mfe`, at module level, with the API services registered before the build and the mock plugin added before the shared query cache plugin, and **MUST** expose the registry the screens' extension routers build from.
+The system **MUST** build exactly one FrontX app per loaded copy of `demo-mfe`, at module level, with the API services registered before the build and the mock plugin added before the shared query cache plugin.
 
 **Implements**:
 - `cpt-template-mfe-demo-algo-demo-app-build-app`

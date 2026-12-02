@@ -20,8 +20,8 @@ Two templates applied together: two whole-card links side by side, the figure le
 
 | Role | Part |
 |------|------|
-| Card that navigates | kit-candidates `Card` with `render={link}` |
-| Title | kit-candidates `CardTitle` rendered as `h3` (the page's section heading is the `h2`) |
+| Card that navigates | kit `Card` with `render={link}` |
+| Title | kit `CardTitle` rendered as `h3` (the page's section heading is the `h2`) |
 | Sentence | kit `CardDescription` |
 | Figure | brand art in a decorative slot (200x160; 96x77 under 640px) |
 | Join | a decorative "+" centred in the gap between the cards |

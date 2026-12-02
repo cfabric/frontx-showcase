@@ -20,8 +20,8 @@ What the calendar demo screen package guarantees and how to change it without br
 
 ## Styling
 
-- `@gears-frontx/ui-kit` components first, then the kit candidates (`@gears-frontx/kit-candidates`) for what the kit does not ship yet (a heading-capable `EmptyTitle`, `Link`). The pages import no stylesheet; only the screen frame's CSS Module lays the screen out on the kit's tokens. No Tailwind utility classes, no `@apply`.
+- `@gears-frontx/ui-kit` components, among them `EmptyTitle` rendered as the page heading and `Link`. The pages import no stylesheet; only the screen frame's CSS Module lays the screen out on the kit's tokens. No Tailwind utility classes, no `@apply`.
 
 ## Build
 
-- `vite.config.ts` keeps template-mfe's form. `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` stay in `sharedDeps` so `<ExtensionRouter>` and the route tree share one router.
+- `vite.config.ts` keeps template-mfe's form: `vitePluginMfeGts` with the lifecycle exposed, no `federation()`, no shared list and no alias to a shell package. `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` are shared at runtime like every bare package the build imports, so `<ExtensionRouter>` and the route tree share one router.

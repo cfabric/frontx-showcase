@@ -12,7 +12,7 @@
   - [Open an Unknown Path](#open-an-unknown-path)
 - [3. Processes / Business Logic (CDSL)](#3-processes--business-logic-cdsl)
   - [Draw the Docs Tab Bar](#draw-the-docs-tab-bar)
-  - [Pick a Docs Card Icon](#pick-a-docs-card-icon)
+  - [Pick a Docs Card Picture](#pick-a-docs-card-picture)
 - [4. States (CDSL)](#4-states-cdsl)
   - [Docs Page State Machine](#docs-page-state-machine)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -77,7 +77,7 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 - The version data cannot be read: the page shows its error state instead of commands with unfilled versions.
 
 **Steps**:
-1. [x] - `p1` - When the module loads, parse the hand-written outline through the content model and build one route per outline page under a layout route the pages render in - `inst-build-routes`
+1. [x] - `p1` - When the module loads, take the module's imports (the content model's publishing wrapper, the bundled outline and the screen's pages) and parse the hand-written outline through the content model, then build one route per outline page under a layout route the pages render in - `inst-build-routes`
 2. [x] - `p1` - The page loads the screen's English strings for the host's language - `inst-load-strings`
 3. [x] - `p1` - API: GET `/api/site-docs/versions` through the screen's docs service (the generated version data) - `inst-read-versions`
 4. [x] - `p1` - **IF** the strings or the version data are still loading - `inst-if-loading`
@@ -85,7 +85,7 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 5. [x] - `p1` - **IF** the read failed or returned no data - `inst-if-error`
    1. [x] - `p1` - **RETURN** the page error state with the screen's error text - `inst-return-error`
 6. [x] - `p1` - Label the content model's controls (copy, on this page, expected result, plain text) with the screen's strings - `inst-chrome-labels`
-7. [x] - `p1` - **RETURN** the outline page rendered by the content model with the version data and the site's origin as placeholder values, the tab bar of the tab bar algorithm as the docs frame's navigation, the card icons of the card icon algorithm, the start paths named by the screen's strings, a side panel on the two guides and none on the overview, and the link to the page's plain-text twin - `inst-render-page`
+7. [x] - `p1` - **RETURN** the outline page rendered by the content model with the version data and the site's origin as placeholder values, the tab bar of the tab bar algorithm as the docs frame's navigation, the card pictures of the card picture algorithm, the start paths named by the screen's strings, a side panel on the two guides and none on the overview, and the link to the page's plain-text twin - `inst-render-page`
 
 ### Open an Unknown Path
 
@@ -122,19 +122,19 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 5. [x] - `p1` - Append the Libraries tab: a site link to the libs screen's extension id that opens it through the screen domain, never current - `inst-libraries-tab`
 6. [x] - `p1` - **RETURN** the navigation labelled with the screen's tab bar label - `inst-return-tab-bar`
 
-### Pick a Docs Card Icon
+### Pick a Docs Card Picture
 
 - [x] `p2` - **ID**: `cpt-template-site-algo-docs-screen-card-icon`
 
-**Input**: The target of a card on a docs page.
+**Input**: The target of a card on a docs page, and the slot that asks: the large figure beside a path card's copy (`picture`), or the small sign beside a start path's text (`icon`).
 
-**Output**: The icon the card shows.
+**Output**: The picture the card shows: an isometric drawing where the picture slot asks and the card's target has a drawing, the icon set's icon where an icon slot asks.
 
 **Steps**:
-1. [x] - `p2` - **IF** the card jumps to a heading of the page: **RETURN** the plus icon - `inst-anchor-icon`
-2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the braces icon for the libs screen and the blocks icon for any other - `inst-screen-icon`
-3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** the file-pen-line icon for the first change and the terminal icon for any other - `inst-route-icon`
-4. [x] - `p2` - **RETURN** no icon for any other target - `inst-no-icon`
+1. [x] - `p2` - **IF** the card jumps to a heading of the page (a guide's start path): **RETURN** the plus icon - `inst-anchor-icon`
+2. [x] - `p2` - **IF** the card opens another screen: **RETURN** the kit drawing, the tray plate with the six component tiles and the picked one highlighted, for the catalogue screen in the picture slot, and its icon in the icon slot; the braces icon for the libs screen, whose start path keeps its icon; the blocks icon for any other - `inst-screen-icon`
+3. [x] - `p2` - **IF** the card opens a docs page: **RETURN** in the picture slot the change drawing, the ruled sheet with its title line highlighted, for the first-change page and the shell drawing, the host shell plate with its two screens and the opened one highlighted, for any other; in the icon slot the document icon, so a start path into a page never pulls a 400 x 320 drawing into a sign's place - `inst-route-icon`
+4. [x] - `p2` - **RETURN** no picture for any other target - `inst-no-icon`
 
 ## 4. States (CDSL)
 

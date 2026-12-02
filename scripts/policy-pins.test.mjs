@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkPackagePins, expectedPins, runPolicyPins } from './policy-pins.mjs';
+import { checkPackagePins, expectedPins, runPolicyPins, SCREEN_ONLY_ECOSYSTEM } from './policy-pins.mjs';
 
 let root;
 
@@ -41,12 +41,22 @@ describe('expectedPins', () => {
     expect(versions(pins)).toEqual({
       '@gears-frontx/ui-kit': '0.4.0',
       '@gears-frontx/routing': '0.3.0',
+      ...SCREEN_ONLY_ECOSYSTEM,
       '@gears-frontx/frontx-template-shell': '0.1.0-alpha.5',
       '@gears-frontx/react': '0.2.0-alpha.10',
       react: '19.2.4',
       vite: '6.4.3',
       'lucide-react': '1.33.0',
     });
+  });
+
+  it('pins the packages only a screen uses from its own table, and reports a site dependency that disagrees with it', () => {
+    const [name, version] = Object.entries(SCREEN_ONLY_ECOSYSTEM)[0];
+    expect(expectedPins(root).pins.get(name)).toEqual({ version, source: 'scripts/policy-pins.mjs' });
+    const file = path.join(root, 'site', 'package.json');
+    const shell = JSON.parse(readFileSync(file, 'utf8'));
+    writeFileSync(file, JSON.stringify({ ...shell, dependencies: { ...shell.dependencies, [name]: '0.0.1' } }));
+    expect(expectedPins(root).errors).toEqual([`site/package.json: dependencies.${name} is "0.0.1"; the pin is "${version}" (scripts/policy-pins.mjs)`]);
   });
 
   it('refuses a range or a file: spec for an ecosystem package of the site, and a lock file that resolves another kit', () => {
@@ -84,6 +94,22 @@ describe('expectedPins with packages the templates deliver', () => {
     expect(expectedPins(root).pins.get('@gears-frontx/brand')?.source).toBe('template-brand/src-app/verify_packages/brand/package.json');
     write('site/package.json', { ...SITE, dependencies: { ...SITE.dependencies, '@gears-frontx/brand': '0.0.9' } });
     expect(expectedPins(root).errors).toEqual(['site/package.json: dependencies.@gears-frontx/brand is "0.0.9"; the pin is "0.1.0-alpha.0" (template-brand/src-app/verify_packages/brand/package.json)']);
+  });
+
+  it('holds a template package that claims a screen-only name to the policy table version, and accepts it at the table version', () => {
+    const [name, version] = Object.entries(SCREEN_ONLY_ECOSYSTEM)[0];
+    write('template-brand/src-app/verify_packages/screen-router/package.json', { name, version: '9.9.9' });
+    expect(expectedPins(root).errors).toEqual([`template-brand/src-app/verify_packages/screen-router/package.json: ${name} is "9.9.9"; the pin is "${version}" (scripts/policy-pins.mjs)`]);
+    write('template-brand/src-app/verify_packages/screen-router/package.json', { name, version });
+    const { errors, pins } = expectedPins(root);
+    expect(errors).toEqual([]);
+    expect(pins.get(name)).toEqual({ version, source: 'template-brand/src-app/verify_packages/screen-router/package.json' });
+  });
+
+  it('holds a shell workspace that claims a screen-only name to the policy table version', () => {
+    const [name, version] = Object.entries(SCREEN_ONLY_ECOSYSTEM)[0];
+    write('site/packages/screen-router/package.json', { name, version: '9.9.9' });
+    expect(expectedPins(root).errors).toEqual([`site/packages/screen-router/package.json: ${name} is "9.9.9"; the pin is "${version}" (scripts/policy-pins.mjs)`]);
   });
 
   it('reports a delivered package that takes the name of the shell or of a shell workspace', () => {

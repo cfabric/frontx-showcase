@@ -32,7 +32,7 @@
 
 ### 1.1 Overview
 
-Every link in a template-site screen is rendered by one site link component from an outline link target: an external address, a heading of the current page, a route inside the current screen, or another screen named by its screen extension id, with an optional show action for a page of it. A link to another screen is a link element with no address: it has the link role, sits in the tab order, and a primary click or Enter dispatches one actions chain through the screen's bridge, the screen domain's mount action for the target and, for a page, the target's own show action as the chain's next step. The docs screen declares `show_guide` and the templates screen `show_template`; each handles its action by replacing its own route through its app's navigation facade. The home page's UI kit tiles send template-catalogue's `show_component`; the home page, the docs overview, the libs screen and the template-catalogue page's Example tab on the templates screen also open the catalogue at its root. A heading jump scrolls to the heading and moves keyboard focus to it.
+Every link in a template-site screen is rendered by one site link component from an outline link target: an external address, a heading of the current page, a route inside the current screen, or another screen named by its screen extension id, with an optional show action for a page of it. A link to another screen is a link element with no address: it has the link role, sits in the tab order, and a primary click or Enter dispatches one actions chain through the screen's bridge, the screen domain's mount action for the target and, for a page, the target's own show action as the chain's next step. The docs screen declares `show_guide` and the templates screen `show_template`; each handles its action by replacing its own route through routing-tanstack's `navigation()` facade. The home page's UI kit tiles send template-catalogue's `show_component`; the home page, the docs overview, the libs screen and the template-catalogue page's Example tab on the templates screen also open the catalogue at its root. A heading jump scrolls to the heading and moves keyboard focus to it.
 
 ### 1.2 Purpose
 
@@ -126,16 +126,15 @@ The feature lets a screen lead to another screen, or to a page of it, the FrontX
 
 - [x] `p1` - **ID**: `cpt-template-site-algo-site-links-show-page`
 
-**Input**: The mounted screen's bridge, its show action type, and a handler bound to the screen's app, the payload property that names a page and the rule from that page to the screen's own route; at handling, the show action's payload.
+**Input**: The mounted screen's bridge, its show action type, and a handler holding the payload property that names a page and the rule from that page to the screen's own route; at handling, the show action's payload.
 
-**Output**: The screen's own router replaced at the page's route; or a thrown error when the payload or the app is not as the contract requires.
+**Output**: The screen's own router replaced at the page's route; or a thrown error when the payload is not as the contract requires or the runtime has no own subroute.
 
 **Steps**:
-1. [x] - `p1` - Register the handler on the screen's bridge for the screen's show action type (`gts.frontx.mfes.comm.action.v1~frontx.site_docs.nav.show_guide.v1~` for docs, `gts.frontx.mfes.comm.action.v1~frontx.site_templates.nav.show_template.v1~` for templates); the lifecycle calls this from `mount()` before it returns, so the chain's next step finds the handler - `inst-register-handler`
+1. [x] - `p1` - Register the handler on the screen's bridge for the screen's show action type (`gts.frontx.mfes.comm.action.v1~frontx.site_docs.nav.show_guide.v1~` for docs, `gts.frontx.mfes.comm.action.v1~frontx.site_templates.nav.show_template.v1~` for templates); the handler each package builds (`showGuide.ts`, `showTemplate.ts`) holds the payload property that names the page and the rule from that page to the screen's own route; the lifecycle calls this from `mount()` before it returns, so the chain's next step finds the handler - `inst-register-handler`
 2. [x] - `p1` - **IF** the payload carries no string under the handler's property, throw, since the action schema and the handler disagree - `inst-read-value`
-3. [x] - `p1` - **IF** the app was built without the microfrontends plugin and has no router, throw - `inst-require-router`
-4. [x] - `p1` - Replace the current entry through the app's navigation facade with the page's route (`/<guide>`, `/<template>`), resolving the facade per action - `inst-replace-route`
-5. [x] - `p1` - **RETURN** a resolved promise - `inst-return-handled`
+3. [x] - `p1` - Replace the current entry through routing-tanstack's `navigation()` facade with the page's route (`/<guide>`, `/<template>`), resolving the facade per action; it throws when the runtime has no own subroute - `inst-replace-route`
+4. [x] - `p1` - **RETURN** a resolved promise - `inst-return-handled`
 
 ### Name the Screens a Link Opens
 
@@ -181,7 +180,7 @@ The system **MUST** render a link to another screen as an element with the link 
 
 - [x] `p1` - **ID**: `cpt-template-site-dod-site-links-open-in-place`
 
-The system **MUST** open another screen through one actions chain of the screen domain's mount action and, for a page, the target's show action as its next step; the docs and templates screens **MUST** declare their show action with a closed schema whose target is their own screen and whose payload enum names their pages, register its handler before `mount()` returns, and replace their own route through their app's navigation facade.
+The system **MUST** open another screen through one actions chain of the screen domain's mount action and, for a page, the target's show action as its next step; the docs and templates screens **MUST** declare their show action with a closed schema whose target is their own screen and whose payload enum names their pages, register its handler before `mount()` returns, and replace their own route through routing-tanstack's `navigation()` facade.
 
 **Implements**:
 - `cpt-template-site-flow-site-links-open-other-screen`
@@ -194,7 +193,7 @@ The system **MUST** open another screen through one actions chain of the screen 
 - DB: none
 - Entities: `Site screen`
 
-**Tests**: `site-docs-mfe/src/showGuide.chain.test.tsx` ("makes one history entry naming the docs screen at the guide, without reloading, and Back returns to the previous screen"); `site-docs-mfe/src/showGuide.test.ts` and `site-templates-mfe/src/showTemplate.test.ts` (each handler replaces the entry with the named page and rejects a payload without its string property or an app without a router); the docs and templates packages' `lifecycle.test.tsx` ("registers its show_guide handler on the bridge when it mounts, passing the mount context on to the base mount", "registers its show_template handler on the bridge when it mounts, passing the mount context on to the base mount") and `manifest.test.ts` ("declares its show action on its entry, with a closed schema that names each page of its route tree and targets only this screen").
+**Tests**: `site-docs-mfe/src/showGuide.chain.test.tsx` ("makes one history entry naming the docs screen at the guide, without reloading, and Back returns to the previous screen"); `site-docs-mfe/src/showGuide.test.ts` and `site-templates-mfe/src/showTemplate.test.ts` (each handler replaces the entry with the named page and rejects a payload without its string property or a runtime without its own subroute); the docs and templates packages' `lifecycle.test.tsx` ("registers its show_guide handler on the bridge when it mounts, passing the mount context on to the base mount", "registers its show_template handler on the bridge when it mounts, passing the mount context on to the base mount") and `manifest.test.ts` ("declares its show action on its entry, with a closed schema that names each page of its route tree and targets only this screen").
 
 ### Heading Jumps Move Focus
 

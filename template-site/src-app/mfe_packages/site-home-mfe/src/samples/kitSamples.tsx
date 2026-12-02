@@ -186,7 +186,6 @@ export function kitSample(name: string, t: (key: string) => string): ReactNode {
           <Progress value={100} aria-label={t('kit.sample.setup')} />
         </SampleStack>
       );
-    // @cpt-end:cpt-template-site-algo-home-screen-kit-sample:p1:inst-component-sample
     // @cpt-begin:cpt-template-site-algo-home-screen-kit-sample:p1:inst-chart-sample
     case 'area':
     case 'bar':
@@ -202,3 +201,4 @@ export function kitSample(name: string, t: (key: string) => string): ReactNode {
     // @cpt-end:cpt-template-site-algo-home-screen-kit-sample:p1:inst-no-sample
   }
 }
+// @cpt-end:cpt-template-site-algo-home-screen-kit-sample:p1:inst-component-sample

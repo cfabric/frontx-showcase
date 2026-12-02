@@ -3,8 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ArrowLeftIcon, ReplyIcon } from 'lucide-react';
-import { Button, MessageScrollerProvider } from '@gears-frontx/ui-kit';
-import { Heading } from '@gears-frontx/kit-candidates';
+import { Button, MessageScrollerProvider, Heading } from '@gears-frontx/ui-kit';
 import {
   ThreadPane,
   ThreadPaneHeader,
@@ -26,7 +25,7 @@ describe('ThreadPane', () => {
           end={<Button variant="ghost" icon={<ReplyIcon />} aria-label="Reply" />}
         />
         <ThreadPaneHeader
-          heading={<Heading size="heading-2" render={createElement('h1')}>Invoice question</Heading>}
+          heading={<Heading typography="heading-2" render={createElement('h1')}>Invoice question</Heading>}
           subtitle="Ada Lovelace"
           detail="Reply to ada@example.com"
           actions={<Button variant="outline">Close</Button>}

@@ -5,8 +5,8 @@
  * @param from - any node of the page; its root is the document or the screen's shadow root
  * @param id - the heading's id
  */
+// @cpt-begin:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-resolve-root
 export function jumpToHeading(from: Node, id: string): void {
-  // @cpt-begin:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-resolve-root
   const root = from.getRootNode();
   if (!(root instanceof ShadowRoot || root instanceof Document)) return;
   // @cpt-end:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-resolve-root
@@ -20,5 +20,5 @@ export function jumpToHeading(from: Node, id: string): void {
   // @cpt-end:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-scroll-heading
   // @cpt-begin:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-focus-heading
   heading.focus({ preventScroll: true });
-  // @cpt-end:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-focus-heading
 }
+// @cpt-end:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-focus-heading

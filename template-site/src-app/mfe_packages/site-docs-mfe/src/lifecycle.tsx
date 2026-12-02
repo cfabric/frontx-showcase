@@ -1,7 +1,9 @@
 // @cpt-dod:cpt-template-site-dod-screen-frame-lifecycle:p1
+// @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 import type React from 'react';
-import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react';
-import { ExtensionRouter, ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import type { ChildMfeBridge, MfeMountContext } from '@gears-frontx/react/mfe';
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
 import { registerShowPageHandler } from '@site-shared/navigation/openScreen';
 import { SHOW_GUIDE_ACTION } from '@site-shared/navigation/siteScreens';
@@ -10,6 +12,7 @@ import { mfeApp } from './init';
 import { showGuideHandler } from './showGuide';
 import { docsRouteTree } from './routes';
 import { ScreenFrame, shippedLanguages } from './shared/ScreenFrame';
+// @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 
 // @cpt-flow:cpt-template-site-flow-screen-frame-mount-screen:p1
 // @cpt-dod:cpt-template-site-dod-screen-frame-shadow-tokens:p1
@@ -24,19 +27,23 @@ const LANGUAGES = shippedLanguages(Object.keys(import.meta.glob('./screens/*/i18
 // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 
 /** Marks the style node that carries the kit's tokens in a shadow root. */
+// @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-create-style-node
 const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
+// @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-create-style-node
 
 /**
- * The docs screen's lifecycle: the kit's tokens on the shadow host, and the screen's own route tree rendered by the framework's `<ExtensionRouter>` over this package's registry.
+ * The docs screen's lifecycle: the kit's tokens on the shadow host, and the screen's own route tree rendered by routing-tanstack's `<ExtensionRouter>` at the entry address the host gave this runtime.
  */
+// @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 export class DocsLifecycle extends ThemeAwareReactLifecycle {
   constructor() {
     super(mfeApp);
   }
+  // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 
   /** The shell keeps a screen's shadow root across mounts and calls this on every mount; the tokens go into one style node. */
+  // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-reuse-style-node
   protected override initializeStyles(container: Element | ShadowRoot): void {
-    // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-reuse-style-node
     const existing = container.querySelector(`style[${KIT_THEME_STYLE_ATTRIBUTE}]`);
     if (existing) {
       existing.textContent = kitThemeCssForShadowRoot;
@@ -48,33 +55,31 @@ export class DocsLifecycle extends ThemeAwareReactLifecycle {
     style.setAttribute(KIT_THEME_STYLE_ATTRIBUTE, '');
     style.textContent = kitThemeCssForShadowRoot;
     container.appendChild(style);
-    // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-create-style-node
   }
+  // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-create-style-node
 
   /** Renders the screen, then registers its `show_guide` handler before `mount()` returns, so a chain's `next` step that shows a guide finds it. */
+  // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-base-mount
   override mount(container: Element | ShadowRoot, bridge: ChildMfeBridge, mountContext?: MfeMountContext): void {
-    // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-base-mount
     super.mount(container, bridge, mountContext);
     // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-base-mount
     // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-register-show-action
-    registerShowPageHandler(bridge, SHOW_GUIDE_ACTION, showGuideHandler(mfeApp));
-    // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-register-show-action
+    registerShowPageHandler(bridge, SHOW_GUIDE_ACTION, showGuideHandler());
   }
+  // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-register-show-action
 
+  // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
-    // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-require-registry
-    const registry = mfeApp.mfeRegistry;
-    if (!registry) throw new Error('site-docs-mfe: the app was built without microfrontends()');
-    // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-require-registry
-    // @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router
     return (
       <ScreenFrame bridge={bridge} languages={LANGUAGES}>
-        <ExtensionRouter registry={registry} routeTree={docsRouteTree} />
+        <ExtensionRouter routeTree={docsRouteTree} />
       </ScreenFrame>
     );
-    // @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router
   }
 }
 
+// @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-render-router
+// @cpt-begin:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module
 /** Module Federation expects a default export with `mount` and `unmount`. */
 export default new DocsLifecycle();
+// @cpt-end:cpt-template-site-flow-screen-frame-mount-screen:p1:inst-prepare-module

@@ -1,4 +1,4 @@
-/* The code's height limit: a long example file scrolls inside its frame, which the CodeBlock's focusable `pre` region lets a keyboard user do. The kit-candidate CodeBlock has no height limit of its own; see styles-exemptions.json. */
+/* The code's height limit: a long example file scrolls inside its frame, which the CodeBlock's focusable `pre` region lets a keyboard user do. The kit's CodeBlock has no height limit of its own; see styles-exemptions.json. */
 
 .sample {
   display: flex;

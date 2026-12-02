@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { cataloguesFromFiles, SHARED_CATALOGUES, useInboxTranslate } from '@inbox-shared/i18n/useInboxTranslate';
 import sharedEn from '@inbox-shared/i18n/en.json';

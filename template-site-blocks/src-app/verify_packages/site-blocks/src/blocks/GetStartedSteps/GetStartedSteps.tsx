@@ -1,7 +1,6 @@
 import { createElement, type ReactElement, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Heading, Link, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Heading, Link, Text } from '@gears-frontx/ui-kit';
 
 import styles from './GetStartedSteps.module.css';
 
@@ -37,7 +36,7 @@ export function GetStartedSteps({ id, title, lead, action, steps }: GetStartedSt
       <div className={styles.columns}>
         {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-get-started-steps:p1:inst-header */}
         <header className={styles.header}>
-          <Heading id={id} size="display" className={styles.title}>
+          <Heading id={id} typography="display" className={styles.title}>
             {title}
           </Heading>
           {lead ? (
@@ -65,7 +64,7 @@ export function GetStartedSteps({ id, title, lead, action, steps }: GetStartedSt
                 {/* @cpt-end:cpt-template-site-blocks-algo-section-blocks-get-started-steps:p1:inst-step-figure */}
                 {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-get-started-steps:p1:inst-step-copy */}
                 <div className={styles.copy}>
-                  <Heading size="heading-1" render={createElement('h3')}>
+                  <Heading typography="heading-1" render={createElement('h3')}>
                     <Link variant="inherit" render={step.link} className={styles.stepLink}>
                       {step.title}
                     </Link>

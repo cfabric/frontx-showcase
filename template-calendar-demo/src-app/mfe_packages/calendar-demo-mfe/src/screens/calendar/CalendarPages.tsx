@@ -1,19 +1,22 @@
 import { createElement } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@gears-frontx/ui-kit';
-import { EmptyTitle, Link } from '@gears-frontx/kit-candidates';
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Link } from '@gears-frontx/ui-kit';
 import { Link as RouterLink } from '@gears-frontx/routing-tanstack';
 import { useBridge } from '../../shared/ScreenFrame';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 
 // @cpt-dod:cpt-template-calendar-demo-dod-calendar-placeholder-content:p1
 // @cpt-flow:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 // Hoisted to module level: a new map per render would reload the translations on every render.
 const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () => Promise<{ default: Record<string, string> }>>;
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 function useCalendarText() {
   return useScreenTranslations(languageModules, useBridge());
 }
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 
 /** `/`: the screen's one page, a notice that the calendar demo is in development. */
 export function CalendarPlaceholder() {

@@ -8,9 +8,9 @@
       "path": "guidelines/catalogue-contract.md"
     },
     {
-      "id": "catalogue-generation",
+      "id": "catalogue-coverage",
       "category": "guidelines",
-      "path": "guidelines/catalogue-generation.md"
+      "path": "guidelines/catalogue-coverage.md"
     }
   ]
 }

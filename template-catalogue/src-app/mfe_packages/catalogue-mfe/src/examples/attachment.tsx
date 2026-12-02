@@ -40,9 +40,7 @@ export default function AttachmentExample() {
               <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
             </AttachmentContent>
             <AttachmentActions>
-              <AttachmentAction aria-label="Remove sales-dashboard.pdf">
-                <CloseIcon />
-              </AttachmentAction>
+              <AttachmentAction aria-label="Remove sales-dashboard.pdf" icon={<CloseIcon />} />
             </AttachmentActions>
           </Attachment>
         </Row>
@@ -153,7 +151,10 @@ export default function AttachmentExample() {
       </Section>
 
       <Section title="Group">
-        <AttachmentGroup style={{ paddingBlockEnd: 'var(--space-2)' }} role="group" aria-label="Attachments" tabIndex={0}>
+        {/* A display-only row: no trigger or actions to tab to, so the group
+            itself becomes the tab stop once the row overflows, and `label`
+            names it. */}
+        <AttachmentGroup label="Attached images" style={{ paddingBlockEnd: 'var(--space-2)' }}>
           <Attachment orientation="vertical">
             <AttachmentMedia>
               <DemoIcon />
@@ -196,9 +197,7 @@ export default function AttachmentExample() {
                 <AttachmentDescription>PDF · 1.8 MB</AttachmentDescription>
               </AttachmentContent>
               <AttachmentActions>
-                <AttachmentAction aria-label="Remove research-summary.pdf">
-                  <CloseIcon />
-                </AttachmentAction>
+                <AttachmentAction aria-label="Remove research-summary.pdf" icon={<CloseIcon />} />
               </AttachmentActions>
               <DialogTrigger render={<AttachmentTrigger aria-label="Preview research-summary.pdf" />} />
             </Attachment>

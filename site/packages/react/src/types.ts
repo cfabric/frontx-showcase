@@ -28,7 +28,7 @@ export type { FrontXConfig, FrontXApp };
 
 /**
  * Gears FrontX-owned query result type.
- * Returned by useApiQuery - callers depend on this contract, not on TanStack internals.
+ * Returned by useApiQuery — callers depend on this contract, not on TanStack internals.
  */
 // @cpt-FEATURE:implement-endpoint-descriptors:p3
 // @cpt-begin:implement-endpoint-descriptors:p3:inst-api-query-result
@@ -44,7 +44,7 @@ export interface ApiQueryResult<TData, TError = Error> {
 
 /**
  * Gears FrontX-owned suspense query result type.
- * Returned by useApiSuspenseQuery - callers depend on this contract, not on TanStack internals.
+ * Returned by useApiSuspenseQuery — callers depend on this contract, not on TanStack internals.
  */
 // @cpt-begin:cpt-frontx-dod-request-lifecycle-use-api-query:p2:inst-suspense-query-result
 export interface ApiSuspenseQueryResult<TData, TError = Error> {
@@ -97,7 +97,7 @@ export interface ApiSuspenseInfiniteQueryResult<TPage, TError = Error> {
 
 /**
  * Gears FrontX-owned mutation result type.
- * Returned by useApiMutation - callers depend on this contract, not on TanStack internals.
+ * Returned by useApiMutation — callers depend on this contract, not on TanStack internals.
  */
 // @cpt-begin:implement-endpoint-descriptors:p3:inst-api-mutation-result
 export interface ApiMutationResult<TData, TError = Error, TVariables = void> {

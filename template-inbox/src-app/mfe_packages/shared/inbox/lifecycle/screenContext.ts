@@ -1,5 +1,5 @@
 import { createContext, useContext, type RefObject } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import type { Translate } from '../i18n/translate';
 
 /**

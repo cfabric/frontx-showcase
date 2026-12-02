@@ -1,7 +1,6 @@
 import { createElement, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import { CardContent, CardHeader, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Text } from '@gears-frontx/kit-candidates';
+import { CardContent, CardHeader, Collapsible, CollapsibleContent, CollapsibleTrigger, Card, CardTitle, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Text } from '@gears-frontx/ui-kit';
 
 import styles from './AgentTask.module.css';
 
@@ -45,11 +44,17 @@ export function AgentTask({ id, summary, lead, code, twin, copyLabel, copiedLabe
         <CollapsibleContent>
           <CardContent className={styles.body}>
             {lead ? <Text tone="muted">{lead}</Text> : null}
-            <CodeBlock code={code.code} label={code.title} wrap>
+            <CodeBlock>
               <CodeBlockHeader>
                 <CodeBlockTitle>{code.title}</CodeBlockTitle>
-                <CodeBlockCopyButton copyLabel={copyLabel} copiedLabel={copiedLabel} />
+                <CodeBlockActions>
+                  <CodeBlockCopyButton value={code.code} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+                </CodeBlockActions>
               </CodeBlockHeader>
+              {/* A wrapped command has nothing to scroll, so it is no tab stop: the kit's content is focusable by default. */}
+              <CodeBlockContent wrap tabIndex={undefined}>
+                {code.code}
+              </CodeBlockContent>
             </CodeBlock>
             {twin}
           </CardContent>

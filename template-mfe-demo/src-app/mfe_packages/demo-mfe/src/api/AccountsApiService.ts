@@ -7,12 +7,8 @@
  */
 
 
-import {
-  BaseApiService,
-  RestEndpointProtocol,
-  RestProtocol,
-} from '@gears-frontx/react';
-import { RestMockPlugin } from '@gears-frontx/frontx-template-shell';
+import { BaseApiService, RestEndpointProtocol, RestProtocol } from '@gears-frontx/react';
+import { RestMockPlugin } from './RestMockPlugin';
 import type { GetCurrentUserResponse } from './types';
 import { accountsMockMap } from './mocks';
 

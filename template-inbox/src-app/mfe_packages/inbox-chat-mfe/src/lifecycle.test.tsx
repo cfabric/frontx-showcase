@@ -4,12 +4,8 @@ import { renderScreen } from './test-support/renderScreen';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_SCREEN_DOMAIN,
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-} from '@gears-frontx/react';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN, FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { conversations } from '@inbox-shared/api/dataset';
 import { InboxScreenLifecycle } from '@inbox-shared/lifecycle/InboxScreenLifecycle';

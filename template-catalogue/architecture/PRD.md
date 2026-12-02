@@ -38,35 +38,34 @@
 
 ### 1.1 Purpose
 
-template-catalogue is a FrontX template that turns the `@gears-frontx/ui-kit` catalogue into one screen of a FrontX application: an index of the kit's components grouped by family, a page per component example, and a page per design-token foundation, each page at its own address. Applied onto a project that already carries template-shell, template-mfe and template-kit-candidates, the screen appears in the shell's menu without further wiring.
+template-catalogue is a FrontX template that turns the `@gears-frontx/ui-kit` catalogue into one screen of a FrontX application: an index of the kit's components grouped by family, a page per component example, and a page per design-token foundation, each page at its own address. Applied onto a project that already carries template-shell and template-mfe, the screen appears in the shell's menu without further wiring.
 
-The catalogue shows the kit's own examples, not a rewrite of them: the example files, the foundation pages and the helper they share are taken from the kit's demo at the release the template pins, and every difference from that demo is recorded with its kind and its reason. Around them the template adds what a reader of an application needs: the source of each example, how to install and connect the component for the installed kit version, and the `show_component` action through which the application's other screens open a component's page.
+The catalogue shows the kit's components through examples the template owns, built from the kit's components alone: one example per component the installed kit exports, the foundation pages and the helper they share, held to the installed kit by a check that names any component without a page. Around them the template adds what a reader of an application needs: the source of each example, how to install and connect the component for the installed kit version, and the `show_component` action through which the application's other screens open a component's page.
 
 ### 1.2 Background / Problem Statement
 
-The kit's demo lives inside the gears-frontx repository as a standalone application with hash routing: it is not a FrontX screen, its pages have no stable public address, and it carries no page metadata. The published kit package carries no demo sources and no component manifest, and records no source commit, so an application that installs the kit has no way to show the kit's examples for the version it installed.
+The kit ships no examples: the published package carries no demo sources and no component manifest, and gears-frontx removed the kit's demo application from its source tree. An application that installs the kit therefore has no page for any component, and a reader learns what a component looks like and how it is put together only from its type definitions.
 
-A catalogue copied by hand from that demo freezes at the copied commit and drifts from the installed kit without notice, and every hand edit made to fit the application's rules (accessibility, links that stay on the page, the repository's text rules) is lost or silently repeated when the copy is refreshed. The catalogue therefore has to be produced from the kit's demo at the pinned release, reproducibly, with every deviation named.
+A catalogue of hand-written examples drifts from the installed kit without notice: a component a new release adds has no page, a removed one leaves a page behind, and an example that borrows site code or another library stops being something a reader can copy. The catalogue therefore owns its examples and checks them against the installed kit on every change.
 
 ### 1.3 Goals (Business Outcomes)
 
-- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 64 of 64 component pages and 3 of 3 foundation pages.
-- **The catalogue equals the kit**: the catalogue's example files are the kit's demo at the commit the pinned release was published from, plus recorded adaptations only. Target: zero unrecorded differences, confirmed by the generation check on every change.
+- **Every kit example has an address**: each component example and each design-token foundation of the pinned kit release is a page a visitor or a crawler reaches directly. Target: 73 of 73 component pages, both pages of the Examples section and 5 of 5 foundation pages.
+- **The catalogue covers the kit**: every component the installed kit exports has a page, and every example is built from the kit alone. Target: zero components without a page and zero refused imports, confirmed by the coverage check on every change.
 - **A visitor can use what they see**: every component page shows the example's source and how to get the component for the installed kit version. Target: 100% of component pages.
-- **Drop-in for a FrontX project**: a project with template-shell, template-mfe and template-kit-candidates applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
+- **Drop-in for a FrontX project**: a project with template-shell and template-mfe applied gets the screen by copying the template, with no change outside it. Target: zero edits outside the template's claimed paths.
 
 ### 1.4 Glossary
 
 | Term | Definition |
 |------|------------|
 | catalogue | The screen this template contributes, with route token `catalogue`. |
-| component page | The page of one example file of the kit's demo, named by the file's slug. |
-| foundation page | One of the kit demo's design-token pages: semantic colors, typography, layout and elevation. |
+| component page | The page of one example file of the catalogue, named by the file's slug, which is the name of the kit component it shows. |
+| foundation page | One of the catalogue's pages about the kit's foundations: the design-token pages (semantic colors, typography, layout and elevation), the Grid and the Widgets page of draft dashboard widgets. |
 | family | The group a component belongs to on the index and in the navigation (actions, forms, data display, feedback, navigation, disclosure, overlay, layout, chat). |
-| kit demo | The demo application of `@gears-frontx/ui-kit` in the gears-frontx repository. |
-| demo files | The files the catalogue takes from the kit demo: the example files, the foundation pages and the helper module the examples share. |
-| adaptation | A recorded per-file change to a demo file beyond the content rules, with its kind (mechanical or substantive) and its reason. |
-| content rules | Text replacements applied to every demo file so it passes the repository's text rules. |
+| example files | The catalogue's own sources that show the kit: one example per kit component, the foundation pages and the helper module they share. |
+| installed kit | The `@gears-frontx/ui-kit` package the application installs, whose barrel `dist/index.d.ts` lists the components it exports. |
+| coverage check | The check that every component of the installed kit has a page and that the example files import only the kit, React, the kit's dependencies and peer dependencies and the catalogue's helpers. |
 | host application | The FrontX application the catalogue screen is mounted in, built from template-shell. |
 
 ## 2. Actors
@@ -84,15 +83,15 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 **ID**: `cpt-template-catalogue-actor-template-developer`
 
-**Role**: Maintains the catalogue: moves it to a new kit release, records a deliberate change to a demo file, adds the metadata of a new component.
-**Needs**: One command that reproduces the demo files, a check that refuses any unrecorded difference, and a list of what to port when the kit changes.
+**Role**: Maintains the catalogue: moves it to a new kit release, writes the example of a new component and its metadata, changes an example.
+**Needs**: A check that names every component without a page and every import an example may not make, and the list of pages to add or remove when the kit changes.
 
 #### Template Consumer
 
 **ID**: `cpt-template-catalogue-actor-template-consumer`
 
 **Role**: A developer of another FrontX project who copies the template into that project.
-**Needs**: A self-contained screen package that works once copied next to template-shell, template-mfe and template-kit-candidates, with its prerequisites and pins documented.
+**Needs**: A self-contained screen package that works once copied next to template-shell and template-mfe, with its prerequisites and pins documented.
 
 ### 2.2 System Actors
 
@@ -102,11 +101,11 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 **Role**: The FrontX application built from template-shell that registers the catalogue screen, mounts it, supplies the theme and the language, lists its screens in its own menu, and carries actions between screens.
 
-#### Kit Demo Source
+#### Installed Kit
 
-**ID**: `cpt-template-catalogue-actor-kit-demo-source`
+**ID**: `cpt-template-catalogue-actor-installed-kit`
 
-**Role**: The gears-frontx repository, which serves the kit demo's files at the commit a kit release was published from.
+**Role**: The installed `@gears-frontx/ui-kit` package, whose barrel lists the components it exports and whose `package.json` gives its version and the packages it declares in `dependencies` and `peerDependencies`.
 
 #### Search Engine and AI Crawler
 
@@ -118,29 +117,30 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 ### 3.1 Module-Specific Environment Constraints
 
-- The screen runs only inside a host application that has template-shell, template-mfe and template-kit-candidates applied; it has no standalone mode.
-- Producing or checking the demo files needs the kit demo source over the network, or a local checkout of gears-frontx; building and running the screen need neither.
+- The screen runs only inside a host application that has template-shell and template-mfe applied; it has no standalone mode.
+- The coverage check reads the installed kit, so it runs on an installed copy of the package or names the kit's folder; building, running and checking the screen need no network.
 - The template pins the kit release and the libraries the kit's examples use to exact versions.
 
 ## 4. Scope
 
 ### 4.1 In Scope
 
-- One screen with an index, a page per component example (64), a page per foundation (3) and a not-found page.
+- One screen with an index, a page per component example (73), a page per foundation (5), the two pages of the Examples section and a not-found page.
 - The index: the components grouped by family with a count per family and a search over names and descriptions.
 - A component page: the example working in place, its source, the install line for the installed kit version, the theme import, the example file to download and the type definitions of the installed version.
-- Navigation inside the screen: a section bar (Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
+- Navigation inside the screen: a section bar (Examples, Components, Foundations), a navigation panel with every page, and a page select on narrow screens.
 - Showing a component's page when another screen asks for it, through the catalogue's own typed action.
 - Page metadata for every page, declared once.
-- The production of the demo files from the kit demo at the pinned release, with content rules, recorded adaptations and a check.
+- The catalogue's own example files and the check that holds them to the installed kit.
 
 ### 4.2 Out of Scope
 
 - A component contracts page and a States tab: the kit publishes no component contracts.
-- An evaluation lab page: it is not part of the kit demo.
+- An evaluation lab page: it is not part of the kit.
 - A theme switch of its own: the theme belongs to the host application.
 - The reference showcase's extra pages (charts and widgets, compositions, sizing and density, developer handoff, color themes): the kit does not ship that content.
 - Fixing the kit's components: a defect the catalogue shows is reported to the kit, and a fix the kit adopts reaches the catalogue through a new release.
+- Producing examples from the kit automatically: the kit publishes none, so a new component's example is written by the developer, and the check names it.
 - Creating the metadata of a new component (family, name, description, page metadata) automatically: it is added by the developer, and the checks name what is missing.
 
 ## 5. Functional Requirements
@@ -151,7 +151,7 @@ A catalogue copied by hand from that demo freezes at the copied commit and drift
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-component-pages`
 
-The catalogue **MUST** give every example file of the pinned kit demo its own page at its own address inside the screen, named by the file's slug, and **MUST** render the not-found page for a slug or path that names no page.
+The catalogue **MUST** give every example file its own page at its own address inside the screen, named by the file's slug, and **MUST** render the not-found page for a slug or path that names no page.
 
 **Rationale**: Each kit component is a page a visitor or crawler reaches directly, and a slug is a public address that must keep meaning the same component.
 
@@ -161,7 +161,7 @@ The catalogue **MUST** give every example file of the pinned kit demo its own pa
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-foundation-pages`
 
-The catalogue **MUST** give each design-token foundation of the kit demo (semantic colors, typography, layout and elevation) its own page, and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes.
+The catalogue **MUST** give each design-token foundation of the kit (semantic colors, typography, layout and elevation) its own page and **MUST** show on it the token values in effect for the host application's current theme, updated when the theme changes; it **MUST** also give the kit's Grid a foundations page that draws Grids at chosen container widths over their column guides, with the spans of each size class at every step, and keep the Widgets foundation page, the draft dashboard widgets built from the kit's components on the kit's Grid.
 
 **Rationale**: The foundations are the kit's tokens as a reader sees them; values read from anywhere other than the screen itself show the wrong theme or nothing.
 
@@ -173,7 +173,7 @@ The catalogue **MUST** give each design-token foundation of the kit demo (semant
 
 The catalogue **MUST** list every component on its index grouped by family, in one fixed family order, with the number of components of each family, **MUST** filter the list by a search over the components' names and descriptions, saying so when nothing matches.
 
-**Rationale**: Sixty-four components need an order a reader can scan and a way to find one by name or purpose.
+**Rationale**: Seventy-two components need an order a reader can scan and a way to find one by name or purpose.
 
 **Actors**: `cpt-template-catalogue-actor-visitor`
 
@@ -191,7 +191,7 @@ A component page **MUST** show the component's name, family and one-line descrip
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-screen-navigation`
 
-The catalogue **MUST** offer a section bar (Components, Foundations) and a navigation panel listing every page, **MUST** mark the current section and page, **MUST** keep the current page's row in sight in the panel without moving the page, and **MUST** replace the panel with a page select on a narrow screen; every navigation entry **MUST** be a real link to the page's address.
+The catalogue **MUST** offer a section bar (Examples, Components, Foundations) and a navigation panel listing every page, **MUST** mark the current section and page, **MUST** keep the current page's row in sight in the panel without moving the page, and **MUST** replace the panel with a page select on a narrow screen; every navigation entry **MUST** be a real link to the page's address.
 
 **Rationale**: A visitor moves between seventy pages without returning to the index, and real links are crawlable and open in a new tab.
 
@@ -221,45 +221,35 @@ The catalogue **MUST** declare on its entry its own `show_component` action, wit
 
 ### 5.3 Fidelity to the Kit
 
-#### Demo files from the pinned kit release
+#### Examples built from kit components
 
-- [x] `p1` - **ID**: `cpt-template-catalogue-fr-demo-files-from-kit`
+- [x] `p1` - **ID**: `cpt-template-catalogue-fr-examples-from-kit-components`
 
-The catalogue's demo files **MUST** be the kit demo's files at the commit the pinned kit release was published from, passed through the content rules, and **MUST** differ from them only by recorded adaptations, each naming its file, its kind (mechanical: the kit's behaviour kept, a repository rule met; substantive: the page does or shows something else) and its reason; the same template with the same kit version **MUST** always produce the same files.
+The catalogue's example files, foundation pages and their shared helper **MUST** be the template's own sources, and **MUST** import only `@gears-frontx/ui-kit` (the package or any subpath of it), `react`, the packages the kit itself declares in its `dependencies` and `peerDependencies` and the catalogue's own example files, foundation pages and shared helper.
 
-**Rationale**: The catalogue shows the kit as released; an unrecorded difference is a silent fork of the kit, and a deviation without a reason cannot be ported or upstreamed.
+**Rationale**: A reader copies an example into an application that has the kit; an example that borrows site code or a library the kit does not bring would not work there.
 
-**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-kit-demo-source`
+**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-installed-kit`
 
-#### Generation check
+#### Coverage check
 
-- [x] `p1` - **ID**: `cpt-template-catalogue-fr-generation-check`
+- [x] `p1` - **ID**: `cpt-template-catalogue-fr-coverage-check`
 
-A check **MUST** reproduce the demo files and fail, naming the cause, on a hand edit, an extra or missing file, a pinned kit version that differs from the recorded source, a source file whose content differs from what was recorded, and an adaptation that no longer applies or lacks its kind or reason.
+A check **MUST** read the installed kit and fail, naming each, on a component the kit exports that has no page (an example or a foundation page of its name), on an example that names no component the kit exports, and on an import the examples may not make.
 
-**Rationale**: A deviation is caught at the change that introduces it, not when a visitor notices the catalogue disagreeing with the kit.
+**Rationale**: A missing page or a borrowed import is caught at the change that introduces it, not when a visitor looks for a component that is not there.
 
-**Actors**: `cpt-template-catalogue-actor-template-developer`
-
-#### Recording a deliberate change
-
-- [x] `p2` - **ID**: `cpt-template-catalogue-fr-record-adaptation`
-
-The developer **MUST** be able to turn a deliberate edit of a demo file into that file's recorded adaptation, and generation **MUST** refuse an adaptation that does not state its kind and reason.
-
-**Rationale**: A deliberate change is kept only as a recorded adaptation, so every change has a stated reason and survives regeneration.
-
-**Actors**: `cpt-template-catalogue-actor-template-developer`
+**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-installed-kit`
 
 #### Moving to a new kit release
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-fr-kit-release-move`
 
-When the pinned kit version changes, the developer **MUST** be able to move the recorded source to the commit the new version was published from, the move **MUST** refuse a commit that declares another kit version, and it **MUST** write every demo file and list each file whose adaptation no longer applies, so the developer redoes that edit and records it against the new commit.
+When the pinned kit version changes, the check **MUST** list each component the new version adds without a page and each example whose component the new version dropped, so the developer writes the one and removes the other; it **MUST NOT** pass until both lists are empty.
 
-**Rationale**: A kit release changes examples the site adapted; the move has to name exactly what needs porting and never guess.
+**Rationale**: A kit release adds and removes components; the move has to name exactly what changes in the catalogue and never let a component go unshown.
 
-**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-kit-demo-source`
+**Actors**: `cpt-template-catalogue-actor-template-developer`, `cpt-template-catalogue-actor-installed-kit`
 
 ### 5.4 Presentation in the Host
 
@@ -291,9 +281,9 @@ The catalogue **MUST** declare a title and a description for each of its pages o
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-nfr-offline-build`
 
-Building, testing and running the catalogue **MUST NOT** need the network or the kit demo source; only producing or checking the demo files may.
+Building, testing, running and checking the catalogue **MUST NOT** need the network: the example files are stored in the template, and the coverage check reads the installed kit.
 
-**Threshold**: Zero requests to the kit demo source during a build, a test run or a page load.
+**Threshold**: Zero network requests during a build, a test run, a page load or a coverage check.
 
 **Rationale**: A build must be reproducible on any machine and in any CI run from the repository alone.
 
@@ -305,13 +295,13 @@ A failing example, foundation page or example source **MUST** affect only its ow
 
 **Threshold**: One failing example breaks at most one page; zero failures spread to the frame or to another page.
 
-**Rationale**: Sixty-seven pages come from another repository's demo; one defect there must not take the catalogue down.
+**Rationale**: Seventy-six pages render another package's components; one defect there must not take the catalogue down.
 
 #### Self-contained template
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-nfr-self-contained`
 
-The template **MUST** reference no file outside its own directory, including the files of the other templates of the repository, taking a package another template delivers only by name, and **MUST** pin the kit, the FrontX packages, the kit candidates and the libraries the kit's examples use to exact versions.
+The template **MUST** reference no file outside its own directory, including the files of the other templates of the repository, taking a package another template delivers only by name, and **MUST** pin the kit, the FrontX packages and the libraries the kit's examples use to exact versions.
 
 **Threshold**: The FrontX CLI's template validation passes; zero references outside the template's claimed paths; zero version ranges on `@gears-frontx/*` packages and on the libraries the kit's examples import.
 
@@ -346,7 +336,7 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 **Stability**: stable
 
-**Description**: The screen's route token `catalogue` and its pages: the index, `/components/<slug>` per example file and `/foundations/<slug>` per foundation, addressed as the host's URL grammar addresses a route inside a screen.
+**Description**: The screen's route token `catalogue` and its pages: the index, `/examples/<slug>` per page of the Examples section, `/components/<slug>` per example file and `/foundations/<slug>` per foundation, addressed as the host's URL grammar addresses a route inside a screen.
 
 **Breaking Change Policy**: A slug is never reused for other content; removing a page follows a kit release that removes the example.
 
@@ -362,29 +352,29 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 **Breaking Change Policy**: The action's type id carries its version; a changed payload shape is a new version, and a component removed by a kit release leaves the enum with its page.
 
-#### Generation commands
+#### Coverage command
 
-- [x] `p2` - **ID**: `cpt-template-catalogue-interface-generation-commands`
+- [x] `p2` - **ID**: `cpt-template-catalogue-interface-coverage-command`
 
 **Type**: CLI
 
 **Stability**: unstable
 
-**Description**: The package's commands that produce the demo files, check them, record an adaptation and move to a new kit release.
+**Description**: The package's `catalogue:check` command, with an optional `--kit <dir>` naming the installed kit, which checks the catalogue against the installed kit.
 
 **Breaking Change Policy**: A changed command is changed in the template's README and AI guidelines in the same change.
 
 ### 7.2 External Integration Contracts
 
-#### Kit demo source
+#### Installed kit
 
-- [x] `p1` - **ID**: `cpt-template-catalogue-contract-kit-demo-source`
+- [x] `p1` - **ID**: `cpt-template-catalogue-contract-installed-kit`
 
 **Direction**: required from client
 
-**Protocol/Format**: The kit demo's files read over HTTPS from the gears-frontx repository at a commit, or from a local checkout
+**Protocol/Format**: The installed kit's barrel `dist/index.d.ts`, one `export * from './components/<name>/public.js';` line per component, and its `package.json` (`version`, `dependencies`, `peerDependencies`)
 
-**Compatibility**: The recorded source names the kit version, the commit and the content hash of each file; a file whose content differs from the record is refused.
+**Compatibility**: A barrel that re-exports no component in that form is refused, so a changed kit layout fails the check instead of passing it.
 
 #### Host application
 
@@ -448,22 +438,22 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 - A new kit version is pinned in the package.
 
 **Main Flow**:
-1. The developer moves the recorded source to the commit the new version was published from.
-2. The catalogue's demo files are written from that commit.
-3. The developer redoes each listed adaptation on the new source and records it.
-4. The developer adds the metadata of any new component and runs the generation check and the screen's tests.
+1. The developer installs the new version and runs the coverage check.
+2. The check lists each component the new version adds without a page and each example whose component it dropped.
+3. The developer writes the example of each new component from kit components, with its metadata, and removes each dropped example with its metadata.
+4. The developer runs the coverage check, the type-check and the screen's tests.
 
 **Postconditions**:
-- The demo files equal the new release's demo plus recorded adaptations; the check passes.
+- Every component of the new version has a page; the check passes.
 
 **Alternative Flows**:
-- **The commit declares another kit version**: the move is refused and names the version found.
-- **The source answers other content than expected**: nothing is cached, and the failing address is named.
+- **An example uses a kit API the new version changed**: the type-check or the page tests fail on it, and the developer updates the example.
+- **The kit's barrel changed shape**: the check refuses it and names the barrel.
 
 ## 9. Acceptance Criteria
 
-- [ ] Every example file of the pinned kit demo and every foundation page is reachable at its own address, and an unknown slug shows the not-found page.
-- [ ] The generation check passes on the stored demo files and fails on a hand edit, a pin that differs from the recorded source and an adaptation that no longer applies.
+- [ ] Every example file, every foundation page and every page of the Examples section is reachable at its own address, and an unknown slug shows the not-found page.
+- [ ] The coverage check passes on the catalogue and fails on a component the installed kit exports without a page, an example without a kit component and a refused import.
 - [ ] Every component page shows the example, its source, the install line for the installed kit version and the type definitions link.
 - [ ] The catalogue names, lists and reads no other screen of the application.
 - [ ] Another screen opens a component page of the catalogue with one history entry, a working Back and no reload.
@@ -476,13 +466,11 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 |------------|-------------|-------------|
 | template-shell and template-mfe | The host application, the screen domain, the shared theme and language, the build plugin and the test base | p1 |
 | `@gears-frontx/ui-kit` | The components, tokens and type definitions the catalogue shows, pinned exactly | p1 |
-| template-kit-candidates (`@gears-frontx/kit-candidates`) | The headings, text roles, links and code block the kit does not ship yet, pinned exactly; replaced by the kit's own components when it releases them | p1 |
-| gears-frontx repository | The kit demo at the commit the pinned release was published from | p1 |
 | `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` | The address grammar and the routes inside the screen | p1 |
 
 ## 11. Assumptions
 
-- The kit release the template pins was published from a commit of the gears-frontx repository that is publicly readable and whose kit package declares that version.
+- The kit's barrel `dist/index.d.ts` re-exports one `./components/<name>/public.js` per component, and the kit's components are what a reader looks for in the catalogue.
 - The host application registers the action schemas a screen's manifest declares and validates every actions chain against them.
 - The kit's examples render inside a shadow root once the kit's tokens are made available there.
 
@@ -490,7 +478,7 @@ Each catalogue page **MUST** have one top-level heading, headed sections, real l
 
 | Risk | Impact | Mitigation |
 |------|--------|------------|
-| A kit release changes examples the catalogue adapted | The generation check fails until each adaptation is ported | The move lists every adaptation to redo; fixes that belong to every kit consumer are proposed to the kit, which removes the adaptation |
+| A kit release adds, removes or changes components | The coverage check, the type-check or the page tests fail until the examples follow | The check lists every page to add or remove; the type-check names every example a changed API breaks |
 | The kit's overlay components open outside the screen's shadow root | Dialogs, menus and toasts take the document's theme and type size instead of the screen's | Recorded as a kit gap in the site's design; the toast region is mounted inside the screen |
-| The published kit carries no demo sources and no source commit | Producing or checking the demo files needs the network or a local checkout | The demo files are stored, so builds need no network; a per-commit cache keeps checks offline after the first fetch |
+| The kit ships no examples | A new component's example is written by hand | The coverage check names each component without a page; fixes that every kit consumer needs are reported to the kit |
 | A new kit example arrives without its metadata | The page has no family, name, description or page metadata | The screen's tests name each missing entry |

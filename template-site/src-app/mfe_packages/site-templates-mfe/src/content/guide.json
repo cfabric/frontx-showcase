@@ -22,7 +22,6 @@
         "template-site",
         "template-site-meta",
         "template-site-brand",
-        "template-kit-candidates",
         "template-site-blocks",
         "template-catalogue",
         "template-inbox",
@@ -113,7 +112,7 @@
     },
     "template-site": {
       "kind": "screens",
-      "requires": "shell-brand-candidates-and-site-blocks",
+      "requires": "shell-brand-and-site-blocks",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -161,7 +160,7 @@
     },
     "template-site-brand": {
       "kind": "extension",
-      "requires": "shell",
+      "requires": "shell-with-document-entry",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -178,28 +177,9 @@
         }
       ]
     },
-    "template-kit-candidates": {
-      "kind": "extension",
-      "requires": "shell",
-      "gives": 3,
-      "keyFiles": [
-        "frontx-template.json",
-        "src-app/verify_packages/kit-candidates/package.json",
-        "src-app/verify_packages/kit-candidates/src/index.ts",
-        ".frontx/ai/@gears-frontx/frontx-template-kit-candidates/guidelines/kit-candidates.md"
-      ],
-      "examples": [],
-      "next": [
-        {
-          "screen": "docs",
-          "route": "get-started",
-          "label": "next.getStarted"
-        }
-      ]
-    },
     "template-site-blocks": {
       "kind": "extension",
-      "requires": "shell-mfe-brand-and-kit-candidates",
+      "requires": "shell-mfe-and-brand",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -218,7 +198,7 @@
     },
     "template-catalogue": {
       "kind": "screens",
-      "requires": "shell-mfe-and-kit-candidates",
+      "requires": "shell-and-mfe",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -240,7 +220,7 @@
     },
     "template-inbox": {
       "kind": "screens",
-      "requires": "shell-mfe-and-kit-candidates",
+      "requires": "shell-and-mfe",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -266,7 +246,7 @@
     },
     "template-mfe-demo": {
       "kind": "screens",
-      "requires": "shell-and-kit-candidates-without-mfe",
+      "requires": "shell-without-mfe",
       "gives": 3,
       "keyFiles": [
         "frontx-template.json",
@@ -292,7 +272,7 @@
     },
     "template-calendar-demo": {
       "kind": "screens",
-      "requires": "shell-mfe-and-kit-candidates",
+      "requires": "shell-and-mfe",
       "gives": 2,
       "keyFiles": [
         "frontx-template.json",

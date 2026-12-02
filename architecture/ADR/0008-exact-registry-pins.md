@@ -53,6 +53,8 @@ Chosen option: "Exact pins equal to the site's installs, enforced by a policy", 
 
 **`npm run policy:pins` enforces it** over every template package and names each pin that differs from the set. A new release is taken by moving every pin of the package at once, then reinstalling and regenerating the site data.
 
+**`npm run pins:set` writes it.** `npm run pins:set -- <@gears-frontx/package>@<version> ...` (`scripts/pins-set.mjs`) writes each named ecosystem version, exactly, into the repository's `package.json`, `site/package.json` and every template package `policy:pins` checks, wherever the package is a dependency or a dev dependency, and leaves a file that does not name it alone. It refuses a version that is not exact, a package outside `@gears-frontx/`, the shell, a shell workspace or a package a template here delivers (their versions are their own, not ecosystem pins), a package named twice in one call and a package no file depends on, and then writes nothing. It does not install: the lock files are not part of it, and `npm install` (with `--prefix site` for the site's lock file) moves them before `policy:pins` passes, since the kit's own dependencies are read from the site's lock file.
+
 The scope of this decision is how template packages declare their dependency versions. It does not decide which releases the site takes (that follows the ecosystem's releases) or how the site's own `package.json` differs from template-shell's ([0003](./0003-shell-rebuilt-in-place.md)).
 
 ### Consequences
@@ -66,7 +68,7 @@ The scope of this decision is how template packages declare their dependency ver
 
 ### Confirmation
 
-`npm run policy:pins` runs in CI over every template package and fails on any pin outside the set; `scripts/policy-pins.test.mjs` covers the rule. `npm ls --prefix site` for the ecosystem packages shows one version of each. `npm run site:data -- --check` refuses a range or a non-registry resolution of an ecosystem pin.
+`npm run policy:pins` runs in CI over every template package and fails on any pin outside the set; `scripts/policy-pins.test.mjs` covers the rule, and `scripts/pins-set.test.mjs` covers the writer: a set it writes passes `policy:pins`. `npm ls --prefix site` for the ecosystem packages shows one version of each. `npm run site:data -- --check` refuses a range or a non-registry resolution of an ecosystem pin.
 
 ## Pros and Cons of the Options
 

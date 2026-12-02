@@ -1,15 +1,15 @@
 import './test-support/jsdomBrowserApis';
 import { render, screen } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from './shellContract';
+import { router } from '@gears-frontx/routing';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from './screens/calendar/i18n/en.json';
 import { calendarRouteTree } from './routes';
 import { ScreenFrame } from './shared/ScreenFrame';
 
-/** Renders the route tree at a path, over the page address (the standalone mode of the screen's router). */
+/** Renders the route tree at a path, over the page address (the standalone mode of the screen's router): no entry address, so the router reads the whole page path. */
 function renderCalendarAt(pathname: string) {
   window.history.replaceState(null, '', pathname);
   const { bridge } = createMfeBridgeFixture({
@@ -19,12 +19,18 @@ function renderCalendarAt(pathname: string) {
   });
   return render(
     <ScreenFrame bridge={bridge}>
-      <EngineProvider routeTree={calendarRouteTree} history={adaptProviderHistory(resolveNavigationHistory(), undefined)} />
+      <ExtensionRouter routeTree={calendarRouteTree} />
     </ScreenFrame>
   );
 }
 
+beforeEach(() => {
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
+});
+
 afterEach(() => {
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 

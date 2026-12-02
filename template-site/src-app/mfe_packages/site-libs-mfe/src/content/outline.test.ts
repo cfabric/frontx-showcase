@@ -26,7 +26,7 @@ describe('libs outline', () => {
     };
     collect(outline.pages);
     // The one braces-around-a-name text that is not a placeholder is the JSX of the ExtensionRouter example, whose props are named like their variables.
-    const jsxProps = new Set(['registry', 'routeTree']);
+    const jsxProps = new Set(['routeTree']);
     const unfilled = texts.flatMap((text) => [...text.matchAll(/\{([A-Za-z][A-Za-z0-9]*)\}/g)].map((match) => match[1] ?? '')).filter((name) => !jsxProps.has(name));
     expect(unfilled).toEqual([]);
     expect(Object.keys(data.vars)).not.toEqual(expect.arrayContaining([...jsxProps]));

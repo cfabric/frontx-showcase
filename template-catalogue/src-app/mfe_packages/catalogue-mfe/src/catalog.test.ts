@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { COMPONENTS, FAMILIES, FOUNDATIONS, componentsOf } from './catalog';
 import en from './screens/catalogue/i18n/en.json';
@@ -29,6 +30,12 @@ describe('catalog', () => {
       const file = path.join(kitDir, url.split(`@${KIT_VERSION}/`)[1] ?? '');
       expect(fs.existsSync(file), file).toBe(true);
     }
+  });
+
+  it('lists every foundations page file, and only those, as a foundation page', () => {
+    const pagesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'pages');
+    const files = fs.readdirSync(pagesDir).map((name) => /^(.+)-page\.tsx$/.exec(name)?.[1]).filter((slug) => slug !== undefined);
+    expect(FOUNDATIONS.map((entry) => entry.slug).sort()).toEqual(files.sort());
   });
 
   it('reads the example source', async () => {

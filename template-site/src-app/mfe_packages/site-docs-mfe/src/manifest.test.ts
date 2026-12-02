@@ -4,13 +4,11 @@ import manifest from '../mfe.json';
 import pkg from '../package.json';
 import viteConfig from '../vite.config.ts?raw';
 import { docsRouteTree } from './routes';
-import { routeTreePaths } from './test-support/routeTreePaths';
+import { routeTreePaths } from '@site-shared/test-support/routeTreePaths';
 
 const GTS_ID = /^gts(\.[a-z][a-z0-9_]*){4}\.v\d+(~[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){3}\.v\d+)*~?$/;
 const SCREEN_DOMAIN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
 const TOKEN = /^[a-z][a-z0-9-]*$/;
-/** template-mfe's shared set plus the two routing packages, in this order, in every package of the site (the site's uniform screen package shape). */
-const SHARED_DEPS = ['react', 'react-dom', '@gears-frontx/react', '@gears-frontx/framework', '@gears-frontx/state', '@gears-frontx/mfes', '@gears-frontx/gts-plugin', '@gears-frontx/api', '@gears-frontx/i18n', '@gears-frontx/routing', '@gears-frontx/routing-tanstack', '@tanstack/react-query', '@reduxjs/toolkit', 'react-redux'];
 
 type SeoBlock = { title?: string; description?: string; routes?: Record<string, { title?: string; description?: string; indexable?: boolean }> };
 type Extension = (typeof manifest.extensions)[number] & { seo?: SeoBlock; route: string };
@@ -32,7 +30,7 @@ describe('mfe.json', () => {
     const [schema] = manifest.schemas;
     expect(schema?.additionalProperties).toBe(false);
     expect(schema?.properties.payload.additionalProperties).toBe(false);
-    expect(schema?.properties.target['x-gts-ref']).toBe(SITE_SCREEN_EXTENSIONS.docs);
+    expect(schema?.properties.target['x-gts-instance-ref']).toBe(SITE_SCREEN_EXTENSIONS.docs);
     expect(manifest.extensions.map((extension) => extension.id)).toEqual([SITE_SCREEN_EXTENSIONS.docs]);
     expect(schema?.properties.payload.required).toEqual(['guide']);
     const pages = routeTreePaths(docsRouteTree).filter((path) => path !== '/');
@@ -48,13 +46,20 @@ describe('mfe.json', () => {
     expect(manifest.manifest.remoteEntry).toBe(`http://localhost:${port}/assets/remoteEntry.js`);
   });
 
-  it('declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts', () => {
+  it("builds the remote the template-mfe way: vitePluginMfeGts with the lifecycle exposed, no federation() and no shared list, the site's source-only packages excluded", () => {
     expect(Object.keys(manifest.manifest).sort()).toEqual(['id', 'remoteEntry']);
     expect(JSON.stringify(manifest)).not.toMatch(/"shared"/);
-    const declared = /const sharedDeps = \[([\s\S]*?)\];/.exec(viteConfig)?.[1] ?? '';
-    expect(declared.match(/'[^']+'/g)?.map((name) => name.slice(1, -1))).toEqual(SHARED_DEPS);
-    expect(viteConfig).toMatch(/shared: \{\},/);
-    expect(viteConfig).toMatch(/external: sharedDeps,/);
+    expect(viteConfig).toMatch(/vitePluginMfeGts\(\{/);
+    expect(viteConfig).toMatch(/'\.\/lifecycle': '\.\/src\/lifecycle\.tsx'/);
+    expect(viteConfig).toMatch(/exclude: \['@gears-frontx\/site-blocks', '@gears-frontx\/site-brand'\],/);
+    expect(viteConfig).not.toMatch(/federation\(/);
+    expect(viteConfig).not.toMatch(/^\s*shared:/m);
+  });
+
+  it('depends on no shell package: the shell ids it needs come from the shared folder', () => {
+    const declared = { ...pkg.dependencies, ...pkg.devDependencies } as Record<string, string>;
+    expect(Object.keys(declared)).not.toContain('@gears-frontx/frontx-template-shell');
+    expect(viteConfig).not.toMatch(/frontx-template-shell/);
   });
 
   it('declares the docs screen with its token, menu entry and page metadata', () => {

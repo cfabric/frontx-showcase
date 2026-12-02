@@ -25,12 +25,12 @@ export default defineConfig({
   plugins: [react()],
   // Vitest's `root` does not default to this config file's own directory
   // when invoked via `--config` from a different CWD (e.g. `template-shell/`
-  // via `npm test`) - it defaults to the CWD. Set it explicitly so `include`/
+  // via `npm test`) — it defaults to the CWD. Set it explicitly so `include`/
   // `exclude` below resolve against `src-app/` as the header comment states,
   // and so this config does not pick up `packages/*` tests (which have their
   // own configs) or nested MFE tests (excluded below, relative to this root).
   root: __dirname,
-  // `vitest.setup.ts` lives inside template-shell - one level up from this
+  // `vitest.setup.ts` lives inside template-shell — one level up from this
   // config's own directory (`src-app/` -> `template-shell/`). Vite's
   // dev-server file-serving restriction otherwise blocks reading it via
   // `/@fs/...` outside the default project-root boundary.

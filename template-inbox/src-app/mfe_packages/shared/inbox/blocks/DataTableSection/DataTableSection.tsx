@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Badge } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Badge, Heading, Text } from '@gears-frontx/ui-kit';
 import styles from './DataTableSection.module.css';
 
 export type DataTableSectionProps = {
@@ -24,7 +23,7 @@ export function DataTableSection({ title, count, search, children }: DataTableSe
   return (
     <div className={styles.section}>
       <div className={styles.toolbar}>
-        <Heading size="heading-2">{title}</Heading>
+        <Heading typography="heading-2">{title}</Heading>
         <Badge variant="secondary">{count}</Badge>
         <div className={styles.search}>{search}</div>
       </div>
@@ -65,7 +64,7 @@ export function DataTableIdentityCell({ avatar, name, description }: DataTableId
       <span className={styles.lines}>
         <span className={styles.truncate}>{name}</span>
         {description === undefined ? null : (
-          <Text variant="meta" tone="muted" render={<span />} className={styles.truncate}>
+          <Text typography="meta" tone="muted" render={<span />} className={styles.truncate}>
             {description}
           </Text>
         )}

@@ -20,7 +20,7 @@ describe('missingNpxTools', () => {
   it('names every tool site/node_modules/.bin does not provide', () => {
     mkdirSync(path.join(root, 'site', 'node_modules', '.bin'), { recursive: true });
     writeFileSync(path.join(root, 'site', 'node_modules', '.bin', 'tsx'), '');
-    expect(missingNpxTools(root)).toEqual(['concurrently']);
+    expect(missingNpxTools(root)).toEqual(['vite']);
   });
 });
 
@@ -50,6 +50,13 @@ describe('remoteEntryUrls', () => {
       { name: 'nested', url: 'http://localhost:3060/static/remoteEntry.js' },
     ]);
   });
+
+  it('takes the script the handler loads from a manifest named by id, with no remote entry in it', () => {
+    const manifests = [
+      { manifest: { id: 'm.calendar', metaData: { publicPath: 'http://localhost:3070/', sharedBase: './shared/' } }, entries: [{ id: 'e', manifest: 'm.calendar', exposeAssets: { js: { sync: ['assets/lifecycle-a.js'] }, css: { sync: [], async: [] } } }] },
+    ];
+    expect(remoteEntryUrls(manifests)).toEqual([{ name: 'm.calendar', url: 'http://localhost:3070/assets/lifecycle-a.js' }]);
+  });
 });
 
 describe('findNpxInstallNotice', () => {
@@ -64,10 +71,10 @@ describe('the site install provides every tool the shell reaches through npx', (
   const site = JSON.parse(readFileSync(path.join(repoRoot, 'site', 'package.json'), 'utf8'));
   const declared = { ...site.dependencies, ...site.devDependencies };
   const scripts = Object.values(site.scripts).join('\n');
-  const devAll = readFileSync(path.join(repoRoot, 'site', 'scripts', 'dev-all.ts'), 'utf8');
+  const mfeTools = readFileSync(path.join(repoRoot, 'site', 'scripts', 'lib', 'mfe-tools.ts'), 'utf8');
   const used = new Set([...scripts.matchAll(/\bnpx\s+([a-z@][\w@/.-]*)/g)].map((match) => match[1]));
-  // dev-all.ts passes concurrently to npx as an argument list: spawn('npx', ['concurrently', ...]).
-  if (/spawn\('npx'/.test(devAll) && /\['concurrently'/.test(devAll)) used.add('concurrently');
+  // mfe-tools.ts builds a screen with the vite its install resolves, and falls back to the package's own node_modules/.bin/vite, the link `npx vite build` would run.
+  if (/'node_modules', '\.bin', 'vite'/.test(mfeTools)) used.add('vite');
 
   it('finds the tools of the dev path among them', () => {
     expect(DEV_NPX_TOOLS.filter((tool) => !used.has(tool))).toEqual([]);

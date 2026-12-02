@@ -1,12 +1,8 @@
-import {
-  ActionHandler,
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_SCREEN_DOMAIN,
-  screenDomain,
-  type ChildMfeBridge,
-  type FrontXApp,
-  type JsonObject,
-} from '@gears-frontx/react';
+import type { JsonObject } from '@gears-frontx/react';
+import { ActionHandler, type ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { navigation } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SCREEN_DOMAIN } from '../shellContract';
 import { INBOX_SCREEN_EXTENSIONS, type InboxScreenToken } from './screens';
 
 /**
@@ -25,7 +21,7 @@ export const SHOW_CONTACT_ACTION = 'gts.frontx.mfes.comm.action.v1~frontx.inbox_
 // @cpt-algo:cpt-template-inbox-algo-cross-screen-navigation-screen-domain:p1
 export function isInScreenDomain(bridge: ChildMfeBridge): boolean {
   // @cpt-begin:cpt-template-inbox-algo-cross-screen-navigation-screen-domain:p1:inst-compare-domain
-  return bridge.extDomainId === screenDomain.id;
+  return bridge.extDomainId === FRONTX_SCREEN_DOMAIN;
   // @cpt-end:cpt-template-inbox-algo-cross-screen-navigation-screen-domain:p1:inst-compare-domain
 }
 
@@ -78,10 +74,6 @@ export function openScreen(bridge: ChildMfeBridge, target: OpenScreenTarget): bo
 // @cpt-dod:cpt-template-inbox-dod-cross-screen-navigation-show-contact-handler:p1
 // @cpt-flow:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1
 export class ShowContactHandler extends ActionHandler {
-  constructor(private readonly app: FrontXApp) {
-    super();
-  }
-
   async handleAction(_actionTypeId: string, payload: JsonObject | undefined): Promise<void> {
     // @cpt-begin:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-read-contact
     const contact = payload?.contact;
@@ -90,13 +82,9 @@ export class ShowContactHandler extends ActionHandler {
     // The action schema requires a non-empty string contact; reaching this means the schema and the handler disagree.
     if (typeof contact !== 'string' || contact === '') throw new Error('[inbox] show_contact payload has no non-empty string contact');
     // @cpt-end:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-reject-missing-contact
-    // @cpt-begin:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-require-router
-    const router = this.app.mfeRouter;
-    if (!router) throw new Error('[inbox] show_contact: the package app was built without microfrontends()');
-    // @cpt-end:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-require-router
     // @cpt-begin:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-replace-entry
     // The id is one path segment of the contacts router: encoded, so an id carrying `/` or `?` still names one person's page. The facade is resolved per action: it reads the occupant value the host supplies at mount.
-    router.navigation().replace(`/${encodeURIComponent(contact)}`);
+    navigation().replace(`/${encodeURIComponent(contact)}`);
     // @cpt-end:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-replace-entry
     // @cpt-begin:cpt-template-inbox-flow-cross-screen-navigation-handle-show-contact:p1:inst-return-handled
     // A refusal above rejects the returned promise, as the mediator expects of a handler.

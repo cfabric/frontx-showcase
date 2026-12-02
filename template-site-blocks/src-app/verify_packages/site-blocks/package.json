@@ -3,7 +3,7 @@
   "version": "0.1.0-alpha.0",
   "private": true,
   "type": "module",
-  "description": "The FrontX site's blocks: section-level compositions built only from @gears-frontx/ui-kit components, kit candidates, brand art and tokens, with layout-only styles and content-only props, plus the layout tokens they share. Each block is its own entry point (`@gears-frontx/site-blocks/<Block>`). Delivered by @gears-frontx/frontx-template-site-blocks.",
+  "description": "The FrontX site's blocks: section-level compositions built only from @gears-frontx/ui-kit components, brand art and tokens, with layout-only styles and content-only props, plus the layout tokens they share. Each block is its own entry point (`@gears-frontx/site-blocks/<Block>`). Delivered by @gears-frontx/frontx-template-site-blocks.",
   "license": "Apache-2.0",
   "exports": {
     "./document.css": "./src/document.css",
@@ -20,9 +20,8 @@
     "test:unit": "vitest --run --passWithNoTests=false"
   },
   "dependencies": {
-    "@gears-frontx/kit-candidates": "0.1.0-alpha.0",
     "@gears-frontx/site-brand": "0.1.0-alpha.0",
-    "@gears-frontx/ui-kit": "0.4.0",
+    "@gears-frontx/ui-kit": "0.7.1",
     "lucide-react": "1.33.0"
   },
   "peerDependencies": {
@@ -39,7 +38,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "typescript": "5.9.3",
-    "vite": "6.4.3",
+    "vite": "6.4.6",
     "vitest": "4.1.4"
   }
 }

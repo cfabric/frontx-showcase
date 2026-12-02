@@ -91,21 +91,20 @@ The host owns the chrome, yet each screen renders in a shadow root of its own, w
 - The screen paints in the host's theme and direction, with the kit tokens resolving inside the shadow root, popups inside the shadow root, and its route tree matched inside the screen's own address entry; on every mount, focus lands on the screen's heading.
 
 **Error Scenarios**:
-- A package app built without the microfrontends plugin has no registry for the router; the lifecycle's render throws an error naming the cause before the frame renders.
+- A screen that throws while rendering is caught by the frame's error boundary, and the shell keeps working (`cpt-template-inbox-flow-screen-frame-recover`).
 
 **Steps**:
-1. [x] - `p1` - The shell mounts the package's lifecycle, which extends the theme-aware React lifecycle of `@gears-frontx/react` and carries the package's app, catalogues and route tree - `inst-construct-lifecycle`
+1. [x] - `p1` - The shell mounts the package's lifecycle, which extends the theme-aware React lifecycle of `@gears-frontx/react/mfe` and carries the package's app, catalogues and route tree - `inst-construct-lifecycle`
 2. [x] - `p1` - **IF** the shadow root already holds the kit token style node from an earlier mount, refresh its text - `inst-refresh-kit-tokens`
 3. [x] - `p1` - **ELSE** append one style node carrying the kit tokens anchored on the shadow host (`cpt-template-inbox-algo-screen-frame-anchor-kit-tokens`) - `inst-add-kit-tokens`
-4. [x] - `p1` - **IF** the package app has no MFE registry, fail the render - `inst-require-registry`
-5. [x] - `p1` - Render the frame with the bridge, the package's catalogues, its route tree and the registry - `inst-render-frame`
-6. [x] - `p1` - The frame reads the host's theme and language shared properties (`cpt-template-inbox-algo-screen-frame-bridge-property`) - `inst-read-host-properties`
-7. [x] - `p1` - Build the translator for that language (`cpt-template-inbox-algo-screen-frame-translate`) - `inst-build-translator`
-8. [x] - `p1` - Set the shadow host's text direction from the language (`cpt-template-inbox-algo-screen-frame-direction`) - `inst-sync-direction`
-9. [x] - `p1` - Measure the frame's width before the first paint and pick the layout (`cpt-template-inbox-algo-screen-frame-measure-layout`) - `inst-measure-layout`
-10. [x] - `p1` - After the mount, request the heading's focus in a mount effect (`cpt-template-inbox-algo-screen-frame-heading-focus`); the frame reads nothing outside the screen's container for it - `inst-decide-focus`
-11. [x] - `p1` - Provide the bridge, the translator and the portal node to everything rendered inside - `inst-provide-context`
-12. [x] - `p1` - **RETURN** the frame root: the kit theme scope from the host theme (`cpt-template-inbox-algo-screen-frame-theme-scope`) and the direction on it, the portal node first, then the context and layout providers, an error boundary, and inside it the framework's extension router over the package registry and route tree once the width is measured - `inst-return-frame`
+4. [x] - `p1` - Render the frame with the bridge, the package's catalogues and its route tree - `inst-render-frame`
+5. [x] - `p1` - The frame reads the host's theme and language shared properties (`cpt-template-inbox-algo-screen-frame-bridge-property`) - `inst-read-host-properties`
+6. [x] - `p1` - Build the translator for that language (`cpt-template-inbox-algo-screen-frame-translate`) - `inst-build-translator`
+7. [x] - `p1` - Set the shadow host's text direction from the language (`cpt-template-inbox-algo-screen-frame-direction`) - `inst-sync-direction`
+8. [x] - `p1` - Measure the frame's width before the first paint and pick the layout (`cpt-template-inbox-algo-screen-frame-measure-layout`) - `inst-measure-layout`
+9. [x] - `p1` - After the mount, request the heading's focus in a mount effect (`cpt-template-inbox-algo-screen-frame-heading-focus`); the frame reads nothing outside the screen's container for it - `inst-decide-focus`
+10. [x] - `p1` - Provide the bridge, the translator and the portal node to everything rendered inside - `inst-provide-context`
+11. [x] - `p1` - **RETURN** the frame root: the kit theme scope from the host theme (`cpt-template-inbox-algo-screen-frame-theme-scope`) and the direction on it, the portal node first, then the context and layout providers, an error boundary, and inside it routing-tanstack's extension router over the package's route tree, at the entry address the host gave the runtime, once the width is measured - `inst-return-frame`
 
 ### Paint a screen's data or its load state
 
@@ -174,7 +173,7 @@ The host owns the chrome, yet each screen renders in a shadow root of its own, w
 2. [x] - `p1` - Add the effects plugin - `inst-add-effects`
 3. [x] - `p1` - Add the mock switch, on by default because the template ships no backend; it switches the mock plugins of the services registered before the build - `inst-add-mock-switch`
 4. [x] - `p1` - Join the host's shared query cache after the mock switch, so the switch's announcement does not clear the reads other screens already made - `inst-join-shared-cache`
-5. [x] - `p1` - Add the microfrontends plugin with the GTS type system, which gives the app the registry the extension router builds from - `inst-add-microfrontends`
+5. [x] - `p1` - Add the microfrontends plugin with the GTS type system, which gives the app the registry the theme-aware lifecycle reads at mount, so the host links it to this runtime - `inst-add-microfrontends`
 6. [x] - `p1` - **RETURN** the built app - `inst-build-app`
 
 ### Anchor the kit tokens on the shadow host
@@ -502,7 +501,7 @@ The system **MUST** provide the pieces every screen draws, built from kit compon
 
 - [x] `p2` - **ID**: `cpt-template-inbox-dod-screen-frame-blocks`
 
-The system **MUST** draw every pane, column, list, thread, composer and card arrangement of the screens through the blocks in `shared/inbox/blocks/`: each block is built only from kit components, kit candidates (`@gears-frontx/kit-candidates`) and kit tokens, takes content and behaviour props only, keeps a layout-only stylesheet whose every other declaration is a row of `shared/inbox/blocks/styles-exemptions.json` naming the kit gap or kit defect it waits for, and has a card (`<Block>.md`) and a test with an accessibility check; screen components import no stylesheet.
+The system **MUST** draw every pane, column, list, thread, composer and card arrangement of the screens through the blocks in `shared/inbox/blocks/`: each block is built only from kit components and kit tokens, takes content and behaviour props only, keeps a layout-only stylesheet whose every other declaration is a row of `shared/inbox/blocks/styles-exemptions.json` naming the kit gap or kit defect it waits for, and has a card (`<Block>.md`) and a test with an accessibility check; screen components import no stylesheet.
 
 **Implements**:
 - `cpt-template-inbox-algo-screen-frame-side-column`

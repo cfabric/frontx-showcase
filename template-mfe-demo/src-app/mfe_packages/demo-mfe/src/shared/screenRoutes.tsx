@@ -4,10 +4,9 @@
  * Each entry has its own `routes-<entry>.tsx` that builds its tree with `createScreenRouteTree`, and its lifecycle renders that tree through the framework's `<ExtensionRouter>`.
  */
 import { createContext, createElement, useContext, type ComponentType, type ReactNode } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { Empty, EmptyDescription, EmptyHeader } from '@gears-frontx/ui-kit';
-import { EmptyTitle } from '@gears-frontx/kit-candidates';
-import { createRootRoute, createRoute, Outlet, type AnyRoute } from '@gears-frontx/routing-tanstack';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@gears-frontx/ui-kit';
+import { createRootRoute, createRoute, Outlet, type ExtensionRouterProps } from '@gears-frontx/routing-tanstack';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-screen-entries-entries:p1
 // @cpt-algo:cpt-template-mfe-demo-algo-screen-entries-screen-route-tree:p1
@@ -48,7 +47,7 @@ export type BridgeScreen = ComponentType<{ bridge: ChildMfeBridge }>;
  * A screen's route tree: `/` renders the screen; any other path renders the not-found page.
  * @param Screen - the screen component, given the mounted bridge
  */
-export function createScreenRouteTree(Screen: BridgeScreen): AnyRoute {
+export function createScreenRouteTree(Screen: BridgeScreen): ExtensionRouterProps['routeTree'] {
   // @cpt-begin:cpt-template-mfe-demo-algo-screen-entries-screen-route-tree:p1:inst-index-component
   function IndexRoute() {
     return <Screen bridge={useBridge()} />;

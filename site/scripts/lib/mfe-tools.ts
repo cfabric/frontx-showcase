@@ -6,10 +6,16 @@
  */
 
 import { spawn } from 'child_process';
-import { existsSync, readdirSync, readFileSync } from 'fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'fs';
 import { createRequire } from 'module';
 import { availableParallelism } from 'os';
 import { dirname, join } from 'path';
+
+// Node's own bin directory, for a script that runs a sibling CLI (npm) by its
+// path rather than through a PATH lookup (CWE-427, a PATH entry shadowing a
+// trusted executable): verify-preflight.ts. The MFE builds below need none of
+// it, since they run Vite's CLI with this Node directly.
+export const NODE_BIN_DIR = dirname(process.execPath);
 
 export const MFE_PACKAGES_DIR = join(process.cwd(), 'src-app/mfe_packages');
 
@@ -102,7 +108,7 @@ export function isTemplateExamplePackage(packagePath: string): boolean {
     parsed = JSON.parse(readFileSync(mfeJsonPath, 'utf-8'));
   } catch {
     // An `mfe.json` that does not parse is the build's failure to report: the
-    // `frontxMfGts` plugin parses this same file, and its throw surfaces through
+    // `vitePluginMfeGts` plugin parses this same file, and its throw surfaces through
     // `buildMfes` as "MFE build failed for <name>". (Manifest
     // generation never sees it - that reads `dist/mfe-manifest.json`.) Answering
     // "not an example" leaves the package in discovery so it reaches that build,
@@ -364,12 +370,43 @@ function resolveViteCli(packageDir: string): string {
 }
 
 /**
+ * The `vite build` spawn for a package whose `vite` module does not resolve
+ * from it: the package's own `node_modules/.bin/vite`, the bin link npm writes
+ * for every local install and the one `npx vite build` run in the package
+ * would execute. A package can carry the link without a module this install
+ * can resolve (a vendored package, or a stub an isolated environment wrote),
+ * and refusing to build one of those would break a package the template's own
+ * build step built. Nothing on the PATH is looked up: a link resolves to the
+ * JavaScript it points at and runs on this Node, and any other bin file runs
+ * directly, so its shebang names its own interpreter. Null when the package
+ * carries no bin link either, so the resolution failure stands.
+ */
+function localViteBinBuild(packageDir: string): { command: string; args: string[] } | null {
+  const bin = join(packageDir, 'node_modules', '.bin', 'vite');
+  if (!existsSync(bin)) return null;
+  try {
+    if (lstatSync(bin).isSymbolicLink()) {
+      const cli = realpathSync(bin);
+      if (/\.[cm]?js$/.test(cli)) {
+        return { command: process.execPath, args: [cli, 'build'] };
+      }
+    }
+  } catch {
+    // A broken link falls through to running the link path itself.
+  }
+  return { command: bin, args: ['build'] };
+}
+
+/**
  * Run `vite build` in one package directory with its output captured.
  *
  * Vite's CLI script runs on this same Node binary: no PATH lookup (CWE-427, a
  * PATH entry shadowing a trusted executable), no `npx` start-up per package and
  * no `/bin/sh -c`, which is non-portable on Windows and fragile when a package
- * path contains shell-special characters.
+ * path contains shell-special characters. A package whose `vite` module does
+ * not resolve from it builds with its own `node_modules/.bin/vite` instead
+ * (`localViteBinBuild`), which is what `npx vite build` in the package would
+ * run; a package with neither reports the resolution failure.
  */
 function buildMfe(packageDir: string): Promise<MfeBuildResult> {
   const started = performance.now();
@@ -381,12 +418,18 @@ function buildMfe(packageDir: string): Promise<MfeBuildResult> {
   });
 
   return new Promise((resolve) => {
-    let viteCli: string;
+    let command = process.execPath;
+    let args: string[];
     try {
-      viteCli = resolveViteCli(packageDir);
+      args = [resolveViteCli(packageDir), 'build'];
     } catch (cause) {
-      resolve(finish({ kind: 'spawn', cause }));
-      return;
+      const local = localViteBinBuild(packageDir);
+      if (local === null) {
+        resolve(finish({ kind: 'spawn', cause }));
+        return;
+      }
+      command = local.command;
+      args = local.args;
     }
 
     // Piped output is not a terminal, so keep Vite's colours when ours is one.
@@ -394,7 +437,7 @@ function buildMfe(packageDir: string): Promise<MfeBuildResult> {
       process.stdout.isTTY && process.env.FORCE_COLOR === undefined
         ? { ...process.env, FORCE_COLOR: '1' }
         : process.env;
-    const proc = spawn(process.execPath, [viteCli, 'build'], {
+    const proc = spawn(command, args, {
       cwd: packageDir,
       env,
       stdio: ['ignore', 'pipe', 'pipe'],

@@ -1,3 +1,4 @@
+// @cpt-begin:cpt-template-site-flow-templates-screen-open-page:p1:inst-render-page
 import { apiRegistry, useApiQuery } from '@gears-frontx/react';
 import { Boxes, Braces, CalendarDays, Inbox, LayoutTemplate, LibraryBig } from 'lucide-react';
 import { OutlinePage, type OutlineChrome } from '@site-shared/content/OutlinePage';
@@ -11,6 +12,7 @@ import { useBridge } from '../../shared/ScreenFrame';
 
 // Hoisted to module level: a new map per render would reload the translations on every render.
 const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () => Promise<{ default: Record<string, string> }>>;
+// @cpt-end:cpt-template-site-flow-templates-screen-open-page:p1:inst-render-page
 
 // @cpt-begin:cpt-template-site-flow-templates-screen-open-page:p1:inst-render-page
 /** The screen's route token, the first segment of its twins' paths. */
@@ -30,8 +32,8 @@ const TEMPLATE_ICONS: Readonly<Record<string, typeof Braces>> = {
 
 /** The picture of a card: the shell, the MFE workspace and the design guardrails are drawn, every other template gets an icon. */
 // @cpt-algo:cpt-template-site-algo-templates-screen-card-art:p2
+// @cpt-begin:cpt-template-site-algo-templates-screen-card-art:p2:inst-no-route
 function cardArt(target: Href) {
-  // @cpt-begin:cpt-template-site-algo-templates-screen-card-art:p2:inst-no-route
   if (!('route' in target) || target.route === undefined) return undefined;
   // @cpt-end:cpt-template-site-algo-templates-screen-card-art:p2:inst-no-route
   // @cpt-begin:cpt-template-site-algo-templates-screen-card-art:p2:inst-drawn
@@ -45,9 +47,11 @@ function cardArt(target: Href) {
   // @cpt-end:cpt-template-site-algo-templates-screen-card-art:p2:inst-icon
 }
 
+// @cpt-begin:cpt-template-site-flow-templates-screen-open-page:p1:inst-load-strings
 export interface TemplatesPageProps {
   route: string;
 }
+// @cpt-end:cpt-template-site-flow-templates-screen-open-page:p1:inst-load-strings
 
 /** One templates page: the index or a template's page, read through the screen's API service, with a link to its plain-text twin at its end. */
 // @cpt-flow:cpt-template-site-flow-templates-screen-open-page:p1
@@ -102,5 +106,5 @@ export function TemplatesPage({ route }: TemplatesPageProps) {
   // @cpt-begin:cpt-template-site-state-templates-screen-page:p2:inst-to-shown
   return <OutlinePage page={page} translate={t} bridge={bridge} chrome={chrome} twinHref={twinPath(SCREEN, page.route)} screen={SCREEN} cardArt={cardArt} rail={false} />;
   // @cpt-end:cpt-template-site-state-templates-screen-page:p2:inst-to-shown
-  // @cpt-end:cpt-template-site-flow-templates-screen-open-page:p1:inst-render-page
 }
+// @cpt-end:cpt-template-site-flow-templates-screen-open-page:p1:inst-render-page

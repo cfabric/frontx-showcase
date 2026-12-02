@@ -4,14 +4,14 @@
 // The static half of this check is eslint-plugin-jsx-a11y (see
 // eslint.config.js), which reads one JSX file at a time. axe inspects the
 // rendered DOM after React composes components, so it catches problems that
-// only exist in the final tree - a Field whose label never gets associated
+// only exist in the final tree — a Field whose label never gets associated
 // with its Input, ARIA references pointing at ids that don't render, controls
 // without an accessible name once composition is done.
 //
 // The fixture mirrors what generated apps actually build from the kit (the
 // design-guardrails pilot's login/tasks screens): a labelled form, a checkbox,
 // buttons, and status badges. It is a canary for the kit's composed a11y
-// contract, not a page test - app screens get their own coverage in scaffolded
+// contract, not a page test — app screens get their own coverage in scaffolded
 // projects.
 //
 // color-contrast is a browser-only rule (needs real paint/canvas), so axe
@@ -43,7 +43,7 @@ describe('ui-kit composed accessibility', () => {
           {/*
             The kit's Field is layout-only (a shadcn base-Field port, see
             field.tsx): label/control association is the consumer's job, done
-            with htmlFor/id - exactly the wiring this gate exists to verify
+            with htmlFor/id — exactly the wiring this gate exists to verify
             survives composition.
           */}
           <Field>
@@ -86,7 +86,7 @@ describe('ui-kit composed accessibility', () => {
 
   // Canary: proves the gate is live under jsdom. If axe ever starts silently
   // skipping rules in this environment, the two green tests above would be
-  // vacuous - this one fails first.
+  // vacuous — this one fails first.
   it('still detects a known violation (unlabelled input)', async () => {
     const { container } = render(
       <main>

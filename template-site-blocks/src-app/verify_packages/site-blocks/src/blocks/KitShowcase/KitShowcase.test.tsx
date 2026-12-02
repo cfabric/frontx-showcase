@@ -61,6 +61,7 @@ describe('KitShowcase', () => {
     expect(showcase).toMatchObject({ group: 'section', fullBleed: true });
   });
 
+  // Renders the whole kit showcase, many kit components at once, and runs axe over it, which alone can exceed the 5000 ms default on a loaded CI runner.
   it('passes axe as rendered by its showcase fixture', async () => {
     const { container } = render(
       <main>
@@ -68,5 +69,5 @@ describe('KitShowcase', () => {
       </main>,
     );
     await expectNoAxeViolations(container);
-  });
+  }, 30000);
 });

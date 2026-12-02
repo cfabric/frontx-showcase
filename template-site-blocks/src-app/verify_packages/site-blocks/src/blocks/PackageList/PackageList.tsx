@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { CardContent, CardDescription, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Text } from '@gears-frontx/kit-candidates';
+import { CardContent, CardDescription, CardFooter, CardHeader, Card, CardTitle, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Text } from '@gears-frontx/ui-kit';
 import styles from './PackageList.module.css';
 
 export interface PackageEntry {
@@ -40,7 +39,7 @@ export function PackageList({ packages, copyLabel, copiedLabel }: PackageListPro
                 </span>
               ) : null}
               <span className={styles.names}>
-                <Text variant="label" tone="muted" render={createElement('code')}>
+                <Text typography="label" tone="muted" render={createElement('code')}>
                   {entry.name}
                 </Text>
                 <CardTitle render={createElement('h2')}>{entry.title}</CardTitle>
@@ -51,11 +50,14 @@ export function PackageList({ packages, copyLabel, copiedLabel }: PackageListPro
               <CardDescription>{entry.text}</CardDescription>
               {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-package-list:p1:inst-install */}
               {entry.install ? (
-                <CodeBlock code={entry.install.command} label={entry.install.label} language="sh">
+                <CodeBlock>
                   <CodeBlockHeader>
                     <CodeBlockTitle>{entry.install.title}</CodeBlockTitle>
-                    <CodeBlockCopyButton copyLabel={copyLabel} copiedLabel={copiedLabel} />
+                    <CodeBlockActions>
+                      <CodeBlockCopyButton value={entry.install.command} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+                    </CodeBlockActions>
                   </CodeBlockHeader>
+                  <CodeBlockContent role="region" aria-label={entry.install.label}>{entry.install.command}</CodeBlockContent>
                 </CodeBlock>
               ) : null}
               {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-package-list:p1:inst-install */}

@@ -9,7 +9,8 @@
 import type React from 'react';
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { act } from '@testing-library/react';
-import type { ChildMfeBridge, FrontXApp } from '@gears-frontx/framework';
+import type { FrontXApp } from '@gears-frontx/framework';
+import type { ChildMfeBridge } from '@gears-frontx/framework/mfe';
 
 // Each test loads a fresh module copy: a runtime builds one app.
 let app: FrontXApp;
@@ -26,11 +27,11 @@ beforeEach(async () => {
 });
 
 /**
- * Stands in for the shell's Tailwind preflight. Neutral, test-owned CSS, but the
- * shape is the one that caused the defect: an attribute selector at specificity
- * (0,1,0) that ties with a single-class component rule.
+ * Stands in for a host base reset. Neutral, test-owned CSS with the shape that
+ * matters here: an attribute selector at specificity (0,1,0) that ties with a
+ * single-class component rule.
  */
-const HOST_PREFLIGHT_CSS = "button, [type='submit'] { background-color: transparent; }";
+const HOST_RESET_CSS = "button, [type='submit'] { background-color: transparent; }";
 
 const HOST_LINK_HREF = 'https://shell.test/assets/shell.css';
 
@@ -62,10 +63,16 @@ function adoptIntoLifecycle(shadowRoot: ShadowRoot): void {
 /** Nothing in these cases reaches the bridge - renderContent ignores it. */
 const noopBridge = {} as ChildMfeBridge;
 
-function appendHostStyle(css: string): void {
+function appendHostStyle(css: string): HTMLStyleElement {
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
+  return style;
+}
+
+/** The adopted block sits at the front of the shadow root, so its first node is the first style. */
+function firstAdoptedStyle(shadowRoot: ShadowRoot): HTMLStyleElement | null {
+  return shadowRoot.querySelector('style');
 }
 
 function appendHostLink(href: string): void {
@@ -140,12 +147,12 @@ describe('ThemeAwareReactLifecycle.adoptHostStylesIntoShadowRoot', () => {
   });
 
   it('places the adopted host stylesheet ahead of an MFE stylesheet already in the shadow root, so a tied host rule cannot win on document order', () => {
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
 
     adoptIntoLifecycle(shadowRoot);
 
-    expect(cascadeOrder(shadowRoot)).toEqual([HOST_PREFLIGHT_CSS, MFE_BUTTON_CSS]);
+    expect(cascadeOrder(shadowRoot)).toEqual([HOST_RESET_CSS, MFE_BUTTON_CSS]);
   });
 
   it('places adopted host <link> stylesheets ahead of the MFE <link> that MfeHandlerMF injected before mount', () => {
@@ -162,19 +169,23 @@ describe('ThemeAwareReactLifecycle.adoptHostStylesIntoShadowRoot', () => {
     // through separate queries would concatenate the groups and hand the style
     // the later position, reversing which of the two wins a specificity tie.
     appendHostLink(HOST_LINK_HREF);
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
 
     adoptIntoLifecycle(shadowRoot);
 
-    expect(cascadeOrder(shadowRoot)).toEqual([HOST_LINK_HREF, HOST_PREFLIGHT_CSS, MFE_BUTTON_CSS]);
+    expect(cascadeOrder(shadowRoot)).toEqual([
+      HOST_LINK_HREF,
+      HOST_RESET_CSS,
+      MFE_BUTTON_CSS,
+    ]);
   });
 
   it('puts a stylesheet arriving after adoption last, behind both the adopted block and the MFE stylesheet', () => {
     // Stands for whatever initializeStyles() or a lazily imported CSS module
     // appends once mounting is under way: only the adopted block is moved to
     // the front, so everything arriving later keeps falling behind it.
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
 
     adoptIntoLifecycle(shadowRoot);
@@ -183,10 +194,112 @@ describe('ThemeAwareReactLifecycle.adoptHostStylesIntoShadowRoot', () => {
     shadowRoot.appendChild(lateStyle);
 
     expect(cascadeOrder(shadowRoot)).toEqual([
-      HOST_PREFLIGHT_CSS,
+      HOST_RESET_CSS,
       MFE_BUTTON_CSS,
       ':host { color: red; }',
     ]);
+  });
+
+  it('copies the text of a host <style> that has text as written, because serialising its rules can drop declarations', () => {
+    // Serialising this rule from the CSSOM gives margin-top, -right and -bottom
+    // as empty values, so a copy rebuilt from cssRules would lose the 8px
+    // margins. jsdom keeps them, so the case pins the text instead.
+    const hostCss = '._inset { margin: var(--space-2); margin-left: 0; }';
+    appendHostStyle(hostCss);
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(cascadeOrder(shadowRoot)).toEqual([hostCss, MFE_BUTTON_CSS]);
+  });
+
+  it('adopts the rules a host <style> holds only through insertRule, which its text does not carry', () => {
+    // The shape CSS-in-JS libraries such as emotion and styled-components
+    // write in production: an empty element whose sheet is filled through the
+    // CSSOM. A copy of its text is an empty <style>.
+    const hostStyle = appendHostStyle('');
+    hostStyle.sheet?.insertRule('._fromCssInJs { color: red; }', 0);
+    hostStyle.sheet?.insertRule('._fromCssInJs:hover { color: blue; }', 1);
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(hostStyle.textContent).toBe('');
+    const [adopted, mfe] = cascadeOrder(shadowRoot);
+    expect(adopted).toContain('color: red');
+    expect(adopted).toContain('color: blue');
+    // Rule order inside a sheet settles specificity ties, so the copy keeps it.
+    expect(adopted.indexOf('color: red')).toBeLessThan(adopted.indexOf('color: blue'));
+    expect(mfe).toBe(MFE_BUTTON_CSS);
+  });
+
+  it('adopts the inserted rules of a host <style> whose text is only whitespace', () => {
+    // Whitespace parses to no rules, so the sheet holds only what was inserted;
+    // copying the text would carry none of it.
+    const hostStyle = appendHostStyle('\n');
+    hostStyle.sheet?.insertRule('._fromCssInJs { color: red; }', 0);
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    const [adopted, mfe] = cascadeOrder(shadowRoot);
+    expect(adopted).toContain('color: red');
+    expect(mfe).toBe(MFE_BUTTON_CSS);
+  });
+
+  it('keeps the media query of a host <style>, so a print-only host style stays print-only inside the MFE', () => {
+    const hostStyle = appendHostStyle(HOST_RESET_CSS);
+    hostStyle.media = 'print';
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(firstAdoptedStyle(shadowRoot)?.media).toBe('print');
+  });
+
+  it('carries the nonce of a host <style>, so a nonce-based CSP admits the copy as it admitted the original', () => {
+    const hostStyle = appendHostStyle(HOST_RESET_CSS);
+    hostStyle.nonce = 'host-style-nonce';
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(firstAdoptedStyle(shadowRoot)?.nonce).toBe('host-style-nonce');
+  });
+
+  it('carries no other attribute of a host <style>, so a library looking for its own tag in the shadow root does not find the copy', () => {
+    // styled-components, rendering into a shadow root, puts its tag right after
+    // the last style[data-styled] there. A copy carrying the host's attribute
+    // would pull the MFE's rules ahead of the base resets and the MFE's own CSS.
+    const hostStyle = appendHostStyle(HOST_RESET_CSS);
+    hostStyle.id = 'host-style';
+    hostStyle.setAttribute('data-styled', 'active');
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(shadowRoot.querySelector('style[data-styled]')).toBeNull();
+    expect(firstAdoptedStyle(shadowRoot)?.getAttributeNames()).toEqual([
+      'data-frontx-adopted-host-style',
+    ]);
+  });
+
+  it('copies the text of a host <style> that has no sheet, and keeps the copy as inert as the original', () => {
+    // A type other than CSS leaves the element without a sheet, so there are
+    // no rules to read and the text is all there is. Carried over without its
+    // type, that text would be parsed as CSS inside the MFE.
+    const hostStyle = document.createElement('style');
+    hostStyle.type = 'text/plain';
+    hostStyle.textContent = 'not css';
+    document.head.appendChild(hostStyle);
+    const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
+
+    adoptIntoLifecycle(shadowRoot);
+
+    expect(hostStyle.sheet).toBeNull();
+    const adopted = firstAdoptedStyle(shadowRoot);
+    expect(adopted?.textContent).toBe('not css');
+    expect(adopted?.type).toBe('text/plain');
   });
 });
 
@@ -201,7 +314,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     // unmount() removes no styles, so a remounted container arrives here
     // already carrying a full adopted block plus the base resets.
     appendHostLink(HOST_LINK_HREF);
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
     const lifecycle = new ProbeLifecycle(app);
 
@@ -227,7 +340,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     expect(cascadeOrder(shadowRoot)).toContain(MFE_BUTTON_CSS);
     expect(cascadeOrder(shadowRoot)).toEqual([
       HOST_LINK_HREF,
-      HOST_PREFLIGHT_CSS,
+      HOST_RESET_CSS,
       expect.stringContaining('box-sizing: border-box'),
       MFE_BUTTON_CSS,
     ]);
@@ -241,7 +354,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     // mount put it lands behind that stylesheet the first time and ahead of it
     // the second - one component, two cascades - which is what the full-order
     // equality below rules out.
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootWithIsolationStyle();
     appendMfeRuntimeStyle(shadowRoot, MFE_BUTTON_CSS);
     const lifecycle = new ProbeLifecycle(app);
@@ -261,7 +374,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     // Spelled out on the first mount too, so the equality holds the pair against
     // a stated order rather than against whatever the first mount happened to do.
     expect(afterFirstMount).toEqual([
-      HOST_PREFLIGHT_CSS,
+      HOST_RESET_CSS,
       SHADOW_ISOLATION_CSS,
       expect.stringContaining('box-sizing: border-box'),
       MFE_BUTTON_CSS,
@@ -275,7 +388,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     // this method is called from, a subclass hook, a resize observer - would see
     // it with no host CSS at all. Records are queued in mutation order, so the
     // first addition arriving before the first removal is the claim.
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootWithIsolationStyle();
     adoptIntoLifecycle(shadowRoot);
 
@@ -305,7 +418,7 @@ describe('ThemeAwareReactLifecycle remount', () => {
     // context like the adopted block is: moved to the back they start winning
     // the specificity ties against the MFE's CSS that the front-insertion above
     // exists to make the MFE win.
-    appendHostStyle(HOST_PREFLIGHT_CSS);
+    appendHostStyle(HOST_RESET_CSS);
     const shadowRoot = shadowRootHoldingMfeStyle(MFE_BUTTON_CSS);
     const lifecycle = new ProbeLifecycle(app);
 

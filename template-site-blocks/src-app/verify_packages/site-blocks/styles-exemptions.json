@@ -12,28 +12,28 @@
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".title",
       "property": "--text-display-size",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".title",
       "property": "--text-display-line-height",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".title",
       "property": "--text-display-weight",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".title",
       "property": "--text-display-tracking",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
@@ -47,70 +47,70 @@
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".lead",
       "property": "font-size",
-      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/SectionFrame/SectionFrame.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".back",
       "property": "font-size",
-      "waitsFor": "Kit gap: the kit candidate Link has no size option; the back-link line takes the kit meta size and the link inherits it",
+      "waitsFor": "Kit gap: the kit Link has no size option; the back-link line takes the kit meta size and the link inherits it",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".back",
       "property": "line-height",
-      "waitsFor": "Kit gap: the kit candidate Link has no size option; the back-link line takes the kit meta size and the link inherits it",
+      "waitsFor": "Kit gap: the kit Link has no size option; the back-link line takes the kit meta size and the link inherits it",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".title",
       "property": "--text-display-size",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".title",
       "property": "--text-display-line-height",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".title",
       "property": "--text-display-weight",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".title",
       "property": "--text-display-tracking",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".lead",
       "property": "font-size",
-      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/PageIntro/PageIntro.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
@@ -138,7 +138,7 @@
       "file": "src/blocks/SectionHeading/SectionHeading.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16px on a 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
@@ -338,6 +338,83 @@
       "gap": "none"
     },
     {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-width",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-linecap",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "stroke-linejoin",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "vector-effect",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure path",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".hi",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".edge",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".lo",
+      "property": "stroke",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".dash",
+      "property": "stroke-dasharray",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure .face",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/PathCards/illustrations/iso.module.css",
+      "selector": ".figure .side",
+      "property": "fill",
+      "waitsFor": "Kit gap: no kit part draws SVG line art (an illustration figure); the drawing paints the kit tokens on its paths itself",
+      "gap": "none"
+    },
+    {
       "file": "src/blocks/CtaBox/CtaBox.module.css",
       "selector": ".box.box",
       "property": "background-color",
@@ -369,42 +446,42 @@
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".title",
       "property": "--text-display-size",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".title",
       "property": "--text-display-line-height",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".title",
       "property": "--text-display-tracking",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the hero size steps to clamp(36px, 9.4vw, 50px) under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".lead",
       "property": "color",
-      "waitsFor": "Kit gap: kit candidate Text tones are page tones; on the brand-blue band the lead takes the band ink",
+      "waitsFor": "Kit gap: kit Text tones are page tones; on the brand-blue band the lead takes the band ink",
       "gap": "none"
     },
     {
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".lead",
       "property": "font-size",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
@@ -446,7 +523,7 @@
       "file": "src/blocks/Features/Features.module.css",
       "selector": ".text",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
@@ -467,7 +544,7 @@
       "file": "src/blocks/KitShowcase/KitShowcase.module.css",
       "selector": ".tileLink",
       "property": "text-decoration-line",
-      "waitsFor": "Kit gap: kit candidate Link always underlines in its inherit variant; a tile label is not inline text",
+      "waitsFor": "Kit gap: kit Link always underlines in its inherit variant; a tile label is not inline text",
       "gap": "none"
     },
     {
@@ -523,56 +600,56 @@
       "file": "src/blocks/MetricComparison/MetricComparison.module.css",
       "selector": ".explanationText",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".title",
       "property": "--text-display-size",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".title",
       "property": "--text-display-line-height",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".title",
       "property": "--text-display-weight",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".title",
       "property": "--text-display-tracking",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the band steps it to 31px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".lead",
       "property": "font-size",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".stepLink",
       "property": "text-decoration-line",
-      "waitsFor": "Kit gap: kit candidate Link always underlines in its inherit variant; a step title is not inline text",
+      "waitsFor": "Kit gap: kit Link always underlines in its inherit variant; a step title is not inline text",
       "gap": "none"
     },
     {
@@ -600,28 +677,28 @@
       "file": "src/blocks/ClosingCta/ClosingCta.module.css",
       "selector": ".title",
       "property": "--text-display-size",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/ClosingCta/ClosingCta.module.css",
       "selector": ".title",
       "property": "--text-display-line-height",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/ClosingCta/ClosingCta.module.css",
       "selector": ".title",
       "property": "--text-display-weight",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
       "gap": "none"
     },
     {
       "file": "src/blocks/ClosingCta/ClosingCta.module.css",
       "selector": ".title",
       "property": "--text-display-tracking",
-      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (kit-candidates guideline), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
+      "waitsFor": "Kit gap: the type ramp stops at display (26px); a brand display size is a ramp override on the element (the kit Heading documentation), until the brand theme carries display sizes; the closing size steps to 36px under 640 pixels as the design does",
       "gap": "none"
     },
     {
@@ -656,7 +733,7 @@
       "file": "src/blocks/ChangeStory/ChangeStory.module.css",
       "selector": ".lead",
       "property": "line-height",
-      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit candidate Text has none by design",
+      "waitsFor": "Kit gap: no lead text role (16 to 18px on a 1.6 to 1.7 line height); kit Text has none by design",
       "gap": "none"
     },
     {
@@ -740,7 +817,7 @@
       "file": "src/blocks/ClosingCta/ClosingCta.module.css",
       "selector": ".link",
       "property": "white-space",
-      "waitsFor": "Kit gap: the kit candidate Link has no option that keeps a short action label on one line",
+      "waitsFor": "Kit gap: the kit Link has no option that keeps a short action label on one line",
       "gap": "none"
     },
     {
@@ -811,6 +888,20 @@
       "selector": ".file",
       "property": "text-align",
       "waitsFor": "Kit gap: no file tree row part; a native button centres its label, a file row starts it",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/FileExplorer/FileExplorer.module.css",
+      "selector": ".fileText",
+      "property": "white-space",
+      "waitsFor": "kit defect: the kit Button paints its label white-space: nowrap, so the row's name and folder path cannot wrap; the block resets it on its own text span",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/FileExplorer/FileExplorer.module.css",
+      "selector": ".fileText",
+      "property": "overflow-wrap",
+      "waitsFor": "Kit gap: no file tree row part; a long folder path breaks anywhere inside the row so no segment runs past the card",
       "gap": "none"
     },
     {
@@ -908,7 +999,7 @@
       "file": "src/blocks/Hero/Hero.module.css",
       "selector": ".link",
       "property": "white-space",
-      "waitsFor": "Kit gap: the kit candidate Link has no option that keeps a short action label on one line",
+      "waitsFor": "Kit gap: the kit Link has no option that keeps a short action label on one line",
       "gap": "none"
     },
     {

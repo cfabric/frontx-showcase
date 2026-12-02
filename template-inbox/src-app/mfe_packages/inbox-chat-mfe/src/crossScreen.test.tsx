@@ -8,7 +8,7 @@ import { frontxWrapper, startOtherScreenRuntime } from '@inbox-shared/test-suppo
 import { mfeApp } from './init';
 
 /**
- * Two inbox screens in one page, each through its own FrontX runtime and app: the chat's (`init.ts`) and another package's, built in a runtime of its own the way every inbox package builds its app (`buildInboxScreenApp`), joining the page's QueryClient with `queryCacheShared()`. What one screen has read is in that shared cache for the other. Both read through the real service, answered by the shell's mock plugin.
+ * Two inbox screens in one page, each through its own FrontX runtime and app: the chat's (`init.ts`) and another package's, built in a runtime of its own the way every inbox package builds its app (`buildInboxScreenApp`), joining the page's QueryClient with `queryCacheShared()`. What one screen has read is in that shared cache for the other. Both read through the real service, answered by the inbox's mock plugin.
  */
 type Screen = {
   app: FrontXApp;

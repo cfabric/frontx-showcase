@@ -51,7 +51,9 @@ Chosen option: "Rebuild the shell in place with a ledger", because it delivers t
 
 **The applied shell is rebuilt on React and `@gears-frontx/ui-kit` where it stands, in `site/`.** The layout, navigation, screen container, themes and the host page are changed or added; Tailwind's config, PostCSS config, palettes and the primitives that used them are removed. Every change stays template-shaped, so it can be carried into template-shell file by file. Every other shell file stays as it ships, and the FrontX mechanics listed above are not changed.
 
-**`scripts/shell-changes.mjs` is the ledger.** It lists every file under `site/` the site changed, added or removed against template-shell at the source-spec the provenance records. `npm run shell:changes -- --check` compares the list with the pristine template in the FrontX CLI inventory and fails on any difference, in either direction. The list also scopes the repository policies: a changed or added shell file is site-owned code, so the text and styling policies cover it, while unchanged shell files stay out of their scope as they ship, apart from the long-dash adaptation the ledger holds in every applied text file, so the long-dash rule covers every file.
+**An applied file the site did not change is not the site's, and it is not adapted.** It keeps its template's bytes exactly, long dashes included: the site never edits it, not for a wording fix and not for its own text rules, so a template upgrade meets only the changes the site meant to make. The ledger lists only substantive changes; replacing a template's long dashes is not one the site makes. This applies to every applied official template (template-shell, template-mfe, template-design-guardrails).
+
+**`scripts/shell-changes.mjs` is the ledger.** It lists every file under `site/` the site changed, added or removed against template-shell at the source-spec the provenance records. `npm run shell:changes -- --check` compares the list with the pristine template in the FrontX CLI inventory and fails on any difference, in either direction. The list also scopes the repository policies: a changed or added shell file is site-owned code, so the text and styling policies cover it, while every applied file the site left as it ships stays out of their scope, the long-dash rule included; the text policy names those files from `site/.frontx/provenance.json` and the ledger, not from a hand list.
 
 The scope of this decision is where the shell's changes live and how they are tracked. Which behaviour the rebuilt shell has (header, navigation, home at the bare address, load-failure state) is design and feature detail; the static deploy behaviour is [0005](./0005-static-deploy-layout.md).
 
@@ -67,7 +69,7 @@ The scope of this decision is where the shell's changes live and how they are tr
 
 ### Confirmation
 
-`npm run shell:changes -- --check` runs in CI and fails when the recorded list and the actual differences against the pristine template disagree. `npm run policy:own-styles` and `npm run policy:text` cover every changed and added file of the list. The layout, navigation and screen container suites in `site/src-app/app/` hold the rebuilt behaviour. Review confirms that no FrontX mechanic is replaced by site code.
+`npm run shell:changes -- --check` runs in CI and fails when the recorded list and the actual differences against the pristine template disagree. `npm run policy:own-styles` and `npm run policy:text` cover every changed and added file of the list, and `npm run policy:text` leaves out every applied file the list does not name as changed. A long-dash replacement in an applied file is a change the check reports. The layout, navigation and screen container suites in `site/src-app/app/` hold the rebuilt behaviour. Review confirms that no FrontX mechanic is replaced by site code.
 
 ## Pros and Cons of the Options
 

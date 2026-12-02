@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@gears-frontx/ui-kit';
 import { cx } from '../../ui/cx';
 import styles from './ReplyComposer.module.css';
 
@@ -72,7 +71,7 @@ export function ReplyComposerBox({ field, tools, hint, send, note = false }: Rep
       <div className={styles.toolbar}>
         {tools === undefined ? null : <div className={styles.tools}>{tools}</div>}
         <span className={styles.spacer} />
-        <Text variant="meta" tone="muted" render={<span />}>
+        <Text typography="meta" tone="muted" render={<span />}>
           {hint}
         </Text>
         {send}

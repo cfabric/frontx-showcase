@@ -9,7 +9,7 @@ import {
   buildMfes,
   getMFEPackages,
   noDiscoveredPackagesNotice,
-} from './lib/mfe-tools.js';
+} from './lib/mfe-tools.ts';
 
 async function main() {
   const { packages, skippedExamples } = getMFEPackages();

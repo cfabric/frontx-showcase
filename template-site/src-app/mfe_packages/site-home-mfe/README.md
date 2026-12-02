@@ -22,7 +22,7 @@ The page has a hero with the two ways in (docs and templates), the three templat
 | `src/screens/home/` | The home page, its two diagrams, the not-found page, their CSS Modules and `i18n/en.json` |
 | `src/shared/` | Screen frame (theme scope, direction), translations hook, kit token anchoring |
 
-Styles are CSS Modules on `@gears-frontx/ui-kit` tokens. The routing packages are externalized with the other shared dependencies so `<ExtensionRouter>` and the route tree use one router.
+Styles are CSS Modules on `@gears-frontx/ui-kit` tokens. The routing packages are shared at runtime like every bare package the build imports (`vitePluginMfeGts` provides the shared set), so `<ExtensionRouter>` and the route tree use one router.
 
 ## Run alone
 

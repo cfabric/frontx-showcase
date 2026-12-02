@@ -1,4 +1,4 @@
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 import { GuideClosingHeading } from './GuideClosingHeading';
 
 export const showcase = { title: 'Guide closing heading', group: 'docs', summary: 'The heading of a guide\'s closing section, ruled off from the steps above it.' } as const;

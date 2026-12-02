@@ -20,10 +20,12 @@
   list-style: none;
 }
 
-/* The links in the footer's ink; the selectors carry the list class so they outrank the Link's own variant rules whatever the stylesheet order. */
+/* The links in the footer's ink; the selectors carry the list class so they outrank the Link's own variant rules whatever the stylesheet order. Each link's box is at least 24px tall (the WCAG 2.2 minimum target size) and gives the extra back through its margins, so the row keeps its height. */
 .links .link {
   display: inline-flex;
   align-items: center;
+  min-height: var(--space-6);
+  margin-block: calc(var(--space-1) * -1.25);
   color: var(--site-footer-link, var(--muted-foreground));
 }
 

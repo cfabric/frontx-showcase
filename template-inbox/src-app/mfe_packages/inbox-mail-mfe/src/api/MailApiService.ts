@@ -2,13 +2,13 @@
  * Mail domain - API service.
  *
  * A sibling of the inbox's `InboxApiService`, built from the exact same
- * primitives (`RestProtocol`, `RestEndpointProtocol`, the shell's
+ * primitives (`RestProtocol`, `RestEndpointProtocol`, the inbox's
  * `RestMockPlugin`), only pointed at a different base URL and a different
  * mock map.
  */
 
 import { BaseApiService, RestEndpointProtocol, RestProtocol } from '@gears-frontx/api';
-import { RestMockPlugin } from '@gears-frontx/frontx-template-shell';
+import { RestMockPlugin } from '@inbox-shared/api/RestMockPlugin';
 import { mailMockMap } from './mailMocks';
 import type {
   GetMailboxesResponse,

@@ -34,11 +34,6 @@ export type FrontXStore = StoreType;
 // ============================================================================
 
 /**
- * Router mode type
- */
-export type RouterMode = 'browser' | 'hash' | 'memory';
-
-/**
  * FrontX Application Configuration
  * Configuration options for creating a FrontX application.
  */
@@ -49,26 +44,6 @@ export interface FrontXConfig {
   devMode?: boolean;
   /** Enable strict mode (throws on errors) */
   strictMode?: boolean;
-  /**
-   * Auto-route to the first registered route on mount.
-   * When false, stays on "/" until explicit navigation occurs.
-   * @default true
-   * @deprecated Legacy option, will be removed in a future version.
-   */
-  autoNavigate?: boolean;
-  /**
-   * Base path for navigation. Example: '/console' makes routes /console/*.
-   * @default '/'
-   */
-  base?: string;
-  /**
-   * Router mode - browser (default), hash, or memory.
-   * - browser: Uses HTML5 history API (clean URLs)
-   * - hash: Uses URL hash (#/path)
-   * - memory: In-memory routing without URL sync
-   * @default 'browser'
-   */
-  routerMode?: RouterMode;
 }
 
 // ============================================================================
@@ -124,20 +99,6 @@ export interface FrontXActions {
   // I18n actions (from i18n plugin)
   // ==========================================================================
   setLanguage: (payload: SetLanguagePayload) => void;
-
-  // ==========================================================================
-  // Layout actions (from layout plugin)
-  // ==========================================================================
-  showPopup: (payload: ShowPopupPayload) => void;
-  hidePopup: () => void;
-  showOverlay: (payload: { id: string }) => void;
-  hideOverlay: () => void;
-  toggleMenuCollapsed: (payload: { collapsed: boolean }) => void;
-  toggleSidebarCollapsed: (payload: { collapsed: boolean }) => void;
-  setHeaderVisible: (payload: boolean) => void;
-  setFooterVisible: (payload: boolean) => void;
-  setMenuCollapsed: (payload: boolean) => void;
-  setSidebarCollapsed: (payload: boolean) => void;
 
   // ==========================================================================
   // Mock actions (from mock plugin)
@@ -264,7 +225,7 @@ export type PluginFactory<TConfig = unknown> = (config?: TConfig) => FrontXPlugi
  * ```typescript
  * const app = createFrontX()
  *   .use(themes())
- *   .use(layout())
+ *   .use(i18n())
  *   .build();
  * ```
  */
@@ -371,26 +332,10 @@ export interface ThemeRegistry {
  *
  * The private `__frontxPluginExtensible` marker keeps the interface
  * non-empty (satisfies `no-empty-interface` / `no-empty-object-type`)
- * without affecting consumers - it is optional and typed as `never`.
+ * without affecting consumers — it is optional and typed as `never`.
  */
 export interface FrontXAppRuntimeExtensions {
   readonly __frontxPluginExtensible?: never;
-  /**
-   * The narrow, app-facing router handle (ADR 0036, "The navigation
-   * facade") that this app's `microfrontends()` plugin publishes - present
-   * only when that plugin was used. This is `FrameworkRouter.asHandle()`'s
-   * return value, never the concrete `FrameworkRouter` instance: the class
-   * implementing the runtime's router port
-   * (`cpt-frontx-adr-extension-routing-port`) stays internal to this
-   * package and is not reachable from this (or any) app object. Authored
-   * directly here, not through a `declare module` augmentation from the
-   * plugin's own file: a relative augmentation compiles fine inside this
-   * package's own source but `tsup`'s declaration bundling does not rewrite
-   * it to the bundled output's own internal module graph, so it would
-   * otherwise emit an orphaned augmentation in the published
-   * `dist/index.d.ts` that never applies for an external consumer.
-   */
-  readonly mfeRouter?: import('./plugins/microfrontends/router').MfeRouterHandle;
 }
 
 /**
@@ -415,16 +360,16 @@ export interface FrontXAppRuntimeExtensions {
  * ```
  *
  * With that declaration in scope, `app.mfeRegistry` is typed as `MfeRegistry`
- * (no longer `MfeRegistry | undefined`), so call sites no longer need an
- * `if (!app.mfeRegistry)` guard or a `app.mfeRegistry!` assertion:
+ * rather than `MfeRegistry | undefined`, so call sites need no
+ * `if (!app.mfeRegistry)` guard or `app.mfeRegistry!` assertion:
  *
  * ```typescript
- * app.mfeRegistry.registerDomain(myDomain, containerProvider);
+ * app.mfeRegistry.registerDomain(myDomain, new MyDomainFactory());
  * ```
  *
  * The cost: nothing verifies the declaration against the plugins an app
  * actually composes, so an app that declares `mfeRegistry: true` but builds
- * without the `microfrontends()` plugin gets a type that lies - and the
+ * without the `microfrontends()` plugin gets a type that lies — and the
  * framework's own composition is the first place that becomes unsound, since
  * `createFrontX` leaves `mfeRegistry` undefined on an app built without the
  * plugin. This is an opt-in assertion by
@@ -442,7 +387,7 @@ type MfeRegistrySlot = FrontXAppGuarantees extends { mfeRegistry: true }
  *
  * @example
  * ```typescript
- * const app = createFrontX().useAll(full({ microfrontends })).build();
+ * const app = createFrontX().useAll(full()).use(microfrontends({ typeSystem })).build();
  *
  * // Access store
  * const state = app.store.getState();
@@ -452,7 +397,7 @@ type MfeRegistrySlot = FrontXAppGuarantees extends { mfeRegistry: true }
  *
  * // Access MFE registry (if microfrontends plugin is used)
  * if (app.mfeRegistry) {
- *   app.mfeRegistry.registerDomain(myDomain, containerProvider);
+ *   app.mfeRegistry.registerDomain(myDomain, new MyDomainFactory());
  * }
  * ```
  */
@@ -541,16 +486,6 @@ export type ThemesConfig = Record<string, never>;
 // ============================================================================
 
 /**
- * Show Popup Payload
- */
-export interface ShowPopupPayload {
-  id: string;
-  title?: string;
-  content?: () => Promise<{ default: React.ComponentType }>;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
-}
-
-/**
  * Change Theme Payload
  */
 export interface ChangeThemePayload {
@@ -558,26 +493,8 @@ export interface ChangeThemePayload {
 }
 
 /**
- * Theme Propagation Failed Payload
- * Emitted when parent theme applies but MFE propagation fails.
- */
-export interface ThemePropagationFailedPayload {
-  themeId: string;
-  error: unknown;
-}
-
-/**
  * Set Language Payload
  */
 export interface SetLanguagePayload {
   language: string;
-}
-
-/**
- * Language Propagation Failed Payload
- * Emitted when parent language applies but MFE propagation fails.
- */
-export interface LanguagePropagationFailedPayload {
-  language: string;
-  error: unknown;
 }

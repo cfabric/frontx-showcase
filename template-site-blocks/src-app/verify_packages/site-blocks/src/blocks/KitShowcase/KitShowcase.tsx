@@ -1,7 +1,6 @@
 import { createElement, type ReactElement, type ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Card, Heading, Link, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Card, Heading, Link, Text } from '@gears-frontx/ui-kit';
 
 import { SectionFrame } from '../SectionFrame/SectionFrame';
 import styles from './KitShowcase.module.css';
@@ -51,7 +50,7 @@ export function KitShowcase({ id, label, title, lead, action, groups }: KitShowc
         <div className={styles.groups}>
           {groups.map((group) => (
             <div key={group.title}>
-              <Heading size="heading-1" render={createElement('h3')} className={styles.groupTitle}>
+              <Heading typography="heading-1" render={createElement('h3')} className={styles.groupTitle}>
                 {group.title}
               </Heading>
               <ul className={styles.grid}>
@@ -108,7 +107,7 @@ export function SampleSpread({ children }: { children: ReactNode }) {
 /** A sample's small caption, with an optional value at the far end. */
 export function SampleCaption({ label, value }: { label: string; value?: string }) {
   return (
-    <Text variant="meta" tone="muted" render={createElement('span')} className={styles.caption}>
+    <Text typography="meta" tone="muted" render={createElement('span')} className={styles.caption}>
       {label}
       {value ? <span>{value}</span> : null}
     </Text>

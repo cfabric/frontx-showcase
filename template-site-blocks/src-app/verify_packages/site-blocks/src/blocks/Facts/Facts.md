@@ -20,8 +20,8 @@ What a reader should know before starting: a titled card of name and value pairs
 |------|------|
 | Region | `aside` named by its heading |
 | Card | kit `Card` (24px spacing) |
-| Title | kit-candidates `CardTitle` rendered as `h2` |
-| Pairs | kit-candidates `DescriptionList`, `DescriptionItem`, `DescriptionTerm`, `DescriptionDetails` |
+| Title | kit `CardTitle` rendered as `h2` |
+| Pairs | kit `DescriptionList`, `DescriptionListItem`, `DescriptionListTerm`, `DescriptionListDetails` |
 | Actions | kit `CardFooter`, one per line |
 
 ## Reproduces

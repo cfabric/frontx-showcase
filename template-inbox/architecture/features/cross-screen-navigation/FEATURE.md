@@ -91,14 +91,13 @@ The cross-screen navigation feature is the shared folder's `navigation/` subfold
 - The receiving screen's own router replaces the entry the mount wrote with the named page, so the link makes one history entry and Back returns to the caller.
 
 **Error Scenarios**:
-- The host's mediator refuses a `show_contact` whose target is not the contacts screen or whose payload is not one non-empty contact id; a payload without a string contact, or a package app built without the microfrontends plugin, is refused by the handler with an error and the router does not move.
+- The host's mediator refuses a `show_contact` whose target is not the contacts screen or whose payload is not one non-empty contact id; a payload without a string contact is refused by the handler with an error and the router does not move.
 
 **Steps**:
 1. [x] - `p1` - Read the contact's id from the action's payload - `inst-read-contact`
 2. [x] - `p1` - **IF** the id is not a non-empty string, refuse with an error: the action schema and the handler disagree - `inst-reject-missing-contact`
-3. [x] - `p1` - **IF** the package app has no router, refuse with an error: it was built without the microfrontends plugin - `inst-require-router`
-4. [x] - `p1` - Replace the current entry of the screen's own router with the person's page, the id encoded as one path segment, through its navigation facade, resolved for this action - `inst-replace-entry`
-5. [x] - `p1` - **RETURN** handled - `inst-return-handled`
+3. [x] - `p1` - Replace the current entry of the screen's own router with the person's page, the id encoded as one path segment, through its navigation facade, resolved for this action - `inst-replace-entry`
+4. [x] - `p1` - **RETURN** handled - `inst-return-handled`
 
 ## 3. Processes / Business Logic (CDSL)
 

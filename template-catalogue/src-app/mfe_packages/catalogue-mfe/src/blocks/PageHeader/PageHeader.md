@@ -18,7 +18,7 @@ At the top of every catalogue page, inside `PageFrame`.
 
 ## Parts and roles
 
-The trail is the kit's `Breadcrumb`; the title is kit-candidate `Heading` in the `display` role rendered as `h1`; the lead is `Text` in the muted tone. The row stacks under 48rem.
+The trail is the kit's `Breadcrumb`; the title is kit `Heading` in the `display` role rendered as `h1`; the lead is `Text` in the muted tone. The row stacks under 48rem.
 
 ## Reproduces
 

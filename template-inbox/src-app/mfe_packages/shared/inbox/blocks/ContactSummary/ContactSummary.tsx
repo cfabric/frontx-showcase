@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 import styles from './ContactSummary.module.css';
 
 export type ContactSummaryProps = {
@@ -20,10 +20,10 @@ export function ContactSummary({ avatar, name, meta, badge, action }: ContactSum
   return (
     <div className={styles.summary}>
       {avatar}
-      <Heading size="heading-2" render={<span />}>
+      <Heading typography="heading-2" render={<span />}>
         {name}
       </Heading>
-      <Text variant="meta" tone="muted" render={<span />}>
+      <Text typography="meta" tone="muted" render={<span />}>
         {meta}
       </Text>
       {badge}

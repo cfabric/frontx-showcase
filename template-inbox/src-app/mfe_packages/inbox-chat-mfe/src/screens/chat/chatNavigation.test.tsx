@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { FRONTX_ACTION_MOUNT_EXT, FRONTX_SCREEN_DOMAIN } from '@gears-frontx/react';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { InboxScreenContext } from '@inbox-shared/lifecycle/screenContext';
 import { SHOW_CONTACT_ACTION } from '@inbox-shared/navigation/openScreen';

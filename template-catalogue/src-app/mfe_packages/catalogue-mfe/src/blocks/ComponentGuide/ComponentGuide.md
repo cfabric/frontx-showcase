@@ -11,7 +11,7 @@ How to use a component, under its example: two columns ("Use in your app", "Comp
 
 ## Parts and roles
 
-Headings are kit-candidate `Heading` (`heading-2`, an `h2`); the note is `Text` in the `meta` role, muted.
+Headings are kit `Heading` (`heading-2`, an `h2`); the note is `Text` in the `meta` role, muted.
 
 ## Reproduces
 

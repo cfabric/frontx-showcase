@@ -11,17 +11,9 @@
  * - storeInstance (isolated Redux store)
  */
 
-import {
-  createFrontX,
-  apiRegistry,
-  effects,
-  gtsPlugin,
-  microfrontends,
-  mock,
-  queryCacheShared,
-  type FrontXApp,
-  type MfeRegistry,
-} from '@gears-frontx/react';
+import { createFrontX, apiRegistry, effects, mock, queryCacheShared } from '@gears-frontx/react';
+import { microfrontends } from '@gears-frontx/react/mfe';
+import { gtsPlugin } from '@gears-frontx/gts-plugin';
 import { AccountsApiService } from './api/AccountsApiService';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-demo-app-package-app:p1
@@ -36,26 +28,15 @@ apiRegistry.initialize();
 // @cpt-begin:cpt-template-mfe-demo-algo-demo-app-build-app:p1:inst-build-app
 // Create the MFE-local app shell only.
 // queryCacheShared() joins the host-owned QueryClient without reconfiguring it.
-// microfrontends() gives the app the registry each screen's <ExtensionRouter> builds its router from.
+// microfrontends() gives the app its registry: KitThemedLifecycle's mount reads it first, so the registry is built inside the mount window and the host links it.
 const mfeApp = createFrontX()
   .use(effects())
-  .use(mock())
-  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on every mock toggle it hears).
+  // enabledByDefault - the demo has no backend, so its mocks answer in every build; a template user with a real backend drops the option (mocks then stay on localhost only).
+  .use(mock({ enabledByDefault: true }))
+  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on a mock toggle that differs from its scope's state).
   .use(queryCacheShared())
   .use(microfrontends({ typeSystem: gtsPlugin }))
   .build();
   // @cpt-end:cpt-template-mfe-demo-algo-demo-app-build-app:p1:inst-build-app
 
-// @cpt-begin:cpt-template-mfe-demo-algo-demo-app-build-app:p1:inst-return-registry
-/**
- * The registry `<ExtensionRouter>` builds a screen's router from. Read at render time: the registry is built inside the first mount window, so the host links it.
- * @param app - the package's app
- */
-function mfeRegistryOf(app: FrontXApp): MfeRegistry {
-  const registry = app.mfeRegistry;
-  if (!registry) throw new Error('demo-mfe: the app was built without microfrontends()');
-  return registry;
-}
-// @cpt-end:cpt-template-mfe-demo-algo-demo-app-build-app:p1:inst-return-registry
-
-export { mfeApp, mfeRegistryOf };
+export { mfeApp };

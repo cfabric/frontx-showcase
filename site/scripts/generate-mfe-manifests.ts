@@ -3,29 +3,30 @@
 /**
  * MFE Manifest Generation Script
  *
- * Reads the enriched mfe-manifest.json (produced by the frontx-mf-gts Vite
- * plugin into each MFE's dist directory) and writes the aggregated manifest
- * to a public asset (`public/generated-mfe-manifests.json`) served by Vite at
- * the runtime URL `/generated-mfe-manifests.json`. Every FrontX app instance
- * (root host AND any nested app) reads it from that URL at runtime.
+ * Reads the enriched mfe-manifest.json (produced by the vitePluginMfeGts Vite
+ * plugin (`@gears-frontx/vite-plugin-mfe-gts`) into each MFE's dist directory) and writes the aggregated manifest
+ * to a public asset (`public/generated-mfe-manifests.json`) served by Vite next
+ * to the shell's `index.html`. Every FrontX app instance (root host AND any
+ * nested app) reads it at runtime. This is the dev aggregate: it addresses each
+ * package at its preview server. `npm run build` copies it into `dist/` and
+ * `scripts/layout-dist.ts` rewrites that copy with addresses relative to it.
  *
- * The enriched mfe-manifest.json already contains all required data:
- * - manifest.metaData: publicPath, remoteEntry, buildInfo from mf-manifest.json
- * - manifest.shared[]: standalone ESM deps with resolved versions and chunkPaths
- * - entries[].exposeAssets: from mf-manifest.json exposes[]
+ * The enriched mfe-manifest.json already contains all required data, in the
+ * closed served contract:
+ * - manifest.id, manifest.metaData (publicPath, sharedBase?)
+ * - manifest.units? and manifest.lists?; manifest.shared[] (name, version,
+ *   chunkPath, contentHash?) only in a manifest an older producer wrote
+ * - entries[].exposeAssets: js.sync, css.sync, css.async
  *
  * Pipeline per MFE package:
- *   1. Read dist/mfe-manifest.json - enriched by the build plugin
+ *   1. Read dist/mfe-manifest.json — enriched by the build plugin
  *   2. Refuse the run when any identifier in it is not a parseable GTS id, so a
  *      typo fails the build instead of the host's bootstrap
  *   3. Inject resolved publicPath (overrides build-time placeholder)
  *   4. Copy shared dep `chunkPath` entries unchanged from the enriched manifest
- *   5. Map entries to MfeEntryMF shape with the resolved MfManifest object
- *      inlined into each entry's `manifest` field (the schema accepts both
- *      string ID and inline object; inline removes the need for any consumer
- *      to spread/override the entry to attach the manifest reference at
- *      registration time, so consumers can pass entries opaquely to
- *      `typeSystem.register()`)
+ *   5. Map entries to MfeEntryMF shape; each entry's `manifest` is the
+ *      identifier of the package's manifest, which the config carries beside
+ *      its entries and the host registers before them
  *
  * A package whose `mfe.json` declares `"templateExample": true` is left out of
  * the aggregate entirely: it is content the template ships to be read and
@@ -35,17 +36,25 @@
  * them.
  *
  * Usage:
- *   npx tsx scripts/generate-mfe-manifests.ts [--base-url <url>]
+ *   npx tsx scripts/generate-mfe-manifests.ts [--base-url <url>] [--preview-port <package>=<port> ...]
  *
  * When --base-url is omitted, publicPath comes from manifest.metaData.publicPath
  * in the enriched mfe-manifest.json (set by the build plugin from mf-manifest.json).
+ * When that is Module Federation's "auto" placeholder, the package is addressed
+ * at the origin of the authored `manifest.remoteEntry` in its own mfe.json (an
+ * authoring input; the served manifest never carries it), else at "/".
+ * Either way this sets the dev aggregate only: `npm run build` lays the screens
+ * out next to the shell and readdresses them there (`scripts/layout-dist.ts`).
  */
 
-import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { Gts } from '@globaltypesystem/gts-ts';
+import type { SharedDepFetchList, SharedDepUnit } from '@gears-frontx/mfes/unit-format';
+import languageCodeSchema from '../src/gts/schemas/language_code.v1.json';
+import screenLabelsSchema from '../src/gts/schemas/screen_labels.v1.json';
 
 import {
   isNonPackageDirectory,
@@ -53,30 +62,40 @@ import {
   templateExamplesIncluded,
   templateExamplesSkippedNotice,
 } from './lib/mfe-tools.js';
+import { MenuIconsGenerator, MENU_ICONS_OUTPUT_RELATIVE } from './generate-menu-icons.js';
+
+const screenExtensionRef = screenLabelsSchema.properties.labels.items.properties.extension['x-gts-instance-ref'];
+if (!screenExtensionRef.endsWith('~*')) {
+  throw new Error(`screen_labels.v1 extension x-gts-instance-ref must end with "~*", got: ${screenExtensionRef}`);
+}
+const screenExtensionPrefix = screenExtensionRef.slice(0, -1);
+const screenLabelsType = screenLabelsSchema.$id.replace(/^gts:\/\//, '');
 
 // ---------------------------------------------------------------------------
 // Raw JSON shape types (what we read from the enriched mfe-manifest.json on disk)
 // ---------------------------------------------------------------------------
 
 interface RawMetaData {
-  name: string;
-  type: string;
-  buildInfo: { buildVersion: string; buildName: string };
-  remoteEntry: { name: string; path: string; type: string };
-  globalName: string;
   publicPath: string;
+  sharedBase?: string;
 }
+
+// The contract shapes of the unit table and the per-expose fetch lists are
+// taken from the manifest contract itself (type-only import, erased at run
+// time, so the script still has no runtime dependency on @gears-frontx
+// packages).
+type RawUnits = SharedDepUnit[];
+type RawLists = Record<string, SharedDepFetchList>;
 
 interface RawShared {
   name: string;
   version: string;
   chunkPath: string;
-  unwrapKey: string | null;
   contentHash?: string;
 }
 
 interface RawExposeAssets {
-  js: { async: string[]; sync: string[] };
+  js: { sync: string[] };
   css: { async: string[]; sync: string[] };
 }
 
@@ -116,19 +135,21 @@ interface RawDomain {
 
 interface RawManifest {
   id: string;
-  name: string;
-  remoteEntry: string;
   metaData: RawMetaData;
-  shared: RawShared[];
+  /** Whole-package entries an older producer wrote; a current producer writes none. */
+  shared?: RawShared[];
+  units?: RawUnits;
+  lists?: RawLists;
 }
 
-/** Enriched mfe-manifest.json shape produced by the frontx-mf-gts Vite plugin. */
+/** Enriched mfe-manifest.json shape produced by the vitePluginMfeGts Vite plugin (`@gears-frontx/vite-plugin-mfe-gts`). */
 interface RawEnrichedMfeJson {
   manifest: RawManifest;
   domains?: RawDomain[];
   entries: RawEntry[];
   extensions: RawExtension[];
   schemas?: RawSchema[];
+  labelDictionaries?: unknown;
 }
 
 // ---------------------------------------------------------------------------
@@ -140,26 +161,22 @@ interface OutMfManifestShared {
   name: string;
   version: string;
   chunkPath: string;
-  unwrapKey: string | null;
   contentHash?: string;
 }
 
 interface OutMfManifest {
   id: string;
-  name: string;
   metaData: {
-    name: string;
-    type: string;
-    buildInfo: { buildVersion: string; buildName: string };
-    remoteEntry: { name: string; path: string; type: string };
-    globalName: string;
     publicPath: string;
+    sharedBase?: string;
   };
-  shared: OutMfManifestShared[];
+  shared?: OutMfManifestShared[];
+  units?: RawUnits;
+  lists?: RawLists;
 }
 
 interface OutMfManifestAssets {
-  js: { async: string[]; sync: string[] };
+  js: { sync: string[] };
   css: { async: string[]; sync: string[] };
 }
 
@@ -169,7 +186,7 @@ interface OutMfeEntryMF {
   optionalProperties?: string[];
   actions: string[];
   domainActions: string[];
-  manifest: OutMfManifest;
+  manifest: string;
   exposedModule: string;
   exposeAssets: OutMfManifestAssets;
 }
@@ -180,10 +197,30 @@ interface OutMfeManifestConfig {
   entries: OutMfeEntryMF[];
   extensions: RawExtension[];
   schemas?: RawSchema[];
+  labelDictionaries?: Array<{ language: string; file: string }>;
+}
+
+/** Remove the aggregate at `outputFile` after a failed run (see `ManifestGenerator.discardAggregate`). */
+function discardAggregate(outputFile: string): void {
+  try {
+    // `force` makes a missing file a no-op, which is the common case: most
+    // failures happen on a tree that never generated successfully.
+    rmSync(outputFile, { force: true });
+  } catch (err) {
+    // A failure to unlink (a read-only mount, a directory in the file's place)
+    // must not replace the error that is already on its way to the operator -
+    // that one names the id or the package to fix, this one would only name
+    // the path. Reported as a warning and swallowed so the original throws.
+    console.error(
+      `Warning: could not remove ${outputFile} after a failed run ` +
+        `(${err instanceof Error ? err.message : String(err)}). ` +
+        `It may hold the output of an earlier run - delete it before trusting it.`
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
-// ManifestGenerator - class-based implementation
+// ManifestGenerator — class-based implementation
 // ---------------------------------------------------------------------------
 
 /**
@@ -198,28 +235,38 @@ export class ManifestGenerator {
   private readonly outputFile: string;
   private readonly globalBaseUrl: string | null;
   private readonly mfeManifestPath: string;
+  private readonly previewPorts: ReadonlyMap<string, number>;
 
+  /**
+   * @param previewPorts - The port a package's preview was moved to, keyed by
+   *   package directory name (`--preview-port`, passed by `dev:all` only for a
+   *   preview it moved). A package named here is addressed at its resolved
+   *   publicPath with only the port replaced; every other package, and every
+   *   run without the map, is addressed exactly as without it.
+   */
   constructor(
     mfePackagesDir: string,
     outputFile: string,
     mfeManifestPath: string,
-    globalBaseUrl: string | null
+    globalBaseUrl: string | null,
+    previewPorts: ReadonlyMap<string, number> = new Map()
   ) {
     this.mfePackagesDir = mfePackagesDir;
     this.outputFile = outputFile;
     this.mfeManifestPath = mfeManifestPath;
     this.globalBaseUrl = globalBaseUrl;
+    this.previewPorts = previewPorts;
   }
 
   run(): void {
     // A shell-only seed (no `add mfe` applied yet, or every MFE removed)
     // never creates `src-app/mfe_packages/`. That is a valid, working
-    // topology - not an error - so this degrades to an empty manifest set
+    // topology — not an error — so this degrades to an empty manifest set
     // instead of throwing ENOENT, matching the guard convention already used
     // by the sibling scanner in scripts/lib/mfe-tools.ts (getMFEPackages).
     if (!existsSync(this.mfePackagesDir)) {
       console.log(
-        `No MFE packages directory found at ${this.mfePackagesDir} - writing empty manifest set.`,
+        `No MFE packages directory found at ${this.mfePackagesDir} — writing empty manifest set.`,
       );
     }
 
@@ -227,6 +274,12 @@ export class ManifestGenerator {
       const packageDirs = this.discoverPackages();
       console.log(`Found ${packageDirs.length} MFE package(s):`);
       packageDirs.forEach((p) => console.log(`  - ${p}`));
+      // A moved port for a package this run does not aggregate would leave that
+      // package's preview unreachable from the manifest without a word.
+      const unknown = [...this.previewPorts.keys()].filter((name) => !packageDirs.includes(name));
+      if (unknown.length > 0) {
+        throw new Error(`--preview-port names no aggregated MFE package: ${unknown.join(', ')}`);
+      }
 
       const configs = packageDirs.map((dir) => this.processPackage(dir));
       const output = this.renderOutputFile(configs);
@@ -258,21 +311,7 @@ export class ManifestGenerator {
    * aggregate either.
    */
   private discardAggregate(): void {
-    try {
-      // `force` makes a missing file a no-op, which is the common case: most
-      // failures happen on a tree that never generated successfully.
-      rmSync(this.outputFile, { force: true });
-    } catch (err) {
-      // A failure to unlink (a read-only mount, a directory in the file's place)
-      // must not replace the error that is already on its way to the operator -
-      // that one names the id or the package to fix, this one would only name
-      // the path. Reported as a warning and swallowed so the original throws.
-      console.error(
-        `Warning: could not remove ${this.outputFile} after a failed run ` +
-          `(${err instanceof Error ? err.message : String(err)}). ` +
-          `It may hold the output of an earlier run - delete it before trusting it.`
-      );
-    }
+    discardAggregate(this.outputFile);
   }
 
   private discoverPackages(): string[] {
@@ -321,9 +360,10 @@ export class ManifestGenerator {
     const mfeJson = this.readEnrichedMfeJson(pkgPath, packageDir);
     this.assertRequiredCollectionsArePresent(mfeJson, packageDir);
     this.assertGtsIdsAreValid(mfeJson, pkgPath, packageDir);
-    const publicPath = this.resolvePublicPath(mfeJson, packageDir);
+    const labelDictionaries = this.validateLabelDictionaries(mfeJson, pkgPath, packageDir);
+    const publicPath = this.resolvePublicPath(mfeJson, pkgPath, packageDir);
 
-    const outManifest = this.buildManifest(mfeJson.manifest, publicPath);
+    const outManifest = this.buildManifest(mfeJson.manifest, this.atPreviewPort(publicPath, packageDir));
     const outEntries = this.buildEntries(mfeJson.entries, outManifest, packageDir);
 
     return {
@@ -332,7 +372,72 @@ export class ManifestGenerator {
       entries: outEntries,
       extensions: mfeJson.extensions,
       ...(mfeJson.schemas !== undefined && { schemas: mfeJson.schemas }),
+      ...(labelDictionaries !== undefined && { labelDictionaries }),
     };
+  }
+
+  private validateLabelDictionaries(
+    mfeJson: RawEnrichedMfeJson,
+    pkgPath: string,
+    packageDir: string
+  ): Array<{ language: string; file: string }> | undefined {
+    const declared = mfeJson.labelDictionaries;
+    if (declared === undefined) return undefined;
+    const fail = (detail: string): never => {
+      throw new Error(`[${packageDir}] ${this.mfeManifestPath} labelDictionaries ${detail}`);
+    };
+    if (!Array.isArray(declared)) return fail('must be an array');
+    if (declared.length === 0) return [];
+    const languages = new Set<string>();
+    const owned = new Set(mfeJson.extensions.map(({ id }) => id));
+    const publicDir = join(pkgPath, 'public');
+    if (!existsSync(publicDir)) return fail('requires a public/ directory, which is missing');
+    const publicRoot = realpathSync(publicDir);
+    if (!publicRoot.startsWith(`${realpathSync(pkgPath)}${sep}`)) return fail('public/ must be inside the package');
+    return declared.map((item: unknown, index: number) => {
+      const field = `[${index}]`;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return fail(`${field} must be an object`);
+      const { language, file } = item as Record<string, unknown>;
+      if (typeof language !== 'string' || typeof file !== 'string' || Object.keys(item).length !== 2) {
+        return fail(`${field} requires only string language and file`);
+      }
+      if (!languageCodeSchema.enum.includes(language)) return fail(`${field} has unsupported language ${language}`);
+      if (languages.has(language)) return fail(`${field} repeats language ${language}`);
+      languages.add(language);
+      if (!/^[A-Za-z0-9._\-/]+$/.test(file) || file.startsWith('/') || file.split('/').some((segment) => segment === '.' || segment === '..')) {
+        return fail(`${field} file must be a relative path inside public/`);
+      }
+      const path = join(publicRoot, file);
+      if (!existsSync(path) || !realpathSync(path).startsWith(`${publicRoot}${sep}`) || !statSync(path).isFile()) {
+        return fail(`${field} file not found under public/: ${file}`);
+      }
+      let dictionary: unknown;
+      try {
+        dictionary = JSON.parse(readFileSync(path, 'utf-8'));
+      } catch {
+        return fail(`${field} file is not valid JSON: ${file}`);
+      }
+      if (!dictionary || typeof dictionary !== 'object' || Array.isArray(dictionary)) {
+        return fail(`${field} file is not a screen labels dictionary: ${file}`);
+      }
+      const content = dictionary as Record<string, unknown>;
+      if (content.type !== screenLabelsType) return fail(`${field} file has wrong type: ${file}`);
+      if (content.language !== language) return fail(`${field} file language does not match ${language}: ${file}`);
+      if (!Array.isArray(content.labels)) return fail(`${field} file labels must be an array: ${file}`);
+      const extensions = new Set<string>();
+      for (const [labelIndex, entry] of content.labels.entries()) {
+        const at = `${field} file labels[${labelIndex}]`;
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return fail(`${at} must be an object`);
+        const { extension, label } = entry as Record<string, unknown>;
+        if (typeof extension !== 'string') return fail(`${at}.extension must be a string`);
+        if (typeof label !== 'string' || !label) return fail(`${at}.label must be a non-empty string`);
+        if (!extension.startsWith(screenExtensionPrefix)) return fail(`${at}.extension is not a screen extension`);
+        if (!owned.has(extension)) return fail(`${at}.extension is not owned by this package`);
+        if (extensions.has(extension)) return fail(`${at} repeats extension ${extension}`);
+        extensions.add(extension);
+      }
+      return { language, file };
+    });
   }
 
   private readEnrichedMfeJson(pkgPath: string, packageDir: string): RawEnrichedMfeJson {
@@ -340,7 +445,7 @@ export class ManifestGenerator {
     if (!existsSync(manifestFilePath)) {
       throw new Error(
         `[${packageDir}] ${this.mfeManifestPath} not found. ` +
-          `Build the MFE package first and ensure the frontxMfGts plugin is configured in vite.config.ts.`
+          `Build the MFE package first and ensure the vitePluginMfeGts plugin (@gears-frontx/vite-plugin-mfe-gts) is configured in vite.config.ts.`
       );
     }
     let mfeJson: RawEnrichedMfeJson;
@@ -352,7 +457,7 @@ export class ManifestGenerator {
     if (!mfeJson.manifest?.metaData) {
       throw new Error(
         `[${packageDir}] ${this.mfeManifestPath} is missing manifest.metaData. ` +
-          `Build the MFE package first and ensure the frontxMfGts plugin is configured in vite.config.ts.`
+          `Build the MFE package first and ensure the vitePluginMfeGts plugin (@gears-frontx/vite-plugin-mfe-gts) is configured in vite.config.ts.`
       );
     }
     return mfeJson;
@@ -362,7 +467,7 @@ export class ManifestGenerator {
    * Refuse a manifest that does not carry both collections the aggregate is
    * built from.
    *
-   * `entries` and `extensions` are required by the contract, and the frontxMfGts
+   * `entries` and `extensions` are required by the contract, and the vitePluginMfeGts
    * plugin writes both, so an absent one means an incomplete build rather than a
    * package that chose to have none - an MFE with no extensions writes
    * `"extensions": []`.
@@ -391,7 +496,7 @@ export class ManifestGenerator {
     throw new Error(
       `[${packageDir}] ${this.mfeManifestPath} carries no ${named} ` +
         `${missing.length === 1 ? 'array' : 'arrays'}.\n` +
-        `Both are required, and the frontxMfGts plugin writes them, so this is an ` +
+        `Both are required, and the vitePluginMfeGts plugin writes them, so this is an ` +
         `incomplete build rather than a package without any: an MFE that contributes ` +
         `nothing still writes an empty array. Rebuild the package.`
     );
@@ -446,7 +551,7 @@ export class ManifestGenerator {
         `'gts.' prefix ahead of its five dot-tokens ` +
         `(gts.vendor.package.namespace.type.vN), every later segment carries the ` +
         `five alone, and any segment may end in a minor version. For example: ` +
-        `gts.frontx.mfes.ext.extension.v1~acme.billing.screens.home.v1\n` +
+        `gts.frontx.mfes.ext.extension.v1~my_org.my_app.screens.home.v1\n` +
         `Fix the ids in ${join(pkgPath, 'mfe.json')} and rebuild the package.`
     );
   }
@@ -455,13 +560,15 @@ export class ManifestGenerator {
    * Resolve publicPath for this MFE.
    * Priority:
    *   1. --base-url CLI flag (global override for all packages)
-   *   2. publicPath from enriched mfe-manifest.json manifest.metaData (set by plugin) -
+   *   2. publicPath from enriched mfe-manifest.json manifest.metaData (set by plugin) —
    *      ONLY when it is a concrete, already-resolved value
-   *   3. Origin from mfe-manifest.json manifest.remoteEntry URL (per-package default)
+   *   3. Origin of the package's authored mfe.json manifest.remoteEntry (the
+   *      authoring input; the served manifest never carries it)
    *   4. "/" as final fallback
    */
   private resolvePublicPath(
     mfeJson: RawEnrichedMfeJson,
+    pkgPath: string,
     packageDir: string
   ): string {
     if (this.globalBaseUrl !== null) {
@@ -474,14 +581,14 @@ export class ManifestGenerator {
     //
     // "auto" (and its normalized "auto/" form) is Module Federation's own
     // build-time placeholder meaning "resolve at runtime from wherever the
-    // remoteEntry/manifest was actually served" - it is NEVER a usable base
+    // remoteEntry/manifest was actually served" — it is NEVER a usable base
     // URL on its own. This is the DEFAULT publicPath value MF emits whenever
     // an MFE's vite.config.ts does not set `federation({ ... publicPath })`
     // explicitly (true for every MFE in src-app/mfe_packages/ today). Treating
     // it as already-resolved (as a naive `!== '/'` truthy check would) writes
     // the literal string "auto/" into generated-mfe-manifests.json, which the
     // runtime handler (MfeHandlerMF) then concatenates onto every chunk
-    // filename - producing a same-origin relative URL that Vite's SPA
+    // filename — producing a same-origin relative URL that Vite's SPA
     // fallback answers with a 200 index.html instead of a 404, masking the
     // failure as a silent no-op mount.
     const manifestPublicPath = mfeJson.manifest.metaData.publicPath;
@@ -497,12 +604,11 @@ export class ManifestGenerator {
         : `${manifestPublicPath}/`;
     }
 
-    // Fall back to mfe-manifest.json manifest.remoteEntry origin.
-    const remoteEntry = mfeJson.manifest.remoteEntry;
+    // Fall back to the origin of the authored mfe.json manifest.remoteEntry.
+    const remoteEntry = this.readAuthoredRemoteEntry(pkgPath);
     if (remoteEntry) {
       try {
-        const url = new URL(remoteEntry);
-        return `${url.origin}/`;
+        return `${new URL(remoteEntry).origin}/`;
       } catch {
         console.warn(
           `[${packageDir}] Cannot parse remoteEntry URL "${remoteEntry}", defaulting publicPath to "/"`
@@ -513,33 +619,51 @@ export class ManifestGenerator {
     return '/';
   }
 
+  /** The authored `manifest.remoteEntry` of the package's mfe.json, when it has one. */
+  private readAuthoredRemoteEntry(pkgPath: string): string | undefined {
+    try {
+      const authored = JSON.parse(readFileSync(join(pkgPath, 'mfe.json'), 'utf-8')) as {
+        manifest?: { remoteEntry?: unknown };
+      };
+      const value = authored.manifest?.remoteEntry;
+      return typeof value === 'string' ? value : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   private buildManifest(rawManifest: RawManifest, publicPath: string): OutMfManifest {
     return {
       id: rawManifest.id,
-      name: rawManifest.name,
       metaData: {
-        name: rawManifest.metaData.name,
-        type: rawManifest.metaData.type,
-        buildInfo: {
-          buildVersion: rawManifest.metaData.buildInfo.buildVersion,
-          buildName: rawManifest.metaData.buildInfo.buildName,
-        },
-        remoteEntry: {
-          name: rawManifest.metaData.remoteEntry.name,
-          path: rawManifest.metaData.remoteEntry.path,
-          type: rawManifest.metaData.remoteEntry.type,
-        },
-        globalName: rawManifest.metaData.globalName,
-        // Inject resolved publicPath - overrides the "/" placeholder from the build
+        // Inject resolved publicPath — overrides the "/" placeholder from the build
         publicPath,
+        // The shared-file base the producer recorded, when it did: unit
+        // locations and whole-package chunkPaths resolve against
+        // it instead of publicPath. Copied through unchanged — the runtime
+        // applies the same resolution rules as for chunkPath.
+        ...(rawManifest.metaData.sharedBase !== undefined
+          ? { sharedBase: rawManifest.metaData.sharedBase }
+          : {}),
       },
-      shared: rawManifest.shared.map((s) => ({
-        name: s.name,
-        version: s.version,
-        chunkPath: s.chunkPath,
-        unwrapKey: s.unwrapKey,
-        ...(s.contentHash !== undefined ? { contentHash: s.contentHash } : {}),
-      })),
+      // A manifest an older producer wrote carries whole-package entries;
+      // one a current producer wrote carries none. Only the fields the
+      // runtime reads are copied, so no older-producer field is carried on.
+      ...(rawManifest.shared !== undefined
+        ? {
+            shared: rawManifest.shared.map((s) => ({
+              name: s.name,
+              version: s.version,
+              chunkPath: s.chunkPath,
+              ...(s.contentHash !== undefined ? { contentHash: s.contentHash } : {}),
+            })),
+          }
+        : {}),
+      // The unit table and the fetch list per exposed module pass through
+      // unchanged. The runtime reads the list, requests its missing units
+      // together with the entry module in one round and mints them in order.
+      ...(rawManifest.units !== undefined ? { units: rawManifest.units } : {}),
+      ...(rawManifest.lists !== undefined ? { lists: rawManifest.lists } : {}),
     };
   }
 
@@ -553,7 +677,7 @@ export class ManifestGenerator {
         throw new Error(
           `[${packageDir}] Entry "${entry.id}" has no exposeAssets. ` +
             `This usually means the manifest was not enriched by the build plugin. ` +
-            `Rebuild the MFE package and ensure the frontxMfGts plugin is configured.`
+            `Rebuild the MFE package and ensure the vitePluginMfeGts plugin (@gears-frontx/vite-plugin-mfe-gts) is configured.`
         );
       }
 
@@ -562,11 +686,10 @@ export class ManifestGenerator {
         requiredProperties: entry.requiredProperties,
         actions: entry.actions,
         domainActions: entry.domainActions,
-        manifest: outManifest,
+        manifest: outManifest.id,
         exposedModule: entry.exposedModule,
         exposeAssets: {
           js: {
-            async: entry.exposeAssets.js.async,
             sync: entry.exposeAssets.js.sync,
           },
           css: {
@@ -582,6 +705,40 @@ export class ManifestGenerator {
 
       return out;
     });
+  }
+
+  /**
+   * The resolved publicPath of a package whose preview `dev:all` moved, with
+   * the moved port in place of the declared one; any other package's publicPath
+   * unchanged. Applied after `resolvePublicPath`, so where the address comes
+   * from stays decided there.
+   */
+  private atPreviewPort(publicPath: string, packageDir: string): string {
+    const port = this.previewPorts.get(packageDir);
+    if (port === undefined) {
+      return publicPath;
+    }
+    let url: URL;
+    try {
+      url = new URL(publicPath);
+    } catch {
+      // Name the field resolvePublicPath took the address from: only "/" is
+      // its fallback for a package without a usable manifest.remoteEntry.
+      const fix =
+        this.globalBaseUrl !== null
+          ? 'It comes from --base-url: pass the absolute address of the preview server there.'
+          : publicPath === '/'
+            ? 'Set manifest.remoteEntry in its mfe.json to the address of its preview server.'
+            : `It comes from metaData.publicPath in its built ${this.mfeManifestPath}, which wins over ` +
+              `manifest.remoteEntry: make it the absolute address of the preview server, or leave it "auto" ` +
+              `so the origin of manifest.remoteEntry in its mfe.json is used.`;
+      throw new Error(
+        `[${packageDir}] --preview-port ${port} was given, but the package's publicPath "${publicPath}" ` +
+          `is not an absolute URL, so it names no port to move. ${fix}`
+      );
+    }
+    url.port = String(port);
+    return url.href;
   }
 
   private renderOutputFile(configs: OutMfeManifestConfig[]): string {
@@ -608,7 +765,7 @@ interface LocatedGtsId {
  * the string sends a reader looking through the whole file for it.
  *
  * The `schemas` documents are deliberately left out. Their `$id` and
- * `x-gts-ref` values are URI-prefixed and nested at arbitrary depth, and the
+ * `x-gts-type-ref` and `x-gts-instance-ref` values are URI-prefixed and nested at arbitrary depth, and the
  * schema loader in @gears-frontx/gts-plugin already parses them on its own
  * terms; a second traversal here would be a second opinion about a document
  * this script otherwise copies through untouched.
@@ -664,10 +821,23 @@ function collectGtsIds(mfeJson: RawEnrichedMfeJson): LocatedGtsId[] {
 // CLI entry point
 // ---------------------------------------------------------------------------
 
-function parseArgs(argv: string[]): { baseUrl: string | null } {
+function parseArgs(argv: string[]): { baseUrl: string | null; previewPorts: Map<string, number> } {
   const idx = argv.indexOf('--base-url');
   const baseUrl = (idx !== -1 && idx + 1 < argv.length) ? argv[idx + 1] : null;
-  return { baseUrl };
+  // `--preview-port <package>=<port>`, once per moved preview (dev:all).
+  const previewPorts = new Map<string, number>();
+  argv.forEach((arg, i) => {
+    if (arg !== '--preview-port') return;
+    const value = argv[i + 1] ?? '';
+    // The port follows the last "=": a package directory name may hold one.
+    const match = /^(.+)=(\d+)$/.exec(value);
+    const port = match ? Number(match[2]) : 0;
+    if (!match || port < 1 || port > 65535) {
+      throw new Error(`--preview-port expects <package>=<port> with a port between 1 and 65535, got "${value}"`);
+    }
+    previewPorts.set(match[1], port);
+  });
+  return { baseUrl, previewPorts };
 }
 
 const MFE_MANIFEST_PATH = 'dist/mfe-manifest.json';
@@ -702,14 +872,31 @@ const isProcessEntryPoint =
   realPathOrSelf(resolve(invokedPath)) === realPathOrSelf(fileURLToPath(import.meta.url));
 
 if (isProcessEntryPoint) {
-  const { baseUrl } = parseArgs(process.argv.slice(2));
   const mfePackagesDir = join(process.cwd(), 'src-app/mfe_packages');
   const outputFile = join(process.cwd(), 'public/generated-mfe-manifests.json');
 
   try {
-    new ManifestGenerator(mfePackagesDir, outputFile, MFE_MANIFEST_PATH, baseUrl).run();
+    let args: ReturnType<typeof parseArgs>;
+    try {
+      args = parseArgs(process.argv.slice(2));
+    } catch (err) {
+      // A refused command line fails the run like a refusal inside `run()`:
+      // the aggregate of an earlier run does not stay behind either.
+      discardAggregate(outputFile);
+      throw err;
+    }
+    new ManifestGenerator(mfePackagesDir, outputFile, MFE_MANIFEST_PATH, args.baseUrl, args.previewPorts).run();
   } catch (err) {
     console.error('Error generating MFE manifests:', err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+  // The icons step carries its own label: when it fails, the manifest
+  // aggregate is already written and stays on disk, so a shared catch would
+  // point the operator at the wrong step.
+  try {
+    new MenuIconsGenerator(mfePackagesDir, join(process.cwd(), MENU_ICONS_OUTPUT_RELATIVE)).run();
+  } catch (err) {
+    console.error('Error generating menu icons:', err instanceof Error ? err.message : String(err));
     process.exit(1);
   }
 }

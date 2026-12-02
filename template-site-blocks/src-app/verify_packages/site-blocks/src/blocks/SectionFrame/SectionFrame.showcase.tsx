@@ -1,4 +1,4 @@
-import { Link, Text } from '@gears-frontx/kit-candidates';
+import { Link, Text } from '@gears-frontx/ui-kit';
 
 import { SectionFrame } from './SectionFrame';
 

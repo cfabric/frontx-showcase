@@ -27,7 +27,7 @@ date: 2026-10-13
 
 ## Context and Problem Statement
 
-The home, templates, docs and libraries screens of template-site are the site's pages: a landing page, guides with numbered steps and commands, template pages with key files, a list of packages, technical summaries. Each page has to be published twice: as a page inside the FrontX shell, composed from the section-level blocks of template-site-blocks, the kit candidates and UI kit components, and as a plain-text twin that coding agents and crawlers without JavaScript read in full. Their facts (versions, source-specs, commands, template contents) come from generated data, and their texts from the screen's strings. A block takes content only, never a layout or a variant switch, so every arrangement the design draws is a block of its own. In what form is such a page written, so that the page and its twin cannot disagree, a missing string or fact is caught before publication, and the page names the blocks it is made of without configuring them?
+The home, templates, docs and libraries screens of template-site are the site's pages: a landing page, guides with numbered steps and commands, template pages with key files, a list of packages, technical summaries. Each page has to be published twice: as a page inside the FrontX shell, composed from the section-level blocks of template-site-blocks and UI kit components, and as a plain-text twin that coding agents and crawlers without JavaScript read in full. Their facts (versions, source-specs, commands, template contents) come from generated data, and their texts from the screen's strings. A block takes content only, never a layout or a variant switch, so every arrangement the design draws is a block of its own. In what form is such a page written, so that the page and its twin cannot disagree, a missing string or fact is caught before publication, and the page names the blocks it is made of without configuring them?
 
 ## Decision Drivers
 
@@ -35,7 +35,7 @@ The home, templates, docs and libraries screens of template-site are the site's 
 * **Facts come from data** - versions, source-specs and template contents are generated; the page source must refer to them, not repeat them.
 * **Checkable content** - a text key with no string, a placeholder with no value or an unknown entry must fail a check, not reach a visitor.
 * **Blocks with content-only props** - the page is configuration over blocks; how a section is drawn is decided by which block it is, not by options on it.
-* **No styling in pages** - pages and their renderer carry no CSS; blocks, kit candidates and kit components carry the look.
+* **No styling in pages** - pages and their renderer carry no CSS; blocks and kit components carry the look.
 * **Readable outside the browser** - the twin is produced at build time by tooling that does not run the screens.
 
 ## Considered Options
@@ -49,14 +49,14 @@ The home, templates, docs and libraries screens of template-site are the site's 
 
 Chosen option: "Outlines of content-only entries", because it is the only option in which one source produces both renderings, every text and fact is checked, and the page names its blocks without configuring them.
 
-Terms: a block is a component of template-site-blocks; an entry is one line of an outline. The content model lives in the template's shared folder and defines the outline: a screen token, the screen's strings file, an optional data file and a list of pages, each with a route, a title, a lead and entries of a fixed set of types. Each entry type is named after the block it renders (section heading, guide closing heading, step and unnumbered step, path cards, start paths, template pair, template row, card tiles, panels, the box and rule calls to action, facts, file explorer, agent task, troubleshooting, package list, and the home entries hero, features, architecture map, change story, kit showcase, metric comparison, get-started steps and closing call to action), or after the kit part or kit candidate it renders directly (paragraph, fine print, status, links, actions, code, checklist, list, callout, details). An entry carries no drawing option: an arrangement that differs is its own entry type, and the parser refuses an entry that carries one. A text is a key of the screen's strings or a literal, and `{name}` placeholders are filled from the screen's data. The screen builds its routes from the outline's pages and renders each page with the shared renderer, which picks the frame from the page's shape (landing, template detail, docs with or without the side panel); the home page is an outline too, one landing page of home entries, with its live UI kit samples supplied by the screen. The metadata tooling reads the same outline, strings and data and writes each page's twin at the path the twin rule fixes.
+Terms: a block is a component of template-site-blocks; an entry is one line of an outline. The content model lives in the template's shared folder and defines the outline: a screen token, the screen's strings file, an optional data file and a list of pages, each with a route, a title, a lead and entries of a fixed set of types. Each entry type is named after the block it renders (section heading, guide closing heading, step and unnumbered step, path cards, start paths, template pair, template row, card tiles, panels, the box and rule calls to action, facts, file explorer, agent task, troubleshooting, package list, and the home entries hero, features, architecture map, change story, kit showcase, metric comparison, get-started steps and closing call to action), or after the kit part it renders directly (paragraph, fine print, status, links, actions, code, checklist, list, callout, details). An entry carries no drawing option: an arrangement that differs is its own entry type, and the parser refuses an entry that carries one. A text is a key of the screen's strings or a literal, and `{name}` placeholders are filled from the screen's data. The screen builds its routes from the outline's pages and renders each page with the shared renderer, which picks the frame from the page's shape (landing, template detail, docs with or without the side panel); the home page is an outline too, one landing page of home entries, with its live UI kit samples supplied by the screen. The metadata tooling reads the same outline, strings and data and writes each page's twin at the path the twin rule fixes.
 
 ### Consequences
 
 * Good, because a page and its twin come from one outline, strings and data, so they cannot disagree.
 * Good, because a missing string key, an unfilled placeholder, an unknown entry or a drawing option fails when the outline is parsed and in the screen's checks, before publication.
 * Good, because the routes of a screen are its outline's pages, so adding a page adds its route.
-* Good, because the pages carry no styling: the renderer composes blocks, kit candidates and kit components only, and each entry names the one block that draws it.
+* Good, because the pages carry no styling: the renderer composes blocks and kit components only, and each entry names the one block that draws it.
 * Bad, because an arrangement the blocks do not draw needs a new block and a new entry type, added to the blocks, the model, the renderer and the metadata tooling together.
 * Bad, because the outline format is a contract with tooling in another template that reads it as data, so a change to it is a coordinated change across two templates.
 
@@ -102,7 +102,7 @@ The page is written in Markdown or MDX, published as the twin, and rendered into
 
 ## More Information
 
-The outline model and its renderer live in `src-app/mfe_packages/shared/site/content/` of this template; the blocks they render come from the named package `@gears-frontx/site-blocks` delivered by template-site-blocks, the kit candidates from `@gears-frontx/kit-candidates` and the brand art from `@gears-frontx/site-brand`. The twin path rule is part of the same folder. The repository's metadata tooling, delivered by template-site-meta, renders the twins; it is cited here by name only, as this tree cites no other tree's ids.
+The outline model and its renderer live in `src-app/mfe_packages/shared/site/content/` of this template; the blocks they render come from the named package `@gears-frontx/site-blocks` delivered by template-site-blocks and the brand art from `@gears-frontx/site-brand`. The twin path rule is part of the same folder. The repository's metadata tooling, delivered by template-site-meta, renders the twins; it is cited here by name only, as this tree cites no other tree's ids.
 
 ## Traceability
 

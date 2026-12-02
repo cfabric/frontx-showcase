@@ -1,6 +1,6 @@
 /**
  * One app per runtime: `build()` is guarded per loaded copy of the framework.
- * Each test loads its own module copy, which is how a test gets a fresh guard -
+ * Each test loads its own module copy, which is how a test gets a fresh guard —
  * there is no reset to call.
  */
 

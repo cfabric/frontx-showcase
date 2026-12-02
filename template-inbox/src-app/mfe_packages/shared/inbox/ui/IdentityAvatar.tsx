@@ -1,4 +1,5 @@
-import { Avatar, AvatarFallback, type AvatarProps } from '@gears-frontx/ui-kit';
+import { Avatar, AvatarFallback } from '@gears-frontx/ui-kit';
+import type { AvatarProps } from '@gears-frontx/ui-kit';
 import { identityToneOf, initialsOf } from './format';
 
 export type IdentityAvatarProps = {

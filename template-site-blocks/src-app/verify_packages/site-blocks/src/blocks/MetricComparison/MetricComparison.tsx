@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Card, CardTitle, Text } from '@gears-frontx/ui-kit';
 
 import { SectionFrame } from '../SectionFrame/SectionFrame';
 import styles from './MetricComparison.module.css';
@@ -49,7 +48,7 @@ export function MetricComparison({ id, title, lead, note, metrics }: MetricCompa
                 <div className={styles.head}>
                   <CardTitle render={createElement('h3')}>{metric.title}</CardTitle>
                   {metric.unit ? (
-                    <Text variant="meta" tone="muted" render={createElement('span')} className={styles.unit}>
+                    <Text typography="meta" tone="muted" render={createElement('span')} className={styles.unit}>
                       {metric.unit}
                     </Text>
                   ) : null}
@@ -58,7 +57,7 @@ export function MetricComparison({ id, title, lead, note, metrics }: MetricCompa
                 {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-metric-comparison:p1:inst-card-statement */}
                 <p className={styles.benefit}>
                   <strong className={styles.statement}>{metric.statement}</strong>
-                  <Text variant="meta" tone="muted" render={createElement('span')} className={styles.benefitText}>
+                  <Text typography="meta" tone="muted" render={createElement('span')} className={styles.benefitText}>
                     {metric.benefit}
                   </Text>
                 </p>

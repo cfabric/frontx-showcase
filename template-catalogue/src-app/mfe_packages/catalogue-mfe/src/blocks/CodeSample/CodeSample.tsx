@@ -1,4 +1,4 @@
-import { CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from '@gears-frontx/kit-candidates';
+import { CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from '@gears-frontx/ui-kit';
 import styles from './CodeSample.module.css';
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
@@ -11,7 +11,7 @@ export interface CodeSampleProps {
 }
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
 
-/** A titled block of source or commands with a copy button: the kit-candidate `CodeBlock`, held to 32rem high so a long file scrolls inside its frame. */
+/** A titled block of source or commands with a copy button: the kit `CodeBlock`, held to 32rem high so a long file scrolls inside its frame. */
 // @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-blocks:p1
 // @cpt-algo:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1
 export function CodeSample({ title, code, copyLabel, copiedLabel }: CodeSampleProps) {
@@ -20,11 +20,14 @@ export function CodeSample({ title, code, copyLabel, copiedLabel }: CodeSamplePr
     <div className={styles.sample}>
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-lay-out-slots */}
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-      <CodeBlock code={code} label={title}>
+      <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>{title}</CodeBlockTitle>
-          <CodeBlockCopyButton copyLabel={copyLabel} copiedLabel={copiedLabel} />
+          <CodeBlockActions>
+            <CodeBlockCopyButton value={code} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+          </CodeBlockActions>
         </CodeBlockHeader>
+        <CodeBlockContent role="region" aria-label={title}>{code}</CodeBlockContent>
       </CodeBlock>
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
     </div>

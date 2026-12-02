@@ -1,11 +1,28 @@
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import type React from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { ExtensionRouter, ThemeAwareReactLifecycle } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
+import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
 import { mfeApp } from './init';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import { calendarRouteTree } from './routes';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 import { anchorKitThemeOnShadowHost } from './shared/anchorKitThemeOnShadowHost';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import { ScreenFrame } from './shared/ScreenFrame';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 
 // @cpt-dod:cpt-template-calendar-demo-dod-calendar-placeholder-screen-frame:p1
 // @cpt-flow:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1
@@ -15,12 +32,14 @@ import { ScreenFrame } from './shared/ScreenFrame';
 const kitThemeCssForShadowRoot = anchorKitThemeOnShadowHost(kitThemeCss);
 // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-append-node
 /** Marks the style node that carries the kit's tokens in a shadow root. */
 const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-append-node
 
 // @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
 /**
- * The calendar screen's lifecycle: the ui-kit tokens in the shadow root, and the screen's own route tree rendered by the framework's `<ExtensionRouter>` over this package's registry.
+ * The calendar screen's lifecycle: the ui-kit tokens in the shadow root, and the screen's own route tree rendered by routing-tanstack's `<ExtensionRouter>` at the entry address the host gave this runtime.
  */
 export class CalendarDemoLifecycle extends ThemeAwareReactLifecycle {
   constructor() {
@@ -49,11 +68,9 @@ export class CalendarDemoLifecycle extends ThemeAwareReactLifecycle {
 
   // @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
-    const registry = mfeApp.mfeRegistry;
-    if (!registry) throw new Error('calendar-demo-mfe: the app was built without microfrontends()');
     return (
       <ScreenFrame bridge={bridge}>
-        <ExtensionRouter registry={registry} routeTree={calendarRouteTree} />
+        <ExtensionRouter routeTree={calendarRouteTree} />
       </ScreenFrame>
     );
   }

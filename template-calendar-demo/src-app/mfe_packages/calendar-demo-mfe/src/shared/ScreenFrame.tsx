@@ -1,7 +1,14 @@
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-follow-properties
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME, type ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '../shellContract';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-follow-properties
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-map-scope-direction
 import { kitThemeScopeFor } from './kitThemeScope';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-map-scope-direction
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-return-frame
 import styles from './ScreenFrame.module.css';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-return-frame
 
 // @cpt-dod:cpt-template-calendar-demo-dod-calendar-placeholder-screen-frame:p1
 // @cpt-flow:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1
@@ -66,7 +73,9 @@ export function ScreenFrame({ bridge, children }: { bridge: ChildMfeBridge; chil
   const theme = useBridgeProperty(bridge, FRONTX_SHARED_PROPERTY_THEME, 'light');
   const language = useBridgeProperty(bridge, FRONTX_SHARED_PROPERTY_LANGUAGE, 'en');
   // @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-follow-properties
+  // @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-set-host
   const frameRef = useRef<HTMLDivElement>(null);
+  // @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-set-host
   // @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-host-change:p1:inst-map-scope-direction
   const dir = directionFor(language);
   const scope = kitThemeScopeFor(theme);

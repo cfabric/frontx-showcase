@@ -31,6 +31,34 @@ const stubResizeObserver = () => {
   return { resize: () => callbacks.forEach((callback) => callback()) };
 };
 
+/**
+ * A `requestAnimationFrame` stand-in whose queued callbacks the test fires,
+ * since jsdom runs no frames of its own. The heading checks a request it
+ * cannot answer yet on each frame, so the test decides when a frame passes.
+ */
+const stubFrames = () => {
+  const callbacks = new Map<number, () => void>();
+  let next = 1;
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+    const id = next++;
+    callbacks.set(id, callback);
+    return id;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    callbacks.delete(id);
+  });
+  return {
+    // One frame per call, from a snapshot: a callback that re-queues itself (the heading still not ready) stays queued for the next frame instead of looping within this one.
+    fire: () => {
+      const queued = [...callbacks.values()];
+      callbacks.clear();
+      for (const callback of queued) callback();
+    },
+    // How many callbacks are waiting for a frame, so a test can tell a loop that stopped from one that re-queues.
+    pending: () => callbacks.size,
+  };
+};
+
 describe('ScreenHeading', () => {
   it('leaves a focus request to the heading with a visible box when the other is squeezed to zero width', () => {
     render(
@@ -93,5 +121,70 @@ describe('ScreenHeading', () => {
     squeezed.mockRestore();
     act(() => observer.resize());
     expect(document.activeElement).toBe(thread);
+  });
+
+  // The shell holds a freshly mounted screen back with `visibility` while its
+  // stylesheets settle: the heading has its box (visibility hides without
+  // removing layout), but nothing of it shows, so the request stays open
+  // until the shell reveals the screen.
+  it('leaves the request open while the heading is not shown, and answers it on the next frame once it is', () => {
+    const frames = stubFrames();
+    render(<ScreenHeading>Thread</ScreenHeading>);
+    const heading = screen.getByRole('heading', { name: 'Thread' });
+    const checkVisibility = vi.fn((): boolean => false);
+    heading.checkVisibility = checkVisibility;
+
+    act(() => requestScreenHeadingFocus());
+    expect(document.activeElement).not.toBe(heading);
+
+    // A frame while it is still not shown consumes nothing.
+    act(() => frames.fire());
+    expect(document.activeElement).not.toBe(heading);
+
+    checkVisibility.mockReturnValue(true);
+    act(() => frames.fire());
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('behaves as before in an environment without checkVisibility', () => {
+    render(<ScreenHeading>Thread</ScreenHeading>);
+    const heading = screen.getByRole('heading', { name: 'Thread' });
+    expect(heading.checkVisibility).toBeUndefined();
+
+    act(() => requestScreenHeadingFocus());
+
+    expect(document.activeElement).toBe(heading);
+  });
+
+  // The shell waits 3 s for a screen's stylesheets at most; the frame loop
+  // waits no longer. A heading that shows after that is still answered, by the
+  // observers and by a heading that mounts later, but the loop stops asking
+  // for frames.
+  it('stops asking for frames after 3 s of them with the heading still not visible', () => {
+    vi.useFakeTimers();
+    try {
+      const frames = stubFrames();
+      render(<ScreenHeading>Thread</ScreenHeading>);
+      const heading = screen.getByRole('heading', { name: 'Thread' });
+      heading.checkVisibility = vi.fn((): boolean => false);
+
+      act(() => requestScreenHeadingFocus());
+      expect(document.activeElement).not.toBe(heading);
+
+      // Three seconds pass one frame (16 ms) at a time, and the loop keeps re-queueing its frame while nothing shows.
+      for (let elapsed = 0; elapsed < 3000; elapsed += 16) {
+        act(() => {
+          frames.fire();
+          vi.advanceTimersByTime(16);
+        });
+      }
+      // The frame the loop asked for last passes past the 3 s: it is not re-queued, and no further frame is requested.
+      act(() => frames.fire());
+      expect(frames.pending()).toBe(0);
+      expect(document.activeElement).not.toBe(heading);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 });

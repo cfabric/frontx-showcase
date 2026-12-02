@@ -1,4 +1,4 @@
-import { Link } from '@gears-frontx/kit-candidates';
+import { Link } from '@gears-frontx/ui-kit';
 import { CtaRule } from './CtaRule';
 
 export const showcase = { title: 'CTA rule', group: 'docs', summary: 'The call to action that closes an index: an open row under a rule with the action at its end.' } as const;

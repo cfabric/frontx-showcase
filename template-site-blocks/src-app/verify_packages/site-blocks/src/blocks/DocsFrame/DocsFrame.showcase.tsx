@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 
 import { SectionHeading } from '../SectionHeading/SectionHeading';
 import { DocsFrame } from './DocsFrame';

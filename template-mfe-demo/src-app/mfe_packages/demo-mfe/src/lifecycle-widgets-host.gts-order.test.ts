@@ -22,7 +22,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GtsPlugin } from '@gears-frontx/gts-plugin';
-import type { ExtensionDomain, MfManifest } from '@gears-frontx/react';
+import type { MfManifest } from '@gears-frontx/react/mfe';
+import type { ExtensionDomain } from '@gears-frontx/react/mfe';
 import { bootstrapWidgetsRuntime } from './lifecycle-widgets-host';
 
 const WIDGETS_DOMAIN_ID = 'gts.frontx.mfes.ext.domain.v1~frontx.widgets.area.main.v1';

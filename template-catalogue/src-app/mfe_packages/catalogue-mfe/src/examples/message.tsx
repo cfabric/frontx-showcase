@@ -144,9 +144,7 @@ export default function MessageExample() {
                 <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
                 <AttachmentDescription>PDF · 2.4 MB</AttachmentDescription>
               </AttachmentContent>
-              <AttachmentAction aria-label="Remove sales-dashboard.pdf">
-                <CloseIcon />
-              </AttachmentAction>
+              <AttachmentAction aria-label="Remove sales-dashboard.pdf" icon={<CloseIcon />} />
             </Attachment>
             <Bubble align="end">
               <BubbleContent>Here is the latest dashboard export.</BubbleContent>

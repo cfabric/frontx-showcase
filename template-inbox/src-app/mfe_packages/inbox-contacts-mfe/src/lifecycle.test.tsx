@@ -3,12 +3,8 @@ import { waitFor, within } from '@testing-library/react';
 import { renderScreen } from './test-support/renderScreen';
 import type React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  FRONTX_SHARED_PROPERTY_THEME,
-  ThemeAwareReactLifecycle,
-  type MfeMountContext,
-} from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type MfeMountContext } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@inbox-shared/shellContract';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { InboxScreenLifecycle, KIT_THEME_STYLE_ATTRIBUTE } from '@inbox-shared/lifecycle/InboxScreenLifecycle';
 import { SHOW_CONTACT_ACTION, ShowContactHandler } from '@inbox-shared/navigation/openScreen';
@@ -147,8 +143,8 @@ describe('ContactsLifecycle', () => {
     const { screen } = mountAt('r-1');
 
     expect(await screen.findByText(t('qualification'))).toBeTruthy();
-    // The directory stays mounted behind the page, hidden, its title as plain text: the person's name is the one h1.
-    expect(screen.getByText(t('all_contacts'), { selector: 'span' })).toBeTruthy();
+    // The directory stays mounted behind the page, hidden, its title as plain text (a span, as is the navigation row of the same name): the person's name is the one h1.
+    expect(screen.getAllByText(t('all_contacts'), { selector: 'span' })).toHaveLength(2);
     expect(screen.getAllByRole('heading', { level: 1, hidden: true }).map((heading: HTMLElement) => heading.textContent)).toEqual(['Grace Park']);
   });
 

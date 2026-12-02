@@ -1,20 +1,21 @@
 import type React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME, ThemeAwareReactLifecycle, type MfeMountContext } from '@gears-frontx/react';
+import { ThemeAwareReactLifecycle, type MfeMountContext } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from './shellContract';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { SHOW_COMPONENT_ACTION, ShowComponentHandler } from './frame/showComponent';
 import lifecycle from './lifecycle';
 import { catalogueRouteTree } from './routes';
 
-const { routerProps } = vi.hoisted(() => ({ routerProps: [] as Array<{ registry: unknown; routeTree: unknown }> }));
+const { routerProps } = vi.hoisted(() => ({ routerProps: [] as Array<{ routeTree: unknown }> }));
 
-// The framework's router needs the composed page; here it only has to receive this package's registry and route tree.
-vi.mock('@gears-frontx/react', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@gears-frontx/react')>();
+// The router needs the shell's ready FrontX router; here it only has to receive this package's route tree.
+vi.mock('@gears-frontx/routing-tanstack', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@gears-frontx/routing-tanstack')>();
   return {
     ...actual,
-    ExtensionRouter: (props: { registry: unknown; routeTree: unknown }) => {
+    ExtensionRouter: (props: { routeTree: unknown }) => {
       routerProps.push(props);
       return <div data-testid="extension-router" />;
     },
@@ -63,12 +64,11 @@ describe('CatalogueLifecycle', () => {
     expect(styles[0]?.textContent).not.toContain(':root');
   });
 
-  it("renders the catalogue's route tree through the framework router over the package's own registry", async () => {
+  it("renders the catalogue's route tree through the routing package's router", async () => {
     const { bridge } = createMfeBridgeFixture({ extDomainId: 'd', extensionId: 'e' });
     render(<>{hooks.renderContent.call(lifecycle, bridge)}</>);
     await waitFor(() => expect(routerProps).toHaveLength(1));
     expect(routerProps[0]?.routeTree).toBe(catalogueRouteTree);
-    expect(routerProps[0]?.registry).toBeTruthy();
   });
 
   it("scopes the kit's tokens to the shell's theme and follows the language's direction", async () => {

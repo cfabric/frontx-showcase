@@ -1,4 +1,4 @@
-/* The Constructor Fabric lockup: a frame holding the kit candidate Link and the optional badge beside it. The wordmark's type is set on the link through the frame (the Link inherits its line's font otherwise), its ink on the frame (the Link's inherit variant takes it). The rules keep the design's order: its narrow-screen sizes are declared after the compact variant, so between 641 and 1100px the footer's compact lockup takes the header's 15px. Every declaration that is not layout is a row of ../styles-exemptions.json. */
+/* The Constructor Fabric lockup: a frame holding the kit Link and the optional badge beside it. The wordmark's type is set on the link through the frame (the Link inherits its line's font otherwise), its ink on the frame (the Link's inherit variant takes it). The rules keep the design's order: its narrow-screen sizes are declared after the compact variant, so between 641 and 1100px the footer's compact lockup takes the header's 15px. Every declaration that is not layout is a row of ../styles-exemptions.json. */
 
 .frame {
   display: inline-flex;

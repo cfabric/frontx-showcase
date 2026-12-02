@@ -1,12 +1,7 @@
 import React, { useCallback, useRef } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import {
-  FRONTX_SHARED_PROPERTY_THEME,
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  useApiQuery,
-  useApiMutation,
-  apiRegistry,
-} from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { useApiQuery, useApiMutation, apiRegistry } from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '../../shellContract';
 import { Alert, AlertAction, AlertDescription, Button } from '@gears-frontx/ui-kit';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridgeProperty } from '../../shared/useBridgeProperty';

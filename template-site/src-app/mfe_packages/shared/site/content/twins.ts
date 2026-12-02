@@ -5,11 +5,11 @@
  * @param screen - the screen's route token
  * @param route - the page's route inside the screen
  */
+// @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-page-twin
 export function twinPath(screen: string, route: string): string {
-  // @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-page-twin
   return route === '/' ? `/${screen}/index.md` : `/${screen}${route}.md`;
-  // @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-page-twin
 }
+// @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-page-twin
 
 /**
  * Where the plain-text copy of an agent task on an outline page is published: next to the page's twin, named after the task (`/docs/first-change/agent-task.md`). The metadata tooling writes the file at the same path.
@@ -17,19 +17,19 @@ export function twinPath(screen: string, route: string): string {
  * @param route - the page's route inside the screen
  * @param id - the task block's id
  */
+// @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-task-twin-path
 export function taskTwinPath(screen: string, route: string, id: string): string {
-  // @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-task-twin-path
   return route === '/' ? `/${screen}/${id}.md` : `/${screen}${route}/${id}.md`;
-  // @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-task-twin-path
 }
+// @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-task-twin-path
 
 /**
  * A site-root path of a plain-text file (`/docs/index.md`) as a link relative to the shell's document (`./docs/index.md`). The site is served from whatever folder it was deployed to, and its document always sits in that folder, so a document-relative link reaches the same file at any mount point; a link inside a screen's shadow root resolves against the shell's document too, its node document.
  * @param sitePath - a path from the site root, starting with `/`
  */
+// @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-document-relative
 export function documentHref(sitePath: string): string {
-  // @cpt-begin:cpt-template-site-algo-content-model-twin-paths:p1:inst-document-relative
   if (!sitePath.startsWith('/')) throw new Error(`not a site-root path: ${sitePath}`);
   return `.${sitePath}`;
-  // @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-document-relative
 }
+// @cpt-end:cpt-template-site-algo-content-model-twin-paths:p1:inst-document-relative

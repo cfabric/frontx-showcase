@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { federation } from '@module-federation/vite';
+import { vitePluginShell } from '@gears-frontx/vite-plugin-shell';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
@@ -43,106 +43,94 @@ function plainTextTwins(): Plugin {
   };
 }
 
+/** react-day-picker's English locale module, the one file that takes date-fns's `enUS` from the `date-fns/locale` barrel. */
+const DAY_PICKER_EN_US = /react-day-picker[\\/]dist[\\/]esm[\\/]locale[\\/]en-US\.js$/;
+
+/**
+ * Points react-day-picker's English locale at `date-fns/locale/en-US`, the module that defines `enUS`, instead of the `date-fns/locale` barrel: through the barrel Rollup loads and parses every date-fns locale (over 500 modules) in the build to keep that one. The bundle is the same; the build holds far less in memory.
+ */
+function dateFnsEnglishLocale(): Plugin {
+  return {
+    name: 'frontx-site:date-fns-english-locale',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (source !== 'date-fns/locale' || !importer || !DAY_PICKER_EN_US.test(importer)) return null;
+      return this.resolve('date-fns/locale/en-US', importer, { ...options, skipSelf: true });
+    },
+  };
+}
+
+/** The entry module whose dev-only imports `devOnlyModules` takes out of a build. */
+const APP_ENTRY = /[\\/]src-app[\\/]app[\\/]main\.tsx$/;
+/** A verify package's dev entry, which the app entry loads through `import.meta.glob` under `vite dev` only. */
+const VERIFY_DEV_ENTRY = /(^|[\\/])verify_packages[\\/][^\\/]+[\\/]src[\\/]dev-entry\.ts$/;
+/** The empty module a dev-only import resolves to in a build. */
+const DEV_ONLY_EMPTY = '\0frontx-site:dev-only-empty';
+
+/**
+ * Resolves the imports the app entry makes for `vite dev` only to an empty module in a build: the verify packages' dev entries with the checkers they load (axe-core among them). An import in a dead `if (import.meta.env.DEV)` branch or behind a literal `false` still makes Rollup load and parse its whole graph before it drops the code, so a condition in main.tsx cannot keep it out; resolved here, it never enters the build. The bundle is the same.
+ */
+function devOnlyModules(): Plugin {
+  return {
+    name: 'frontx-site:dev-only-modules',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !APP_ENTRY.test(importer)) return null;
+      return VERIFY_DEV_ENTRY.test(source) ? DEV_ONLY_EMPTY : null;
+    },
+    load(id) {
+      return id === DEV_ONLY_EMPTY ? 'export {};' : null;
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  // A relative base makes the build location-independent: the site addresses screens in the query string, so the document is always served from the folder it was deployed to, the root of an origin or any sub-path, and every asset resolves next to it. The dev server keeps `/`.
+  // A relative base makes the build independent of where it is deployed: the
+  // document and its assets resolve against the folder the shell is served
+  // from, at the root of a domain or under any sub-path. The dev server keeps
+  // `/`. Deploying `dist/` is described in README.md, "Deploying the build".
   base: './',
   plugins: [
     plainTextTwins(),
+    dateFnsEnglishLocale(),
+    devOnlyModules(),
     react(),
-    federation({
-      name: 'host',
-      shared: {
-        react: { singleton: true, requiredVersion: '^19.0.0' },
-        'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
-        // Same React Query instance as the host when remotes use federation scope;
-        // separately mounted MFEs still receive the host QueryClient via runtime mount context.
-        '@tanstack/react-query': {
-          singleton: true,
-          requiredVersion: '^5.90.0',
-        },
-      },
+    // The host is hosted and loaded like a Module Federation host: the
+    // plugin derives the shared set from this package's package.json
+    // (the shared set over the build graph, no curated list), applies the bundler settings
+    // sharing requires (resolve.dedupe for the whole set, dev
+    // optimizeDeps for its CJS packages and their used subpaths),
+    // externalizes the set, emits content-addressed units and fetch
+    // lists into this build's own dist (under shared/), and generates
+    // an inline import map so the emitted index.html boots the shell
+    // natively - the browser fetches the shared chunks straight off
+    // this dist. From the shell entry, a small fill chunk importing
+    // @gears-frontx/mfes/unit-loader refills the realm content-identity
+    // text cache from the boot list so MFE loads reuse those sources
+    // and mint their own instances. Packages that are not runtime code
+    // packages, uninstalled declarations) never join the shared set on
+    // their own; `exclude` stays the escape hatch for JavaScript that is
+    // not browser code: `esbuild` is a non-optional peer for the library
+    // build - a Node build tool, never browser code; bundling it into a
+    // unit fails on its Node builtins.
+    vitePluginShell({
+      exclude: ['esbuild'],
     }),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src-app'),
     },
-    dedupe: ['@gears-frontx/api', '@gears-frontx/framework', '@gears-frontx/react'],
-  },
-  optimizeDeps: {
-    include: ['react', 'react-dom', 'react/jsx-runtime', '@globaltypesystem/gts-ts'],
   },
   build: {
     target: 'esnext',
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          // Split node_modules into vendor chunks
-          if (id.includes('node_modules')) {
-            // Split React and React DOM separately
-            if (id.includes('react-dom')) {
-              return 'vendor-react-dom';
-            }
-            if (id.includes('react/') || id.includes('react\\')) {
-              return 'vendor-react';
-            }
-
-            // Split large charting library
-            if (id.includes('recharts')) {
-              return 'vendor-recharts';
-            }
-
-            // Split date libraries
-            if (id.includes('date-fns') || id.includes('react-day-picker')) {
-              return 'vendor-dates';
-            }
-
-            // Split carousel library
-            if (id.includes('embla-carousel')) {
-              return 'vendor-embla';
-            }
-
-            // Split drawer library
-            if (id.includes('vaul')) {
-              return 'vendor-vaul';
-            }
-
-            // Split OTP library
-            if (id.includes('input-otp')) {
-              return 'vendor-input-otp';
-            }
-
-            // Split form libraries (react-hook-form + zod + resolvers)
-            if (id.includes('react-hook-form') || id.includes('zod') || id.includes('@hookform')) {
-              return 'vendor-forms';
-            }
-
-            // Split Radix UI primitives (they're relatively small individually but many)
-            if (id.includes('@radix-ui')) {
-              return 'vendor-radix';
-            }
-
-            // Split other large utilities
-            if (id.includes('lodash')) {
-              return 'vendor-lodash';
-            }
-
-            // All other node_modules go to vendor chunk
-            return 'vendor';
-          }
-
-          // Split framework and react packages into separate chunk
-          if (id.includes('@gears-frontx/framework') || id.includes('@gears-frontx/react')) {
-            return 'frontx-core';
-          }
-          // Split React and React DOM
-          if (id.includes('react') || id.includes('react-dom')) {
-            return 'react';
-          }
-        },
-      },
-    },
+    // Every built module lands here, one level below the shell folder;
+    // `manifestsUrl` in src-app/app/mfe/bootstrap.ts reads the manifest
+    // aggregate one level up from its own module for that reason.
+    assetsDir: 'assets',
     // Increase chunk size warning limit or disable it
     chunkSizeWarningLimit: 500,
   },

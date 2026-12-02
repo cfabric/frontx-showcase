@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "id": {
-      "x-gts-ref": "/$id"
+      "x-gts-instance-ref": "/$id"
     },
     "name": {
       "type": "string",

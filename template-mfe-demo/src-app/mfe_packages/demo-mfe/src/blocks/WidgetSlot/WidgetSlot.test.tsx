@@ -6,7 +6,7 @@ import { expectNoAxeViolations } from '../../test-support/axe';
 const { slotProps } = vi.hoisted(() => ({ slotProps: [] as Array<Record<string, unknown>> }));
 
 // The slot attaches a live extension domain, which needs a registry this suite does not build; the stand-in records what the block hands it.
-vi.mock('@gears-frontx/react', async (importOriginal) => {
+vi.mock('@gears-frontx/react/mfe', async (importOriginal) => {
   const real = await importOriginal<Record<string, unknown>>();
   return {
     ...real,

@@ -113,7 +113,7 @@ The FrontX site needs these demos as working pages at stable addresses, with pag
 ### 4.1 In Scope
 
 - Four screens in one package: isolation, data loading, shared state, nested widgets.
-- Screens and widgets built from the UI kit, the kit candidates and the package's own blocks.
+- Screens and widgets built from the UI kit and the package's own blocks.
 - Two widget packages contributing three widget instances to the `widgets` extension domain the nested widgets screen owns.
 - Cross-screen and cross-nesting actions sent from the screens and widgets: open another screen, refresh the profile after opening it, mount and ping a widget two levels down, open a screen in the shell from a widget.
 - A mocked accounts API with a current user that the profile screen reads and edits.
@@ -210,7 +210,7 @@ The shared state screen **MUST** show the shell's current theme name and a swatc
 
 - [x] `p2` - **ID**: `cpt-template-mfe-demo-fr-kit-built-screens`
 
-Every screen and widget **MUST** be built from the UI kit's components, the kit candidates and the package's own blocks, render them inside its Shadow DOM styled with the kit's tokens for the shell's light or dark theme, and import no stylesheet of its own; a block **MUST** take content and behaviour only and lay its parts out on the kit's tokens, with every other declaration recorded with the kit gap it waits for.
+Every screen and widget **MUST** be built from the UI kit's components and the package's own blocks, render them inside its Shadow DOM styled with the kit's tokens for the shell's light or dark theme, and import no stylesheet of its own; a block **MUST** take content and behaviour only and lay its parts out on the kit's tokens, with every other declaration recorded with the kit gap it waits for.
 
 **Rationale**: It demonstrates that the kit works inside Shadow DOM, and it keeps the demo's look the kit's, so a kit release changes the demo without a change here.
 
@@ -481,7 +481,6 @@ The screens **MUST** add no second main landmark to the shell's page, **MUST** g
 | FrontX react package and its framework packages | The app builder, lifecycles, microfrontend registry, API services, query cache and mocks, shared with the host at run time | p1 |
 | FrontX routing packages | The route trees inside screens and widgets, shared with the host | p1 |
 | FrontX UI kit | The components and design tokens every screen and widget is built from | p1 |
-| template-kit-candidates | The typography, description list and heading-capable title parts the kit does not ship yet, as `@gears-frontx/kit-candidates` | p2 |
 | The site's demos nav group | The group the screens name, so the shell groups them | p2 |
 | template-mfe | The source the packages are adapted from; its demo packages cannot coexist with this template | p2 |
 

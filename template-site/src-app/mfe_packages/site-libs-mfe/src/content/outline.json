@@ -94,19 +94,6 @@
               }
             },
             {
-              "title": "t:libraries.siteTemplates.kitCandidates",
-              "text": "t:libraries.siteTemplates.kitCandidates.text",
-              "href": {
-                "extension": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.site_templates.screens.templates.v1",
-                "action": {
-                  "type": "gts.frontx.mfes.comm.action.v1~frontx.site_templates.nav.show_template.v1~",
-                  "payload": {
-                    "template": "template-kit-candidates"
-                  }
-                }
-              }
-            },
-            {
               "title": "t:libraries.siteTemplates.siteBlocks",
               "text": "t:libraries.siteTemplates.siteBlocks.text",
               "href": {
@@ -351,10 +338,8 @@
               "  createRoute({ getParentRoute: () => rootRoute, path: '/routing', component: RoutingPage }),",
               "]);",
               "",
-              "// in the lifecycle, with app = createFrontX().use(microfrontends({ typeSystem: gtsPlugin })).build()",
-              "const registry = app.mfeRegistry;",
-              "if (!registry) throw new Error('built without microfrontends()');",
-              "return <ExtensionRouter registry={registry} routeTree={routeTree} />;"
+              "// in the lifecycle",
+              "return <ExtensionRouter routeTree={routeTree} />;"
             ]
           }
         },

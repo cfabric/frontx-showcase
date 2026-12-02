@@ -1,3 +1,4 @@
+// @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
 import type { ReactElement, ReactNode } from 'react';
 import { ArchitectureFigure } from '@gears-frontx/site-brand/art/ArchitectureFigure';
 import { ChartThumb } from '@gears-frontx/site-brand/art/ChartThumb';
@@ -8,6 +9,7 @@ import { MetricBars } from '@gears-frontx/site-brand/art/MetricBars';
 import { TemplateFigure } from '@gears-frontx/site-brand/art/TemplateFigure';
 import { WorkbenchFigure } from '@gears-frontx/site-brand/art/WorkbenchFigure';
 import type { Figure } from './outline';
+// @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
 
 /*
  * The brand art the blocks take in their art slots, in one place: each function picks the art component of @gears-frontx/site-brand for an entry, so the renderer and the screens name no drawing. Art carries its own palettes; nothing here styles it.

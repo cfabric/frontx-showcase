@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 import styles from './TokenList.module.css';
 
 // @cpt-dod:cpt-template-mfe-demo-dod-screen-entries-screen-blocks:p2
@@ -18,7 +18,7 @@ export function TokenList({ tokens }: TokenListProps) {
     <ul className={styles.list}>
       {tokens.map((token) => (
         <li key={token} className={styles.item}>
-          <Text variant="mono" render={createElement('code')}>
+          <Text typography="mono" render={createElement('code')}>
             {token}
           </Text>
         </li>

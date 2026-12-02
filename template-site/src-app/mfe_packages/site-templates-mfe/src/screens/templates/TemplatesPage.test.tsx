@@ -1,4 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react';
+import { router } from '@gears-frontx/routing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keyFileContent, parseOutline } from '@site-shared/content/outline';
 import outlineJson from '../../content/outline.generated.json';
@@ -28,10 +29,13 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
 
 beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn());
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 
@@ -130,7 +134,7 @@ describe('TemplatesPage', () => {
 
   it('states the manifest-true requirement of template-mfe-demo', async () => {
     renderTemplatesAt('/template-mfe-demo');
-    expect(await screen.findByText(en['requires.shell-and-kit-candidates-without-mfe'])).toBeTruthy();
+    expect(await screen.findByText(en['requires.shell-without-mfe'])).toBeTruthy();
   });
 
   it("renders the screen's not-found page for an unknown template", async () => {

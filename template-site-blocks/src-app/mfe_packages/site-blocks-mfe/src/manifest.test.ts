@@ -15,17 +15,20 @@ type Extension = { id: string; domain: string; route: string; presentation: unkn
 
 const [blocks] = manifest.extensions as Extension[];
 
-/** template-mfe's shared set plus the two routing packages, in this order, in every package of the site (the site's uniform screen package shape). */
-const SHARED_DEPS = ['react', 'react-dom', '@gears-frontx/react', '@gears-frontx/framework', '@gears-frontx/state', '@gears-frontx/mfes', '@gears-frontx/gts-plugin', '@gears-frontx/api', '@gears-frontx/i18n', '@gears-frontx/routing', '@gears-frontx/routing-tanstack', '@tanstack/react-query', '@reduxjs/toolkit', 'react-redux'];
-
 describe('site-blocks-mfe mfe.json', () => {
-  it('declares shared dependencies the template-mfe way: none in mfe.json, the shared set externalized in vite.config.ts', () => {
+  it("builds the remote the template-mfe way: vitePluginMfeGts with the lifecycle exposed, no federation() and no shared list, the site's source-only packages excluded", () => {
     expect(Object.keys(manifest.manifest).sort()).toEqual(['id', 'remoteEntry']);
     expect(JSON.stringify(manifest)).not.toMatch(/"shared"/);
-    const declared = /const sharedDeps = \[([\s\S]*?)\];/.exec(viteConfig)?.[1] ?? '';
-    expect(declared.match(/'[^']+'/g)?.map((name) => name.slice(1, -1))).toEqual(SHARED_DEPS);
-    expect(viteConfig).toMatch(/shared: \{\},/);
-    expect(viteConfig).toMatch(/external: sharedDeps,/);
+    expect(viteConfig).toMatch(/vitePluginMfeGts\(\{/);
+    expect(viteConfig).toMatch(/'\.\/lifecycle': '\.\/src\/lifecycle\.tsx'/);
+    expect(viteConfig).toMatch(/exclude: \['@gears-frontx\/site-blocks', '@gears-frontx\/site-brand'\],/);
+    expect(viteConfig).not.toMatch(/federation\(|sharedDeps|external:/);
+    expect(viteConfig).not.toMatch(/^\s*shared:/m);
+  });
+
+  it('depends on no shell package: the shell ids it reads are written out in src/shellContract.ts', () => {
+    expect(JSON.stringify(pkg)).not.toMatch(/frontx-template-shell/);
+    expect(viteConfig).not.toMatch(/frontx-template-shell/);
   });
 
   it('carries GTS ids that parse, one entry exposing ./lifecycle', () => {

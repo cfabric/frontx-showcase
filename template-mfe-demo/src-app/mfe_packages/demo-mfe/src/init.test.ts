@@ -20,11 +20,13 @@ vi.mock('@gears-frontx/react', () => ({
     initialize,
   },
   effects,
-  gtsPlugin,
-  microfrontends,
   mock,
   queryCacheShared,
 }));
+
+vi.mock('@gears-frontx/react/mfe', () => ({ microfrontends }));
+
+vi.mock('@gears-frontx/gts-plugin', () => ({ gtsPlugin }));
 
 vi.mock('./api/AccountsApiService', () => ({
   AccountsApiService: class AccountsApiService {

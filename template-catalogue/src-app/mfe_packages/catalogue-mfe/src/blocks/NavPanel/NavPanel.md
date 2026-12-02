@@ -17,7 +17,7 @@ As the `panel` slot of `CatalogueFrame` on a wide screen.
 
 ## Parts and roles
 
-Group labels are kit-candidate `Text` in the `micro` role rendered as `h2`, upper-cased; the foot is `Text` in the `meta` and `mono` roles. The row look waits for a kit navigation list row (the kit's `SidebarMenuButton` needs the whole `Sidebar` provider and its fixed layout); its declarations are rows of `styles-exemptions.json`.
+Group labels are kit `Text` in the `micro` role rendered as `h2`, upper-cased; the foot is `Text` in the `meta` and `mono` roles. The row look waits for a kit navigation list row (the kit's `SidebarMenuButton` needs the whole `Sidebar` provider and its fixed layout); its declarations are rows of `styles-exemptions.json`.
 
 ## Reproduces
 

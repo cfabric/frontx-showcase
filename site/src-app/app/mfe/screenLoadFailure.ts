@@ -1,5 +1,9 @@
 /**
- * The screen the screen domain last failed to mount, if the latest mount failed: a remote that does not load (its files missing or unreachable) or a lifecycle that throws. The screen domain's mount handler (`bootstrap.ts`) reports and clears it; the screen container reads it and shows an error state with a retry instead of an empty page.
+ * The screen the screen domain last failed to mount, while the latest mount
+ * failed: a screen whose files do not load (missing or unreachable) or whose
+ * lifecycle throws. The screen domain's mount handler (`bootstrap.ts`) reports
+ * and clears it; `MfeScreenContainer` reads it and shows an error state with a
+ * Retry in place of the screen.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -7,18 +11,29 @@ import { useSyncExternalStore } from 'react';
 export type MountHistoryIntent = 'push' | 'replace' | 'none';
 
 export interface ScreenLoadFailure {
-  /** The screen extension the failed mount named, when the action named one. */
-  readonly extensionId: string | undefined;
-  /** The history intent of the failed action, so the retry keeps what the visitor asked for (a header click pushes, a URL-driven mount writes nothing). */
+  /** The screen extension the failed action named. */
+  readonly extensionId: string;
+  /**
+   * The history intent of the failed action, so Retry repeats the navigation
+   * the user made: a menu click pushes, a mount the address drove writes
+   * nothing, a replacing navigation replaces.
+   */
   readonly history: MountHistoryIntent;
 }
 
 type Listener = () => void;
 
+/** The history intent a `mount_ext` payload carries, read the way the router reads it: absent means push. */
+export function readHistoryIntent(payload: Record<string, unknown> | undefined): MountHistoryIntent {
+  const history = payload?.history;
+  return history === 'replace' || history === 'none' ? history : 'push';
+}
+
 // @cpt-dod:cpt-site-dod-shell-layout-navigation-load-failure:p1
 // @cpt-state:cpt-site-state-shell-layout-navigation-load-failure:p1
 function createScreenLoadFailureStore() {
   let failure: ScreenLoadFailure | undefined;
+  let visit = 0;
   const listeners = new Set<Listener>();
   const set = (next: ScreenLoadFailure | undefined) => {
     failure = next;
@@ -26,9 +41,19 @@ function createScreenLoadFailureStore() {
   };
   return {
     current: (): ScreenLoadFailure | undefined => failure,
+    /** The current visit: a history step starts a new one (`leave`). */
+    visit: (): number => visit,
+    /** Report a failed mount started during `startedIn`; a mount from a visit the user already left reports nothing. */
     // @cpt-begin:cpt-site-state-shell-layout-navigation-load-failure:p1:inst-report
-    report: (extensionId: string | undefined, history: MountHistoryIntent): void => set({ extensionId, history }),
+    report: (extensionId: string, history: MountHistoryIntent, startedIn: number = visit): void => {
+      if (startedIn === visit) set({ extensionId, history });
+    },
     // @cpt-end:cpt-site-state-shell-layout-navigation-load-failure:p1:inst-report
+    /** A history step left the current address: drop its failure and any report still on its way. */
+    leave: (): void => {
+      visit += 1;
+      if (failure !== undefined) set(undefined);
+    },
     // @cpt-begin:cpt-site-state-shell-layout-navigation-load-failure:p1:inst-clear
     clear: (): void => {
       if (failure !== undefined) set(undefined);
@@ -36,7 +61,9 @@ function createScreenLoadFailureStore() {
     // @cpt-end:cpt-site-state-shell-layout-navigation-load-failure:p1:inst-clear
     subscribe: (listener: Listener): (() => void) => {
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
   };
 }

@@ -7,7 +7,7 @@
 // This is a deliberate copy of the ecosystem repo's root-level
 // `vitest.setup.ts`, not a shared import: template-shell is a
 // self-contained, out-of-workspace directory (see Phase 11) and must not
-// resolve paths outside its own root - `server.fs.allow` is scoped to
+// resolve paths outside its own root — `server.fs.allow` is scoped to
 // template-shell only, so Vite/Vitest would reject a `/@fs` read one level
 // up. The ecosystem keeps its own copy for its own tests.
 //

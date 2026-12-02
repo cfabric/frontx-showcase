@@ -109,7 +109,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 **Output**: The landing page's opening band, a region named by the page's level-one heading
 
 **Steps**:
-1. [x] - `p1` - Render the first action as its link element with the kit's large button classes (never the kit `Button` rendered as the link, which announces it as a button), inverted on the band through the kit's button recolour hooks, with an arrow; render every other action as a kit candidate link in the band's ink with an arrow - `inst-actions`
+1. [x] - `p1` - Render the first action as its link element with the kit's large button classes (never the kit `Button` rendered as the link, which announces it as a button), inverted on the band through the kit's button recolour hooks, with an arrow; render every other action as a kit link in the band's ink with an arrow - `inst-actions`
 2. [x] - `p1` - Render the band in the brand blue across the full width, its content held to the page column: the title beside an end column of 340 pixels; one column under 900 pixels - `inst-band`
 3. [x] - `p1` - Render the title as the page's level-one kit heading on the display role set to the brand's hero size, keeping its line breaks - `inst-title`
 4. [x] - `p1` - Render the end column: the lead in the band's ink over the actions - `inst-aside`
@@ -127,7 +127,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 1. [x] - `p1` - Render the section frame with the title alone, the groundwork rhythm (52 and 56 pixels; 40 and 40 under 640) and the title across the column, 30 pixels over the list - `inst-frame`
 2. [x] - `p1` - Render the features as a list three across, 60 pixels apart; under 640 pixels one per row, 22 pixels apart, the figure beside the text - `inst-items`
 3. [x] - `p1` - Render each feature's figure in a decorative box of 220 by 176 pixels, 16 pixels over the copy (132 by 106 under 640, 16 pixels beside it) - `inst-figure`
-4. [x] - `p1` - Render each feature's copy: a level-three kit heading on the `heading-1` role, the muted text and a kit candidate link with an arrow, 17 pixels under the text (14 under 640) - `inst-copy`
+4. [x] - `p1` - Render each feature's copy: a level-three kit heading on the `heading-1` role, the muted text and a kit link with an arrow, 17 pixels under the text (14 under 640) - `inst-copy`
 
 ### Architecture Map
 
@@ -151,7 +151,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 **Output**: A section that tells one change as a workbench
 
 **Steps**:
-1. [x] - `p1` - **IF** a link is given, render it as a kit candidate link with an arrow - `inst-link`
+1. [x] - `p1` - **IF** a link is given, render it as a kit link with an arrow - `inst-link`
 2. [x] - `p1` - Render a kit separator held to the page column, then the section frame with the change rhythm (48 and 64 pixels; 32 and 40 under 640) and the title alone in its header - `inst-frame`
 3. [x] - `p1` - Render the body in reading order, the lead (at most 620 pixels wide, 16 pixels under the title), the link and the workbench drawing across the column, its parts joining the frame's column grid so the stylesheet never reorders them: on a wide screen the link takes the title row's far end and the drawing comes 32 pixels under the lead; under 640 pixels the parts stack, the link 16 pixels under the lead and the drawing 32 pixels under the link; the block paints no surface, so the drawing's light or dark palette follows the page - `inst-workbench`
 
@@ -166,10 +166,10 @@ Not applicable because the landing-page blocks have no interaction of their own:
 **Steps**:
 1. [x] - `p1` - Render the section frame with the kit rhythm (58 and 64 pixels; 40 and 40 under 640), the header in two equal columns 96 pixels apart, the label, the title, the lead and the link with an arrow - `inst-frame`
 2. [x] - `p1` - Render each group as a level-three kit heading on the `heading-1` role over a list of tiles four across (three under 900 pixels, two under 640) - `inst-groups`
-3. [x] - `p1` - Render each tile as a kit candidate card: the sample in an inert slot of fixed height (less padding around a table sample, so the kit table fits a phone's tile), a kit separator and the tile's title as a kit candidate link with an arrow whose pseudo-element covers the tile - `inst-tile`
+3. [x] - `p1` - Render each tile as a kit card: the sample in an inert slot of fixed height (less padding around a table sample, so the kit table fits a phone's tile), a kit separator and the tile's title as a kit link with an arrow whose pseudo-element covers the tile - `inst-tile`
 4. [x] - `p1` - Export the layout pieces a sample is built with, so a sample registry needs no stylesheet - `inst-sample-parts`
 5. [x] - `p1` - Lay a sample out as a column at most 225 pixels wide, a wrapping row or a row spread to both ends - `inst-sample-layout`
-6. [x] - `p1` - Render a sample's caption on the kit candidate meta role, with an optional value at the far end - `inst-sample-caption`
+6. [x] - `p1` - Render a sample's caption on the kit meta role, with an optional value at the far end - `inst-sample-caption`
 7. [x] - `p1` - Fill a sample with three placeholder lines of decreasing length, and leave out a part when the sample slot is under 152 pixels wide - `inst-sample-fill`
 
 ### Metric Comparison
@@ -182,7 +182,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 
 **Steps**:
 1. [x] - `p1` - Render the section frame with the comparison rhythm (70 and 70 pixels; 42 and 42 under 640), the header in two equal columns 96 pixels apart, the title, the note and the lead, and a kit separator across the band's bottom edge - `inst-frame`
-2. [x] - `p1` - Render the metrics as a list of kit candidate cards three across (one column under 900 pixels), each a grid of rows 24 pixels apart, four with a chart and three without; the block adds no figure of its own - `inst-cards`
+2. [x] - `p1` - Render the metrics as a list of kit cards three across (one column under 900 pixels), each a grid of rows 24 pixels apart, four with a chart and three without; the block adds no figure of its own - `inst-cards`
 3. [x] - `p1` - Render the card's title row: a level-three kit card title and, **IF** the metric has a unit, the unit at the far end - `inst-card-head`
 4. [x] - `p1` - Render the statement row: the statement in the brand blue beside the benefit - `inst-card-statement`
 5. [x] - `p1` - **IF** the metric has a chart, render it in a slot 104 pixels high; without one the card has no slot and no row for it - `inst-card-chart`
@@ -199,7 +199,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 **Steps**:
 1. [x] - `p1` - Render the band as a region named by its title, held to the page column with the block padding of the section rhythm tokens: the title as a level-two kit heading on the kit's display role, centred, 32 pixels over the logos - `inst-band`
 2. [x] - `p1` - Render the logos as a list of four equal cells in a 908-pixel measure (two columns 32 pixels apart under 640 pixels), each centring its logo - `inst-logos`
-3. [x] - `p1` - Render each logo as a kit candidate link holding the logo file as an image whose alternative text is the company's name, at the given width and height (scaled down to fit a narrower cell, keeping its proportions), in the file's own colours: no card, background, filter or recolouring, on hover too, by the designer's instruction; the site shows the light theme, and a dark theme would need light variants of the logos from their owners - `inst-logo`
+3. [x] - `p1` - Render each logo as a kit link holding the logo file as an image whose alternative text is the company's name, at the given width and height (scaled down to fit a narrower cell, keeping its proportions), in the file's own colours: no card, background, filter or recolouring, on hover too, by the designer's instruction; the site shows the light theme, and a dark theme would need light variants of the logos from their owners - `inst-logo`
 
 ### Get Started Steps
 
@@ -226,7 +226,7 @@ Not applicable because the landing-page blocks have no interaction of their own:
 **Output**: The landing page's closing band, a region named by its title
 
 **Steps**:
-1. [x] - `p1` - Render the first action as its link element with the kit's large button classes (the brand blue; never the kit `Button` rendered as the link, which announces it as a button), with an arrow; render every other action as a kit candidate link in the band's ink with an arrow - `inst-actions`
+1. [x] - `p1` - Render the first action as its link element with the kit's large button classes (the brand blue; never the kit `Button` rendered as the link, which announces it as a button), with an arrow; render every other action as a kit link in the band's ink with an arrow - `inst-actions`
 2. [x] - `p1` - Render the band in the brand's night colour across the full width, its content held to the page column with 52 and 24 pixels of block padding (36 and 24 under 640): the title beside a 340-pixel actions column; one column under 900 pixels - `inst-band`
 3. [x] - `p1` - Render the title as a level-two kit heading on the display role at the brand's closing size - `inst-title`
 4. [x] - `p1` - **IF** a visual is given, render it across the column under the title row, `clamp(200px, 27vw, 340px)` high; **ELSE** render none - `inst-visual`

@@ -13,13 +13,11 @@
     "test:unit:watch": "vitest --watch"
   },
   "dependencies": {
-    "@gears-frontx/api": "0.3.0",
-    "@gears-frontx/frontx-template-shell": "0.1.0-alpha.5",
-    "@gears-frontx/kit-candidates": "0.1.0-alpha.0",
-    "@gears-frontx/react": "0.2.0-alpha.10",
-    "@gears-frontx/routing": "0.3.0",
-    "@gears-frontx/routing-tanstack": "0.3.0",
-    "@gears-frontx/ui-kit": "0.4.0",
+    "@gears-frontx/api": "0.3.2",
+    "@gears-frontx/react": "0.2.0-alpha.19",
+    "@gears-frontx/routing": "0.4.1",
+    "@gears-frontx/routing-tanstack": "0.4.3",
+    "@gears-frontx/ui-kit": "0.7.1",
     "@tanstack/react-query": "5.101.4",
     "lucide-react": "1.33.0",
     "react": "19.2.4",
@@ -27,6 +25,7 @@
     "recharts": "3.10.1"
   },
   "devDependencies": {
+    "@gears-frontx/gts-plugin": "0.7.1",
     "@module-federation/vite": "1.20.5",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.0.3",
@@ -35,7 +34,8 @@
     "@vitejs/plugin-react": "4.3.4",
     "jsdom": "26.1.0",
     "typescript": "5.9.3",
-    "vite": "6.4.3",
-    "vitest": "4.1.4"
+    "vite": "6.4.6",
+    "vitest": "4.1.4",
+    "@gears-frontx/vite-plugin-mfe-gts": "0.1.0-alpha.2"
   }
 }

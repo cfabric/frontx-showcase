@@ -1,5 +1,5 @@
 /*
- * A bordered list with a tinted header band and divided link rows. The kit's Card pads its content, while the band and the rows run edge to edge, so the frame, the band and the row look wait for a kit list card; see styles-exemptions.json. Texts are kit-candidate roles: the title `heading-2`, the count, description and meta the `meta` role (12px, the control text floor inside a link).
+ * A bordered list with a tinted header band and divided link rows. The kit's Card pads its content, while the band and the rows run edge to edge, so the frame, the band and the row look wait for a kit list card; see styles-exemptions.json. Texts are kit `Heading` and `Text` roles: the title `heading-2`, the count, description and meta the `meta` role (12px, the control text floor inside a link).
  */
 
 .card {

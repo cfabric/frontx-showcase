@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Separator } from '@gears-frontx/ui-kit';
-import { Link, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Link, Text } from '@gears-frontx/ui-kit';
 
 import { SectionFrame } from '../SectionFrame/SectionFrame';
 import styles from './ChangeStory.module.css';

@@ -1,10 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, createRouter } from '@gears-frontx/routing-tanstack';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CATALOGUE_PATHS, COMPONENTS, FAMILIES, FOUNDATIONS } from './catalog';
+import { CATALOGUE_PATHS, COMPONENTS, EXAMPLES, FAMILIES, FOUNDATIONS } from './catalog';
 import { catalogueRouteTree } from './routes';
 import { renderCatalogueAt } from './test-support/renderCatalogueAt';
+import { routeTreePaths } from './test-support/routeTreePaths';
 import en from './screens/catalogue/i18n/en.json';
 
 afterEach(() => {
@@ -12,8 +11,8 @@ afterEach(() => {
 });
 
 describe('catalogue pages', () => {
-  it('are the index, one page per example file and one per foundation, each path once', () => {
-    expect(CATALOGUE_PATHS).toEqual(['/', ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)]);
+  it('are the index, one page per example, per foundation and per component, each path once', () => {
+    expect(CATALOGUE_PATHS).toEqual(['/', ...EXAMPLES.map((entry) => entry.path), ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)]);
     expect(new Set(CATALOGUE_PATHS).size).toBe(CATALOGUE_PATHS.length);
     expect(COMPONENTS.every((entry) => entry.path === `/components/${entry.slug}`)).toBe(true);
     expect(FOUNDATIONS.every((entry) => entry.path === `/foundations/${entry.slug}`)).toBe(true);
@@ -21,14 +20,16 @@ describe('catalogue pages', () => {
 });
 
 describe('catalogueRouteTree', () => {
-  const router = createRouter({ routeTree: catalogueRouteTree, history: adaptProviderHistory(resolveNavigationHistory(), undefined) });
+  const routePaths = routeTreePaths(catalogueRouteTree);
+  /** The routes of the tree whose path, a `$slug` segment standing for any one segment, matches `path`. */
+  const routesServing = (path: string) => routePaths.filter((route) => new RegExp(`^${route.replace('$slug', '[^/]+')}$`).test(path));
 
-  it.each(CATALOGUE_PATHS)('resolves %s to a page route with its own parameters', (path) => {
-    const matches = router.matchRoutes(path, {});
-    const leaf = matches[matches.length - 1];
-    const expected = path === '/' ? path : path.startsWith('/components/') ? '/components/$slug' : '/foundations/$slug';
-    expect(leaf?.routeId).toBe(expected);
-    if (expected.includes('$slug')) expect((leaf?.params as { slug?: string }).slug).toBe(path.split('/').pop());
+  it('declares the index and one slug route per section', () => {
+    expect(routePaths).toEqual(['/', '/components/$slug', '/examples/$slug', '/foundations/$slug']);
+  });
+
+  it.each(CATALOGUE_PATHS)('serves %s from exactly one route of the tree', (path) => {
+    expect(routesServing(path)).toHaveLength(1);
   });
 
   it("renders the catalogue's not-found page for an unknown slug and for an unknown path", async () => {
@@ -60,7 +61,14 @@ describe('catalogueRouteTree', () => {
     const nav = await screen.findByRole('navigation', { name: en.nav_label });
     const familyNames = FAMILIES.map((family) => en[`family.${family}` as keyof typeof en]);
     expect(within(main).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(familyNames);
-    expect(within(nav).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([en.components, en.foundations, ...familyNames]);
+    expect(within(nav).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([en.examples, en.components, en.foundations, ...familyNames]);
+    // Two pages share a slug (the widgets example and the widgets foundation), so a row's test id carries the entry's kind too: no two rows of the panel carry the same test id.
+    const rowIds = within(nav)
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('data-testid'))
+      .filter((id): id is string => id !== null && id.startsWith('nav-'));
+    expect(rowIds.length).toBeGreaterThan(0);
+    expect(new Set(rowIds).size).toBe(rowIds.length);
   });
 
   // A navigation group named like an index section would be a second landmark with the same name.
@@ -77,8 +85,8 @@ describe('catalogueRouteTree', () => {
     const tabs = await screen.findByRole('navigation', { name: en.sections_label });
     expect(within(tabs).getByTestId('section-components').getAttribute('aria-current')).toBe('true');
     expect(within(tabs).getByTestId('section-foundations').getAttribute('href')).toBe(FOUNDATIONS[0]?.path);
-    // The bar lists the catalogue's own two sections and nothing else.
-    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['section-components', 'section-foundations']);
+    // The bar lists the catalogue's own three sections and nothing else.
+    expect(within(tabs).getAllByRole('link').map((link) => link.getAttribute('data-testid'))).toEqual(['section-examples', 'section-components', 'section-foundations']);
   });
 
   // At 1440x900 the sticky panel starts under the tab bar and runs past the viewport until the page scrolls, so the Input row sat in the panel but under the viewport's edge: `scrollIntoView` then scrolled the whole page by 27px on load.
@@ -109,23 +117,18 @@ describe('catalogueRouteTree', () => {
     }
   });
 
-  it('marks the current page in the navigation panel and keeps the section row current on a component page', async () => {
-    renderCatalogueAt('/components/button');
-    const nav = await screen.findByRole('navigation', { name: en.nav_label });
-    const current = within(nav).getByRole('link', { current: 'page' });
-    expect(current.textContent).toBe('Button');
-    expect(current.getAttribute('href')).toBe('/components/button');
-    expect(within(nav).getByTestId('nav-all-components').hasAttribute('data-section-current')).toBe(true);
-  });
-
   it.each([
     ['/', 'nav-all-components'],
-    [FOUNDATIONS[0]!.path, `nav-${FOUNDATIONS[0]!.slug}`],
-  ])('fills exactly one panel row, the section row of %s', async (path, testId) => {
+    [FOUNDATIONS[0]!.path, `nav-${FOUNDATIONS[0]!.kind}-${FOUNDATIONS[0]!.slug}`],
+    // A component page fills no section row: only its own row takes the current ink.
+    ['/components/button', null],
+  ])('fills the section row of %s alone, and no row on a component page', async (path, testId) => {
     renderCatalogueAt(path);
     const nav = await screen.findByRole('navigation', { name: en.nav_label });
     const filled = Array.from(nav.querySelectorAll('[data-section-current]'));
-    expect(filled.map((row) => row.getAttribute('data-testid'))).toEqual([testId]);
-    expect(filled[0]?.getAttribute('aria-current')).toBe('page');
+    expect(filled.map((row) => row.getAttribute('data-testid'))).toEqual(testId ? [testId] : []);
+    if (testId) expect(filled[0]?.getAttribute('aria-current')).toBe('page');
+    // The filled row is a working link to the page it marks.
+    if (testId) expect(filled[0]?.getAttribute('href')).toBe(path);
   });
 });

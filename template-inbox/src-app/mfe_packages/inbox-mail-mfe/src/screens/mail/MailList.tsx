@@ -1,6 +1,5 @@
 import { MailSearchIcon, PanelLeftIcon, SearchIcon } from 'lucide-react';
-import { Button, Empty, EmptyHeader, EmptyMedia, EmptyTitle, Input } from '@gears-frontx/ui-kit';
-import { Heading, VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Button, Empty, EmptyHeader, EmptyMedia, EmptyTitle, Input, Heading, VisuallyHidden } from '@gears-frontx/ui-kit';
 import type { Translate } from '@inbox-shared/i18n/translate';
 import { ListPane, ListPaneBody, ListPaneGroup, ListPaneSearch, ListPaneTabs } from '@inbox-shared/blocks/ListPane';
 import { ThreadListItem, ThreadListItemPin, ThreadListItemStar } from '@inbox-shared/blocks/ThreadListItem';
@@ -123,7 +122,7 @@ export function MailList({
       }
       heading={
         // Hidden while the open mail takes its place on a narrow screen; the mail's subject is the screen's one h1 then.
-        <Heading size="heading-2" render={hidden ? <span /> : <ScreenHeading />}>
+        <Heading typography="heading-2" render={hidden ? <span /> : <ScreenHeading />}>
           {mailboxLabel}
         </Heading>
       }

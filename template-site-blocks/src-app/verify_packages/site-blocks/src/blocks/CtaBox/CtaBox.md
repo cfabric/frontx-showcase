@@ -24,8 +24,8 @@ The call to action that closes a guide: a tinted box with a large title, a sente
 |------|------|
 | Region | `aside` named by its heading |
 | Box | kit `Card` (32px spacing; 24px under 760px) on the brand's `--info-soft` tint (exemption ledger) |
-| Title | kit-candidates `Heading` (`display`) as `h2` |
-| Sentence | kit-candidates `Text` (muted) |
+| Title | kit `Heading` (`display`) as `h2` |
+| Sentence | kit `Text` (muted) |
 | Action | kit `CardFooter` |
 
 ## Reproduces

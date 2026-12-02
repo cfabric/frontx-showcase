@@ -20,10 +20,10 @@
 	# A deletion defers the header block it sits in to the written response, which an error response bypasses, so it has a block of its own.
 	header -Server
 
-	# Every file under an assets/ folder (the host's and each remote's) carries a content hash in its name; every other file keeps its name across builds (index.html, generated-mfe-manifests.json, each remote's remoteEntry.js, mf-manifest.json and shared/*.js, the discovery files, the twins, the icons), so it is revalidated on every load.
-	@hashed path_regexp ^/(?:mfe/[^/]+/)?assets/
+	# Every file under an assets/ folder (the host's and each remote's) carries a content hash in its name, and so does every file the build writes under a shared/ folder (the host's and each remote's); for shared/ the file's own name must carry a run of 16 or more hex characters, so a shared file that keeps its name across builds stays no-cache. Every other file keeps its name across builds (index.html, generated-mfe-manifests.json, each remote's remoteEntry.js, mf-manifest.json, the discovery files, the twins, the icons), so it is revalidated on every load.
+	@hashed path_regexp ^/(?:mfe/[^/]+/)?(?:assets/|shared/(?:[^/]+/)*[^/]*[0-9a-f]{16}[^/]*$)
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
-	@named not path_regexp ^/(?:mfe/[^/]+/)?assets/
+	@named not path_regexp ^/(?:mfe/[^/]+/)?(?:assets/|shared/(?:[^/]+/)*[^/]*[0-9a-f]{16}[^/]*$)
 	header @named Cache-Control "no-cache"
 
 	# The plain-text twins of the pages, /<screen>/<route>.md.

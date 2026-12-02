@@ -1,5 +1,6 @@
 import { Area, AreaChart, Bar, BarChart, Cell, Pie, PieChart, YAxis } from 'recharts';
-import { ChartContainer, type ChartConfig } from '@gears-frontx/ui-kit';
+import { ChartContainer } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 import styles from './ChartThumb.module.css';
 
 export type ChartThumbName = 'area' | 'bar' | 'distribution' | 'trends';

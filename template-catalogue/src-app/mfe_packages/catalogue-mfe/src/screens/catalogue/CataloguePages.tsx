@@ -1,8 +1,7 @@
 import { Suspense, useEffect, useState, type ComponentType } from 'react';
 import { ArrowLeftIcon, ArrowUpRightIcon, SearchIcon } from 'lucide-react';
 import { Link, useParams } from '@gears-frontx/routing-tanstack';
-import { Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Input, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@gears-frontx/ui-kit';
 import { CodeSample } from '../../blocks/CodeSample';
 import { ComponentGuide, GuideColumn } from '../../blocks/ComponentGuide';
 import { FoundationStage } from '../../blocks/FoundationStage';
@@ -14,7 +13,7 @@ import { PageFrame } from '../../blocks/PageFrame';
 import { PageHeader, type PageTrail } from '../../blocks/PageHeader';
 import { PagePlaceholder } from '../../blocks/PagePlaceholder';
 import { PreviewStage } from '../../blocks/PreviewStage';
-import { FAMILIES, FAMILY_ICON, componentsOf, findComponent, findFoundation, type ComponentEntry } from '../../catalog';
+import { FAMILIES, FAMILY_ICON, componentsOf, findComponent, findExample, findFoundation, type ComponentEntry } from '../../catalog';
 import { ExampleErrorBoundary } from '../../frame/ExampleErrorBoundary';
 import { KIT_VERSION, typeDefinitionsUrl } from '../../frame/kitVersion';
 import { useCatalogueSearch } from './CatalogueSearch';
@@ -39,7 +38,7 @@ export function CatalogueIndex() {
   const { search, setSearch, query } = useCatalogueSearch();
   const trail = useTrail(t('all_components'));
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-wait-for-strings
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-filter-components
   const matches = (entry: ComponentEntry) => query === '' || t(entry.labelKey).toLowerCase().includes(query) || t(`description.${entry.slug}`).toLowerCase().includes(query);
@@ -68,7 +67,7 @@ export function CatalogueIndex() {
       {/* @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-render-index-header */}
       {/* @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-index:p1:inst-render-families */}
       {families.length === 0 ? (
-        <Text variant="meta" tone="muted">
+        <Text typography="meta" tone="muted">
           {t('no_results')}
         </Text>
       ) : (
@@ -120,7 +119,7 @@ function ExampleSource({ entry, source }: { entry: ComponentEntry; source: Sourc
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-render-code
   if (source.status === 'failed')
     return (
-      <Text variant="meta" tone="muted" role="alert">
+      <Text typography="meta" tone="muted" role="alert">
         {t('source_failed')}
       </Text>
     );
@@ -181,7 +180,7 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
   const source = useExampleSource(entry);
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-load-source
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-component:p1:inst-wait-for-strings
   const Example: ComponentType = entry.Component;
   return (
@@ -197,7 +196,7 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
         title={t(entry.labelKey)}
         aside={
           entry.family ? (
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {t(`family.${entry.family}`)}
             </Text>
           ) : undefined
@@ -234,6 +233,32 @@ function ComponentView({ entry }: { entry: ComponentEntry }) {
   );
 }
 
+/** `/examples/$slug`: one composition of kit components, full width without a stage card. */
+// @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1
+export function ExamplePage() {
+  const { slug } = useParams({ strict: false }) as { slug?: string };
+  const { t, loading } = useCatalogueText();
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-find-example
+  const entry = slug ? findExample(slug) : undefined;
+  const trail = useTrail(entry ? t(entry.labelKey) : '');
+  if (!entry) return <CatalogueNotFound />;
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-find-example
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
+  if (loading) return <PagePlaceholder fill />;
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-wait-for-strings
+  // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-render-example
+  const Page = entry.Component;
+  return (
+    <PageFrame>
+      <PageHeader trail={trail} title={t(entry.labelKey)} />
+      <ExampleErrorBoundary key={entry.slug} label={t('example_crashed')}>
+        <Page />
+      </ExampleErrorBoundary>
+    </PageFrame>
+  );
+  // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-example:p1:inst-render-example
+}
+
 /** `/foundations/$slug`: one design-token foundations page, in the kit's Card. */
 // @cpt-flow:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1
 export function FoundationPage() {
@@ -245,7 +270,7 @@ export function FoundationPage() {
   if (!entry) return <CatalogueNotFound />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-find-foundation
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-wait-for-strings
-  if (loading) return <PagePlaceholder />;
+  if (loading) return <PagePlaceholder fill />;
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-wait-for-strings
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-browse-foundation:p1:inst-render-foundation
   const Page = entry.Component;

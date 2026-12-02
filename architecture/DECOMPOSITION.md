@@ -25,14 +25,13 @@ Each feature names its code scope, so the FEATURE specs and the code markers tha
 Several requirements of the root [PRD](PRD.md) are met mostly inside the templates: the screens, the catalogue, the demos, the page metadata pipeline and the links between screens. Each such requirement is assigned here to the root feature that holds the root's share of it (composition, the shell, the production build or the generated site data); the template's share is specified in that template's own artifact tree, linked by its document and never by its ids:
 
 - [template-site DESIGN](../template-site/architecture/DESIGN.md): the home, templates, docs and Libraries screens and their links between screens.
-- [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md): the UI Kit screen and its generation from the kit demo.
+- [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md): the UI Kit screen, its own examples and the check that they cover the installed kit.
 - [template-site-meta DESIGN](../template-site-meta/architecture/DESIGN.md): the generated head, discovery files, plain-text twins and head-sync.
 - [template-site-brand DESIGN](../template-site-brand/architecture/DESIGN.md): the brand values over the kit, the typeface and the brand check.
-- [template-kit-candidates DESIGN](../template-kit-candidates/architecture/DESIGN.md): the primitives proposed to the kit, used by the screens until the kit releases them.
 - [template-site-blocks DESIGN](../template-site-blocks/architecture/DESIGN.md): the site's blocks, their layout tokens and the blocks showcase screen.
 - [template-inbox DESIGN](../template-inbox/architecture/DESIGN.md), [template-mfe-demo DESIGN](../template-mfe-demo/architecture/DESIGN.md) and [template-calendar-demo DESIGN](../template-calendar-demo/architecture/DESIGN.md): the demo screens.
 
-Not decomposed into features, because they implement no behaviour a numbered instruction would specify: the CI workflow (`.github/workflows/main.yml`), which runs the features' commands in the order DESIGN section 4.9 describes; the root tooling configuration (`eslint.config.js`, `tsconfig.json`, `vitest.config.mjs`); the template-shell payload under `site/` that the site did not change (`site/packages/`, `site/src/` and the unchanged files of `site/src-app/app/`), which carries gears-frontx residue markers and is never registered; and the composed copies under `site/src-app/mfe_packages/` and `site/src-app/verify_packages/` (`site-meta`, `site-brand`, `kit-candidates`, `site-blocks`), whose code is specified by the templates they are copied from.
+Not decomposed into features, because they implement no behaviour a numbered instruction would specify: the CI workflow (`.github/workflows/main.yml`), which runs the features' commands in the order DESIGN section 4.9 describes; the root tooling configuration (`eslint.config.js`, `tsconfig.json`, `vitest.config.mjs`); the template-shell payload under `site/` that the site did not change (`site/packages/`, `site/src/` and the unchanged files of `site/src-app/app/`), which carries gears-frontx residue markers and is never registered; and the composed copies under `site/src-app/mfe_packages/` and `site/src-app/verify_packages/` (`site-meta`, `site-brand`, `site-blocks`), whose code is specified by the templates they are copied from.
 
 The root DESIGN has no database (section 3.7), so no feature covers a data entity.
 
@@ -60,7 +59,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - Tests: `scripts/site-assemble.test.mjs`, `scripts/template-discovery.test.mjs`, `scripts/entry-point.test.mjs`.
 
 - **Out of scope**:
-  - The content of each template and the catalogue's routes, pages and generation (each template's own tree; for the catalogue, [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md)).
+  - The content of each template and the catalogue's routes and pages (each template's own tree; for the catalogue, [template-catalogue DESIGN](../template-catalogue/architecture/DESIGN.md)).
   - The shape rules a template must meet (template shape guard) and the pin rules a package must meet (repository policies).
   - The shell files the site changed (shell layout and navigation) and the record of them (shell change ledger).
   - The production layout of the build (production build layout).
@@ -113,7 +112,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 - **Depends On**: `cpt-site-feature-template-composition`
 
 - **Scope**:
-  - `site/src-app/app/layout/`: the layout and its landmarks (skip link, sticky header, main landmark with the screen domain's slot and the right sidebar domain, footer in its two variants), the header's Constructor Fabric lockup, the navigation built from the registered screen extensions with a group only where a screen's `presentation.group` names a nav group the host defines (`navGroups.ts`, instances of the shell's nav group type) and the groups `site.config.json` hides left out, every entry a real link to its canonical address, the language select shown only for more than one language, the popup and overlay layers, the layout's strings in the FrontX i18n registry, the home screen choice (`home.ts`, `site.ts`) and the shell components of `layout/ui/`, built on kit candidates with layout-only CSS and an exemptions ledger (`layout/styles-exemptions.json`).
+  - `site/src-app/app/layout/`: the layout and its landmarks (skip link, sticky header, main landmark with the screen domain's slot and the right sidebar domain, footer in its two variants), the header's Constructor Fabric lockup, the navigation built from the registered screen extensions with a group only where a screen's `presentation.group` names a nav group the host defines (`navGroups.ts`, instances of the shell's nav group type) and the groups `site.config.json` hides left out, as are, in the production build, the screens it leaves unlisted, every entry a real link to its canonical address, the language select shown only for more than one language, the popup and overlay layers, the layout's strings in the FrontX i18n registry, the home screen choice (`home.ts`, `site.ts`) and the shell components of `layout/ui/`, built on kit components with layout-only CSS and an exemptions ledger (`layout/styles-exemptions.json`).
   - `site/packages/react/src/mfe/ThemeAwareReactLifecycle.tsx`: the base resets of every screen and widget shadow host read the theme's `--font-sans`, so a widget nested in a screen renders in the site typeface (G54).
   - `site/src/gts/`, `site/src/index.ts`: the screen extension type's optional `presentation.group` (`schemas/extension_screen.v1.json`), the id of an instance of the nav group type (`schemas/nav_group.v1.json`, exported as `navGroupSchema`); the host's instances and their registration with the type system are in `site/src-app/app/layout/navGroups.ts`.
   - `site/src-app/app/mfe/MfeScreenContainer.tsx` and `site/src-app/app/mfe/screenLoadFailure.ts`: the home screen mounted at the bare address with the `replace` intent after the address is read through the shell app's navigation facade; the per-page store of a failed screen load and the kit-built error state whose retry keeps the original history intent; the bootstrap failure state whose retry reloads the page.
@@ -129,7 +128,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - Tests: the suites under `site/src-app/app/layout/`, `site/src-app/app/mfe/MfeScreenContainer.test.tsx` and `site/src-app/app/mfe/hostTheme.test.ts`.
 
 - **Out of scope**:
-  - The registration bootstrap in `site/src-app/app/mfe/bootstrap.ts`, including the mount handler's report of a failed load to this feature's store (production build layout).
+  - The registration bootstrap in `site/src-app/app/mfe/bootstrap.ts` and the screen mount handling in `site/src-app/app/mfe/screenDomain.ts`, including the mount handler's report of a failed load to this feature's store (production build layout).
   - The screens themselves, each template's links to other screens and each receiving screen's show action and handler (each template's own tree, for example [template-site DESIGN](../template-site/architecture/DESIGN.md)).
   - The generated head, discovery files and the twins' content ([template-site-meta DESIGN](../template-site-meta/architecture/DESIGN.md)).
   - The record of which shell files changed (shell change ledger) and the styling and text checks over them (repository policies).
@@ -230,8 +229,8 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 - **Depends On**: `cpt-site-feature-template-composition`, `cpt-site-feature-site-data`
 
 - **Scope**:
-  - `scripts/shell-changes.mjs`: the lists of changed, added and removed files of template-shell, template-mfe and template-design-guardrails; the long-dash adaptation every other applied text file carries; printing the site's changes; `--adapt` writes the adaptation; `--check` compares the lists and the adaptation with `site/` and the pristine templates in the FrontX CLI inventory (installed there by site data) and fails on any difference; the list of site-owned applied files it exports to the policies.
-  - The rule that every applied file not on a list stays as its template ships it, apart from the adaptation.
+  - `scripts/shell-changes.mjs`: the lists of changed, added and removed files of template-shell, template-mfe and template-design-guardrails; printing the site's changes; `--check` compares the lists with `site/` and the pristine templates in the FrontX CLI inventory (installed there by site data) and fails on any difference; the list of site-owned applied files it exports to the policies, and the applied files the site left as they ship (from the provenance records and the lists), which the policies leave out.
+  - The rule that every applied file not on a list stays byte for byte as its template ships it.
   - Tests: `scripts/shell-changes.test.mjs`.
 
 - **Out of scope**:
@@ -259,7 +258,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - [x] `p2` - `cpt-site-component-shell-change-ledger`
 
 - **API**:
-  - `npm run shell:changes`, `npm run shell:changes -- --check`, `npm run shell:changes -- --adapt`
+  - `npm run shell:changes`, `npm run shell:changes -- --check`
 
 - **Sequences**:
   - None: the ledger takes part in no runtime or build sequence.
@@ -322,19 +321,20 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 - **Depends On**: `cpt-site-feature-template-composition`, `cpt-site-feature-shell-layout-navigation`
 
 - **Scope**:
-  - `scripts/site-dist.mjs`: copies every remote the manifest aggregate names from its package's build into `site/dist/mfe/<package>/` and rewrites each remote's `publicPath` relative to the aggregate; refuses an unknown manifest id or a missing aggregate before it writes; idempotent.
-  - `site/src-app/app/mfe/bootstrap.ts`: the registration bootstrap of the host: the manifest aggregate fetched from the build base resolved against the document, a relative `publicPath` resolved against the aggregate's address before registration, and the screen domain's mount handler, which reports a failed load or mount to the shell layout's failure store.
+  - `site/scripts/layout-dist.ts` (the site build's `layout:dist` step): copies every screen the manifest aggregate names from its package's build into `site/dist/mfe/<package>/` and writes each screen's `publicPath` as that folder, relative to the aggregate; refuses an unknown manifest id or a missing aggregate before it writes; idempotent.
+  - `scripts/site-publish.mjs`: resolves the screens `site.config.json` leaves unlisted, builds the site with them in the build variables the screens and the shell's header read, and checks the build: no link to an unlisted screen, its remote and its registration in place, its pages `noindex`.
+  - `site/src-app/app/mfe/bootstrap.ts`: the registration bootstrap of the host: the manifest aggregate fetched from the build base resolved against the document, and a relative `publicPath` resolved against the aggregate's address before registration; `site/src-app/app/mfe/screenDomain.ts`: the screen domain's mount handler, which reports a failed load or mount to the shell layout's failure store.
   - The relative build base of the host (set in `site/vite.config.ts`, a file shell layout and navigation owns).
   - The build sequence: compose, the shell build, the production layout, then the metadata outputs generated by template-site-meta's command line with this repository's site config and raster record (`assets/og-image.svg`, `assets/rasters.json`).
   - The root share of the page metadata: the site-level values declared once in `site.config.json` and every output derived from them and from the screens' `seo` blocks in the build.
   - `scripts/serve-dist.mjs` (`npm start`): serves `site/dist/` from Node with the image server's headers, cache policy and content types, uncompressed, for a Node host whose CDN or proxy compresses.
   - `scripts/start.mjs` (`npm start`, temporary: remove once FrontX templates share the UI kit across MFEs and the build fits the default heap): installs the site when it has no finished install from its current lockfile, builds it when `site/dist/` is missing, built for another origin, or older than its inputs (a file added, changed or deleted), with a heap sized from the memory limit and one MFE build at a time, then serves it with `scripts/serve-dist.mjs`.
-  - Tests: `scripts/site-dist.test.mjs`, `scripts/serve-dist.test.mjs`, `scripts/start.test.mjs`, `site/src-app/app/mfe/bootstrap.test.ts`.
+  - Tests: `site/__tests__/layout-dist.test.ts`, `scripts/site-publish.test.mjs`, `scripts/serve-dist.test.mjs`, `scripts/start.test.mjs`, `site/src-app/app/mfe/bootstrap.test.ts`, `site/src-app/app/mfe/screenDomain.test.ts`.
 
 - **Out of scope**:
   - The generator, its outputs, head-sync and the metadata check ([template-site-meta DESIGN](../template-site-meta/architecture/DESIGN.md)).
   - The failure store and the error state (shell layout and navigation).
-  - The hosting target and edge head injection (deferred, DESIGN section 4.11).
+  - Edge head injection (deferred, DESIGN section 4.11).
 
 - **Requirements Covered**:
 
@@ -361,7 +361,6 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 
 - **API**:
   - `npm run build`
-  - `npm run site:dist`
   - `npm run preview`
   - `npm start`
   - `npm run seo:generate`, `npm run seo:check`
@@ -383,10 +382,11 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
 
 - **Scope**:
   - `scripts/policy-pins.mjs`: every screen and non-screen package of every template pins the FrontX ecosystem at the site application's registry versions, the shell's workspace packages at the applied shell's versions, a package another template delivers at that package's own version and the shared toolchain at the shell's own versions, exactly.
-  - `scripts/policy-own-styles.mjs` and `scripts/style-rules.mjs`: CSS Modules on the kit's tokens only, no Tailwind in any form, in every template and in the shell files the ledger lists, and the layer rules of DESIGN section 4.2.3: every file classified (kit candidate, brand, layout tokens, block, screen frame, shell chrome, test, composition), compositions without stylesheets, `style` props or foreign class names, block and chrome stylesheets layout-only except the rows of their exemptions ledgers, every ledger row current and reasoned, colour literals only where the brand keeps them; the generated catalogue demo files are exempt by path.
-  - `scripts/policy-text.mjs`: no long dash, design-tool vendor name, internal company domain or former product name in any file git would record.
+  - `scripts/policy-own-styles.mjs` and `scripts/style-rules.mjs`: CSS Modules on the kit's tokens only, no Tailwind in any form, in every template and in the shell files the ledger lists, and the layer rules of DESIGN section 4.2.3: every file classified (brand, layout tokens, block, screen frame, shell chrome, test, composition), compositions without stylesheets, `style` props or foreign class names, block and chrome stylesheets layout-only except the rows of their exemptions ledgers, every ledger row current and reasoned, colour literals only where the brand keeps them; the catalogue's example sources and the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`) are exempt by path from the class name and layer rules, the fixtures staying under the Tailwind ban.
+  - `scripts/policy-text.mjs`: no long dash, design-tool vendor name, internal company domain or former product name in the files git records, less the applied template files the site has not changed, which keep their templates' bytes (DESIGN section 4.3.4).
+  - `scripts/policy-kit-imports.mjs`: no import in a bundled package's sources mixes a value and an inline `type` from `@gears-frontx/ui-kit`, the packages taken from the screens' `exclude` lists and their sources read where the templates deliver them.
   - The repository tests that hold rules across templates: `scripts/twin-paths.test.mjs` (the plain-text twin path rule's two copies give one answer), `scripts/mock-plugin-order.test.mjs`, `scripts/kit-theme-helpers.test.mjs` (every template's copy of template-mfe's kit theme helpers equals template-mfe's) and `scripts/site-languages.test.mjs` (the site's language list).
-  - Tests: `scripts/policy-pins.test.mjs`, `scripts/policy-own-styles.test.mjs`, `scripts/style-rules.test.mjs`, `scripts/policy-text.test.mjs`.
+  - Tests: `scripts/policy-pins.test.mjs`, `scripts/policy-own-styles.test.mjs`, `scripts/style-rules.test.mjs`, `scripts/policy-text.test.mjs`, `scripts/policy-kit-imports.test.mjs`.
 
 - **Out of scope**:
   - The template shape (template shape guard).
@@ -420,7 +420,8 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - `npm run policy:pins`
   - `npm run policy:own-styles`
   - `npm run policy:text`
-  - `npm run lint` (runs the styling and text policies)
+  - `npm run policy:kit-imports`
+  - `npm run lint` (runs the styling, text and kit import policies)
 
 - **Sequences**:
   - None: the policies take part in no runtime or build sequence.
@@ -440,7 +441,7 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - `scripts/dev-smoke.mjs`: starts the documented development run, waits until the host and every remote entry the host's served manifests name answer, then stops every process it started; fails first when a tool the shell runs through `npx` is missing from the site's install, when npx starts a download or when a development port is taken.
   - `site/scripts/dev-all.ts`: the shell's development script, changed to preview every remote on its fixed port with a strict port, so a taken port stops the run with the port's name.
   - The development tool the shell runs through `npx` declared in the site's install.
-  - `scripts/verify-ui.mjs` and `scripts/design-verify-baseline.mjs`: the design check of template-design-guardrails over the development run, on every page of the built `seo-manifest.json`, every block showcase route and the not-found address at 1440 and 390 pixels, failing only on a finding the root baseline `scripts/design-verify-baseline.json` does not carry; the baseline built from a run's findings and checked so that every carried finding names its reason.
+  - `scripts/verify-ui.mjs` and `scripts/design-verify-baseline.mjs`: the design check of template-design-guardrails over the development run, on every page of every composed screen, the unlisted ones included, every block showcase route and the not-found address at 1440 and 390 pixels, failing only on a finding the root baseline `scripts/design-verify-baseline.json` does not carry; the baseline built from a run's findings and checked so that every carried finding names its reason.
   - Tests: `scripts/dev-smoke.test.mjs`, `scripts/verify-ui.test.mjs`, `scripts/design-verify-baseline.test.mjs`.
 
 - **Out of scope**:

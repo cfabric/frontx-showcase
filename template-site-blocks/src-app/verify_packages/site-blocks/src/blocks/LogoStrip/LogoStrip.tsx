@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Heading, Link } from '@gears-frontx/kit-candidates';
+import { Heading, Link } from '@gears-frontx/ui-kit';
 
 import styles from './LogoStrip.module.css';
 
@@ -32,7 +32,7 @@ export function LogoStrip({ id, title, logos }: LogoStripProps) {
   return (
     <section aria-labelledby={id}>
       <div className={styles.column}>
-        <Heading id={id} size="display">
+        <Heading id={id} typography="display">
           {title}
         </Heading>
         {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-logo-strip:p1:inst-logos */}

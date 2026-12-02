@@ -77,13 +77,12 @@ A block is reviewed and measured alone; the showcase gives each one an address w
 
 **Error Scenarios**:
 - The route names no block, or the path has more segments: the screen's not-found page links back to the index.
-- The app was built without the microfrontends plugin: rendering fails loudly.
 
 **Steps**:
 1. [x] - `p1` - Build the package's own app with the effects, the shared query cache and the microfrontends plugin - `inst-build-app`
 2. [x] - `p1` - On every mount, put the kit's tokens, re-anchored on the shadow host, into one style node of the shadow root - `inst-kit-tokens`
 3. [x] - `p1` - Render the frame with the shell's theme scope and text direction on the frame and on the shadow host, and the bridge for route components - `inst-frame`
-4. [x] - `p1` - Render the route tree through the framework's router over the package's registry; **IF** the registry is missing, fail loudly - `inst-render-router`
+4. [x] - `p1` - Render the route tree through the routing package's extension router - `inst-render-router`
 5. [x] - `p1` - Route `/` to the index, `/$block` to one block, anything else to the not-found page - `inst-route-tree`
 6. [x] - `p1` - Wait for the screen's strings before rendering the index or the not-found page - `inst-wait-strings`
 7. [x] - `p1` - Render the index in the docs frame: per group with entries, a section heading and a list of outline items, each linking to the block's route with its summary - `inst-render-index`
@@ -111,7 +110,7 @@ A block is reviewed and measured alone; the showcase gives each one an address w
 
 ### No Feature-Owned State Machine
 
-Not applicable because the screen holds no state beyond the route the framework's router keeps and the loaded strings.
+Not applicable because the screen holds no state beyond the route the routing package's router keeps and the loaded strings.
 
 ## 5. Definitions of Done
 
@@ -153,7 +152,7 @@ The system **MUST** export the showcase entries from `@gears-frontx/site-blocks/
 - [x] The index lists every entry by group, each linking to `/<slug>`.
 - [x] A block route renders one level-one heading: the hidden title for a full-bleed block, the visible title in the page column for any other block, the frame's own title for a page frame.
 - [x] An unknown block and a deeper path render the not-found page with a link to `/`.
-- [x] The manifest keeps every page out of the index, describes each in 50 to 160 characters, and declares the shared dependencies the template-mfe way.
+- [x] The manifest keeps every page out of the index, describes each in 50 to 160 characters, and builds the remote the template-mfe way: the build plugin with the lifecycle exposed, no shared list and no shell package.
 
 **Test scenarios** (Vitest):
 - `site-blocks/src/showcase.test.ts`: slugs, sorting, a broken module, the package's entries, no relative-import text in bundled block source.

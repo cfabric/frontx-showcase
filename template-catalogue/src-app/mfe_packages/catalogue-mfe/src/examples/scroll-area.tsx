@@ -30,7 +30,8 @@ export default function ScrollAreaExample() {
       <Section title="Horizontal">
         <ScrollArea
           style={{
-            width: '24rem',
+            width: '100%',
+            maxWidth: '24rem',
             border: 'var(--border-width) solid var(--border)',
             borderRadius: 'var(--radius-md)',
           }}

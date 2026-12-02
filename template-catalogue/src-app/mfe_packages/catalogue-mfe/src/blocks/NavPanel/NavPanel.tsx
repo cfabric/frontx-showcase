@@ -1,6 +1,6 @@
 import { createElement, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Text } from '@gears-frontx/ui-kit';
 import { BlockAnchor, type AnchorRender } from '../anchor';
 import styles from './NavPanel.module.css';
 
@@ -48,7 +48,7 @@ export function NavPanelGroup({ id, title, children }: NavPanelGroupProps) {
     <div role="group" className={styles.group} aria-labelledby={id}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
       <div className={styles.groupLabel}>
-        <Text variant="micro" tone="muted" render={createElement('h2', { id })}>
+        <Text typography="micro" tone="muted" render={createElement('h2', { id })}>
           {title}
         </Text>
       </div>
@@ -69,14 +69,14 @@ export interface NavPanelRowProps {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /** The row of the open page: `aria-current="page"` and the current ink. */
   current?: boolean;
-  /** The open section's own row: it carries the fill. */
+  /** The section's own row on its list page: it carries the fill. */
   sectionCurrent?: boolean;
   testId?: string;
   ref?: Ref<HTMLAnchorElement>;
 }
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
 
-/** One row of the panel: an icon and a label, linking a page. The open section's row carries the fill; the open page's row the current ink. */
+/** One row of the panel: an icon and a label, linking a page. The section's row on its list page carries the fill; the open page's row the current ink. */
 export function NavPanelRow({ icon: Icon, label, href, render, onClick, current = false, sectionCurrent = false, testId, ref }: NavPanelRowProps) {
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-mark-current-row
   return (
@@ -117,13 +117,13 @@ export function NavPanelFoot({ label, version, note }: NavPanelFootProps) {
   return (
     <div className={styles.foot}>
       {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-      <Text variant="meta" tone="muted" render={<span />}>
+      <Text typography="meta" tone="muted" render={<span />}>
         {label}
       </Text>
-      <Text variant="mono" tone="muted" render={<code />}>
+      <Text typography="mono" tone="muted" render={<code />}>
         {version}
       </Text>
-      <Text variant="meta" tone="muted" render={<small />}>
+      <Text typography="meta" tone="muted" render={<small />}>
         {note}
       </Text>
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}

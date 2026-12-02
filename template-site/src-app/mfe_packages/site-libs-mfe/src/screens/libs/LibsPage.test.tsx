@@ -1,4 +1,5 @@
 import { within, screen, fireEvent } from '@testing-library/react';
+import { router } from '@gears-frontx/routing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import data from '../../data/libraries.generated.json';
 import en from './i18n/en.json';
@@ -18,10 +19,13 @@ vi.mock('@gears-frontx/react', async (importOriginal) => {
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')));
   vi.stubGlobal('scrollTo', vi.fn());
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 
@@ -84,3 +88,21 @@ describe('LibsPage', () => {
     expect(document.activeElement).toBe(heading);
   });
 });
+
+describe('LibsPage in a build that leaves the catalogue out', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('shows the UI kit card without its link to the catalogue', async () => {
+    vi.stubEnv('VITE_SITE_HIDDEN_SCREENS', JSON.stringify([CATALOGUE_SCREEN_EXTENSION]));
+    vi.resetModules();
+    const { renderLibsAt: renderPublished } = await import('../../test-support/renderAt');
+    renderPublished('/');
+    await screen.findByRole('heading', { level: 1, name: en['libraries.title'] });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe(en['libraries.pkg.ui-kit.title']);
+    expect(screen.queryByRole('link', { name: en['libraries.openKit'] })).toBeNull();
+  });
+});
+

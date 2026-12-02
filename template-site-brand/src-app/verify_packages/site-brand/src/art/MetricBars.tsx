@@ -1,5 +1,6 @@
 import { Bar, BarChart, Cell, XAxis, YAxis } from 'recharts';
-import { ChartContainer, type ChartConfig } from '@gears-frontx/ui-kit';
+import { ChartContainer } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 import styles from './MetricBars.module.css';
 
 export interface MetricBar {

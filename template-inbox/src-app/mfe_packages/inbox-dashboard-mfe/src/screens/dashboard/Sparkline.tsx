@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Area, AreaChart, Bar, BarChart, Line, LineChart } from 'recharts';
-import { ChartContainer, type ChartConfig } from '@gears-frontx/ui-kit';
+import { ChartContainer } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 
 /**
  * The row 1 KPI cards' inline trend charts: the kit's `chart` component with

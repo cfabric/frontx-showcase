@@ -25,12 +25,12 @@ A template's key files: Files and Example tabs with the source line beside them,
 | Part | Built from |
 | --- | --- |
 | Tabs | ui-kit `Tabs`, `TabsList` (`line`, `sm`), `TabsTrigger`, `TabsContent` |
-| Frame | kit candidates `Card` with its padding and gap taken back; ui-kit `Separator` between rail and viewer |
+| Frame | kit `Card` with its padding and gap taken back; ui-kit `Separator` between rail and viewer |
 | Find box | ui-kit `Input` with a search icon |
 | File rows | ui-kit `Button` (`secondary` for the chosen file, `ghost` for the others, `aria-pressed`) in a `nav` landmark named by the key files label |
-| Headings and text | kit candidates `Heading` (`heading-2`, an `h3`), `Text` (`label`, `meta`, `mono`), `VisuallyHidden` |
-| Code | kit candidates `CodeBlock` with its header and copy button |
-| File link | kit candidates `Link` (`external`) |
+| Headings and text | kit `Heading` (`heading-2`, an `h3`), `Text` (`label`, `meta`, `mono`), `VisuallyHidden` |
+| Code | kit `CodeBlock` with its header, copy button and `CodeBlockContent` (a named scroll region) |
+| File link | kit `Link` (`external`) |
 
 ## States
 

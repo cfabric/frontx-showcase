@@ -1,7 +1,6 @@
 import { createElement, useState, type ReactNode } from 'react';
 import { CodeXml, FileCode, FolderOpen, Play, Search } from 'lucide-react';
-import { Button, Input, Separator, Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { Card, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Link, Text, VisuallyHidden } from '@gears-frontx/kit-candidates';
+import { Button, Input, Separator, Tabs, TabsContent, TabsList, TabsTrigger, Card, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Link, Text, VisuallyHidden } from '@gears-frontx/ui-kit';
 
 import styles from './FileExplorer.module.css';
 
@@ -105,9 +104,9 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
             ) : null}
           </TabsList>
           {source ? (
-            <Text variant="meta" tone="muted">
+            <Text typography="meta" tone="muted">
               {source.label}{' '}
-              <Text variant="mono" render={createElement('code')}>
+              <Text typography="mono" render={createElement('code')}>
                 {source.value}
               </Text>
             </Text>
@@ -117,10 +116,10 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
         <TabsContent value="files">
           <Card className={styles.frame}>
             <div className={styles.rail}>
-              <Text variant="label" className={styles.railHeading}>
+              <Text typography="label" className={styles.railHeading}>
                 <FolderOpen aria-hidden="true" className={styles.icon} />
                 <span>{labels.keyFiles}</span>
-                <Text variant="meta" tone="muted" render={createElement('span')}>
+                <Text typography="meta" tone="muted" render={createElement('span')}>
                   {files.length}
                 </Text>
               </Text>
@@ -137,7 +136,7 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
                       <Button key={entry.path} variant={current ? 'secondary' : 'ghost'} aria-pressed={current} onClick={() => setChosen(entry.path)} icon={<FileCode aria-hidden="true" />} className={styles.file}>
                         <span className={styles.fileText}>
                           <span>{name}</span>
-                          <Text variant="meta" tone="muted" render={createElement('span')}>
+                          <Text typography="meta" tone="muted" render={createElement('span')}>
                             {folder ?? labels.templateRoot}
                           </Text>
                         </span>
@@ -148,7 +147,7 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
                 </nav>
               )}
               {scope ? (
-                <Text variant="meta" tone="muted" render={createElement('div')} className={styles.scope}>
+                <Text typography="meta" tone="muted" render={createElement('div')} className={styles.scope}>
                   {scope}
                 </Text>
               ) : null}
@@ -159,10 +158,10 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
               <div className={styles.viewer}>
                 <div className={styles.viewerHeader}>
                   <div className={styles.viewerTitle}>
-                    <Heading size="heading-2" render={createElement('h3')}>
+                    <Heading typography="heading-2" render={createElement('h3')}>
                       {file.description}
                     </Heading>
-                    <Text variant="mono" tone="muted" render={createElement('code')}>
+                    <Text typography="mono" tone="muted" render={createElement('code')}>
                       {file.path}
                     </Text>
                   </div>
@@ -172,13 +171,16 @@ export function FileExplorer({ id, title, files, labels, source, example, scope,
                     </Link>
                   ) : null}
                 </div>
-                <CodeBlock code={file.content} label={file.path} className={styles.code}>
+                <CodeBlock className={styles.code}>
                   <CodeBlockHeader>
                     <CodeBlockTitle>{file.path}</CodeBlockTitle>
-                    <CodeBlockCopyButton copyLabel={labels.copy} copiedLabel={labels.copied} />
+                    <CodeBlockActions>
+                      <CodeBlockCopyButton value={file.content} copyLabel={labels.copy} copiedLabel={labels.copied} />
+                    </CodeBlockActions>
                   </CodeBlockHeader>
+                  <CodeBlockContent role="region" aria-label={file.path}>{file.content}</CodeBlockContent>
                 </CodeBlock>
-                <Text variant="meta" tone="muted" render={createElement('div')} className={styles.footer}>
+                <Text typography="meta" tone="muted" render={createElement('div')} className={styles.footer}>
                   <span>
                     {file.lines} {labels.lines}
                     {note ? ` · ${note}` : null}

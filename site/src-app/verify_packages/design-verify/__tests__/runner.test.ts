@@ -3,16 +3,39 @@
 // and its CDP protocol handling via an injected fake WebSocket. The
 // browser-driving CLI itself is exercised end-to-end against a real app, not
 // here - these tests pin the logic every run depends on.
-import { describe, expect, it } from 'vitest';
+import { execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { main } from '../runner/cli.mjs';
 import {
   DEFAULTS,
   expandMatrix,
   parseArgs,
+  resolvePaths,
   resolveServerCwd,
   routeSlug,
   shotName,
 } from '../runner/config.mjs';
-import { buildReport, diffReports, exitCode, summaryLines } from '../runner/report.mjs';
+import {
+  buildReport,
+  diffReports,
+  exitCode,
+  gateLookup,
+  measuredScreens,
+  splitSweep,
+  summaryLines,
+  sweepState,
+  waiveStates,
+} from '../runner/report.mjs';
+import { readSkillJson } from '../runner/skill.mjs';
+import { diffStatic, staticExitCode } from '../runner/static.mjs';
+import { appliedThemeExpression, STUDIO_THEME_KEY, themeMismatch, themeSeedExpression } from '../runner/theme.mjs';
+import { coversRendered, parseWaivers, waiverLines, waiverReport } from '../runner/waivers.mjs';
 import {
   CHROME_CANDIDATES,
   discoverCacheChromes,
@@ -20,7 +43,1068 @@ import {
   parseDevtoolsEndpoint,
 } from '../runner/chrome.mjs';
 import { CdpSession } from '../runner/cdp.mjs';
-import { isUrlReachable } from '../runner/server.mjs';
+import { isUrlReachable, startServer } from '../runner/server.mjs';
+
+// The CLI's own wiring up to the first browser or server step: every input
+// it cannot honour exits 2 before the server wait and the Chrome lookup. A
+// run that got past the inputs would reach them, and an unreachable --url
+// with a 1 ms wait and a missing --chrome keep that failure quick and loud.
+describe('cli main: inputs checked before any browser work', () => {
+  const dirs: string[] = [];
+  // Every poll and delayed step a test schedules, cleared even when it fails.
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  afterEach(() => {
+    vi.restoreAllMocks();
+    for (const timer of timers) clearTimeout(timer);
+    timers.clear();
+    for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  function later(ms: number, then: () => void) {
+    const timer = setTimeout(() => {
+      timers.delete(timer);
+      then();
+    }, ms);
+    timers.add(timer);
+  }
+
+  const alive = (pid: number) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  /** The PID a command wrote, once the file holds a whole one: never 0, which names this process group. */
+  function readPid(file: string): number | undefined {
+    let text: string;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch {
+      return undefined;
+    }
+    const pid = Number(text.trim());
+    return Number.isInteger(pid) && pid > 0 ? pid : undefined;
+  }
+
+  /** Kills a started command's process group (its PID leads it), or the process alone. */
+  function killGroup(pid: number) {
+    if (!(pid > 0) || !alive(pid)) return;
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        /* already gone */
+      }
+    }
+  }
+
+  async function within<T>(promise: Promise<T>, ms: number): Promise<T | 'timed out'> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise<'timed out'>((resolve) => {
+          timer = setTimeout(() => resolve('timed out'), ms);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Writes the line a command blocked on `read line < fifo` waits for. The
+   * open never blocks: with no reader yet it retries every 20 ms until
+   * `until`, and then gives up.
+   */
+  function releaseFifo(fifo: string, until = Date.now() + 5_000) {
+    let fd: number;
+    try {
+      fd = fs.openSync(fifo, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENXIO' && Date.now() < until) {
+        later(20, () => releaseFifo(fifo, until));
+      }
+      return;
+    }
+    try {
+      fs.writeSync(fd, 'x\n');
+    } catch {
+      /* the reader is gone */
+    } finally {
+      fs.closeSync(fd);
+    }
+  }
+
+  /**
+   * A Chrome stand-in that writes its temporary profile directory and its PID
+   * where the test reads them, runs `start` and then runs until it is killed.
+   * In `start`, `announce()` prints `endpointPort` as its DevTools endpoint,
+   * `once(test, then)` runs `then` when `test()` first holds (polled every
+   * 20 ms), and `gone(pidFile)` says the process whose PID that file holds has
+   * ended and been reaped.
+   */
+  function fakeChrome(dir: string, endpointPort: number, start: string) {
+    const file = path.join(dir, 'fake-chrome');
+    const pidFile = path.join(dir, 'chrome.pid');
+    const profileFile = path.join(dir, 'chrome.profile');
+    fs.writeFileSync(
+      file,
+      [
+        `#!${process.execPath}`,
+        "const fs = require('fs');",
+        "const profile = process.argv.find((arg) => arg.startsWith('--user-data-dir='));",
+        `fs.writeFileSync(${JSON.stringify(profileFile)}, profile.slice('--user-data-dir='.length));`,
+        `fs.writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));`,
+        'process.stderr.on(\'error\', () => {});',
+        `const announce = () => process.stderr.write('DevTools listening on ws://127.0.0.1:${endpointPort}/devtools/browser/fake\\n');`,
+        'const once = (test, then) => { const poll = setInterval(() => { if (test()) { clearInterval(poll); then(); } }, 20); };',
+        'const gone = (pidFile) => {',
+        "  const pid = Number(fs.existsSync(pidFile) ? fs.readFileSync(pidFile, 'utf8').trim() : '');",
+        '  if (!(Number.isInteger(pid) && pid > 0)) return false;',
+        "  try { process.kill(pid, 0); return false; } catch (error) { return error.code === 'ESRCH'; }",
+        '};',
+        start,
+        'setInterval(() => {}, 1000);',
+        '',
+      ].join('\n'),
+      { mode: 0o755 },
+    );
+    return {
+      file,
+      pid: () => readPid(pidFile),
+      profile: () => (fs.existsSync(profileFile) ? fs.readFileSync(profileFile, 'utf8') : undefined),
+    };
+  }
+
+  async function freePort() {
+    const probe = http.createServer();
+    await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
+    const { port } = probe.address() as AddressInfo;
+    await new Promise((resolve) => probe.close(resolve));
+    return port;
+  }
+
+  async function runCli(files: Record<string, string>, args: string[], chrome?: string) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-cli-'));
+    dirs.push(root);
+    for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(root, file), text);
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((line: string) => errors.push(line));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const at = (file: string) => path.join(root, file);
+    let code: number | undefined;
+    let thrown: unknown;
+    try {
+      code = await main([
+        ...args.map((a) => (a.startsWith('@') ? at(a.slice(1)) : a)),
+        '--chrome',
+        chrome ?? at('no-chrome'),
+      ]);
+    } catch (error) {
+      thrown = error;
+    }
+    return { code, thrown, errors: errors.join('\n'), logged: log.mock.calls.flat().join('\n') };
+  }
+
+  const DESIGN = [
+    '---',
+    'name: "Fixture"',
+    'version: "0.0.0"',
+    'description: "x"',
+    'colors:',
+    '  fg: "var(--fg)"',
+    'components:',
+    '  card:',
+    '    textColor: "{colors.fg}"',
+    '    backgroundColor: "{colors.nope}"',
+    '---',
+    '',
+  ].join('\n');
+
+  it.each([
+    [
+      'a waiver file with an error',
+      { 'w.json': JSON.stringify({ waivers: [{ gate: 'COL-001', screen: { route: '/' }, reason: 'x' }] }) },
+      ['--waivers', '@w.json'],
+      /^design-verify: .*w\.json: waivers\[0\]: gate COL-001 has waiver "never"/,
+    ],
+    [
+      'an out-of-range waiver date',
+      { 'w.json': JSON.stringify({ waivers: [{ gate: 'LAY-005', screen: { route: '/' }, reason: 'x', until: '2026-13-01' }] }) },
+      ['--waivers', '@w.json'],
+      /waivers\[0\]: "until" must be a date/,
+    ],
+    ['a DESIGN.md the parser refuses', { 'DESIGN.md': '# no front matter\n' }, ['--design-md', '@DESIGN.md'], /^design-verify: DESIGN\.md has no front matter/],
+    [
+      'a DESIGN.md pair that names no token',
+      { 'DESIGN.md': DESIGN },
+      ['--design-md', '@DESIGN.md'],
+      /^design-verify: DESIGN\.md components\.card\.backgroundColor: "\{colors\.nope\}" resolves to no var/,
+    ],
+    ['an unknown flag', {}, ['--nope'], /unknown flag/],
+  ])('exits 2 on %s', async (_name, files, args, message) => {
+    const result = await runCli(files, [...args, '--url', 'http://127.0.0.1:9/', '--server-timeout-ms', '1']);
+    expect(result.errors).toMatch(message);
+    expect(result.errors).not.toMatch(/\n\s+at /);
+    expect(result.logged).not.toMatch(/launching headless Chrome|waiting for/);
+    expect(result.code).toBe(2);
+  });
+
+  // Whatever already answers --url is not the server --start-server was asked
+  // for: beside another project on the same port the sweep would measure that
+  // project. The run refuses before starting anything or launching a browser.
+  it('refuses --start-server when --url already answers, and starts nothing', async () => {
+    const other = http.createServer((_req, res) => res.end('another project'));
+    await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve));
+    try {
+      const url = `http://127.0.0.1:${(other.address() as AddressInfo).port}/`;
+      const marker = path.join(os.tmpdir(), `design-verify-started-${process.pid}-${Date.now()}`);
+      const command = `node -e "require('fs').writeFileSync(process.argv[1], 'x')" ${marker}`;
+      // --cdp-url keeps a run that did attach away from any real browser.
+      const result = await runCli({}, ['--url', url, '--start-server', command, '--cdp-url', url]);
+      expect(result.code).toBe(2);
+      expect(result.errors).toContain(`design-verify: ${url} already answers, but this run did not start that server`);
+      expect(result.errors).toMatch(/stop the server holding it/);
+      expect(result.errors).toMatch(/run without --start-server to measure the running server on purpose/);
+      expect(result.logged).not.toMatch(/starting dev server|attaching|waiting for|launching headless Chrome/);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(fs.existsSync(marker)).toBe(false);
+    } finally {
+      await new Promise((resolve) => other.close(resolve));
+    }
+  });
+
+  // Without --start-server, --url names the server to measure on purpose.
+  it('measures the server on --url when no --start-server is given', async () => {
+    // The same listener refuses the DevTools call, so the run stops right
+    // after the server step without any browser.
+    const running = http.createServer((req, res) => {
+      res.statusCode = req.url?.startsWith('/json/') ? 404 : 200;
+      res.end('the app');
+    });
+    await new Promise<void>((resolve) => running.listen(0, '127.0.0.1', resolve));
+    try {
+      const url = `http://127.0.0.1:${(running.address() as AddressInfo).port}/`;
+      const result = await runCli({}, ['--url', url, '--cdp-url', url]);
+      expect(String(result.thrown)).toMatch(/CDP endpoint refused new target: HTTP 404/);
+      expect(result.logged).toMatch(/waiting for/);
+    } finally {
+      await new Promise((resolve) => running.close(resolve));
+    }
+  });
+
+  // A start that fails says why: the server's own last words and its exit
+  // code, at once rather than after --server-timeout-ms.
+  it('stops waiting when the started server exits, and prints its last output and exit code', async () => {
+    const url = `http://127.0.0.1:${await freePort()}/`;
+    // Both streams are read, but their order across two pipes is not fixed,
+    // so each line is checked on its own; exitCode lets both drain first.
+    const command = `node -e "console.log('building'); console.error('Preview ports already in use: port 3001'); process.exitCode = 1"`;
+    const started = Date.now();
+    const result = await runCli({}, ['--url', url, '--start-server', command, '--server-timeout-ms', '60000']);
+    expect(result.code).toBe(2);
+    expect(Date.now() - started).toBeLessThan(15_000);
+    expect(result.errors).toMatch(/the server command exited with code 1 before .* answered/);
+    expect(result.errors).toMatch(/last output:\n(.*\n)*building$/m);
+    expect(result.errors).toMatch(/last output:\n(.*\n)*Preview ports already in use: port 3001$/m);
+    expect(result.logged).not.toMatch(/launching headless Chrome/);
+  });
+
+  // A background child of the command (`vite &`) can keep its pipes open long
+  // after the command itself exited: the wait still ends on the exit, and the
+  // output read so far is printed after a short bounded grace.
+  it('stops waiting when the started command exits while a background child holds its output', async () => {
+    const url = `http://127.0.0.1:${await freePort()}/`;
+    const command = `echo 'before the exit'; sleep 30 & exit 3`;
+    const started = Date.now();
+    const result = await runCli({}, ['--url', url, '--start-server', command, '--server-timeout-ms', '60000']);
+    const took = Date.now() - started;
+    expect(result.code).toBe(2);
+    expect(took).toBeLessThan(10_000);
+    expect(result.errors).toMatch(/the server command exited with code 3 before .* answered/);
+    expect(result.errors).toMatch(/last output:\nbefore the exit$/m);
+  });
+
+  /**
+   * Another project's server on --url that the precheck misses: it answers the
+   * precheck after 2 s, past the precheck's 1.5 s, and every later request at
+   * `answerLater(done)`. `dir` holds the files the started command and the
+   * test meet at.
+   */
+  async function slowServer(answerLater: (done: () => void) => void) {
+    let requests = 0;
+    const slow = http.createServer((req, res) => {
+      requests += 1;
+      res.statusCode = req.url?.startsWith('/json/') ? 404 : 200;
+      if (requests === 1) setTimeout(() => res.end('another project'), 2_000);
+      else answerLater(() => res.end('another project'));
+    });
+    await new Promise<void>((resolve) => slow.listen(0, '127.0.0.1', resolve));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-slow-'));
+    dirs.push(root);
+    const { port } = slow.address() as AddressInfo;
+    return {
+      url: `http://127.0.0.1:${port}/`,
+      port,
+      dir: root,
+      close: async () => {
+        slow.closeAllConnections();
+        await new Promise((resolve) => slow.close(resolve));
+      },
+    };
+  }
+
+  function whenExists(file: string, then: () => void) {
+    if (fs.existsSync(file)) then();
+    else later(20, () => whenExists(file, then));
+  }
+
+  /** The refusal once the command the run started has ended, beginning with the URL. */
+  const endedRefusal = (url: string, ended: string) =>
+    `design-verify: ${url} answered, but after the answer the server command this run started ` +
+    `was found ended (${ended}): nothing this run started serves ${url} now, so it is not measured. ` +
+    'Run again, or pass --url with a free port';
+
+  // The precheck gives up on a server that is slow to answer, so the run
+  // starts its command, which dies on the taken port, and the next probe gets
+  // the other server's answer: the run refuses instead of measuring it. The
+  // answer comes 700 ms after the command wrote its marker and exited, so its
+  // exit is already recorded when the URL answers.
+  it('refuses when --url answers after the command it started has already exited', async () => {
+    let exitMarker = '';
+    const slow = await slowServer((done) => whenExists(exitMarker, () => setTimeout(done, 700)));
+    exitMarker = path.join(slow.dir, 'exiting');
+    try {
+      const command = `echo 'port in use'; echo x > '${exitMarker}'; exit 1`;
+      const result = await runCli({}, ['--url', slow.url, '--start-server', command, '--cdp-url', slow.url]);
+      expect(result.thrown).toBeUndefined();
+      expect(result.code).toBe(2);
+      expect(result.logged).toMatch(/starting dev server/);
+      expect(result.errors).toContain(endedRefusal(slow.url, 'exited with code 1'));
+      expect(result.errors).toMatch(/last output:\nport in use$/m);
+      expect(result.logged).not.toMatch(/launching headless Chrome/);
+    } finally {
+      await slow.close();
+    }
+  });
+
+  /**
+   * The other server answers once the started command waits on a pipe, and
+   * after that answer `releaseWhen` schedules `release()`, which writes the
+   * line that lets the command exit, with no new process in between. The
+   * command writes its PID to `serverPidFile` first. The release is written
+   * once, and a command still waiting when the test ends is let go.
+   */
+  async function exitAfterAnswer(releaseWhen: (release: () => void, dir: string) => void) {
+    let ready = '';
+    let release = '';
+    let released = false;
+    const slow = await slowServer((done) =>
+      whenExists(ready, () => {
+        done();
+        if (released) return;
+        released = true;
+        releaseWhen(() => releaseFifo(release), slow.dir);
+      }),
+    );
+    ready = path.join(slow.dir, 'ready');
+    release = path.join(slow.dir, 'release');
+    const serverPidFile = path.join(slow.dir, 'server.pid');
+    execFileSync('mkfifo', [release]);
+    return {
+      slow,
+      serverPidFile,
+      command: `echo $$ > '${serverPidFile}'; echo 'port in use'; echo x > '${ready}'; read line < '${release}'; exit 1`,
+      close: async () => {
+        releaseFifo(release, 0);
+        await slow.close();
+      },
+    };
+  }
+
+  // The command's exit can arrive just after the other server's answer: the
+  // run looks once more after a short pause.
+  it('refuses when the command it started exits just after --url answered', async () => {
+    const { slow, command, close } = await exitAfterAnswer((release) => later(50, release));
+    try {
+      const result = await runCli({}, ['--url', slow.url, '--start-server', command, '--cdp-url', slow.url]);
+      expect(result.thrown).toBeUndefined();
+      expect(result.code).toBe(2);
+      expect(result.errors).toContain(endedRefusal(slow.url, 'exited with code 1'));
+    } finally {
+      await close();
+    }
+  });
+
+  // An exit later than that pause is still caught before the browser attaches.
+  // Ordered by events, not by time: Chrome is launched only after the first
+  // check passed, so the command is let go once the fake Chrome wrote its PID,
+  // and the fake announces its endpoint only once the command is gone and
+  // reaped, which records its exit in the run.
+  it('refuses when the command it started exits after the pause, before the browser attaches', async () => {
+    let chromePidFile = '';
+    const { slow, serverPidFile, command, close } = await exitAfterAnswer((release) => whenExists(chromePidFile, release));
+    chromePidFile = path.join(slow.dir, 'chrome.pid');
+    const chrome = fakeChrome(slow.dir, slow.port, `once(() => gone(${JSON.stringify(serverPidFile)}), announce);`);
+    try {
+      const result = await runCli({}, ['--url', slow.url, '--start-server', command], chrome.file);
+      expect(result.thrown).toBeUndefined();
+      expect(result.code).toBe(2);
+      expect(result.logged).toMatch(/launching headless Chrome/);
+      expect(result.errors).toContain(endedRefusal(slow.url, 'exited with code 1'));
+    } finally {
+      const pid = chrome.pid();
+      if (pid !== undefined) killGroup(pid);
+      await close();
+    }
+  });
+
+  // The command runs in its own process group, which a Ctrl-C at the terminal
+  // does not reach: the run stops it itself when it is interrupted, so the
+  // server does not stay on --url and make the next run refuse.
+  it.each([
+    ['SIGHUP', 129],
+    ['SIGINT', 130],
+    ['SIGTERM', 143],
+  ] as const)('stops the command it started when it gets %s, and exits %i', async (signal, exitCode) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-signal-'));
+    dirs.push(root);
+    const pidFile = path.join(root, 'server.pid');
+    const url = `http://127.0.0.1:${await freePort()}/`;
+    const cli = spawn(
+      process.execPath,
+      [
+        path.join(__dirname, '..', 'runner', 'cli.mjs'),
+        '--url',
+        url,
+        '--server-timeout-ms',
+        '60000',
+        '--start-server',
+        `echo $$ > '${pidFile}'; exec sleep 47`,
+      ],
+      { stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    let logged = '';
+    cli.stdout.on('data', (chunk) => (logged += chunk));
+    cli.stderr.resume();
+    const exited = new Promise<number | null>((resolve) => cli.on('exit', (code) => resolve(code)));
+    let serverPid: number | undefined;
+    try {
+      await vi.waitFor(
+        () => {
+          expect(logged).toMatch(/waiting for/);
+          serverPid = readPid(pidFile);
+          expect(serverPid).toBeDefined();
+          expect(alive(serverPid!)).toBe(true);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+      cli.kill(signal);
+      expect(await within(exited, 5_000)).toBe(exitCode);
+      await vi.waitFor(() => expect(alive(serverPid!)).toBe(false), { timeout: 5_000, interval: 50 });
+    } finally {
+      if (cli.exitCode === null && cli.signalCode === null) cli.kill('SIGKILL');
+      const pid = serverPid ?? readPid(pidFile);
+      if (pid !== undefined) killGroup(pid);
+    }
+  });
+
+  // A signal while Chrome is still starting: the run waits for the launch to
+  // settle and stops that Chrome too, with its temporary profile.
+  it('stops a Chrome that is still starting when it gets SIGINT, and removes its profile', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-signal-'));
+    dirs.push(root);
+    const serverPidFile = path.join(root, 'server.pid');
+    const port = await freePort();
+    const url = `http://127.0.0.1:${port}/`;
+    const chrome = fakeChrome(root, port, 'setTimeout(announce, 3000);');
+    const cli = spawn(
+      process.execPath,
+      [
+        path.join(__dirname, '..', 'runner', 'cli.mjs'),
+        '--url',
+        url,
+        '--chrome',
+        chrome.file,
+        '--start-server',
+        `echo $$ > '${serverPidFile}'; exec node -e "require('http').createServer((q, s) => s.end()).listen(${port}, '127.0.0.1')"`,
+      ],
+      { stdio: ['ignore', 'ignore', 'ignore'] },
+    );
+    const exited = new Promise<number | null>((resolve) => cli.on('exit', (code) => resolve(code)));
+    let profile: string | undefined;
+    try {
+      let chromePid: number | undefined;
+      await vi.waitFor(
+        () => {
+          chromePid = chrome.pid();
+          profile = chrome.profile();
+          expect(chromePid).toBeDefined();
+          expect(profile && fs.existsSync(profile)).toBe(true);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+      cli.kill('SIGINT');
+      expect(await within(exited, 10_000)).toBe(130);
+      await vi.waitFor(() => expect(alive(chromePid!)).toBe(false), { timeout: 5_000, interval: 50 });
+      expect(fs.existsSync(profile!)).toBe(false);
+    } finally {
+      if (cli.exitCode === null && cli.signalCode === null) cli.kill('SIGKILL');
+      const chromePid = chrome.pid();
+      if (chromePid !== undefined && alive(chromePid)) process.kill(chromePid, 'SIGKILL');
+      const serverPid = readPid(serverPidFile);
+      if (serverPid !== undefined) killGroup(serverPid);
+      if (profile) fs.rmSync(profile, { recursive: true, force: true });
+    }
+  });
+
+  // A signal while Chrome is starting, and then the launch fails: the run
+  // still ends with the signal's code, not with the failed launch's 2. The
+  // fake Chrome exits with 1 only after the run took the signal, which the
+  // test sees as the started command stopped.
+  it("exits with the signal's code when the Chrome it was starting fails after SIGTERM", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-signal-'));
+    dirs.push(root);
+    const serverPidFile = path.join(root, 'server.pid');
+    const failNow = path.join(root, 'fail-now');
+    const port = await freePort();
+    const url = `http://127.0.0.1:${port}/`;
+    const chrome = fakeChrome(root, port, `once(() => fs.existsSync(${JSON.stringify(failNow)}), () => process.exit(1));`);
+    const cli = spawn(
+      process.execPath,
+      [
+        path.join(__dirname, '..', 'runner', 'cli.mjs'),
+        '--url',
+        url,
+        '--chrome',
+        chrome.file,
+        '--start-server',
+        `echo $$ > '${serverPidFile}'; exec node -e "require('http').createServer((q, s) => s.end()).listen(${port}, '127.0.0.1')"`,
+      ],
+      { stdio: ['ignore', 'ignore', 'ignore'] },
+    );
+    const exited = new Promise<number | null>((resolve) => cli.on('exit', (code) => resolve(code)));
+    let profile: string | undefined;
+    try {
+      let chromePid: number | undefined;
+      let serverPid: number | undefined;
+      await vi.waitFor(
+        () => {
+          chromePid = chrome.pid();
+          profile = chrome.profile();
+          serverPid = readPid(serverPidFile);
+          expect(chromePid).toBeDefined();
+          expect(serverPid).toBeDefined();
+          expect(profile && fs.existsSync(profile)).toBe(true);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+      cli.kill('SIGTERM');
+      await vi.waitFor(() => expect(alive(serverPid!)).toBe(false), { timeout: 5_000, interval: 50 });
+      fs.writeFileSync(failNow, '');
+      expect(await within(exited, 10_000)).toBe(143);
+      await vi.waitFor(() => expect(alive(chromePid!)).toBe(false), { timeout: 5_000, interval: 50 });
+      expect(fs.existsSync(profile!)).toBe(false);
+    } finally {
+      if (cli.exitCode === null && cli.signalCode === null) cli.kill('SIGKILL');
+      const chromePid = chrome.pid();
+      if (chromePid !== undefined && alive(chromePid)) process.kill(chromePid, 'SIGKILL');
+      const serverPid = readPid(serverPidFile);
+      if (serverPid !== undefined) killGroup(serverPid);
+      if (profile) fs.rmSync(profile, { recursive: true, force: true });
+    }
+  });
+
+  it('prints the output of a server that never answered once --server-timeout-ms passes, and stops it', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-timeout-'));
+    dirs.push(root);
+    const pidFile = path.join(root, 'server.pid');
+    const url = `http://127.0.0.1:${await freePort()}/`;
+    const command = `echo $$ > '${pidFile}'; exec node -e "console.log('still booting'); setInterval(() => {}, 1000)"`;
+    try {
+      const result = await runCli({}, ['--url', url, '--start-server', command, '--server-timeout-ms', '1500']);
+      expect(result.code).toBe(2);
+      expect(result.errors).toMatch(/app URL never became reachable within 1500ms/);
+      expect(result.errors).toMatch(/still running.*\n.*still booting/);
+      const pid = readPid(pidFile);
+      expect(pid).toBeDefined();
+      await vi.waitFor(() => expect(alive(pid!)).toBe(false), { timeout: 5_000, interval: 50 });
+    } finally {
+      const pid = readPid(pidFile);
+      if (pid !== undefined) killGroup(pid);
+    }
+  });
+
+  // A healthy start stays quiet, and the server is stopped with the run.
+  it('keeps the output of a server that came up out of the run and stops it at the end', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-healthy-'));
+    dirs.push(root);
+    const pidFile = path.join(root, 'server.pid');
+    const port = await freePort();
+    const url = `http://127.0.0.1:${port}/`;
+    const command =
+      `echo $$ > '${pidFile}'; exec node -e "console.log('SERVER' + ' NOISE'); require('http').createServer((q, s) => ` +
+      `{ s.statusCode = q.url.startsWith('/json/') ? 404 : 200; s.end(); }).listen(${port}, '127.0.0.1')"`;
+    try {
+      const result = await runCli({}, ['--url', url, '--start-server', command, '--cdp-url', url]);
+      expect(String(result.thrown)).toMatch(/CDP endpoint refused new target: HTTP 404/);
+      expect(result.logged).toMatch(/starting dev server/);
+      expect(`${result.logged}\n${result.errors}`).not.toMatch(/SERVER NOISE/);
+      await vi.waitFor(async () => expect(await isUrlReachable(url)).toBe(false), { timeout: 5_000, interval: 100 });
+    } finally {
+      const pid = readPid(pidFile);
+      if (pid !== undefined) killGroup(pid);
+    }
+  });
+});
+
+// The page that is measured must be the one the run asked for. The framework
+// router rewrites the address to the bare base while a screen mounts and
+// writes ?screen=<token> back only after the screen has mounted, so a
+// Page.reload at that moment loads the base address and its screen, and the
+// run recorded another screen's findings under the route's name. These tests
+// drive main() against a scripted CDP target: a stubbed /json/new endpoint
+// that hands out a fake WebSocket whose page answers the runner's commands and
+// rewrites its address the way the router does, and the report main() writes.
+describe('cli main: the page measured is the one asked for', () => {
+  const BASE = 'http://127.0.0.1:5173/';
+  const dirs: string[] = [];
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** The address the runner asks for: the same join the first navigation uses. */
+  const askedUrl = (route: string) => `${BASE.replace(/\/$/, '')}/${route.replace(/^\//, '')}`;
+
+  type SentCommand = { id: number; method: string; params: { url?: string; expression?: string } };
+
+  /**
+   * A CDP target whose page behaves like the framework shell: after a
+   * navigation it announces the checker's console sweep line, and its address
+   * ends at whatever `hrefAfterLoad` says the router left there. The second
+   * argument counts the page loads this target has served (1 = the first
+   * navigation, the boot one before the theme seed), so a test can script the
+   * address per load. With `mountsAfterReads`, the first that many reads of
+   * the address still show what the router left (the bare base while the
+   * screen mounts) and every later read shows `hrefWhenMounted`, the address
+   * the router writes back once the screen has mounted. With `signature`,
+   * each read of the page's settle signature (the runner polls it before it
+   * measures) answers `signature(poll, load)`; without one the page is
+   * already settled, so the tests below need no settle scripting.
+   */
+  function fakeTarget(options: {
+    hrefAfterLoad: (asked: string, load: number) => string;
+    theme?: string;
+    mountsAfterReads?: number;
+    hrefWhenMounted?: string;
+    signature?: (poll: number, load: number) => {
+      elements: number;
+      resources: number;
+      readyState: string;
+    };
+  }) {
+    const sent: SentCommand[] = [];
+    let href = 'about:blank';
+    let hrefReads = 0;
+    let loads = 0;
+    let signaturePolls = 0;
+    const theme = options.theme ?? 'light';
+    const valueFor = (expression: string): unknown => {
+      if (expression === 'location.href') {
+        hrefReads += 1;
+        if (options.mountsAfterReads !== undefined && hrefReads > options.mountsAfterReads) {
+          href = options.hrefWhenMounted ?? href;
+        }
+        return href;
+      }
+      if (expression.includes("performance.getEntriesByType('resource')")) {
+        signaturePolls += 1;
+        return (
+          options.signature?.(signaturePolls, loads) ?? {
+            elements: 1,
+            resources: 1,
+            readyState: 'complete',
+          }
+        );
+      }
+      if (expression.includes('localStorage.setItem')) return undefined;
+      if (expression.includes('document.documentElement.getAttribute')) {
+        return { id: theme, attribute: theme, stored: theme };
+      }
+      if (expression.includes('__frontxDesignDefects')) return [];
+      if (expression.includes('shadowRoot')) return true;
+      if (expression.includes('.click()')) return 'clicked';
+      return undefined;
+    };
+    class FakeSocket {
+      onopen: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onclose: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      constructor(public url: string) {
+        queueMicrotask(() => this.onopen?.());
+      }
+      send(data: string) {
+        const msg = JSON.parse(data);
+        sent.push(msg as SentCommand);
+        const reply = (result: unknown) =>
+          queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ id: msg.id, result }) }));
+        const event = (payload: unknown) =>
+          queueMicrotask(() => this.onmessage?.({ data: JSON.stringify(payload) }));
+        if (String(msg.method).endsWith('.enable')) return reply({});
+        if (msg.method === 'Page.navigate') {
+          loads += 1;
+          signaturePolls = 0;
+          href = options.hrefAfterLoad(String(msg.params.url), loads);
+          // The checker's line, once the page has mounted.
+          event({
+            method: 'Runtime.consoleAPICalled',
+            params: { type: 'log', args: [{ value: '[design-defects] swept' }] },
+          });
+          return reply({ frameId: 'f' });
+        }
+        if (msg.method === 'Runtime.evaluate') {
+          return reply({ result: { value: valueFor(String(msg.params.expression)) } });
+        }
+        return reply({});
+      }
+      close() {}
+    }
+    return { sent, socket: FakeSocket as unknown as typeof WebSocket };
+  }
+
+  async function run(route: string, options: Parameters<typeof fakeTarget>[0], extraArgs: string[] = []) {
+    const target = fakeTarget(options);
+    vi.stubGlobal('WebSocket', target.socket);
+    vi.stubGlobal(
+      'fetch',
+      (async () => ({
+        ok: true,
+        json: async () => ({ webSocketDebuggerUrl: 'ws://fake/target' }),
+      })) as unknown as typeof fetch,
+    );
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-route-'));
+    dirs.push(out);
+    const errors: string[] = [];
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation((line: string) => errors.push(line));
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const code = await main([
+      '--url', BASE,
+      '--routes', route,
+      '--themes', 'light',
+      '--widths', '1440',
+      '--settle-ms', '0',
+      '--sweep-timeout-ms', '2000',
+      '--cdp-url', 'http://cdp.fake',
+      '--out', path.join(out, 'report'),
+      ...extraArgs,
+    ]);
+    const report = JSON.parse(fs.readFileSync(path.join(out, 'report', 'findings.json'), 'utf8'));
+    return { code, report, sent: target.sent, errors: errors.join('\n'), logged: logSpy.mock.calls.flat().join('\n'), errorSpy };
+  }
+
+  /** The Page.navigate urls the run sent after the theme seed: the loads of the page that is measured. */
+  function loadsAfterSeed(sent: SentCommand[]) {
+    const seed = sent.findIndex(
+      (c) => c.method === 'Runtime.evaluate' && c.params.expression?.includes('localStorage.setItem'),
+    );
+    expect(seed).toBeGreaterThan(-1);
+    return sent
+      .filter((c, index) => index > seed && c.method === 'Page.navigate')
+      .map((c) => c.params.url);
+  }
+
+  // After the theme seed the requested address is loaded again, so the page
+  // that is measured is the one asked for even while the router still shows
+  // the bare base - never a Page.reload of whatever the page shows.
+  it('loads the requested route again after the theme seed and never sends Page.reload', async () => {
+    const route = '/?screen=orders';
+    const { code, sent, report, errors } = await run(route, { hrefAfterLoad: (asked) => asked });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route)]);
+    expect(sent.some((c) => c.method === 'Page.reload')).toBe(false);
+    expect(report.states[0]).toMatchObject({
+      route, theme: 'light', width: 1440, findings: [], mountRetries: 0,
+    });
+  });
+
+  // The sweep ran, but on another screen the router had opened: those findings
+  // would be recorded under this route's name, so the state is an environment
+  // failure that carries no findings, never a clean pass.
+  it('reports an environment error when the page shows another screen than the route asked for', async () => {
+    const route = '/?screen=orders';
+    const shown = `${BASE}?screen=home`;
+    const { code, report } = await run(route, { hrefAfterLoad: () => shown });
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(shown);
+    expect(state.environmentError).toBe(`measured another screen: asked ${route}, the page shows ${shown}`);
+    expect(state.mountRetries).toBe(0);
+    expect(state).not.toHaveProperty('findings');
+  });
+
+  // The framework clears the screen entry from the address for a screen that
+  // does not mount (the not-found route): such a route is listed in
+  // --bare-address-route, no wait for a screen in the address is made for it
+  // (one address read, the measurement's own), and its bare final address is
+  // accepted - the state is measured normally.
+  it('measures a --bare-address-route with a bare final address normally, without the wait', async () => {
+    const route = '/?screen=does-not-exist';
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, ['--bare-address-route', route]);
+    expect(code).toBe(0);
+    const reads = sent.filter((c) => c.method === 'Runtime.evaluate' && c.params.expression === 'location.href');
+    expect(reads).toHaveLength(1);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(BASE);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
+  });
+
+  // The router writes ?screen=<token> back only after the screen has mounted
+  // (up to seconds on a slow machine), so the address right after the load can
+  // still be the bare base: the run waits for the asked screen to appear in
+  // the address and measures the state then, instead of sweeping an almost
+  // clean page under the route's name.
+  it('waits for the asked screen to appear in the address and measures the state then', async () => {
+    const route = '/?screen=orders';
+    const mounted = askedUrl(route);
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: () => BASE,
+      mountsAfterReads: 2,
+      hrefWhenMounted: mounted,
+    });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    // It polled the address more than once before the screen was named there.
+    const reads = sent.filter((c) => c.method === 'Runtime.evaluate' && c.params.expression === 'location.href');
+    expect(reads.length).toBeGreaterThan(1);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(mounted);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
+  });
+
+  // A slow machine can leave the address bare past the whole wait on a screen
+  // that did mount, and the run would go red on that one miss: the requested
+  // address is loaded again and the waits are made once more, and the state
+  // is measured once the screen is named, with the reload it needed recorded.
+  it('reloads the address when the screen never names itself in the first wait, and measures the state then', async () => {
+    const route = '/?screen=orders';
+    const mounted = askedUrl(route);
+    const { code, report, sent, errors, logged } = await run(
+      route,
+      // The address stays bare for the whole first wait and names the screen
+      // from the reload on (load 1 is the boot one before the seed, load 2
+      // the measured one whose wait runs out).
+      { hrefAfterLoad: (asked, load) => (load < 3 ? BASE : asked) },
+      ['--mount-timeout-ms', '300'],
+    );
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    // The measured load was made once more, to the same requested address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route)]);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(mounted);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 1 });
+    // The summary names the route, so a route that always needs a reload is
+    // not hidden behind a clean-looking state line.
+    expect(logged).toContain(
+      `design-verify: 1 state(s) needed a reload before the screen mounted: ${route} x1`,
+    );
+  });
+
+  // The screen never mounts: after the first wait and the reloads the state
+  // is an environment failure carrying no findings, and the error says how
+  // long it waited and how many reloads it made.
+  it('fails a state whose screen never appears in the address after all reloads, and counts them', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, [
+      '--mount-timeout-ms', '300',
+    ]);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(BASE);
+    expect(state.environmentError).toBe(
+      `the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s, 2 retries`,
+    );
+    expect(state.mountRetries).toBe(2);
+    expect(state).not.toHaveProperty('findings');
+    // The measured load plus one reload per retry, of the same address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route), askedUrl(route)]);
+  });
+
+  // --mount-retries 0 turns the reload off: one load, one wait, and the error
+  // still says how many retries were made, none.
+  it('makes no reload with --mount-retries 0 and reports 0 retries', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, [
+      '--mount-timeout-ms', '300',
+      '--mount-retries', '0',
+    ]);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBe(
+      `the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s, 0 retries`,
+    );
+    expect(state.mountRetries).toBe(0);
+    expect(state).not.toHaveProperty('findings');
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route)]);
+  });
+
+  // The address naming the asked screen is not enough: the screen's content
+  // may still be arriving (lazy chunks, examples rendering), and a sweep
+  // taken then loses findings. The state is measured only once the page's
+  // signature (element count, resource count, readyState) has held still
+  // across four consecutive polls, and the wait it took is recorded.
+  it('measures a state only after the page signature has held still across four polls', async () => {
+    const route = '/?screen=orders';
+    let polls = 0;
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      // Two polls of a page that is still changing, then one that has
+      // stopped: the fourth identical poll is the first the run may measure
+      // on, so the sweep must see exactly six signature reads.
+      signature: (poll) => {
+        polls = poll;
+        return poll <= 2
+          ? { elements: 100 + poll, resources: 2, readyState: 'complete' }
+          : { elements: 103, resources: 2, readyState: 'complete' };
+      },
+    }, ['--settle-timeout-ms', '5000']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(polls).toBe(6);
+    const evaluates = sent.filter((c) => c.method === 'Runtime.evaluate');
+    const isSignatureRead = (expression: string) =>
+      expression.includes("performance.getEntriesByType('resource')");
+    const signatureReads = evaluates.filter((c) => isSignatureRead(String(c.params.expression)));
+    const sweep = evaluates.findIndex((c) => String(c.params.expression).includes('__frontxDesignDefects'));
+    expect(signatureReads.length).toBe(6);
+    expect(sweep).toBeGreaterThan(
+      evaluates.indexOf(signatureReads[signatureReads.length - 1] as (typeof evaluates)[number]),
+    );
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
+    expect(Number.isInteger(state.settleMs)).toBe(true);
+    // Four identical polls one 250 ms pause apart: at least three pauses.
+    expect(state.settleMs).toBeGreaterThanOrEqual(750);
+  });
+
+  // A page that is still arriving past the whole settle wait gets the
+  // requested address loaded again, like a screen the address never names,
+  // and is measured once the reload settled: the reload it needed is
+  // recorded on the state.
+  it('reloads when the page never settles on the first load, and measures the state then', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent, errors, logged } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      // Loads 1 and 2 (the boot one and the measured one) keep changing; from
+      // the reload on the page has stopped changing. Four polls 250 ms apart
+      // need about a second, so 1000 ms is still small while it lets the
+      // reload's settle finish.
+      signature: (poll, load) =>
+        load <= 2
+          ? { elements: 1000 + poll, resources: poll, readyState: 'complete' }
+          : { elements: 7, resources: 7, readyState: 'complete' },
+    }, ['--settle-timeout-ms', '1000']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(logged).toMatch(/the page did not settle at .* - loading the address again/);
+    // The measured load was made once more, to the same requested address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route)]);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 1 });
+    expect(Number.isInteger(state.settleMs)).toBe(true);
+  });
+
+  // A page that never stops changing, on any load: after the settle wait and
+  // the reloads the state is an environment failure carrying no findings -
+  // never a sweep of a page that was still arriving - and the error says how
+  // long it waited, what was still changing, and how many reloads it made.
+  it('fails a state whose page never settles after all reloads, and counts them', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      signature: (poll, load) => ({
+        elements: 1000 + load * 10 + poll,
+        resources: poll,
+        readyState: 'complete',
+      }),
+    }, ['--settle-timeout-ms', '300']);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toMatch(
+      /^the page did not settle: asked \/\?screen=orders, \d+ elements and \d+ resources still changing after 0\.3 s, 2 retries$/,
+    );
+    expect(state.mountRetries).toBe(2);
+    expect(state).not.toHaveProperty('findings');
+    // The measured load plus one reload per retry, of the same address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route), askedUrl(route)]);
+  });
+
+  // --settle-timeout-ms 0 turns the wait off: no signature is read at all and
+  // the state is measured as soon as the address checks passed.
+  it('reads no page signature with --settle-timeout-ms 0 and measures at once', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+    }, ['--settle-timeout-ms', '0']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(
+      sent.filter(
+        (c) =>
+          c.method === 'Runtime.evaluate' &&
+          c.params.expression?.includes("performance.getEntriesByType('resource')"),
+      ),
+    ).toHaveLength(0);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state).toMatchObject({ findings: [], mountRetries: 0, settleMs: 0 });
+  });
+
+  // A page that stopped changing can still be moving: a looping animation
+  // (an indeterminate progress bar) sweeps its content across the layout, and
+  // the overflow a sweep reads depends on the phase it happens to catch - the
+  // same page and width reads clean on one run and an overflow finding on the
+  // next. The runner pins every animation to a fixed state after the settle
+  // wait and before it calls the checker, so the measurement is the layout
+  // the page settles into, not an animation frame.
+  it('pins the page animations after the settle wait and before the sweep', async () => {
+    const route = '/?screen=orders';
+    const { code, sent, errors } = await run(route, { hrefAfterLoad: (asked) => asked });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    const evaluates = sent.filter((c) => c.method === 'Runtime.evaluate');
+    const index = (test: (expression: string) => boolean, last = false) => {
+      const matches = evaluates
+        .map((c, i) => (test(String(c.params.expression)) ? i : -1))
+        .filter((i) => i >= 0);
+      return last ? matches[matches.length - 1] : matches[0];
+    };
+    const pin = index((e) => e.includes('getAnimations'));
+    const sweep = index((e) => e.includes('__frontxDesignDefects'));
+    const lastSignature = index(
+      (e) => e.includes("performance.getEntriesByType('resource')"),
+      true,
+    );
+    expect(pin).toBeGreaterThan(-1);
+    expect(pin).toBeGreaterThan(lastSignature);
+    expect(sweep).toBeGreaterThan(pin);
+  });
+});
 
 describe('config', () => {
   it('parses the full flag surface', () => {
@@ -51,13 +1135,51 @@ describe('config', () => {
     });
   });
 
+  // APP-005 checks 1440, 768 and 390; LAY-002 needs the 320 px floor. The
+  // matrix a flagless run sweeps, not the constants it is built from.
+  it('sweeps the root route in both themes at the APP-005 widths and the LAY-002 floor by default', () => {
+    const states = expandMatrix(parseArgs([]).config).map((s) => `${s.route} ${s.theme} ${s.width}`);
+    expect(states).toEqual([
+      '/ light 1440', '/ light 768', '/ light 390', '/ light 320',
+      '/ dark 1440', '/ dark 768', '/ dark 390', '/ dark 320',
+    ]);
+  });
+
+  // The shell restores its theme from `frontx:theme`
+  // (template-shell src-app/app/themes/themePersistence.ts); Studio is a dev
+  // tool and may be absent.
+  it('seeds the theme under the key the shell reads by default', () => {
+    expect(parseArgs([]).config.themeKey).toBe('frontx:theme');
+  });
+
+  // The runner writes Studio's key as JSON, which would overwrite the raw id
+  // the check then reads back: every state would report a mismatch.
+  it('rejects Studio\'s key as --theme-key and names the shell key', () => {
+    const { config, errors } = parseArgs(['--theme-key', 'frontx:studio:theme']);
+    expect(errors).toEqual([expect.stringMatching(/frontx:studio:theme is FrontX Studio's own key.*frontx:theme/)]);
+    expect(config.themeKey).toBe('frontx:theme');
+  });
+
+  // The shell's Vite listens on `localhost`, which can be ::1 only.
+  it('attaches to the dev server at Vite\'s default host', () => {
+    expect(DEFAULTS.url).toBe('http://localhost:5173/');
+  });
+
   it('applies defaults and rejects unknown flags and bad values', () => {
-    expect(parseArgs([]).config).toMatchObject({
-      routes: DEFAULTS.routes,
-      widths: DEFAULTS.widths,
-      themes: DEFAULTS.themes,
-      failOnFindings: false,
-    });
+    expect(parseArgs([]).config.failOnFindings).toBe(false);
+    // No route expects a bare final address unless one is listed.
+    expect(parseArgs([]).config.bareAddressRoutes).toEqual([]);
+    expect(
+      parseArgs(['--bare-address-route', '/?screen=does-not-exist', '--bare-address-route', ' /a , /b ']).config
+        .bareAddressRoutes,
+    ).toEqual(['/?screen=does-not-exist', '/a', '/b']);
+    expect(parseArgs(['--mount-timeout-ms', '500']).config.mountTimeoutMs).toBe(500);
+    expect(parseArgs(['--mount-timeout-ms', '1e3']).errors[0]).toMatch(/non-negative integer/);
+    // The reload of an address whose screen never named itself: on by default,
+    // off at 0, parsed like the other counts.
+    expect(parseArgs([]).config.mountRetries).toBe(2);
+    expect(parseArgs(['--mount-retries', '1']).config.mountRetries).toBe(1);
+    expect(parseArgs(['--mount-retries', '2x']).errors[0]).toMatch(/non-negative integer/);
     // Screenshots are opt-in: findings.json is the evidence channel.
     expect(parseArgs([]).config.screenshots).toBe(false);
     expect(parseArgs(['--screenshots']).config.screenshots).toBe(true);
@@ -97,10 +1219,193 @@ describe('config', () => {
     expect(resolveServerCwd({ serverCwd: '' }, {}, '/pkg')).toBe('/pkg');
   });
 
+  it('resolves --out, --baseline, --waivers and --server-cwd against the project root', () => {
+    const { config } = parseArgs(['--waivers', 'w.json', '--baseline', '/abs/b.json', '--server-cwd', 'app']);
+    expect(config.waivers).toBe('w.json');
+    expect(resolvePaths(config, '/repo')).toMatchObject({
+      outDir: '/repo/design-verify-report',
+      baseline: '/abs/b.json',
+      waivers: '/repo/w.json',
+      serverCwd: '/repo/app',
+    });
+    expect(resolvePaths(parseArgs([]).config, '/repo')).toMatchObject({ baseline: '', waivers: '', serverCwd: '' });
+  });
+
   it('names screenshots stably, with a root fallback slug', () => {
     expect(shotName('/tasks', 'dark', 320)).toBe('tasks-dark-320.png');
     expect(shotName('/a/b?c=1', 'light', 1440)).toBe('a-b-c-1-light-1440.png');
     expect(routeSlug('/')).toBe('root');
+  });
+});
+
+describe('theme', () => {
+  const pageWith = (storage: Map<string, string>, attributes: Record<string, string> = {}) => ({
+    localStorage: {
+      setItem: (key: string, value: string) => void storage.set(key, String(value)),
+      getItem: (key: string) => storage.get(key) ?? null,
+    },
+    document: { documentElement: { getAttribute: (name: string) => attributes[name] ?? null } },
+  });
+
+  // The shell reads a raw id; Studio reads its own key as JSON and applies
+  // it over the shell's after mount, so a stale Studio value would win.
+  it('stores the raw theme id under the shell key and the JSON id under Studio\'s key', () => {
+    const storage = new Map([[STUDIO_THEME_KEY, '"light"']]);
+    vm.runInNewContext(themeSeedExpression('frontx:theme', 'dark'), pageWith(storage));
+    expect(Object.fromEntries(storage)).toEqual({ 'frontx:theme': 'dark', 'frontx:studio:theme': '"dark"' });
+  });
+
+  it('reads data-theme-id, data-theme and the stored id from the page', () => {
+    const storage = new Map([['frontx:theme', 'dark']]);
+    const page = pageWith(storage, { 'data-theme-id': 'dracula', 'data-theme': 'dark' });
+    const value = vm.runInNewContext(appliedThemeExpression('frontx:theme'), page);
+    expect({ ...value }).toEqual({ id: 'dracula', attribute: 'dark', stored: 'dark' });
+  });
+
+  // Only the id the app stamps decides; storage is the runner's own input.
+  it('measures a state whose page stamps the requested id', () => {
+    const read = { value: { id: 'dracula', attribute: 'dark', stored: 'dark' } };
+    expect(themeMismatch('dracula', read, 'frontx:theme')).toBeUndefined();
+  });
+
+  it('fails a state whose page stamps another id, whatever storage holds', () => {
+    const read = { value: { id: 'default', attribute: 'light', stored: 'drakula' } };
+    expect(themeMismatch('drakula', read, 'frontx:theme')).toBe(
+      'theme not applied: requested "drakula", the page shows data-theme-id="default" (data-theme="light"; ' +
+        'localStorage "frontx:theme" holds "drakula"); is "frontx:theme" the key the app restores its theme from, ' +
+        'and "drakula" a registered theme id?',
+    );
+  });
+
+  it('fails a state whose page does not stamp data-theme-id, and says the app must', () => {
+    const result = themeMismatch('dark', { value: { id: null, attribute: 'dark', stored: 'dark' } }, 'frontx:theme');
+    expect(result).toMatch(/^theme not confirmed: requested "dark", the page has no data-theme-id on <html>/);
+    expect(result).toMatch(/the app must stamp the applied theme's registry id there/);
+    expect(result).toMatch(/references\/verify\.md, "Theme id stamp"/);
+  });
+
+  // The whole round trip with the shell's own boot code: the runner seeds the
+  // id, the shell's applyPersistedTheme (src-app/app/themes/themePersistence.ts,
+  // three directories up in the composed app) restores it into a registry
+  // holding the shell's ids, stampAppliedThemeId (themeIdAttribute.ts) names
+  // the theme that took on <html>, and the runner reads back what the page
+  // shows. An id the registry does not hold boots the fallback, so the run is
+  // an environment failure, never a clean pass in the fallback theme.
+  // A project seeded from an older shell has no themeIdAttribute.ts, so these
+  // tests skip there, saying why, instead of failing to load the module.
+  const shellThemes = new URL('../../../app/themes/', import.meta.url);
+  const shellModules = ['themePersistence.ts', 'themeIdAttribute.ts'];
+  const shellMissing = shellModules.filter((file) => !fs.existsSync(new URL(file, shellThemes)));
+  const shellPresent = shellMissing.length === 0;
+  const skipReason = shellPresent ? '' : ` (skipped: an older shell, no src-app/app/themes/${shellMissing.join(' or ')})`;
+
+  describe.skipIf(!shellPresent)(`round trip through the shell boot${skipReason}`, () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function boot(requested: string, themeKey = 'frontx:theme') {
+      const [{ applyPersistedTheme }, { stampAppliedThemeId }] = await Promise.all(
+        shellModules.map((file) => import(/* @vite-ignore */ new URL(file, shellThemes).href)),
+      );
+      const storage = new Map<string, string>();
+      const attributes: Record<string, string> = {};
+      const appearance: Record<string, string> = { default: 'light', light: 'light', dark: 'dark', dracula: 'dark' };
+      vm.runInNewContext(themeSeedExpression(themeKey, requested), pageWith(storage));
+      const page = pageWith(storage, attributes);
+      vi.stubGlobal('window', { localStorage: page.localStorage });
+      vi.stubGlobal('document', {
+        documentElement: {
+          setAttribute: (name: string, value: string) => void (attributes[name] = value),
+          removeAttribute: (name: string) => void delete attributes[name],
+        },
+      });
+
+      // The registry surface applyPersistedTheme uses, keyed by the shell's ids.
+      let current: { id: string } | undefined;
+      const listeners: Array<() => void> = [];
+      const registry = {
+        get: (id: string) => (id in appearance ? { id } : undefined),
+        getCurrent: () => current,
+        apply: (id: string) => {
+          current = { id };
+          attributes['data-theme'] = appearance[id];
+          for (const listener of listeners) listener();
+        },
+        subscribe: (listener: () => void) => void listeners.push(listener),
+      };
+      applyPersistedTheme(registry, 'default');
+      stampAppliedThemeId(registry);
+
+      const applied = { value: vm.runInNewContext(appliedThemeExpression(themeKey), page) };
+      const state = sweepState({ route: '/', theme: requested, width: 1440 }, {
+        applied, themeKey, sweep: { value: [] }, gateFor: () => 'APP-005', waivers: [], coversState: () => false,
+      });
+      return { state, code: exitCode(buildReport({ baseUrl: 'u', themeKey }, [state]), { failOnFindings: true }) };
+    }
+
+    it('fails the run as an environment failure for an id the shell has not registered', async () => {
+      const { state, code } = await boot('drakula');
+      expect(state.environmentError).toMatch(/requested "drakula", the page shows data-theme-id="default" \(data-theme="light"/);
+      expect(code).toBe(2);
+    });
+
+    // The shell never reads the seeded key, but the runner's own seed sits
+    // there: only the stamped id can tell the page booted the fallback.
+    it('fails the run for an unused --theme-key, whatever the runner seeded there', async () => {
+      const { state, code } = await boot('drakula', 'unused:key');
+      expect(state.environmentError).toMatch(/requested "drakula", the page shows data-theme-id="default"/);
+      expect(state.environmentError).toMatch(/localStorage "unused:key" holds "drakula"/);
+      expect(code).toBe(2);
+    });
+
+    it('passes a registered custom id', async () => {
+      const { state, code } = await boot('dracula');
+      expect(state).toMatchObject({ appliedTheme: 'dracula' });
+      expect(state.environmentError).toBeUndefined();
+      expect(code).toBe(0);
+    });
+  });
+});
+
+describe('sweepState', () => {
+  const gateFor = gateLookup(readSkillJson('rules/render-check.json'));
+  const input = (applied: object, sweep: object) => ({
+    applied, themeKey: 'frontx:theme', sweep, gateFor, waivers: [], coversState: () => false,
+  });
+  const defect = { id: 'page-horizontal-scroll', detail: '12px' };
+
+  it('fills a state from the sweep of a page in the requested theme', () => {
+    const state = sweepState(
+      { route: '/', theme: 'dark', width: 1440 },
+      input({ value: { id: 'dark', attribute: 'dark', stored: 'dark' } }, { value: [defect] }),
+    );
+    expect(state).toEqual({
+      route: '/', theme: 'dark', width: 1440, appliedTheme: 'dark',
+      findings: [{ ...defect, gate: 'LAY-002' }], needsReview: [],
+    });
+  });
+
+  // The defect sweep ran, but on the light theme: never clean for dark.
+  it('fails a state whose page is in another theme, whatever the sweep found', () => {
+    const state = sweepState(
+      { route: '/', theme: 'dark', width: 1440 },
+      input({ value: { id: 'light', attribute: 'light', stored: 'light' } }, { value: [] }),
+    );
+    expect(state).not.toHaveProperty('findings');
+    expect(state.appliedTheme).toBe('light');
+    expect(state.environmentError).toMatch(/^theme not applied: requested "dark", the page shows data-theme-id="light"/);
+    const report = buildReport({ baseUrl: 'u', themeKey: 'frontx:theme' }, [state]);
+    expect(report.summary).toMatchObject({ statesClean: 0 });
+    expect(exitCode(report, { failOnFindings: false })).toBe(2);
+  });
+
+  it('keeps the sweep failures it reported before', () => {
+    const inDark = { value: { id: 'dark', attribute: 'dark', stored: 'dark' } };
+    const record = () => ({ route: '/', theme: 'dark', width: 1440 });
+    expect(sweepState(record(), input(inDark, { error: 'TypeError: window.__frontxDesignDefects is not a function' })).environmentError).toMatch(
+      /^window\.__frontxDesignDefects is unavailable/,
+    );
+    expect(sweepState(record(), input(inDark, { error: 'boom' })).environmentError).toBe('sweep threw: boom');
+    expect(sweepState(record(), input(inDark, { value: 3 })).environmentError).toBe('sweep returned a non-array: 3');
   });
 });
 
@@ -122,9 +1427,158 @@ describe('report', () => {
       environmentFailures: 1,
       screenshotFailures: 0,
       totalFindings: 2,
+      needsReview: 0,
+      waived: 0,
       byRule: { 'page-horizontal-scroll': 1, 'tiny-text': 1 },
+      byGate: {},
     });
     expect(summaryLines(report).join('\n')).toContain('ENVIRONMENT /x light 1440px');
+  });
+
+  // A check the checker could not decide (axe's incomplete contrast) is not a
+  // defect, so it neither counts as a finding nor gates --fail-on-findings;
+  // it is not a pass either, so its state is not clean.
+  it('keeps undecided checks out of the findings and their state out of clean', () => {
+    const meta = { baseUrl: 'u', themeKey: 'k' };
+    const undecided = { id: 'axe-incomplete/color-contrast', detail: 'background gradient', target: 'p.synced', kind: 'needs-review' };
+    const defect = { id: 'tiny-text', detail: '8px' };
+    expect(splitSweep([defect, undecided])).toEqual({ findings: [defect], needsReview: [undecided] });
+
+    const review = { route: '/', theme: 'light', width: 320, ...splitSweep([undecided]) };
+    const report = buildReport(meta, [clean, review]);
+    expect(report.summary).toMatchObject({ statesRun: 2, statesClean: 1, totalFindings: 0, needsReview: 1, byRule: {} });
+    expect(exitCode(report, { failOnFindings: true })).toBe(0);
+    expect(exitCode(report, { failOnFindings: true }, diffReports(report, report))).toBe(0);
+    const summary = summaryLines(report).join('\n');
+    expect(summary).toContain('0 finding(s), 1 needing review');
+    expect(summary).toContain('NEEDS REVIEW / light 320px: axe-incomplete/color-contrast @ p.synced');
+  });
+
+  // The gate comes from the skill's rules/render-check.json, the one table.
+  it('tags every entry with its gate, unmapped ids included', () => {
+    const gateFor = gateLookup(readSkillJson('rules/render-check.json'));
+    expect(gateFor('page-horizontal-scroll')).toBe('LAY-002');
+    expect(gateFor('axe/color-contrast')).toBe('COL-001');
+    expect(gateFor('axe/heading-order')).toBe('unmapped');
+    const { findings, needsReview } = splitSweep(
+      [{ id: 'tiny-text' }, { id: 'axe-incomplete/color-contrast', kind: 'needs-review' }],
+      gateFor,
+    );
+    expect(findings).toEqual([{ id: 'tiny-text', gate: 'TYP-001' }]);
+    expect(needsReview[0].gate).toBe('COL-001');
+    const report = buildReport({ baseUrl: 'u', themeKey: 'k' }, [{ route: '/', theme: 'light', width: 320, findings }]);
+    expect(report.summary.byGate).toEqual({ 'TYP-001': 1 });
+    expect(summaryLines(report).join('\n')).toContain('gate TYP-001: 1');
+  });
+
+  // A waived finding leaves the findings, so it neither gates nor enters the
+  // baseline diff, but the report keeps it with the reason.
+  it('moves waived findings out of the findings and keeps them in the report', () => {
+    const registry = readSkillJson('rules/quality-gates.json');
+    const waivers = parseWaivers(
+      {
+        waivers: [
+          { gate: 'LAY-005', screen: { route: '/orders-screen' }, reason: 'Two kit sizes on purpose.' },
+          { gate: 'LAY-005', screen: { route: '/quiet' }, reason: 'Unused.' },
+          { gate: 'LAY-005', screen: { source: 'src/**' }, reason: 'For the static check.' },
+          { gate: 'LAY-005', screen: { route: '/never-swept' }, reason: 'Not exercised.' },
+        ],
+      },
+      registry,
+      { file: 'design-waivers.json', today: '2026-11-06' },
+    );
+    const mismatch = { id: 'control-height-mismatch', gate: 'LAY-005', target: 'div.row' };
+    const tiny = { id: 'tiny-text', gate: 'TYP-001', target: 'p' };
+    const states = [
+      { route: '/orders-screen', theme: 'light', width: 1440, findings: [mismatch, tiny] },
+      { route: '/other', theme: 'light', width: 1440, findings: [mismatch] },
+      { route: '/quiet', theme: 'light', width: 1440, findings: [] },
+    ];
+    waiveStates(states, waivers, coversRendered('route'));
+    expect(states[0].findings).toEqual([tiny]);
+    expect(states[0]).toMatchObject({ waived: [{ ...mismatch, waiver: { index: 0, reason: 'Two kit sizes on purpose.' } }] });
+    expect(states[1].findings).toEqual([mismatch]);
+
+    const report = buildReport(
+      {
+        baseUrl: 'u',
+        themeKey: 'k',
+        waivers: waiverReport(
+          { file: 'design-waivers.json', waivers },
+          { mode: 'route', gates: ['LAY-005', 'TYP-001'], exercised: measuredScreens(states) },
+        ),
+      },
+      states,
+    );
+    expect(report.summary).toMatchObject({ totalFindings: 2, waived: 1 });
+    expect(report.waivers).toMatchObject({
+      applied: 1,
+      notApplicable: [
+        { index: 2, needs: 'needs screen.route or screen.menu' },
+        { index: 3, needs: 'needs --routes /never-swept' },
+      ],
+    });
+    expect((report.waivers as { unused: Array<{ index: number }> }).unused.map((w) => w.index)).toEqual([1]);
+    const lines = summaryLines(report).join('\n');
+    expect(lines).toContain('2 finding(s), 0 needing review, 1 waived');
+    expect(lines).toContain('WAIVED /orders-screen light 1440px: LAY-005 control-height-mismatch @ div.row - waiver #0: Two kit sizes on purpose.');
+    expect(lines).toContain('UNUSED WAIVER #1 LAY-005 (route /quiet): matched no finding in this run');
+    // A route the run never swept is no evidence the deviation is gone.
+    expect(lines).toContain('WAIVER #3 LAY-005 (route /never-swept): not applicable to this run (needs --routes /never-swept)');
+    expect(lines).not.toContain('UNUSED WAIVER #3');
+    // Against a baseline that has all three, the waived one reads as resolved, never new.
+    const before = buildReport({ baseUrl: 'u', themeKey: 'k' }, [
+      { route: '/orders-screen', theme: 'light', width: 1440, findings: [mismatch, tiny] },
+      { route: '/other', theme: 'light', width: 1440, findings: [mismatch] },
+    ]);
+    const diff = diffReports(before, report);
+    expect(diff.new).toEqual([]);
+    expect(exitCode(report, { failOnFindings: true }, diff)).toBe(0);
+  });
+
+  it('judges render waivers only against screens with a measured sweep', () => {
+    const registry = readSkillJson('rules/quality-gates.json');
+    const waivers = parseWaivers(
+      {
+        waivers: [
+          { gate: 'LAY-005', screen: { route: '/login' }, reason: 'Measured, nothing matched.' },
+          { gate: 'LAY-005', screen: { route: '/orders' }, reason: 'Never asked for.' },
+          { gate: 'LAY-005', screen: { route: '/broken' }, reason: 'Asked for, never measured.', until: '2026-01-01' },
+        ],
+      },
+      registry,
+      { file: 'design-waivers.json', today: '2026-11-06' },
+    );
+    const states = [
+      { route: '/login', theme: 'light', width: 1440, findings: [] },
+      { route: '/broken', theme: 'light', width: 1440, environmentError: 'page did not load' },
+      { check: 'design-md-contrast', route: 'DESIGN.md', theme: 'light', findings: [] },
+    ];
+    expect(measuredScreens(states)).toEqual(['/login']);
+    const section = waiverReport(
+      { file: 'design-waivers.json', waivers },
+      { mode: 'route', gates: ['LAY-005'], exercised: measuredScreens(states), requested: ['/login', '/broken'] },
+    );
+    expect(section?.unused.map((w) => w.index)).toEqual([0]);
+    expect(section?.notApplicable.map((w) => [w.index, w.needs])).toEqual([
+      [1, 'needs --routes /orders'],
+      [2, 'needs a measured state of /broken; each one had an environment failure'],
+    ]);
+    expect(waiverLines(section).join('\n')).toContain(
+      'WAIVER #2 LAY-005 (route /broken): not applicable to this run ' +
+        '(needs a measured state of /broken; each one had an environment failure), expired after 2026-01-01',
+    );
+    const menu = parseWaivers(
+      { waivers: [{ gate: 'LAY-005', screen: { menu: 'Billing' }, reason: 'Not swept.' }] },
+      registry,
+      { file: 'design-waivers.json', today: '2026-11-06' },
+    );
+    const menuSection = waiverReport(
+      { file: 'design-waivers.json', waivers: menu },
+      { mode: 'menu', gates: ['LAY-005'], exercised: ['Orders'], requested: ['Orders'] },
+    );
+    expect(menuSection?.notApplicable.map((w) => w.needs)).toEqual(['needs --menu Billing']);
+    expect(menuSection?.unused).toEqual([]);
   });
 
   it('parses --baseline as a value flag', () => {
@@ -273,6 +1727,35 @@ describe('server', () => {
     await expect(
       isUrlReachable('http://x/', { fetchImpl: async () => { throw new Error('refused'); } }),
     ).resolves.toBe(false);
+  });
+
+  // The output is kept only as a tail, so a chatty server on a long run cannot
+  // fill memory: at most the last 40 lines of the last 8 KB written. Written to one stream, so
+  // the order is fixed (stderr is read too: see the cli tests above). The long
+  // line is two-byte characters, and the 11 bytes after it ("\nthe cause\n")
+  // leave an odd count of its bytes in the last 8192, so the cut splits one.
+  it('keeps a bounded tail of the server output and reports how it ended', async () => {
+    const script =
+      "for (let i = 0; i < 100; i += 1) console.log('line ' + i); " +
+      "console.log('\\u00e9'.repeat(10000)); console.log('the cause'); process.exitCode = 3";
+    const server = startServer(`node -e "${script}"`);
+    await vi.waitFor(() => expect(server.ended()).toBeDefined(), { timeout: 10_000, interval: 50 });
+    await server.settled();
+    expect(server.ended()).toBe('exited with code 3');
+    const tail = server.output();
+    expect(Buffer.byteLength(tail)).toBeLessThanOrEqual(8192);
+    expect(tail.split('\n').length).toBeLessThanOrEqual(40);
+    expect(tail).toMatch(/\u00e9{1000}\nthe cause$/);
+    expect(tail).not.toContain('\uFFFD');
+    expect(tail).not.toMatch(/line 0\b/);
+    server.stop();
+  });
+
+  it('keeps the last 40 lines when they are short', async () => {
+    const server = startServer(`node -e "for (let i = 0; i < 100; i += 1) console.log('line ' + i)"`);
+    await vi.waitFor(() => expect(server.ended()).toBeDefined(), { timeout: 10_000, interval: 50 });
+    await server.settled();
+    expect(server.output().split('\n')).toEqual(Array.from({ length: 40 }, (_, i) => `line ${i + 60}`));
   });
 });
 
@@ -429,5 +1912,54 @@ describe('CdpSession protocol handling', () => {
       session.waitForConsoleLine(/\[design-defects\]/, 0, 50),
     ).resolves.toContain('[design-defects] clean');
     await expect(session.waitForConsoleLine(/\[design-defects\]/, 1, 50)).resolves.toBeUndefined();
+  });
+});
+
+// Both runners gate through gate.mjs, so one baseline case reads the same in
+// each: a finding that came back twice, one that is gone where the run looked
+// again, one that is gone where it did not, and one that is new.
+describe('baseline diff shared by both runners', () => {
+  it('classifies the same new, carried, resolved and unverified findings the same way', () => {
+    type Found = Array<[string, string]>;
+    const render = (findings: Found, places: string[]) => ({
+      states: places.map((route) => ({
+        route,
+        theme: 'light',
+        width: 1440,
+        findings: findings.filter(([where]) => where === route).map(([, id]) => ({ id, target: 'main' })),
+      })),
+    });
+    const source = (findings: Found, files: string[]) => ({
+      files,
+      findings: findings.map(([file, found]) => ({ file, gate: 'SYS-002', kind: 'color', found })),
+    });
+    const before: Found = [['/a', 'x'], ['/b', 'y'], ['/c', 'z']];
+    const after: Found = [['/a', 'x'], ['/a', 'x'], ['/a', 'w']];
+    type Counted = Array<{ count: number }>;
+    const shape = (diff: { new: Counted; resolved: Counted; unverified: Counted; carriedOver: number }) => ({
+      new: diff.new.map((e) => e.count),
+      resolved: diff.resolved.map((e) => e.count),
+      unverified: diff.unverified.map((e) => e.count),
+      carriedOver: diff.carriedOver,
+    });
+
+    // /c is not looked at again: no state swept, no file checked.
+    const renderDiff = diffReports(render(before, ['/a', '/b', '/c']), render(after, ['/a', '/b']));
+    const staticDiff = diffStatic(source(before, ['/a', '/b', '/c']), source(after, ['/a', '/b']));
+    expect(shape(renderDiff)).toEqual({ new: [1, 1], resolved: [1], unverified: [1], carriedOver: 1 });
+    expect(shape(staticDiff)).toEqual(shape(renderDiff));
+    expect(renderDiff.resolved[0]).toMatchObject({ route: '/b', id: 'y' });
+    expect(staticDiff.resolved[0]).toMatchObject({ file: '/b', found: 'y' });
+
+    // A partial report: both exit codes read its summary only.
+    const renderReport = { summary: { environmentFailures: 0, screenshotFailures: 0, totalFindings: 3 } } as never;
+    const staticReport = { summary: { parseErrors: 0, totalFindings: 3 } } as never;
+    for (const config of [{ failOnFindings: true }, { failOnFindings: false }]) {
+      for (const diff of [undefined, renderDiff, { ...renderDiff, new: [] }] as never[]) {
+        expect(staticExitCode(staticReport, config, diff)).toBe(exitCode(renderReport, config, diff));
+      }
+    }
+    expect(exitCode(renderReport, { failOnFindings: true }, renderDiff)).toBe(1);
+    expect(exitCode(renderReport, { failOnFindings: true }, { ...renderDiff, new: [] })).toBe(0);
   });
 });

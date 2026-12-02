@@ -29,7 +29,7 @@ describe('sitePaths', () => {
       project: '/work/site',
       config: '/work/site/site.config.json',
       packages: '/work/site/src-app/mfe_packages',
-      screenDomain: '/work/site/packages/framework/src/plugins/microfrontends/gts/frontx.screensets/instances/domains/screen.v1.json',
+      screenDomain: '/work/site/src/gts/instances/domains/screen.v1.json',
       dist: '/work/site/dist',
     });
     expect(sitePaths('/work/site', '/work/site.config.json').config).toBe('/work/site.config.json');

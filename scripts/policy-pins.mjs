@@ -13,10 +13,17 @@ export const SHELL_SHARED = ['react', 'react-dom', 'vite', 'vitest', 'typescript
 /** Packages the kit depends on and an MFE package may pin, at the kit's own version (the shell keeps its own copy at another version). */
 export const KIT_OWN = ['lucide-react'];
 
-const ECOSYSTEM_SCOPE = '@gears-frontx/';
+/** The prefix of every package name the policy governs. */
+export const ECOSYSTEM_SCOPE = '@gears-frontx/';
 
-/** An exact registry version: the ecosystem set is a list of releases, so a range or a `file:` spec in site/package.json is refused rather than read as a pin. */
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+/** The ecosystem packages only a screen package uses, which the site application itself does not depend on: the router binding a screen renders its own routes with and the build plugin of a screen. Each is pinned here at the version the applied MFE template's reference screen pins, since no dependency of `site/package.json` can be its source. */
+export const SCREEN_ONLY_ECOSYSTEM = { '@gears-frontx/routing-tanstack': '0.4.3', '@gears-frontx/vite-plugin-mfe-gts': '0.1.0-alpha.2' };
+
+/** The package.json fields a pin is read from and written into. */
+export const PIN_FIELDS = ['dependencies', 'devDependencies'];
+
+/** An exact registry version: the ecosystem set is a list of releases, so a range or a `file:` spec in site/package.json is refused rather than read as a pin. No number carries a leading zero and every prerelease identifier is non-empty (semver). */
+export const EXACT_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?$/;
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -65,6 +72,14 @@ export function expectedPins(root) {
     }
     if (typeof spec === 'string' && EXACT_VERSION.test(spec)) pins.set(name, { version: spec, source: 'site/package.json' });
     else errors.push(`site/package.json: dependencies.${name} is "${spec}"; the ecosystem is pinned to an exact registry version`);
+  }
+  // The packages only a screen uses are pinned by the policy's own table; a dependency of the site application on one of them must agree with it, and so must a version a shell workspace or a delivered template package claims.
+  for (const [name, version] of Object.entries(SCREEN_ONLY_ECOSYSTEM)) {
+    const claimed = workspacePins.get(name) ?? templatePins.get(name);
+    const own = pins.get(name);
+    if (own && own.version !== version) errors.push(`site/package.json: dependencies.${name} is "${own.version}"; the pin is "${version}" (scripts/policy-pins.mjs)`);
+    else if (!own && !workspacePins.has(name) && !templatePins.has(name)) pins.set(name, { version, source: 'scripts/policy-pins.mjs' });
+    else if (!own && claimed && claimed.version !== version) errors.push(`${claimed.source}: ${name} is "${claimed.version}"; the pin is "${version}" (scripts/policy-pins.mjs)`);
   }
   // @cpt-end:cpt-site-algo-repository-policies-expected-pins:p3:inst-ecosystem-set
   // @cpt-begin:cpt-site-algo-repository-policies-expected-pins:p3:inst-shell-pins
@@ -126,7 +141,7 @@ function lockedVersion(lock, lockPath, name) {
 export function checkPackagePins(pkg, pins, where, site) {
   const errors = [];
   // @cpt-begin:cpt-site-algo-repository-policies-check-package:p3:inst-for-each-dependency
-  for (const field of ['dependencies', 'devDependencies']) {
+  for (const field of PIN_FIELDS) {
     for (const [name, spec] of Object.entries(pkg[field] ?? {})) {
       // @cpt-begin:cpt-site-algo-repository-policies-check-package:p3:inst-if-governed-differs
       const pin = pins.get(name);

@@ -1,6 +1,5 @@
 import { createElement, type ReactElement, type ReactNode } from 'react';
-import { CardDescription } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, Text } from '@gears-frontx/kit-candidates';
+import { CardDescription, Card, CardTitle, Text } from '@gears-frontx/ui-kit';
 import styles from './PathCards.module.css';
 
 export interface PathCard {
@@ -39,7 +38,7 @@ export function PathCards({ items }: PathCardsProps) {
             {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-path-cards:p1:inst-copy */}
             <span className={styles.copy}>
               {item.eyebrow ? (
-                <Text variant="label" tone="muted" render={createElement('span')}>
+                <Text typography="label" tone="muted" render={createElement('span')}>
                   {item.eyebrow}
                 </Text>
               ) : null}

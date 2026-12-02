@@ -10,7 +10,8 @@
  */
 
 import { useFrontX } from '../../FrontXContext';
-import type { FrontXApp, MfeRegistry } from '@gears-frontx/framework';
+import type { FrontXApp } from '@gears-frontx/framework';
+import type { MfeRegistry } from '@gears-frontx/framework/mfe';
 
 // ============================================================================
 // Internal Guard
@@ -20,7 +21,7 @@ import type { FrontXApp, MfeRegistry } from '@gears-frontx/framework';
  * Internal, non-hook form of the guard. Lets the registry-consuming hooks name
  * themselves in the thrown message, so a developer learns which hook failed
  * even though the guard itself is shared. Not part of the package's public
- * surface - app code uses {@link useMfeRegistry}.
+ * surface — app code uses {@link useMfeRegistry}.
  *
  * @param app - The FrontX app instance to resolve the registry from
  * @param callerName - Name of the calling hook, used in the error message

@@ -1,4 +1,4 @@
-import { Link } from '@gears-frontx/kit-candidates';
+import { Link } from '@gears-frontx/ui-kit';
 
 import { AgentTask } from './AgentTask';
 

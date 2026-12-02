@@ -1,20 +1,20 @@
 [
   {
     "templateIdentity": "@gears-frontx/frontx-template-shell",
-    "scaffoldedFromVersion": "0.1.0-alpha.5",
-    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-shell@8510e804ba9c6a28c4a31c279dbc747245d5b994",
+    "scaffoldedFromVersion": "0.1.0-alpha.9",
+    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-shell@4acc6462cdb0341f6979a54a141c8d5049702fe1",
     "occupiedOwnershipBoundary": "."
   },
   {
     "templateIdentity": "@gears-frontx/frontx-template-mfe",
-    "scaffoldedFromVersion": "0.1.0-alpha.2",
-    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-mfe@8510e804ba9c6a28c4a31c279dbc747245d5b994",
+    "scaffoldedFromVersion": "0.1.0-alpha.8",
+    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-mfe@4acc6462cdb0341f6979a54a141c8d5049702fe1",
     "occupiedOwnershipBoundary": "."
   },
   {
     "templateIdentity": "@gears-frontx/template-design-guardrails",
-    "scaffoldedFromVersion": "0.1.0-alpha.0",
-    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-design-guardrails@8510e804ba9c6a28c4a31c279dbc747245d5b994",
+    "scaffoldedFromVersion": "0.1.0-alpha.10",
+    "sourceSpec": "github:constructorfabric/gears-frontx-templates//template-design-guardrails@4acc6462cdb0341f6979a54a141c8d5049702fe1",
     "occupiedOwnershipBoundary": "."
   }
 ]

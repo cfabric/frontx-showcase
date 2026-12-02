@@ -1,6 +1,5 @@
-import { Children, type ReactNode } from 'react';
-import { ItemGroup, SidebarGroupLabel, Tabs, TabsContent, TabsList, TabsTrigger } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import type { ReactNode } from 'react';
+import { ItemGroup, SidebarGroupLabel, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@gears-frontx/ui-kit';
 import { cx } from '../../ui/cx';
 import styles from './ListPane.module.css';
 
@@ -36,7 +35,7 @@ export function ListPane({ label, hidden, leading, heading, count, actions, chil
         {leading}
         <div className={styles.heading}>{heading}</div>
         {/* The count follows the visible list, so a search moves it with the rows. */}
-        <Text variant="meta" tone="muted" render={<span />}>
+        <Text typography="meta" tone="muted" render={<span />}>
           {count}
         </Text>
         {actions === undefined ? null : (
@@ -72,7 +71,7 @@ export type ListPaneToolbarProps = {
 export function ListPaneToolbar({ summary, control }: ListPaneToolbarProps) {
   return (
     <div className={cx(styles.row, styles.toolbar)}>
-      <Text variant="label" tone="muted" render={<span />}>
+      <Text typography="label" tone="muted" render={<span />}>
         {summary}
       </Text>
       {control}
@@ -126,20 +125,16 @@ export type ListPaneGroupProps = {
 };
 
 /**
- * A run of rows, a kit `ItemGroup`: the kit gives the group the list role, so
- * each row sits in a box that carries the list item role and lays nothing
- * out, and stays the group's flex child.
+ * A run of rows, a kit `ItemGroup`: the kit gives the group the list role and
+ * each row Item its list item, wrapping a row rendered as a button in a list
+ * item box of its own.
  */
 export function ListPaneGroup({ label, children }: ListPaneGroupProps) {
   return (
     <>
       {label === undefined ? null : <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <ItemGroup className={styles.group}>
-        {Children.map(children, (row) => (
-          <div role="listitem" className={styles.listItem}>
-            {row}
-          </div>
-        ))}
+        {children}
       </ItemGroup>
     </>
   );

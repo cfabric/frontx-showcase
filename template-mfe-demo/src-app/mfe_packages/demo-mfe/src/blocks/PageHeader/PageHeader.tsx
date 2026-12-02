@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Heading, Text } from '@gears-frontx/ui-kit';
 import { ActionRow } from '../ActionRow';
 import styles from './PageHeader.module.css';
 
@@ -21,7 +21,7 @@ export interface PageHeaderProps {
 export function PageHeader({ title, description, actions }: PageHeaderProps) {
   return (
     <div className={styles.header}>
-      <Heading size="heading-1" render={createElement('h1')}>
+      <Heading typography="heading-1" render={createElement('h1')}>
         {title}
       </Heading>
       {description ? <Text tone="muted">{description}</Text> : null}

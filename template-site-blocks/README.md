@@ -1,6 +1,6 @@
 # template-site-blocks
 
-The blocks of the FrontX site as a FrontX template: one workspace package, `@gears-frontx/site-blocks`, with the section-level compositions the site's pages are built from, and a showcase screen that renders every block on its own route. Every block is built only from `@gears-frontx/ui-kit` components, kit candidates, brand art and tokens, lays out with layout-only styles and takes content-only props; each arrangement the design draws is its own block.
+The blocks of the FrontX site as a FrontX template: one workspace package, `@gears-frontx/site-blocks`, with the section-level compositions the site's pages are built from, and a showcase screen that renders every block on its own route. Every block is built only from `@gears-frontx/ui-kit` components, brand art and tokens, lays out with layout-only styles and takes content-only props; each arrangement the design draws is its own block.
 
 ## What it contributes
 
@@ -12,7 +12,7 @@ Blocks: `SectionFrame`, `Hero`, `Features`, `ArchitectureMap`, `ChangeStory`, `K
 
 ## Prerequisites
 
-A project with template-shell (its `src-app/verify_packages/*` and `src-app/mfe_packages/*` workspace roots and its document-entry convention), template-mfe, template-site-brand and template-kit-candidates applied. The blocks package pins `@gears-frontx/ui-kit` `0.4.0`, `@gears-frontx/kit-candidates` `0.1.0-alpha.0`, `@gears-frontx/site-brand` `0.1.0-alpha.0` and `lucide-react` `1.33.0`, and takes `react` and `react-dom` `19.2.4` as peers, exactly. The screen package pins the shell's workspace versions exactly, as every screen package of template-mfe does.
+A project with template-shell (its `src-app/verify_packages/*` and `src-app/mfe_packages/*` workspace roots and its document-entry convention), template-mfe and template-site-brand applied. The blocks package pins `@gears-frontx/ui-kit` `0.7.1`, `@gears-frontx/site-brand` `0.1.0-alpha.0` and `lucide-react` `1.33.0`, and takes `react` and `react-dom` `19.2.4` as peers, exactly. The screen package pins the shell's workspace versions exactly, as every screen package of template-mfe does.
 
 ## Screens and routes
 

@@ -8,12 +8,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { ExtensionDomainSlot, type ExtensionDomainSlotProps } from '../ExtensionDomainSlot';
-import { ExtensionMounter } from '@gears-frontx/framework';
-import { MfeRegistry } from '@gears-frontx/framework';
-import type { ActionsChain, ExtensionDomain, Extension } from '@gears-frontx/framework';
-import type { ExtensionDomainImplementationFactory } from '@gears-frontx/framework';
-import type { ParentMfeBridge } from '@gears-frontx/framework';
-import type { TypeSystemPlugin } from '@gears-frontx/framework';
+import { ExtensionMounter } from '@gears-frontx/framework/mfe';
+import { MfeRegistry } from '@gears-frontx/framework/mfe';
+import type { ActionsChain, ExtensionDomain, Extension } from '@gears-frontx/framework/mfe';
+import type { ExtensionDomainImplementationFactory } from '@gears-frontx/framework/mfe';
+import type { TypeSystemPlugin } from '@gears-frontx/framework/mfe';
 
 // ─── FakeMounter ─────────────────────────────────────────────────────────────
 
@@ -67,7 +66,7 @@ class FakeRegistry extends MfeRegistry {
     return m;
   }
 
-  // Remaining required abstract methods - not under test.
+  // Remaining required abstract methods — not under test.
   registerDomain(_d: ExtensionDomain, _f: ExtensionDomainImplementationFactory): void {}
   async unregisterDomain(_id: string): Promise<void> {}
   async registerExtension(_e: Extension): Promise<void> {}
@@ -78,12 +77,10 @@ class FakeRegistry extends MfeRegistry {
   getExtension(_id: string): Extension | undefined { return undefined; }
   getDomain(_id: string): ExtensionDomain | undefined { return undefined; }
   getExtensionsForDomain(_id: string): Extension[] { return []; }
-  getMountedExtensions(_id: string): readonly string[] { return []; }
-  getRegisteredPackages(): string[] { return []; }
-  getExtensionsForPackage(_id: string): Extension[] { return []; }
-  getParentBridge(_id: string): ParentMfeBridge | null { return null; }
   setTheme(_v: Record<string, string>): void {}
-  dispose(): void {}
+  dispose(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 // ─── Test setup ───────────────────────────────────────────────────────────────

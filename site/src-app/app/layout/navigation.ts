@@ -9,7 +9,22 @@
  * a group become one entry that lists them, placed at the order of its first
  * member.
  */
-import { deriveExtensionToken, serializeGrammar, validateName, type DomainKey } from '@gears-frontx/routing';
+import { serializeGrammar, type DomainKey, type ExtensionToken } from '@gears-frontx/routing';
+
+/** The routing grammar's name production (a domain key, an extension token), as `@gears-frontx/routing` defines it in `grammar/name`; the package does not export it since 0.4.0. */
+const NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+
+/** Whether a candidate is a name of the routing grammar, the router's own `validateName`. */
+function validateName(candidate: string): boolean {
+  return NAME_PATTERN.test(candidate);
+}
+
+/** The extension token of a route (`home` for `/home`), the router's own `deriveExtensionToken`: `undefined` for a route the grammar cannot carry. */
+function deriveExtensionToken(route: string | undefined): ExtensionToken | undefined {
+  if (route === undefined) return undefined;
+  const candidate = route.startsWith('/') ? route.slice(1) : route;
+  return validateName(candidate) ? (candidate as ExtensionToken) : undefined;
+}
 
 /** The fields of a registered screen extension the navigation reads. */
 export interface NavigableScreen {
@@ -141,6 +156,21 @@ export function withoutGroups(entries: readonly NavEntry[], hidden: readonly str
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-site-choices:p1:inst-without-groups
   return entries.filter((entry) => entry.kind === 'screen' || !hidden.includes(entry.id));
   // @cpt-end:cpt-site-algo-shell-layout-navigation-site-choices:p1:inst-without-groups
+}
+
+/**
+ * The entries without the screens the production build leaves unlisted, wherever they sit: a group keeps its other screens and goes when none is left. The screens stay registered and open by their address; only the header's menu stops linking them.
+ * @param entries - the navigation entries
+ * @param unlisted - extension ids from the build variable `VITE_SITE_HIDDEN_SCREENS` (`site.ts`)
+ */
+export function withoutScreens(entries: readonly NavEntry[], unlisted: readonly string[]): NavEntry[] {
+  // @cpt-begin:cpt-site-algo-shell-layout-navigation-site-choices:p1:inst-without-screens
+  return entries.flatMap((entry): NavEntry[] => {
+    if (entry.kind === 'screen') return unlisted.includes(entry.id) ? [] : [entry];
+    const items = entry.items.filter((item) => !unlisted.includes(item.id));
+    return items.length === 0 ? [] : [{ ...entry, items, active: items.some((item) => item.active) }];
+  });
+  // @cpt-end:cpt-site-algo-shell-layout-navigation-site-choices:p1:inst-without-screens
 }
 
 /**

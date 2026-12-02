@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type CSSProperties, useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -21,8 +21,8 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 
 import { Row, Section } from '../shared';
 
@@ -311,6 +311,32 @@ export default function ChartExample() {
             <ChartLegend content={<ChartLegendContent />} />
           </BarChart>
         </ChartContainer>
+      </Section>
+      <Section title="Fill a grid row">
+        <div
+          style={{
+            display: 'grid',
+            gap: 'var(--space-4)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(12rem, 1fr))',
+            gridAutoRows: '12rem',
+            maxWidth: 480,
+          }}
+        >
+          {/* Two charts, so each one visibly takes its cell's size: alone,
+              auto-fit would stretch the only chart across the whole row. */}
+          {(['desktop', 'mobile'] as const).map((series) => (
+            <ChartContainer
+              key={series}
+              config={chartConfig}
+              style={{ '--chart-aspect-ratio': 'auto' } as CSSProperties}
+            >
+              <BarChart data={data}>
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                <Bar dataKey={series} fill={`var(--color-${series})`} radius={4} />
+              </BarChart>
+            </ChartContainer>
+          ))}
+        </div>
       </Section>
       <Section title="Donut">
         <DonutChartExample />

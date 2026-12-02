@@ -1,11 +1,45 @@
 /*
- * Document-level styles of the shell, shell chrome under the repository's style policy: every declaration that is not layout on tokens has a row in layout/styles-exemptions.json. The document's colours, typeface and color-scheme come from @gears-frontx/ui-kit's theme.css (imported first in main.tsx): its `body, [data-theme]` rule paints the body and its light and dark blocks set color-scheme, and the theme registry selects the set with `data-theme` on the document element. This file adds what the kit's theme does not set: the box model, the body's margin, type size, line height and smoothing, the root's viewport height, and the pointer on a link without an address.
+ * Document-level styles of the shell. The document scrolls: the header and
+ * the footer sit in its flow and the screen between them, so anchors, the
+ * footer and mobile browsers' own scrolling work as on any page; the template's
+ * fixed viewport-sized frame is not used.
  */
 
+/*
+ * No theme tokens here. Colour, radius and type tokens come from
+ * @gears-frontx/ui-kit/theme.css (imported before this file in main.tsx), and
+ * the shell's own tokens (left menu, spacing, shadows, transitions)
+ * from the active theme, which themeRegistry.apply() writes before the first
+ * render. A :root block here would sit after the kit's in source order and
+ * replace its palette for every name both declare.
+ */
+
+/*
+ * Base reset. The shell's CSS Modules, the studio and every MFE screen are
+ * written against it: no default margins, borders that draw as soon as a rule
+ * sets a width, form controls that inherit their type and colour, block-level
+ * media. ThemeAwareReactLifecycle clones this sheet into each MFE shadow root,
+ * where its injectBaseResets() then overrides the border colour (currentColor)
+ * and root font (system-ui) and zeroes margin and padding on every element;
+ * the rest of this base applies there as in the host. The kit's component CSS
+ * comes after this file (main.tsx), so a component rule wins any tie with it.
+ */
 *,
-*::before,
-*::after {
+::before,
+::after {
   box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border);
+}
+
+html,
+:host {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -13,6 +47,222 @@ body {
   font-size: var(--text-body-size);
   line-height: var(--text-body-line-height);
   -webkit-font-smoothing: antialiased;
+}
+
+/* While the shell holds a screen back, the screen is out of the page flow and the document is one viewport tall: without a reserved gutter the vertical scrollbar would go away and come back at every navigation on a platform with classic scrollbars, shifting the header and the page sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html {
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+}
+
+hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  font-size: 1em;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+input:where([type='button'], [type='reset'], [type='submit']) {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre,
+fieldset {
+  margin: 0;
+}
+
+fieldset,
+legend,
+dialog {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:-moz-focusring {
+  outline: auto;
+}
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+progress {
+  vertical-align: baseline;
+}
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+[type='search'] {
+  -webkit-appearance: textfield;
+  outline-offset: -2px;
+}
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button;
+  font: inherit;
+}
+
+summary {
+  display: list-item;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1;
+  color: var(--muted-foreground);
+}
+
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: default;
+}
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+ * The kit's link keeps a trailing icon inline after its text with a zero-specificity rule (:where(.link > svg) in the kit's own stylesheet), which the block-level media reset above out-ranks inside every screen's shadow root this sheet is adopted into: the arrow dropped onto its own line under the link's text. An svg that is a direct child of an anchor stays inline (this rule wins the reset by source order, not specificity); an icon a control wraps in its own element keeps the reset. The reset's vertical-align: middle still applies to the arrow.
+ */
+:where(a) > svg {
+  display: inline-block;
+}
+
+[hidden]:where(:not([hidden='until-found'])) {
+  display: none;
 }
 
 #root {

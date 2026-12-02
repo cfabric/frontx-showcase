@@ -14,6 +14,7 @@
   - [Browse the Index](#browse-the-index)
   - [Browse a Component](#browse-a-component)
   - [Browse a Foundation](#browse-a-foundation)
+  - [Browse an Examples Page](#browse-an-examples-page)
   - [Move Between Pages](#move-between-pages)
 - [3. Processes / Business Logic (CDSL)](#3-processes--business-logic-cdsl)
   - [Build the Page Registry](#build-the-page-registry)
@@ -44,11 +45,11 @@
 
 ### 1.1 Overview
 
-The catalogue screen as the host sees it and as a visitor reads it: the package app and its lifecycle, the frame that brings the host's theme, text direction and language into the shadow root, the page registry built from the stored demo files, the route tree with its navigation, and the pages (index, component, foundation, not found). The code is `catalogue-mfe`'s `src/lifecycle.tsx`, `src/init.ts`, `src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts`, `src/routes.tsx`, the screen helpers in `src/frame/` other than the navigation module, the compositions in `src/screens/catalogue/` and the blocks they are drawn with in `src/blocks/`; its declarations are `mfe.json` and `package.json`.
+The catalogue screen as the host sees it and as a visitor reads it: the package app and its lifecycle, the frame that brings the host's theme, text direction and language into the shadow root, the page registry built from the package's example files, the route tree with its navigation, and the pages (index, component, Examples page, foundation, not found). The code is `catalogue-mfe`'s `src/lifecycle.tsx`, `src/init.ts`, `src/catalog.ts`, `src/exampleSource.ts`, `exampleSourcePlugin.ts`, `src/routes.tsx`, the screen helpers in `src/frame/` other than the navigation module, the compositions in `src/screens/catalogue/` and the blocks they are drawn with in `src/blocks/`; its declarations are `mfe.json` and `package.json`.
 
 ### 1.2 Purpose
 
-Every kit component and foundation gets its own page at its own address inside one screen, discovered from the stored demo files rather than listed by hand, rendered in the host's theme and language inside the shadow root, each example and foundation page failing alone. The page metadata is declared once per page in the manifest and held to the route tree by the package's tests.
+Every kit component and foundation gets its own page at its own address inside one screen, discovered from the package's example files rather than listed by hand, rendered in the host's theme and language inside the shadow root, each example and foundation page failing alone. The page metadata is declared once per page in the manifest and held to the route tree by the package's tests.
 
 **Requirements**: `cpt-template-catalogue-fr-component-pages`, `cpt-template-catalogue-fr-foundation-pages`, `cpt-template-catalogue-fr-index`, `cpt-template-catalogue-fr-component-page-content`, `cpt-template-catalogue-fr-screen-navigation`, `cpt-template-catalogue-fr-host-theme-language`, `cpt-template-catalogue-fr-page-metadata`, `cpt-template-catalogue-nfr-failure-containment`, `cpt-template-catalogue-nfr-self-contained`, `cpt-template-catalogue-nfr-page-semantics`
 
@@ -68,7 +69,7 @@ Every kit component and foundation gets its own page at its own address inside o
 - **Design**: [DESIGN.md](../../DESIGN.md), components `cpt-template-catalogue-component-screen-manifest`, `cpt-template-catalogue-component-screen-lifecycle`, `cpt-template-catalogue-component-screen-frame`, `cpt-template-catalogue-component-page-registry`, `cpt-template-catalogue-component-layout` and `cpt-template-catalogue-component-pages`; sequence `cpt-template-catalogue-seq-open-component-page`
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.3
 - **Contract**: the template's AI guideline `catalogue-contract.md` in `.frontx/ai/@gears-frontx/frontx-template-catalogue/guidelines/`
-- **Dependencies**: [Demo File Generation](../catalogue-generation/FEATURE.md) (the stored example files and foundation pages the registry reads); [Cross-Screen Navigation](../cross-screen-navigation/FEATURE.md) (the `show_component` handler the lifecycle registers)
+- **Dependencies**: [Catalogue Coverage Check](../catalogue-coverage/FEATURE.md) (holds the example files and foundation pages the registry reads to the installed kit); [Cross-Screen Navigation](../cross-screen-navigation/FEATURE.md) (the `show_component` handler the lifecycle registers)
 
 ## 2. Actor Flows (CDSL)
 
@@ -85,14 +86,14 @@ Every kit component and foundation gets its own page at its own address inside o
 - The host mounts into the same shadow root again: the existing token style node gets the text, no second node is added.
 
 **Error Scenarios**:
-- The package app has no MFE registry: rendering fails, naming the missing microfrontends plugin.
+- None of its own: the theme-aware lifecycle the framework provides reads the package app's registry first on mount.
 
 **Steps**:
 1. [x] - `p1` - When the entry first loads, build the package's own app with effects, the host's shared query cache and microfrontends over the GTS type system - `inst-create-app`
 2. [x] - `p1` - When the entry first loads, rewrite the kit's token stylesheet for a shadow root (Anchor the Kit Tokens on the Shadow Host) - `inst-anchor-tokens`
 3. [x] - `p1` - **IF** the shadow root already holds the kit's token style node, replace its text - `inst-replace-token-style`
 4. [x] - `p1` - **ELSE** append one style node, marked as the kit's tokens, with the rewritten text - `inst-append-token-style`
-5. [x] - `p1` - Render the screen frame, the screen's strings and the framework's extension router over the package registry and the catalogue's route tree; **IF** the app has no registry, fail naming the missing plugin - `inst-render-router`
+5. [x] - `p1` - Render the screen frame, the screen's strings and the routing package's extension router over the catalogue's route tree - `inst-render-router`
 6. [x] - `p1` - Register the `show_component` handler on the bridge before `mount()` returns - `inst-register-handler`
 7. [x] - `p1` - **RETURN** the lifecycle as the module's only export, its default - `inst-export-lifecycle`
 
@@ -110,7 +111,7 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Steps**:
 1. [x] - `p1` - The visitor opens the catalogue's root address; the router renders the index - `inst-match-index-route`
-2. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+2. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid (no page yet, and the frame's side panel is not drawn) - `inst-wait-for-strings`
 3. [x] - `p1` - Keep the components whose name or description contains the screen-wide search, trimmed and lower-cased; an empty search keeps all - `inst-filter-components`
 4. [x] - `p1` - Group the kept components by family in the fixed family order and drop the families left empty - `inst-group-families`
 5. [x] - `p1` - Render the breadcrumb, the one `h1`, the intro and the search field - `inst-render-index-header`
@@ -134,7 +135,7 @@ Every kit component and foundation gets its own page at its own address inside o
 1. [x] - `p1` - The visitor opens `components/<slug>`; the router renders the component page - `inst-match-component-route`
 2. [x] - `p1` - Find the registry entry for the slug; **IF** there is none, render the not-found page - `inst-find-component`
 3. [x] - `p1` - Load the example's source once for the page (Example Source State Machine) - `inst-load-source`
-4. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+4. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
 5. [x] - `p1` - Render the breadcrumb, the back link, the one `h1` with the family beside it and the description - `inst-render-component-header`
 6. [x] - `p1` - In the Preview tab, render the example lazily in the kit's card, behind its own error boundary keyed by the slug and a loading placeholder - `inst-render-preview`
 7. [x] - `p1` - **IF** the example throws, show the crash label and the error's message as an alert in place of the example - `inst-contain-crash`
@@ -157,8 +158,27 @@ Every kit component and foundation gets its own page at its own address inside o
 **Steps**:
 1. [x] - `p1` - The visitor opens `foundations/<slug>`; the router renders the foundation page - `inst-match-foundation-route`
 2. [x] - `p1` - Find the foundation entry for the slug; **IF** there is none, render the not-found page - `inst-find-foundation`
-3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder - `inst-wait-for-strings`
+3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
 4. [x] - `p1` - Render the breadcrumb, the `h1` and the stored foundation page in the kit's card behind its own error boundary keyed by the slug - `inst-render-foundation`
+
+### Browse an Examples Page
+
+- [x] `p1` - **ID**: `cpt-template-catalogue-flow-catalogue-screen-browse-example`
+
+**Actor**: `cpt-template-catalogue-actor-visitor`
+
+**Success Scenarios**:
+- The Examples page shows the breadcrumb and the page's `h1` named from its entry, then the section's composition of kit components across the full width of the page, without a stage card.
+
+**Error Scenarios**:
+- The slug names no page of the Examples section: the not-found page is shown.
+- The composition throws: it fails alone behind its boundary.
+
+**Steps**:
+1. [x] - `p1` - The visitor opens `examples/<slug>`; the router renders the Examples page - `inst-match-example-route`
+2. [x] - `p1` - Find the example entry for the slug; **IF** there is none, render the not-found page - `inst-find-example`
+3. [x] - `p1` - **IF** the screen's strings are still loading, show a placeholder filling the whole grid - `inst-wait-for-strings`
+4. [x] - `p1` - Render the breadcrumb, the `h1` from the entry's label and the entry's composition full width in the page frame, behind its own error boundary keyed by the slug - `inst-render-example`
 
 ### Move Between Pages
 
@@ -175,14 +195,16 @@ Every kit component and foundation gets its own page at its own address inside o
 - A path outside the route tree, or a slug that names no page: the not-found page links back to the index.
 
 **Steps**:
-1. [x] - `p1` - Render the section bar (Components, Foundations), each section a link to its first page, marking the current page's section - `inst-mark-section`
-2. [x] - `p1` - **IF** the screen is narrower than the breakpoint, render the page select under the section bar; **ELSE** render the navigation panel beside the page - `inst-choose-panel-or-select`
-3. [x] - `p1` - In the panel, list All components, the foundations, every component under its family's label in the fixed family order, and the installed kit version - `inst-render-panel`
-4. [x] - `p1` - Mark the current page's row; a foundation's row and the section rows take the fill, a component's row takes the current ink while All components keeps the fill - `inst-mark-current-row`
-5. [x] - `p1` - When the current row changes, reveal the current row (Reveal the Current Row) - `inst-reveal-current-row`
-6. [x] - `p1` - Navigate to the page the visitor picks in the page select - `inst-select-page`
-7. [x] - `p1` - Render the page of the current route in a content area that is not a `main` landmark, and the screen's own named toast region - `inst-render-content`
-8. [x] - `p1` - **IF** the route matches no page, render the not-found page with its `h1` and a link to the index - `inst-render-not-found`
+1. [x] - `p1` - Render the section bar (Examples, Components, Foundations), each section a link to its first page, marking the current page's section - `inst-mark-section`
+2. [x] - `p1` - Give the Examples section its tab: the bar lists the section among its own and the tab opens the section's first page - `inst-example-section`
+3. [x] - `p1` - **IF** the screen is narrower than the breakpoint, render the page select under the section bar; **ELSE** render the navigation panel beside the page - `inst-choose-panel-or-select`
+4. [x] - `p1` - In the panel, list the Examples section's pages, All components, the foundations, every component under its family's label in the fixed family order, and the installed kit version - `inst-render-panel`
+5. [x] - `p1` - Mark the current page's row; a foundation's row and the section rows take the fill, a component's row takes the current ink, and All components keeps the fill only on the list page `/` (on a component page only that component's row is current) - `inst-mark-current-row`
+6. [x] - `p1` - When the current row changes, reveal the current row (Reveal the Current Row) - `inst-reveal-current-row`
+7. [x] - `p1` - Navigate to the page the visitor picks in the page select - `inst-select-page`
+8. [x] - `p1` - Offer the Examples section's pages as the page select's first option group, before the components, the foundations and the families, in the section bar's order - `inst-render-picker-examples`
+9. [x] - `p1` - Render the page of the current route in a content area that is not a `main` landmark, and the screen's own named toast region - `inst-render-content`
+10. [x] - `p1` - **IF** the route matches no page, render the not-found page with its `h1` and a link to the index - `inst-render-not-found`
 
 ## 3. Processes / Business Logic (CDSL)
 
@@ -190,17 +212,28 @@ Every kit component and foundation gets its own page at its own address inside o
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-algo-catalogue-screen-page-registry`
 
-**Input**: The stored example files `src/examples/*.tsx` and foundation pages `src/pages/`, as the build tool's import scan sees them.
+**Input**: The stored example files `src/examples/*.tsx` and the stored pages `src/pages/`, as the build tool's import scan sees them; the Examples section's two pages are stored pages declared by hand beside the discovered component pages.
 
-**Output**: The component entries in slug order, the three foundation entries, the lookups by family and slug, and every page path.
+**Output**: The component entries in slug order, the two example entries, the five foundation entries, the lookups by family and slug, and every page path.
 
 **Steps**:
 1. [x] - `p1` - Discover one lazy loader per stored example file through a static glob the build can scan - `inst-glob-examples`
 2. [x] - `p1` - Discover one lazy source loader per stored example file through the same glob with the example-source query - `inst-glob-sources`
-3. [x] - `p1` - Declare the three foundation entries (semantic colors, typography, layout and elevation) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
-4. [x] - `p1` - **FOR EACH** example file, build its entry: the slug from the file name, the path `components/<slug>`, the label key, its row icon or the fallback icon, its family, a lazy component, and a source loader that decodes the source or rejects when there is none; sort the entries by slug - `inst-component-entries`
-5. [x] - `p1` - Provide the components of a family and the component or foundation of a slug - `inst-lookups`
-6. [x] - `p1` - **RETURN** every page path: the index, the foundations and the components - `inst-all-paths`
+3. [x] - `p1` - Fix the nine families in their display order - `inst-family-order`
+4. [x] - `p1` - Give each family the icon of its card header on the index - `inst-family-icons`
+5. [x] - `p1` - Name the family of each component by its slug - `inst-family-table`
+6. [x] - `p1` - Name the row icon of each foundation, example and component by its slug - `inst-icon-table`
+7. [x] - `p1` - Declare the five foundation entries (semantic colors, typography, layout and elevation, Grid, Widgets) with their paths, label keys, icons and stored pages - `inst-foundation-entries`
+8. [x] - `p1` - Declare the two example entries (Widget examples, Dashboard) with their paths, label keys, icons and stored pages - `inst-example-entries`
+9. [x] - `p1` - **FOR EACH** example file, build its entry - `inst-component-entries`
+   1. [x] - `p1` - Take the slug from the file name - `inst-entry-slug`
+   2. [x] - `p1` - Set the path `components/<slug>` and the label key `label.<slug>` - `inst-entry-address`
+   3. [x] - `p1` - Take its row icon, or the fallback icon, and its family - `inst-entry-icon-family`
+   4. [x] - `p1` - Give it a source loader that decodes the source, or rejects when there is none - `inst-entry-source`
+   5. [x] - `p1` - Give it a lazy component over the example's loader - `inst-entry-lazy`
+   6. [x] - `p1` - Sort the entries by slug - `inst-sort-entries`
+10. [x] - `p1` - Provide the components of a family and the component, example or foundation of a slug - `inst-lookups`
+11. [x] - `p1` - **RETURN** every page path: the index, the examples, the foundations and the components - `inst-all-paths`
 
 ### Serve an Example's Source
 
@@ -276,13 +309,13 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Input**: A block's content and behaviour props from a composition: texts, items, slots, links, handlers and the current state.
 
-**Output**: The block's part of the page, laid out by the block and drawn by the kit's components and the kit candidates.
+**Output**: The block's part of the page, laid out by the block and drawn by the kit's components.
 
 **Steps**:
 1. [x] - `p1` - Take content and behaviour props only (texts, items, slots, links, handlers, the current state), with no variant, tone, layout or size switch - `inst-take-content-props`
 2. [x] - `p1` - Lay the block's slots out with its layout stylesheet on the kit's tokens, leaving out a slot the composition does not fill - `inst-lay-out-slots`
-3. [x] - `p1` - Draw headings, text and links with the kit candidates in the kit's type roles, each heading on the element the page's outline needs - `inst-draw-text`
-4. [x] - `p1` - Draw controls, surfaces, the trail and the placeholder with the kit's components - `inst-draw-kit-parts`
+3. [x] - `p1` - Draw headings, text and links with the kit's `Heading`, `Text` and `Link` in the kit's type roles, each heading on the element the page's outline needs - `inst-draw-text`
+4. [x] - `p1` - Draw controls, surfaces, the trail and the placeholder with the kit's components; a placeholder a page returns while the strings load spans the whole catalogue grid and centres the silhouette in the block the page has, since the frame's side panel is not drawn yet - `inst-draw-kit-parts`
 5. [x] - `p1` - Draw a link on the router's link the composition passes, with the block's props merged over its own, or on a plain anchor - `inst-draw-link`
 6. [x] - `p1` - Mark the current page or section the composition names on the link assistive technology reads - `inst-mark-state`
 
@@ -297,7 +330,7 @@ Every kit component and foundation gets its own page at its own address inside o
 **Initial State**: Rendering
 
 **Transitions**:
-1. [x] - `p1` - **FROM** Rendering **TO** Failed **WHEN** the example or foundation page inside throws while rendering; the error is kept and logged with its component stack - `inst-enter-failed`
+1. [x] - `p1` - **FROM** Rendering **TO** Failed **WHEN** the example, foundation or Examples page inside throws while rendering; the error is kept and logged with its component stack - `inst-enter-failed`
 
 ### Example Source State Machine
 
@@ -334,7 +367,7 @@ The system **MUST** declare the screen in `mfe.json` (the remote, the entry expo
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-page-registry`
 
-The system **MUST** derive one component page per stored example file through static globs, each with its family, icon, lazy example and lazy source served as base64, **MUST** keep the three foundation pages, and **MUST** pin the kit and the libraries the examples import exactly.
+The system **MUST** derive one component page per stored example file through static globs, each with its family, icon, lazy example and lazy source served as base64, **MUST** declare the Examples section's two pages and keep the five foundation pages as stored pages, and **MUST** pin the kit and the libraries the examples import exactly.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-page-registry`
@@ -343,7 +376,7 @@ The system **MUST** derive one component page per stored example file through st
 **Constraints**: `cpt-template-catalogue-constraint-loader-scans-imports`, `cpt-template-catalogue-constraint-styling-and-pins`
 
 **Touches**:
-- API: `components/<slug>`, `foundations/<slug>`
+- API: `components/<slug>`, `examples/<slug>`, `foundations/<slug>`
 - DB: none
 - Entities: Catalogue entry, Family
 
@@ -351,7 +384,7 @@ The system **MUST** derive one component page per stored example file through st
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-routes-navigation`
 
-The system **MUST** route the index, a component pattern and a foundation pattern with a not-found page for anything else, the declared pages equalling the routed ones, and **MUST** offer the section bar, the navigation panel with the current row kept in sight, and the page select on a narrow screen, every entry a real link, without adding a `main` landmark.
+The system **MUST** route the index, an Examples pattern, a component pattern and a foundation pattern with a not-found page for anything else, the declared pages equalling the routed ones, and **MUST** offer the section bar, the navigation panel with the current row kept in sight, and the page select on a narrow screen, every entry a real link, without adding a `main` landmark.
 
 **Implements**:
 - `cpt-template-catalogue-flow-catalogue-screen-navigate`
@@ -360,7 +393,7 @@ The system **MUST** route the index, a component pattern and a foundation patter
 **Constraints**: `cpt-template-catalogue-constraint-styling-and-pins`
 
 **Touches**:
-- API: `/?screen=catalogue`, `route=components/<slug>`, `route=foundations/<slug>`
+- API: `/?screen=catalogue`, `route=components/<slug>`, `route=examples/<slug>`, `route=foundations/<slug>`
 - DB: none
 - Entities: Section, Page metadata
 
@@ -368,11 +401,12 @@ The system **MUST** route the index, a component pattern and a foundation patter
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-pages`
 
-The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract") and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components, the kit candidates and the package's blocks, with no stylesheet of their own.
+The system **MUST** render the index (families with counts, search), the component page (Preview, Code, "Use in your app", "Component contract"), the Examples section's pages (the composition full width under the entry's title) and the foundation page, each with one `h1` and the breadcrumb, composed from the kit's components and the package's blocks, with no stylesheet of their own (the screen's layout and page components under `src/screens/` import none; the demo zone, `src/examples/` and `src/pages/`, carries its own).
 
 **Implements**:
 - `cpt-template-catalogue-flow-catalogue-screen-browse-index`
 - `cpt-template-catalogue-flow-catalogue-screen-browse-component`
+- `cpt-template-catalogue-flow-catalogue-screen-browse-example`
 - `cpt-template-catalogue-flow-catalogue-screen-browse-foundation`
 - `cpt-template-catalogue-state-catalogue-screen-example-source`
 
@@ -387,7 +421,7 @@ The system **MUST** render the index (families with counts, search), the compone
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-blocks`
 
-The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components, the kit candidates and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
+The system **MUST** draw the frame and the pages with the package's blocks in `src/blocks/<Block>/` (the frame, the section bar, the navigation panel, the page select, the page frame and header, the index intro, the list card and its grid, the preview and foundation stages, the guide, the icon link, the code sample and the placeholder), each built from the kit's components and the kit's tokens, with content and behaviour props only and a stylesheet that declares layout; **MUST** keep every other declaration a block needs as a row of `src/blocks/styles-exemptions.json` naming the kit gap it waits for; **MUST** lay the page out across the whole grid while the frame's side panel is not drawn, so the strings-loading placeholder is centred in it instead of the panel's empty column; **MUST NOT** import a stylesheet in a composition other than the kit theme the lifecycle anchors; and **MUST** draw no text under the kit's 12px label size, the index rows' meta label included.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-draw-block`
@@ -423,7 +457,7 @@ The system **MUST** render every page in the kit's light or dark scope mapped fr
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-failure-containment`
 
-The system **MUST** render each example and foundation page behind its own error boundary, keyed by the page's slug so another page starts fresh, and **MUST** say on the page what failed while the navigation and every other page keep working.
+The system **MUST** render each example, foundation and Examples page behind its own error boundary, keyed by the page's slug so another page starts fresh, and **MUST** say on the page what failed while the navigation and every other page keep working.
 
 **Implements**:
 - `cpt-template-catalogue-state-catalogue-screen-example-boundary`
@@ -437,14 +471,16 @@ The system **MUST** render each example and foundation page behind its own error
 
 ## 6. Acceptance Criteria
 
-- [x] Every foundation and component page renders at its own route with one `h1` named like its navigation row and no error boundary reached (`src/pages.test.tsx`, "every catalogue page").
-- [x] The route tree holds the index, one page per example file and one per foundation, each path once; an unknown slug and an unknown path render the not-found page (`src/routes.test.tsx`).
+- [x] Every Examples, foundation and component page renders at its own route with one `h1` named like its navigation row and no error boundary reached (`src/pages.test.tsx`, "every catalogue page").
+- [x] The route tree holds the index, the two Examples pages, one page per example file and one per foundation, each path once; an unknown slug and an unknown path render the not-found page (`src/routes.test.tsx`).
 - [x] The index lists the families in the panel's order, names each region once, groups by family with a count and filters by search; the section bar and the panel mark the current page (`src/routes.test.tsx`, `src/componentPage.test.tsx`).
 - [x] A component page shows the way back, the family, the description, the example, its source and how to use it (`src/componentPage.test.tsx`).
-- [x] The section bar has Components and Foundations, the panel lists no other screen of the application, and on a phone the page select opens the chosen page (`src/componentPage.test.tsx`, `src/routes.test.tsx`, `src/blocks/SectionTabs/SectionTabs.test.tsx`).
+- [x] The section bar has Examples, Components and Foundations, the panel lists no other screen of the application, and on a phone the page select opens the chosen page (`src/componentPage.test.tsx`, `src/routes.test.tsx`, `src/blocks/SectionTabs/SectionTabs.test.tsx`).
+- [x] The panel lists the Examples section's pages in their own group before the components, and an Examples page renders the entry's composition under the entry's title, the one `h1` of the content, with no error boundary reached (`src/routes.test.tsx`, `src/pages.test.tsx`).
 - [x] Every component has one family and a description, every page a name, and every type definitions link names a file the installed kit ships (`src/catalog.test.ts`).
-- [x] The example source survives the MFE loader and non-ASCII text (`src/exampleSource.test.ts`).
-- [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree over the package registry, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
+- [x] The example source ships as a string module with no import-shaped text and reads back unchanged, non-ASCII text included (`src/exampleSource.test.ts`).
+- [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree through the routing package's extension router, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
 - [x] The manifest declares metadata for exactly the routed pages, titled by their labels, unique, with descriptions of 50 to 160 characters (`src/manifest.test.ts`).
 - [x] Every block renders its showcase fixture with its roles and names and no axe violation (`src/blocks/<Block>/<Block>.test.tsx`); the screen's stylesheets live in its blocks, no composition imports one, every block declaration is layout or a ledger row with its kit gap, no ledger row outlives its declaration, and no text is set under 12px (`src/blocks/blocks-policy.test.ts`).
+- [x] The strings-loading placeholder fills the whole grid with the silhouette centred in it, and the placeholder a drawn frame shows keeps its plain silhouette (`src/blocks/PagePlaceholder/PagePlaceholder.test.tsx`); the page spans the grid only while the side panel is not drawn (layout, not visible to jsdom).
 - [x] The theme mapping, the token anchoring and the string loading behave as specified, including a late load never winning and no missing-key warning before the strings load (`src/frame/kitThemeScope.test.ts`, `src/frame/anchorKitThemeOnShadowHost.test.ts`, `src/frame/useScreenTranslations.test.tsx`).

@@ -50,13 +50,37 @@ asset="$(curl -fsS "$base/" | grep -o 'assets/[^"]*\.js' | head -n 1)"
 found 'hashed host asset' "$asset"
 expect "cache of /$asset" "$(header "/$asset" cache-control)" 'public, max-age=31536000, immutable'
 expect 'missing file cache' "$(header /assets/missing.js cache-control)" 'no-store'
-remote="$(curl -fsS "$base/generated-mfe-manifests.json" | grep -o 'mfe/[^/"]*/' | head -n 1)"
+# The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json. Entry scripts and shared unit names carry a content hash, so both are immutable. The extracts below all come from the first remote's own record, from its publicPath to the next remote's, so the folder and the two files cannot come from different remotes.
+aggregate="$(curl -fsS "$base/generated-mfe-manifests.json" | tr -d ' \n')"
+# The aggregate is whitespace-free, so splitting it before every "publicPath":" in awk puts each remote's record on its own line; the first one under mfe/ is the first remote's record.
+record="$(printf '%s' "$aggregate" | awk '
+  BEGIN { head = "\"publicPath\":\"mfe/" }
+  {
+    gsub(/"publicPath":"/, "\n&")
+    n = split($0, line, "\n")
+    for (i = 1; i <= n; i++)
+      if (index(line[i], head) == 1) { print line[i]; exit }
+  }
+')"
+remote=''
+if [ -n "$record" ]; then
+  remote="${record#'"publicPath":"'}"
+  remote="${remote%%'"'*}"
+fi
 found 'remote in the aggregate' "$remote"
-expect "cache of /${remote}remoteEntry.js" "$(header "/${remote}remoteEntry.js" cache-control)" 'no-cache'
-expect "cache of /${remote}mf-manifest.json" "$(header "/${remote}mf-manifest.json" cache-control)" 'no-cache'
-chunk="$(curl -fsS "$base/${remote}mf-manifest.json" | grep -o 'assets/[^"]*\.js' | head -n 1)"
-found "hashed chunk of $remote" "$chunk"
+chunk="$(printf '%s' "$record" | grep -o '"js":{"sync":\["assets/[^"]*\.js"' | head -n 1 | cut -d'"' -f6)"
+found "entry script of $remote" "$chunk"
+expect "status of /${remote}${chunk}" "$(status "/${remote}${chunk}")" '200'
 expect "cache of /${remote}${chunk}" "$(header "/${remote}${chunk}" cache-control)" 'public, max-age=31536000, immutable'
+unit="$(printf '%s' "$record" | grep -o '"location":"[^"]*\.js"' | head -n 1 | cut -d'"' -f4)"
+found "shared unit of $remote" "$unit"
+expect "status of /${remote}shared/${unit}" "$(status "/${remote}shared/${unit}")" '200'
+expect "cache of /${remote}shared/${unit}" "$(header "/${remote}shared/${unit}" cache-control)" 'public, max-age=31536000, immutable'
+# The host's own shared units, which its import map names; their names carry a content hash too.
+host_unit="$(curl -fsS "$base/" | grep -o '\./shared/[^"]*\.js' | head -n 1 | cut -c3-)"
+found 'shared unit of the host' "$host_unit"
+expect "status of /$host_unit" "$(status "/$host_unit")" '200'
+expect "cache of /$host_unit" "$(header "/$host_unit" cache-control)" 'public, max-age=31536000, immutable'
 expect 'nosniff' "$(header / x-content-type-options)" 'nosniff'
 expect 'content security policy' "$(header / content-security-policy)" "base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
 expect 'document status' "$(status /)" '200'

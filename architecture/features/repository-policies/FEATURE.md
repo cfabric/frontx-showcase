@@ -23,6 +23,7 @@
   - [Check an exemptions ledger](#check-an-exemptions-ledger)
   - [Check colour literals](#check-colour-literals)
   - [Check the text rules](#check-the-text-rules)
+  - [Check the kit imports of the bundled packages](#check-the-kit-imports-of-the-bundled-packages)
 - [4. States (CDSL)](#4-states-cdsl)
   - [No Lifecycle to Model](#no-lifecycle-to-model)
 - [5. Definitions of Done](#5-definitions-of-done)
@@ -30,6 +31,7 @@
   - [CSS Modules on the kit's tokens, no Tailwind](#css-modules-on-the-kits-tokens-no-tailwind)
   - [No CSS in compositions, layout-only blocks](#no-css-in-compositions-layout-only-blocks)
   - [Brand and text rules over the repository](#brand-and-text-rules-over-the-repository)
+  - [No mixed kit import in a bundled package](#no-mixed-kit-import-in-a-bundled-package)
 - [6. Acceptance Criteria](#6-acceptance-criteria)
 
 <!-- /toc -->
@@ -42,11 +44,11 @@
 
 ### 1.1 Overview
 
-Three policy commands check the whole repository and only report: `policy:pins` holds every screen and non-screen package of every template to the exact versions the site installs, `policy:own-styles` holds the code the site owns to CSS Modules on the kit's tokens with no Tailwind anywhere in the shell's build and to the three-layer rule (compositions carry no CSS, block and shell chrome stylesheets are layout on tokens apart from the rows of their exemptions ledgers, a colour literal stands only in the brand), and `policy:text` holds every text file git would record to the long-dash rule and the files the project owns to the other brand and text rules. Four repository tests hold rules that span templates: the plain-text twin path rule's two copies give one answer (`scripts/twin-paths.test.mjs`), every screen package registers its mock plugin before the shared query cache (`scripts/mock-plugin-order.test.mjs`), every copy of template-mfe's kit theme helpers (`anchorKitThemeOnShadowHost.ts`, `kitThemeScope.ts`) in any template is code-identical to the copy template-mfe ships in the CLI inventory, apart from its comments and markers (`scripts/kit-theme-helpers.test.mjs`), and the site's language list matches the locale files that exist (`scripts/site-languages.test.mjs`); being tests, they carry no markers and have no numbered instruction here. `npm run lint` also runs `brand:check`, the brand check template-site-brand delivers with its package (single source, contrast, V2 record, head colours); its rules are specified in that template's own tree.
+Three policy commands check the whole repository and only report: `policy:pins` holds every screen and non-screen package of every template to the exact versions the site installs, `policy:own-styles` holds the code the site owns to CSS Modules on the kit's tokens with no Tailwind anywhere in the shell's build and to the three-layer rule (compositions carry no CSS, block and shell chrome stylesheets are layout on tokens apart from the rows of their exemptions ledgers, a colour literal stands only in the brand), and `policy:text` holds every text file git would record to the long-dash rule and the files the project owns to the other brand and text rules. `policy:kit-imports` holds the packages a screen's remote bundles instead of sharing (the `exclude` lists of the screens' `vitePluginMfeGts({...})` calls) to one import rule: no import from `@gears-frontx/ui-kit` in a bundled package's sources mixes a value and an inline `type` in one statement, because the bundler leaves a bare import of the kit's barrel in the built screen. Four repository tests hold rules that span templates: the plain-text twin path rule's two copies give one answer (`scripts/twin-paths.test.mjs`), every screen package registers its mock plugin before the shared query cache (`scripts/mock-plugin-order.test.mjs`), every copy of template-mfe's kit theme helpers (`anchorKitThemeOnShadowHost.ts`, `kitThemeScope.ts`) in any template is code-identical to the copy template-mfe ships in the CLI inventory, apart from its comments and markers (`scripts/kit-theme-helpers.test.mjs`), and the site's language list matches the locale files that exist (`scripts/site-languages.test.mjs`); being tests, they carry no markers and have no numbered instruction here. `npm run lint` also runs `brand:check`, the brand check template-site-brand delivers with its package (single source, contrast, V2 record, head colours); its rules are specified in that template's own tree.
 
 ### 1.2 Purpose
 
-The pins, the styling rule and the brand and text rules hold only if CI checks them. A template package that pins a version the site did not test installs something nothing checked; a utility class or a Tailwind dependency brings a second styling system into the shell; a stylesheet in a page or a non-layout declaration in a block moves look and feel out of the kit, its candidates and the brand, where no one sees it wait for a kit release; a long dash, a design-tool vendor name, an internal company domain or the former product name breaks the repository's content rules. The styling and text policies take the applied files the site changed or added from the shell change ledger, so the applied files the site left as they ship stay out of their scope; only the long-dash rule reaches those too, since every applied file carries the ledger's long-dash adaptation.
+The pins, the styling rule and the brand and text rules hold only if CI checks them. A template package that pins a version the site did not test installs something nothing checked; a utility class or a Tailwind dependency brings a second styling system into the shell; a stylesheet in a page or a non-layout declaration in a block moves look and feel out of the kit and the brand, where no one sees it wait for a kit release; a long dash, a design-tool vendor name, an internal company domain or the former product name breaks the repository's content rules. The styling and text policies take the applied files the site changed or added from the shell change ledger, so the applied files the site left as they ship stay out of their scope; the text policy leaves those out of the long-dash rule too, since they keep their templates' bytes (the files of the templates `site/.frontx/provenance.json` records, less what the ledger lists as changed).
 
 **Requirements**: `cpt-site-nfr-styling`, `cpt-site-nfr-content-rules`
 
@@ -65,7 +67,7 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 - **ADR**: [ADR 0008, exact registry pins](../../ADR/0008-exact-registry-pins.md)
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.7
 - **Dependencies**: `cpt-site-feature-template-composition`, `cpt-site-feature-shell-change-ledger`
-- **Code**: `scripts/policy-pins.mjs`, `scripts/policy-own-styles.mjs`, `scripts/style-rules.mjs`, `scripts/policy-text.mjs`
+- **Code**: `scripts/policy-pins.mjs`, `scripts/policy-own-styles.mjs`, `scripts/style-rules.mjs`, `scripts/policy-text.mjs`, `scripts/policy-kit-imports.mjs`
 
 ## 2. Actor Flows (CDSL)
 
@@ -78,13 +80,16 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 **Use case**: `cpt-site-usecase-change-screen`
 
 **Success Scenarios**:
-- The developer or CI runs `npm run policy:pins`, `npm run policy:own-styles` or `npm run policy:text` (the last two also through `npm run lint`); with no finding the command prints how many files or packages it checked and exits with success.
+- The developer or CI runs `npm run policy:pins`, `npm run policy:own-styles`, `npm run policy:kit-imports` or `npm run policy:text` (the last three also through `npm run lint`); with no finding the command prints how many files or packages it checked and exits with success.
 
 **Error Scenarios**:
 - A finding exists: the command prints each finding with the policy's name, the file and, where it applies, the line, and exits with a failure.
+- `policy:text` cannot tell the applied files the site left as they ship because the CLI inventory lacks a template `site/.frontx/provenance.json` records: the command prints one line under its name naming the template and the command that installs it (`npm run site:data`), and exits with a failure.
+- `policy:text` cannot tell the applied files the site left as they ship because a template `site/.frontx/provenance.json` records has no entry in `APPLIED_TEMPLATES` (`scripts/shell-changes.mjs`): the command prints one line under its name naming the template and saying that no command adds the entry, its ledger is written there by hand, and exits with a failure.
+- Any other error in `policy:text` is not a setup step: it ends the run with its stack trace.
 
 **Steps**:
-1. [x] - `p3` - The developer runs a policy command; it runs the policy over the repository root - `inst-run-policy`
+1. [x] - `p3` - The developer runs a policy command; it runs the policy over the repository root, and a setup step it is missing ends the run with one line under the policy's name - `inst-run-policy`
 2. [x] - `p3` - **IF** the policy reports findings, print each one under the policy's name and exit with a failure - `inst-if-findings`
 3. [x] - `p3` - **ELSE** print how many files or packages the policy checked - `inst-report-checked`
 
@@ -148,9 +153,9 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 **Steps**:
 1. [x] - `p3` - Read the exemptions ledgers of the block folders and the shell chrome that exist, and the layout custom properties: the names the blocks' layout tokens file declares and every name a block or chrome stylesheet reads - `inst-read-ledgers`
-2. [x] - `p3` - **FOR EACH** shell file the site changed or added that exists and is a source or style file, check it as site-owned code and against the layer rules - `inst-check-owned-shell`
+2. [x] - `p3` - **FOR EACH** shell file the site changed or added that exists and is a source or style file: **IF** it is exempt by path (the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`)), count it and check it for Tailwind wiring only; **ELSE** check it as site-owned code and against the layer rules - `inst-check-owned-shell`
 3. [x] - `p3` - **FOR EACH** other file of the shell's build, skipping build output and the composed copies: refuse a Tailwind or PostCSS config at any depth; check a `package.json` outside the shell's workspace libraries for Tailwind packages; check any other source or style file the site does not own for Tailwind wiring only - `inst-check-shell-build`
-4. [x] - `p3` - **FOR EACH** file of every template: **IF** it is a generated demo file exempt by path, count it and skip it; **ELSE** check it as site-owned code, a source or style file against the layer rules, and a `package.json` for Tailwind packages - `inst-check-templates`
+4. [x] - `p3` - **FOR EACH** file of every template: **IF** it is one of the catalogue's example sources exempt by path, count it and skip it; **ELSE** check it as site-owned code, a source or style file against the layer rules, and a `package.json` for Tailwind packages - `inst-check-templates`
 5. [x] - `p3` - **FOR EACH** ledger read, check its rows - `inst-check-ledgers`
 6. [x] - `p3` - **RETURN** the violations and the counts - `inst-return-style-result`
 
@@ -179,7 +184,7 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 **Steps**:
 1. [x] - `p3` - **IF** it is a test file or under a `test-support` folder **RETURN** test - `inst-if-test`
-2. [x] - `p3` - **IF** it is under the kit candidates package's sources **RETURN** kit candidate; under the brand package's sources **RETURN** brand; **IF** it is the blocks' layout tokens file or their document entry **RETURN** layout tokens - `inst-if-own-rules`
+2. [x] - `p3` - **IF** it is under the brand package's sources **RETURN** brand; **IF** it is the blocks' layout tokens file or their document entry **RETURN** layout tokens - `inst-if-own-rules`
 3. [x] - `p3` - **IF** it is under a blocks folder (template-site-blocks, the inbox's shared blocks, template-mfe-demo's and template-catalogue's) **RETURN** block with that folder's ledger; **IF** it is a screen frame outside a blocks folder (the inbox's lifecycle frame, the calendar's screen frame) **RETURN** frame, which has no ledger - `inst-if-block`
 4. [x] - `p3` - **IF** it is under the shell's `layout/` or `mfe/` folder or is `globals.css` **RETURN** shell chrome with the chrome ledger in `layout/` - `inst-if-chrome`
 5. [x] - `p3` - **ELSE RETURN** composition - `inst-else-composition`
@@ -255,17 +260,36 @@ The pins, the styling rule and the brand and text rules hold only if CI checks t
 
 - [x] `p3` - **ID**: `cpt-site-algo-repository-policies-check-text`
 
-**Input**: The repository root, the applied files the ledger lists as changed or added.
+**Input**: The repository root, the applied files the ledger lists as changed or added, and the applied files the site left as they ship (`cpt-site-algo-shell-change-ledger-applied-files`).
 
-**Output**: Every text finding and the number of files checked.
+**Output**: Every text finding, the number of files checked and the number of applied files left out.
 
 **Steps**:
 1. [x] - `p3` - List the files git would record, tracked and new but not ignored; outside a git checkout walk the tree without the excluded directories - `inst-list-files`
 2. [x] - `p3` - **IF** a file lies in installs or build output, skip it - `inst-if-out-of-dash-scope`
-3. [x] - `p3` - **IF** a file is out of the owned scope (Studio's folder, the policy's own rule and test files, or a file under `site/` the project does not own) check it against the long-dash rules only - `inst-if-out-of-scope`
-4. [x] - `p3` - **IF** the file is missing, not a regular file or binary, skip it - `inst-if-binary`
-5. [x] - `p3` - Check every line against the file's rules (long dashes everywhere; the design-tool vendor name, the internal company domains and workspace name and the former product name in the owned scope), skipping a lock file's integrity and resolved lines - `inst-check-lines`
-6. [x] - `p3` - **RETURN** the findings and the number of files checked - `inst-return-text-result`
+3. [x] - `p3` - **IF** a file is an applied template file the site left as it ships (a file of a template `site/.frontx/provenance.json` records that its ledger does not list as changed), skip it: it is not the site's and keeps its template's bytes - `inst-if-applied`
+4. [x] - `p3` - **IF** a file is out of the owned scope (Studio's folder, the policy's own rule and test files, or a file under `site/` the project does not own) check it against the long-dash rules only - `inst-if-out-of-scope`
+5. [x] - `p3` - **IF** the file is missing, not a regular file or binary, skip it - `inst-if-binary`
+6. [x] - `p3` - Check every line against the file's rules (long dashes everywhere; the design-tool vendor name, the internal company domains and workspace name and the former product name in the owned scope), skipping a lock file's integrity and resolved lines - `inst-check-lines`
+7. [x] - `p3` - **RETURN** the findings, the number of files checked and the number of applied files left out - `inst-return-text-result`
+
+### Check the kit imports of the bundled packages
+
+- [x] `p3` - **ID**: `cpt-site-algo-repository-policies-check-kit-imports`
+
+**Input**: The repository root.
+
+**Output**: Every finding of the kit import rule, the number of source files checked and the number of bundled packages found.
+
+**Steps**:
+1. [x] - `p3` - Read the bundled package names out of the `exclude` list of every template screen's `vitePluginMfeGts({...})` call, each with the config that excludes it, and no hard-coded package list - `inst-read-excludes`
+2. [x] - `p3` - Find each name's source directories among the packages the templates deliver under `src-app/verify_packages/`, by the name in their package.json - `inst-find-sources`
+3. [x] - `p3` - **IF** no template delivers a name's sources, report the config and go on to the next name - `inst-if-no-source`
+4. [x] - `p3` - List each directory's source files, sorted, the installs and the build output out - `inst-list-files`
+5. [x] - `p3` - Judge one import declaration: an import from the kit's barrel or one of its subpaths that is not a whole-statement `import type` and carries both a value binding and an inline `type` element is mixed - `inst-judge-import`
+6. [x] - `p3` - Read and parse each source file, count it checked, and collect the lines of its mixed kit imports, or the error when the file cannot be read - `inst-check-file`
+7. [x] - `p3` - Report every mixed import with the file and its line, under the policy's name - `inst-report-mixed`
+8. [x] - `p3` - **RETURN** the errors, the files checked and the packages found - `inst-return-result`
 
 ## 4. States (CDSL)
 
@@ -295,7 +319,7 @@ The system **MUST** fail when a dependency of a template's screen or non-screen 
 
 - [x] `p3` - **ID**: `cpt-site-dod-repository-policies-own-styles`
 
-The system **MUST** fail on a Tailwind import, directive, `@apply`, config or package, or a string-literal class name, in template files and in the shell files the site changed or added, and on Tailwind wiring anywhere in the shell's build, while the generated catalogue demo files stay exempt by path.
+The system **MUST** fail on a Tailwind import, directive, `@apply`, config or package, or a string-literal class name, in template files and in the shell files the site changed or added, and on Tailwind wiring anywhere in the shell's build, while the catalogue's example sources and the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`) stay exempt by path from the class name and layer rules (the fixtures stay under the Tailwind ban).
 
 **Implements**:
 - `cpt-site-flow-repository-policies-run-policy`
@@ -312,7 +336,7 @@ The system **MUST** fail on a Tailwind import, directive, `@apply`, config or pa
 
 - [x] `p3` - **ID**: `cpt-site-dod-repository-policies-layers`
 
-The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `className` in a composition (the kit theme anchored by the theme helper and the shell's document entries aside), on a stylesheet outside a block, a kit candidate, the brand and the shell chrome, on a declaration in a block, screen frame or shell chrome stylesheet that is not layout on tokens and has no exemptions ledger row, on a non-custom-property declaration in the blocks' layout tokens file, on a ledger row whose file, selector or property is gone or which names no kit gap or defect, and on a hex colour literal outside `brand.json`, its generated files and the brand art palettes.
+The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `className` in a composition (the kit theme anchored by the theme helper and the shell's document entries aside), on a stylesheet outside a block, the brand and the shell chrome, on a declaration in a block, screen frame or shell chrome stylesheet that is not layout on tokens and has no exemptions ledger row, on a non-custom-property declaration in the blocks' layout tokens file, on a ledger row whose file, selector or property is gone or which names no kit gap or defect, and on a hex colour literal outside `brand.json`, its generated files and the brand art palettes.
 
 **Implements**:
 - `cpt-site-flow-repository-policies-run-policy`
@@ -334,7 +358,7 @@ The system **MUST** fail on a stylesheet import, a `style` prop or a foreign `cl
 
 - [x] `p3` - **ID**: `cpt-site-dod-repository-policies-text-rules`
 
-The system **MUST** fail on a long dash in any text file git would record outside installs and build output, and on a design-tool vendor name, an internal company domain (any mail address, subdomain or address on it, the company's public homepage written exactly as `https://constructor.tech/` excepted), the company-specific workspace name or the former product name in any such file outside Studio's folder and the applied files the site left as they ship, while allowing the Constructor Fabric brand.
+The system **MUST** fail on a long dash in any text file git would record outside installs, build output and the applied template files the site left as they ship, and on a design-tool vendor name, an internal company domain (any mail address, subdomain or address on it, the company's public homepage written exactly as `https://constructor.tech/` excepted), the company-specific workspace name or the former product name in any such file outside Studio's folder and the applied files the site left as they ship, while allowing the Constructor Fabric brand.
 
 **Implements**:
 - `cpt-site-flow-repository-policies-run-policy`
@@ -346,10 +370,25 @@ The system **MUST** fail on a long dash in any text file git would record outsid
 - API: `npm run policy:text`, `npm run lint`
 - Entities: Shell change ledger
 
+### No mixed kit import in a bundled package
+
+- [x] `p3` - **ID**: `cpt-site-dod-repository-policies-kit-imports`
+
+The system **MUST** read the packages a screen's remote bundles out of the screens' `exclude` lists alone, **MUST** check every source file each one delivers under `src-app/verify_packages/`, and **MUST** fail on an import from `@gears-frontx/ui-kit`, its barrel or one of its subpaths, that mixes a value and an inline `type` in one statement, while a whole-statement `import type` and a package no screen bundles stay out, so a built screen never loads the kit's whole barrel behind a bare import.
+
+**Implements**:
+- `cpt-site-flow-repository-policies-run-policy`
+- `cpt-site-algo-repository-policies-check-kit-imports`
+
+**Touches**:
+- API: `npm run policy:kit-imports`, `npm run lint`
+- Entities: Template, Screen MFE package
+
 ## 6. Acceptance Criteria
 
 - [x] `npm run policy:pins` passes on the repository and fails on a differing pin, a range, an ecosystem package outside the set, a `file:` spec in the site application and any other dependency that differs from the site lock's nested or root resolution, across screen and non-screen packages; it pins a `@gears-frontx/*` package a template delivers under `src-app/verify_packages/` at that package's own version, for other template packages and for the site application, and refuses a template package under the shell's or a workspace's name (`scripts/policy-pins.test.mjs`).
-- [x] `npm run policy:own-styles` passes on the repository and fails on string-literal class names, utility strings passed to class name helpers, Tailwind imports, directives, `@apply`, configs and packages, in templates, in the site-owned shell files and in the shell's build, while exempting only the generated demo files (`scripts/policy-own-styles.test.mjs`).
+- [x] `npm run policy:own-styles` passes on the repository and fails on string-literal class names, utility strings passed to class name helpers, Tailwind imports, directives, `@apply`, configs and packages, in templates, in the site-owned shell files and in the shell's build, while exempting by path only the catalogue's example sources and the shell build plugin's test fixtures, which keep the Tailwind ban (`scripts/policy-own-styles.test.mjs`).
 - [x] `npm run policy:own-styles` holds the layer rule: it classifies every styled file, fails on a stylesheet import, `style` prop or foreign `className` in a composition while accepting the anchored kit theme and the shell's document entries, fails on a non-layout or literal-valued declaration no ledger row covers in a block, frame or chrome stylesheet while accepting layout tokens, block-local custom properties and the kit Card's spacing hook, fails on a stale or unreasoned ledger row in every ledger shape, and fails on a hex colour outside the brand while accepting brand.json, its generated files, art palettes, mask stops, id selectors, order numbers and comments (`scripts/style-rules.test.mjs`, `scripts/policy-own-styles.test.mjs`).
-- [x] `npm run policy:text` passes on the repository, names file and line of every finding, accepts the Constructor Fabric brand and the company homepage `https://constructor.tech/` while refusing a mail address, a subdomain or another address on that domain, refuses a long dash in a Studio file and in an applied file the site left as it ships, and skips lock file hash lines, installs, build output, other rules' out-of-scope paths and binary files (`scripts/policy-text.test.mjs`).
+- [x] `npm run policy:text` passes on the repository, names file and line of every finding, accepts the Constructor Fabric brand and the company homepage `https://constructor.tech/` while refusing a mail address, a subdomain or another address on that domain, refuses a long dash in a Studio file and in a site file no template applied, leaves out an applied file the ledger does not list as changed and keeps every rule on one the site changed, and skips lock file hash lines, installs, build output, other rules' out-of-scope paths and binary files (`scripts/policy-text.test.mjs`).
+- [x] `npm run policy:kit-imports` reads the bundled packages from the screens' `exclude` lists alone, locates each one's delivered sources, passes on the repository and fails on a mixed value-plus-inline-type import from `@gears-frontx/ui-kit` or a subpath of it, single-line and multi-line, in a bundled package, while ignoring the same import in a package no screen bundles and on a whole-statement `import type` (`scripts/policy-kit-imports.test.mjs`).
 - [x] The cross-template repository tests pass: twin paths, mock plugin order, kit theme helpers, site languages (`scripts/twin-paths.test.mjs`, `scripts/mock-plugin-order.test.mjs`, `scripts/kit-theme-helpers.test.mjs`, `scripts/site-languages.test.mjs`); the helpers test reports a copy whose code drifted from template-mfe's and fails with a hint when template-mfe is not in the inventory.

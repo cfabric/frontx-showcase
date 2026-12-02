@@ -1,6 +1,5 @@
 import { createElement, useId, type ReactNode } from 'react';
-import { CardContent, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { Card, CardTitle, DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '@gears-frontx/kit-candidates';
+import { CardContent, CardFooter, CardHeader, Card, CardTitle, DescriptionListDetails, DescriptionListItem, DescriptionList, DescriptionListTerm } from '@gears-frontx/ui-kit';
 import styles from './Facts.module.css';
 
 export interface Fact {
@@ -34,10 +33,10 @@ export function Facts({ title, facts, actions }: FactsProps) {
         <CardContent>
           <DescriptionList>
             {facts.map((fact) => (
-              <DescriptionItem key={fact.label}>
-                <DescriptionTerm>{fact.label}</DescriptionTerm>
-                <DescriptionDetails>{fact.value}</DescriptionDetails>
-              </DescriptionItem>
+              <DescriptionListItem key={fact.label}>
+                <DescriptionListTerm>{fact.label}</DescriptionListTerm>
+                <DescriptionListDetails>{fact.value}</DescriptionListDetails>
+              </DescriptionListItem>
             ))}
           </DescriptionList>
         </CardContent>

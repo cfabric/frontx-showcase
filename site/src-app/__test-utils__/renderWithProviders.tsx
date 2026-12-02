@@ -44,7 +44,7 @@ export interface RenderWithProvidersOptions
   /**
    * Providers applied outside the component under test, outermost first.
    * Leave empty (or omit) to get behaviour identical to a bare
-   * `render(ui, options)` call - which is how most screen tests in this repo
+   * `render(ui, options)` call — which is how most screen tests in this repo
    * start out, since they stub their providers via `vi.mock` instead of
    * wrapping.
    */
@@ -113,7 +113,7 @@ export function renderWithProviders(
  * stay locale-agnostic, and `loading: false` keeps `<TextLoader>` and screen
  * skeleton gates out of the way.
  *
- * Callers still mock the hook themselves via `vi.mock` - this helper just
+ * Callers still mock the hook themselves via `vi.mock` — this helper just
  * removes the repeated inline `{ t: (key) => key, loading: false }` literal.
  */
 // @cpt-begin:cpt-frontx-dod-react-bindings-translation-hook:p1:inst-translation-stub

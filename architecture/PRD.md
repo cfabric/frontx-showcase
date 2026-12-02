@@ -71,9 +71,8 @@ The demo and example applications of FrontX come from several places and are sha
 | composition | Copying this repository's templates' screen code into `site/`, so that the template stays the only committed copy. |
 | mount point | The origin path the built site is served from: the root of an origin or a sub-path of it. |
 | plain-text twin | A Markdown rendering of a page, published next to it for readers that do not run JavaScript. |
-| kit candidate | A generic UI primitive the FrontX UI kit lacks, kept in the site under the kit's own name and API until the kit releases it. |
 | brand | The site's values over the UI kit's design tokens, its typeface and its art, kept in one source. |
-| block | A section-level arrangement of a page (a landing band, a page frame, a row of cards, a guide step), built from kit components, kit candidates and the brand, that places its parts and takes content only. |
+| block | A section-level arrangement of a page (a landing band, a page frame, a row of cards, a guide step), built from kit components and the brand, that places its parts and takes content only. |
 | exemptions ledger | The list, beside a set of blocks, of every style declaration that is not layout, each naming the kit gap or kit defect it waits for. |
 
 ## 2. Actors
@@ -130,9 +129,9 @@ The demo and example applications of FrontX come from several places and are sha
 - The repository: layout, tooling, CI, licence files, Constructor Studio configuration and these artifacts.
 - The site assembled from template-shell, template-mfe and template-design-guardrails, the shell rebuilt on React and the FrontX UI kit to the site's look: a header with the Constructor Fabric lockup, the navigation built from the registered screens (the demo screens under one entry of their own), the GitHub link and a language selector that lists only the languages the whole site ships (hidden while that is one language), the page frame and a footer with the lockup; the light theme, with no theme choice in the header; no Tailwind. The rebuild is the working version of the agreed template-shell change, which the owner upstreams.
 - The site's own sections: home (the landing page), templates (an index and a page per template, generated from the templates' manifests and sources), docs (overview, get started, first change) and Libraries (the libraries page and summaries of routing, the MFE model and the screen domain).
-- The ui-kit catalogue as one screen with an index and a page per component (64) and per foundation (3).
+- The ui-kit catalogue as one screen with an index, a page per component (73), per foundation (5) and per page of the Examples section (2).
 - The inbox app (4 screens) and the MFE mechanics demo (4 screens and 2 widget packages), carried over from their sources with the source and commit and every difference recorded in each template, and a calendar screen that is a placeholder until a calendar kit is released.
-- The site's visual layers: the UI kit's components first, the primitives the kit lacks as kit candidates proposed to the kit, the brand over the kit's tokens, and blocks for the arrangements the design draws, with pages that carry no CSS; a showcase screen with a page per block, kept out of the search index.
+- The site's visual layers: the UI kit's components first, the brand over the kit's tokens, and blocks for the arrangements the design draws, with pages that carry no CSS; a showcase screen with a page per block, kept out of the search index.
 - Links from one screen to a page inside another screen.
 - Page metadata declared once per screen and route, and the generated head, sitemap, robots rules, `llms.txt`, web manifest, share image and icons, and a plain-text twin of every templates, docs and Libraries page.
 - A production build that works at any mount point, and a local run of the whole site.
@@ -142,7 +141,7 @@ The demo and example applications of FrontX come from several places and are sha
 
 - Server-side rendering and any server process.
 - Changes to gears-frontx, gears-frontx-templates or any open PR (the gaps found are reported, not fixed here; the shell rebuild reaches template-shell through the owner).
-- Hosting, domain, deployment and publishing of the repository.
+- The hosting's own setup: the domain and its DNS, and the repository's GitHub Pages, app and variable settings. The repository builds and publishes the site and its pull request previews to GitHub Pages (DESIGN section 3.8).
 - A ui-kit contracts page (needs contract artifacts the published package does not ship).
 - The telemetry package's demo in gears-frontx (a public-API consumer check of that package).
 - Any company- or vendor-specific content beyond the Constructor Fabric brand rule of `cpt-site-nfr-content-rules`.
@@ -166,9 +165,9 @@ The site **MUST** render every page through a screen-domain extension of an MFE 
 
 - [x] `p1` - **ID**: `cpt-site-fr-catalogue-routes`
 
-The site **MUST** present the UI kit catalogue as one screen that gives each of the 64 components and each of the 3 foundations its own page and address, shows each component as the released kit's own examples show it, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
+The site **MUST** present the UI kit catalogue as one screen that gives each of the 73 components, each of the 5 foundations and each of the Examples section's pages its own page and address, shows each component through an example the catalogue owns and checks against the installed kit, groups the components by family on its index, and shows on each component page the example's source and how to use the component in an application.
 
-**Rationale**: Each kit component is a page a visitor or crawler reaches directly; the kit's own examples keep the catalogue equal to what the kit ships; a visitor needs to know how to get and connect a component, not only what it looks like.
+**Rationale**: Each kit component is a page a visitor or crawler reaches directly; the catalogue's own examples, checked against the installed kit (`npm run catalogue:coverage`), keep the catalogue equal to what the kit ships; a visitor needs to know how to get and connect a component, not only what it looks like.
 
 **Actors**: `cpt-site-actor-visitor`, `cpt-site-actor-site-developer`
 
@@ -274,7 +273,7 @@ Screen code **MUST** be committed only inside its template; the site's copy **MU
 
 The production build **MUST** be one self-contained static output that holds the host and every screen package, **MUST** work unchanged when served from the root of an origin or from any sub-path of it, and **MUST NOT** depend on an origin or path fixed at build time for loading screens or for links between pages; only the canonical addresses name the configured origin.
 
-**Rationale**: Hosting is not chosen yet; a build that works at any mount point can be published anywhere without rebuilding.
+**Rationale**: The same build serves the production site at the root of its origin and a pull request preview under a sub-path; a build that works at any mount point is published anywhere without rebuilding.
 
 **Actors**: `cpt-site-actor-visitor`, `cpt-site-actor-site-developer`
 
@@ -316,7 +315,7 @@ Every install of the repository **MUST** resolve the same dependency versions wi
 
 - [x] `p1` - **ID**: `cpt-site-nfr-styling`
 
-Code the site owns, the template-shell files it changed included, **MUST** use the FrontX UI kit's components first; a generic primitive the kit lacks **MUST** be a kit candidate with the kit's name and API, the brand **MUST** be values over the kit's design tokens declared in one source, and an arrangement a page draws **MUST** be a block with layout-only styles on tokens and content-only props. Pages **MUST NOT** carry CSS, every style declaration of a block or of the shell chrome that is not layout **MUST** name the kit gap or kit defect it waits for, and no code may use Tailwind. A difference from the designer site that comes from a kit component is accepted and recorded.
+Code the site owns, the template-shell files it changed included, **MUST** use the FrontX UI kit's components first, the brand **MUST** be values over the kit's design tokens declared in one source, and an arrangement a page draws **MUST** be a block with layout-only styles on tokens and content-only props. Pages **MUST NOT** carry CSS, every style declaration of a block or of the shell chrome that is not layout **MUST** name the kit gap or kit defect it waits for, and no code may use Tailwind. A difference from the designer site that comes from a kit component is accepted and recorded.
 
 **Threshold**: zero findings of the repository's own-styles check and of the brand check; no Tailwind package, configuration or import in the site's build; no design check finding outside the recorded baseline.
 
@@ -326,9 +325,9 @@ Code the site owns, the template-shell files it changed included, **MUST** use t
 
 - [x] `p1` - **ID**: `cpt-site-nfr-content-rules`
 
-The site is a Constructor Fabric property: its header and footer **MUST** carry the Constructor Fabric logo and lockup before FrontX, and the repository may name the company, its products, its brand domain and its GitHub organization. The repository **MUST NOT** carry a long dash, a design-tool vendor name, an internal company domain or the former product name.
+The site is a Constructor Fabric property: its header and footer **MUST** carry the Constructor Fabric logo and lockup before FrontX, and the repository may name the company, its products, its brand domain and its GitHub organization. The repository **MUST NOT** carry a long dash, a design-tool vendor name, an internal company domain or the former product name in any file the text rules scan; an applied template file the site has not changed is outside that scan and keeps its template's bytes, long dashes included (DESIGN section 4.3.4).
 
-**Threshold**: zero findings of the repository's text check over the tree.
+**Threshold**: zero findings of the repository's text check over its scope, which `scripts/policy-text.mjs` resolves from the site's provenance and the shell change ledger: every file git records, less the applied template files the site has not changed and the paths the policy leaves out.
 
 **Rationale**: The site presents FrontX, an open-source product, as published by Constructor Fabric; the rule that FrontX names no company applies to gears-frontx upstream, not to the site.
 
@@ -345,7 +344,7 @@ Every page **MUST** have exactly one top-level heading, headed sections and link
 ### 6.2 NFR Exclusions
 
 - Performance budgets: no budget beyond what the shell ships; the site is static.
-- Availability and recovery: hosting is out of scope.
+- Availability and recovery: GitHub Pages serves the site; a broken deployment is replaced by re-running an earlier one (README, "GitHub Pages and pull request previews").
 - Authentication and authorization: not applicable because the site has no accounts and no protected resource; every page is public and read-only, and the inbox demo's writes change only sample data inside the visitor's browser.
 - Privacy, data retention and audit: not applicable because the site collects, stores and sends no visitor data; it has no analytics and no server.
 - Internationalization beyond one language: the site ships English only; the language selector appears once the whole site ships a second language.
@@ -499,9 +498,9 @@ Every page **MUST** have exactly one top-level heading, headed sections and link
 
 | Dependency | Description | Criticality |
 |------------|-------------|-------------|
-| gears-frontx releases on the npm registry (published from `main` `00f71b23`) | ui-kit `0.4.0`, api `0.3.0`, routing `0.3.0`, routing-tanstack `0.3.0`, cli `0.3.0` | p1 |
-| gears-frontx releases on the npm registry (published from `main` `ec2a1dbf`) | mfes `0.3.2` and gts-plugin `0.3.3` | p1 |
-| gears-frontx-templates `main` `8510e80` | template-shell `0.1.0-alpha.5` with its own packages as workspace sources (framework `0.2.0-alpha.12`, react `0.2.0-alpha.10`, state and i18n `0.2.0-alpha.1`, auth and studio `0.2.0-alpha.2`), template-mfe `0.1.0-alpha.2`, template-design-guardrails `0.1.0-alpha.0` | p1 |
+| gears-frontx releases on the npm registry (published from `main`) | ui-kit `0.7.1`, api `0.3.2`, routing `0.4.1`, routing-tanstack `0.4.3`, cli `0.3.0` | p1 |
+| gears-frontx releases on the npm registry (published from `main`) | mfes `0.7.1` and gts-plugin `0.7.1` | p1 |
+| gears-frontx-templates `main` `4acc646` | template-shell `0.1.0-alpha.9` with its own packages as workspace sources (framework `0.2.0-alpha.21`, react `0.2.0-alpha.19`, state `0.2.0-alpha.5` and i18n `0.2.0-alpha.3`, auth `0.2.0-alpha.4` and studio `0.2.0-alpha.6`), template-mfe `0.1.0-alpha.8`, template-design-guardrails `0.1.0-alpha.10` | p1 |
 | gears-frontx-templates draft PR #13 | the inbox app | p2 |
 | Constructor Studio `v1.8.0` | artifact validation with the `sdlc` kit `v1.2.1` | p3 |
 | Designer site | the target look and information architecture; a design reference, never code | p2 |
@@ -519,6 +518,5 @@ Every page **MUST** have exactly one top-level heading, headed sections and link
 | Overlay components of the kit open in the document body, outside the screen's isolated subtree, with the document's theme and type | Dialogs, menus and toasts in the catalogue take the document's theme and type size instead of the screen's | Recorded per page as a kit gap |
 | Crawlers that do not run JavaScript see only the site-level head | Weaker per-page previews | Edge head injection from the generated metadata once hosting exists; plain-text twins carry the guides' content |
 | Pins moved across alpha versions in the inbox demo need code adaptation | Extra work while moving the demos | Type-check and tests over every package in CI |
-| The kit candidates and the kit's eventual release of them differ | Swapping the candidates for the kit's components changes the pages | The candidates follow the proposed kit changes in name, API and token use; the template is deleted on release and each exemptions ledger row goes with the gap it waits for |
 | The rebuilt shell diverges from template-shell until the owner upstreams it | Re-applying the shell from upstream would drop the rebuild | A checked ledger lists every changed shell file against the pinned template-shell |
 | Markers and docs added to the imported demo templates make them diverge from their upstream sources | Re-syncing the inbox app or the MFE demo from upstream needs a manual merge | The upstream source and commit each imported template was moved from are recorded with the template |

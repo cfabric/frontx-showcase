@@ -1,18 +1,21 @@
+// @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-open-in-place
 import type { AnchorHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { Link } from '@gears-frontx/routing-tanstack';
 import type { Href } from '../content/outline';
 import { jumpToHeading } from './jump';
 import { openScreen } from './openScreen';
+// @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-open-in-place
 
 // @cpt-flow:cpt-template-site-flow-site-links-jump-to-heading:p2
 /** Whether a click is a plain primary click the screen may handle itself; any other click keeps the browser's own link behaviour. */
+// @cpt-begin:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-if-modified-click
 export function isPlainClick(event: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; defaultPrevented: boolean }): boolean {
-  // @cpt-begin:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-if-modified-click
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.defaultPrevented;
   // @cpt-end:cpt-template-site-flow-site-links-jump-to-heading:p1:inst-if-modified-click
 }
 
+// @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
 export interface SiteLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   to: Href;
   bridge: ChildMfeBridge;
@@ -20,6 +23,7 @@ export interface SiteLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorEleme
   children?: ReactNode;
   'data-testid'?: string;
 }
+// @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
 
 // @cpt-algo:cpt-template-site-algo-site-links-select-link-form:p1
 // @cpt-dod:cpt-template-site-dod-site-links-screen-links:p1
@@ -87,26 +91,28 @@ export function SiteLink({ to, bridge, children, onClick, onKeyDown, ...rest }: 
   // @cpt-end:cpt-template-site-algo-site-links-select-link-form:p1:inst-screen-link
 }
 
+// @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
 interface ScreenLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   to: Extract<Href, { extension: string }>;
   bridge: ChildMfeBridge;
   children?: ReactNode;
 }
+// @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
 
 // @cpt-flow:cpt-template-site-flow-site-links-open-other-screen:p1
 /** A link to another screen: no address, the link role, in the tab order, and opened by a primary click or Enter through the screen domain. */
+// @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-open-in-place
 function ScreenLink({ to, bridge, children, onClick, onKeyDown, ...rest }: ScreenLinkProps) {
   const open = () => {
-    // @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-open-in-place
     openScreen(bridge, to);
     // @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-open-in-place
   };
   // @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
   return (
     <a
-      role="link"
       {...rest}
-      // A block or kit part that renders the link as its own element passes its props through, an unset tab index among them; the link stays in the tab order unless the part sets one.
+      // A block or kit part that renders the link as its own element passes its props through, an unset role and tab index among them; the link keeps its role and stays in the tab order unless the part sets one.
+      role={rest.role ?? 'link'}
       tabIndex={rest.tabIndex ?? 0}
       onClick={(event: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(event);
@@ -129,5 +135,5 @@ function ScreenLink({ to, bridge, children, onClick, onKeyDown, ...rest }: Scree
       {children}
     </a>
   );
-  // @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link
 }
+// @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-render-screen-link

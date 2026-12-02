@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@gears-frontx/ui-kit';
-import { Text } from '@gears-frontx/kit-candidates';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle, Text } from '@gears-frontx/ui-kit';
 import styles from './RecordList.module.css';
 
 export type RecordListItem = {
@@ -30,7 +29,7 @@ export function RecordList({ items }: RecordListProps) {
             <div className={styles.line}>
               <ItemTitle className={styles.title}>{item.title}</ItemTitle>
               {item.meta === undefined ? null : (
-                <Text variant="meta" tone="muted" render={<span />} className={styles.meta}>
+                <Text typography="meta" tone="muted" render={<span />} className={styles.meta}>
                   {item.meta}
                 </Text>
               )}

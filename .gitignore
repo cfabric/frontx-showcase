@@ -57,13 +57,11 @@ site/.frontx/ai/@gears-frontx/frontx-template-mfe-demo/
 site/.frontx/ai/@gears-frontx/frontx-template-calendar-demo/
 site/.frontx/ai/@gears-frontx/frontx-template-site-meta/
 site/.frontx/ai/@gears-frontx/frontx-template-site-brand/
-site/.frontx/ai/@gears-frontx/frontx-template-kit-candidates/
 site/.frontx/ai/@gears-frontx/frontx-template-site-blocks/
 
 # Site copies of this repository's non-screen packages (tooling, brand, components), composed by `npm run site:assemble` into the shell's src-app/verify_packages/ (where the shell's own applied templates keep theirs, so the folder itself stays tracked). One line per claimed package; scripts/validate-templates.mjs fails when this list and the claims differ.
 site/src-app/verify_packages/site-meta/
 site/src-app/verify_packages/site-brand/
-site/src-app/verify_packages/kit-candidates/
 site/src-app/verify_packages/site-blocks/
 
 # BEGIN Constructor Studio

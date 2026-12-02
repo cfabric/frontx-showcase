@@ -1,4 +1,5 @@
-import { Avatar, AvatarBadge, AvatarFallback, type AvatarProps } from '@gears-frontx/ui-kit';
+import { Avatar, AvatarBadge, AvatarFallback } from '@gears-frontx/ui-kit';
+import type { AvatarProps } from '@gears-frontx/ui-kit';
 import type { Presence } from '../../api/types';
 import { identityToneOf, initialsOf, labelOf } from '../../ui/format';
 import type { Translate } from '../../i18n/translate';

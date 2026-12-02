@@ -12,10 +12,10 @@
       "additionalProperties": false,
       "properties": {
         "type": {
-          "x-gts-ref": "/$id"
+          "x-gts-type-ref": "/$id"
         },
         "target": {
-          "x-gts-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.catalogue.screens.catalogue.v1",
+          "x-gts-instance-ref": "gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~frontx.catalogue.screens.catalogue.v1",
           "$comment": "The screen that shows the page: the only target of this action"
         },
         "payload": {
@@ -41,18 +41,22 @@
                 "carousel",
                 "chart",
                 "checkbox",
+                "code-block",
                 "collapsible",
                 "combobox",
                 "command",
                 "context-menu",
+                "data-grid",
                 "data-table",
                 "date-picker",
+                "description-list",
                 "dialog",
                 "direction",
                 "drawer",
                 "dropdown-menu",
                 "empty",
                 "field",
+                "heading",
                 "hover-card",
                 "input",
                 "input-group",
@@ -60,14 +64,17 @@
                 "item",
                 "kbd",
                 "label",
+                "link",
                 "marker",
                 "menubar",
                 "message",
                 "message-scroller",
                 "native-select",
                 "navigation-menu",
+                "page-header",
                 "pagination",
                 "popover",
+                "portal-container",
                 "progress",
                 "questionnaire",
                 "radio-group",
@@ -84,11 +91,13 @@
                 "switch",
                 "table",
                 "tabs",
+                "text",
                 "textarea",
                 "toast",
                 "toggle",
                 "toggle-group",
-                "tooltip"
+                "tooltip",
+                "visually-hidden"
               ],
               "$comment": "The component to show, by its slug: one of the catalogue's components"
             }
@@ -137,7 +146,7 @@
       },
       "seo": {
         "title": "UI Kit",
-        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 64 components and the design token foundations, grouped and searchable.",
+        "description": "Catalogue of @gears-frontx/ui-kit: live examples of all 73 components and the design token foundations, grouped and searchable.",
         "routes": {
           "/components/accordion": {
             "title": "Accordion",
@@ -203,6 +212,10 @@
             "title": "Checkbox",
             "description": "Checkbox examples: a tick box that opts in or out of one independent option, with labels, descriptions and disabled states."
           },
+          "/components/code-block": {
+            "title": "Code Block",
+            "description": "Code Block examples: source code and commands in a titled frame with a copy button, line numbers, diff lines, wrapping and a destructive variant."
+          },
           "/components/collapsible": {
             "title": "Collapsible",
             "description": "Collapsible examples: one section of content the user shows or hides in place from a trigger."
@@ -219,6 +232,10 @@
             "title": "Context Menu",
             "description": "Context Menu examples: a menu of actions that an area of the page opens on right click or long press."
           },
+          "/components/data-grid": {
+            "title": "Data Grid",
+            "description": "Data Grid examples: a table of records with search, sorting and pagination, a custom empty state, a sticky header and a pinned column."
+          },
           "/components/data-table": {
             "title": "Data Table",
             "description": "Data Table examples: tabular data with sorting, optional row selection and pagination, built from one columns and data pair."
@@ -226,6 +243,10 @@
           "/components/date-picker": {
             "title": "Date Picker",
             "description": "Date Picker examples: picking one day or a date range from a calendar that opens in a popover from a button or a typed field."
+          },
+          "/components/description-list": {
+            "title": "Description List",
+            "description": "Description List examples: term and value pairs, stacked or side by side, in the default and the small size."
           },
           "/components/dialog": {
             "title": "Dialog",
@@ -250,6 +271,10 @@
           "/components/field": {
             "title": "Field",
             "description": "Field examples: one form control laid out with its label, its description and its validation message."
+          },
+          "/components/heading": {
+            "title": "Heading",
+            "description": "Heading examples: the display and heading roles of the type ramp, with the heading level chosen apart from the look."
           },
           "/components/hover-card": {
             "title": "Hover Card",
@@ -279,6 +304,10 @@
             "title": "Label",
             "description": "Label examples: a caption that names a form control for assistive technology and drives the control when clicked."
           },
+          "/components/link": {
+            "title": "Link",
+            "description": "Link examples: links inside text in the default, muted and inherited colours, an external link that opens a new tab, and an icon that follows the text."
+          },
           "/components/marker": {
             "title": "Marker",
             "description": "Marker examples: status updates, system notes and labelled breaks inside a conversation thread, each as one muted full-width row."
@@ -303,6 +332,10 @@
             "title": "Navigation Menu",
             "description": "Navigation Menu examples: a site navigation bar whose entries are plain links or triggers that expand into a shared panel of links."
           },
+          "/components/page-header": {
+            "title": "Page Header",
+            "description": "Page Header examples: the title row of a page with an eyebrow or back link, a badge or status, a description, section tabs and actions."
+          },
           "/components/pagination": {
             "title": "Pagination",
             "description": "Pagination examples: links to each page of one paged result set, with previous and next controls and an ellipsis for skipped pages."
@@ -310,6 +343,10 @@
           "/components/popover": {
             "title": "Popover",
             "description": "Popover examples: a floating panel that a trigger opens beside itself, for content and controls that do not need a modal."
+          },
+          "/components/portal-container": {
+            "title": "Portal Container",
+            "description": "Portal Container examples: a provider that names the node every kit popup below it portals into, read back with its hook."
           },
           "/components/progress": {
             "title": "Progress",
@@ -375,6 +412,10 @@
             "title": "Tabs",
             "description": "Tabs examples: panels that share the same screen space, switched from a list of tabs with exactly one panel shown at a time."
           },
+          "/components/text": {
+            "title": "Text",
+            "description": "Text examples: the body, label, meta, mono, micro and key-figure roles of the type ramp, in the default and the muted tone."
+          },
           "/components/textarea": {
             "title": "Textarea",
             "description": "Textarea examples: a styled native multi-line text field that grows with its content."
@@ -395,6 +436,10 @@
             "title": "Tooltip",
             "description": "Tooltip examples: a short visual hint that a trigger shows on hover or keyboard focus."
           },
+          "/components/visually-hidden": {
+            "title": "Visually Hidden",
+            "description": "Visually Hidden examples: the name of an icon-only link and a table caption that a screen reader reads and the screen does not show."
+          },
           "/foundations/semantic-colors": {
             "title": "Semantic Colors",
             "description": "Semantic color tokens of @gears-frontx/ui-kit: every color role the theme defines, shown as swatches in the current light or dark theme."
@@ -406,6 +451,22 @@
           "/foundations/layout-elevation": {
             "title": "Layout & Elevation",
             "description": "Layout and elevation tokens of @gears-frontx/ui-kit: the radius scale, the spacing steps and the shadow and scrim tokens."
+          },
+          "/examples/widgets": {
+            "title": "Widget examples",
+            "description": "Draft dashboard widgets built from @gears-frontx/ui-kit components, fed by mock product handlers."
+          },
+          "/examples/dashboard": {
+            "title": "Dashboard",
+            "description": "A draft dashboard of ui-kit widgets on the kit Grid, with mock product data handlers."
+          },
+          "/foundations/widgets": {
+            "title": "Widgets",
+            "description": "Every draft dashboard widget of @gears-frontx/ui-kit components on the kit Grid, with mock product handlers and a state switch."
+          },
+          "/foundations/grid": {
+            "title": "Grid",
+            "description": "The Grid of @gears-frontx/ui-kit: blocks name a size and a height class, and the spans follow the width of the Grid's container."
           }
         }
       }

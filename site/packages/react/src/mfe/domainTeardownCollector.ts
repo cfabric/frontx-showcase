@@ -3,7 +3,7 @@
  * `ThemeAwareReactLifecycle.unmount()` runs `Root.unmount()`.
  *
  * `Root.unmount()` is synchronous, but it runs every unmounting effect's own
- * cleanup synchronously as part of that same call - including
+ * cleanup synchronously as part of that same call — including
  * `ExtensionDomainSlot`'s own cleanup, which fire-and-forgets its mounter's
  * `detach()` (async: it awaits per-extension unmounts) because React
  * cleanup itself cannot be async. Left alone, the surrounding lifecycle's
@@ -14,7 +14,7 @@
  * `ExtensionDomainSlot` and without `ThemeAwareReactLifecycle` reaching into
  * React internals: `ThemeAwareReactLifecycle.unmount()` opens a collector
  * before calling `Root.unmount()`, `ExtensionDomainSlot`'s cleanup (any
- * depth beneath that root - `Root.unmount()` unmounts the whole subtree in
+ * depth beneath that root — `Root.unmount()` unmounts the whole subtree in
  * one synchronous pass) registers its own detach promise into whichever
  * collector is currently open, and `unmount()` awaits everything collected
  * before it resolves. Module-scoped rather than per-call state because the
@@ -52,7 +52,7 @@ export function collectDomainTeardowns(fn: () => void): Promise<void>[] {
  * Registers a nested domain's own teardown promise with whichever collector
  * is currently open. A no-op outside `collectDomainTeardowns` (e.g. a
  * registry with no `ThemeAwareReactLifecycle` owning this React root, such
- * as a bare `createRoot(...).unmount()` in a test) - the promise still runs
+ * as a bare `createRoot(...).unmount()` in a test) — the promise still runs
  * to completion on its own; nothing here awaits it, so it is still the
  * caller's `void`.
  */

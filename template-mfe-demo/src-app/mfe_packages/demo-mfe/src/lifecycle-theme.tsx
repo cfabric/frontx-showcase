@@ -1,8 +1,8 @@
 import React from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { ExtensionRouter } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { KitThemedLifecycle } from './shared/KitThemedLifecycle';
-import { mfeApp, mfeRegistryOf } from './init';
+import { mfeApp } from './init';
 import { themeRouteTree } from './routes-theme';
 import { BridgeProvider } from './shared/screenRoutes';
 
@@ -19,7 +19,7 @@ class CurrentThemeLifecycle extends KitThemedLifecycle {
   protected renderContent(bridge: ChildMfeBridge): React.ReactNode {
     return (
       <BridgeProvider bridge={bridge}>
-        <ExtensionRouter registry={mfeRegistryOf(mfeApp)} routeTree={themeRouteTree} />
+        <ExtensionRouter routeTree={themeRouteTree} />
       </BridgeProvider>
     );
   }

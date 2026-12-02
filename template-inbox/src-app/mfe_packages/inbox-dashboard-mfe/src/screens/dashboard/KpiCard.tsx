@@ -1,4 +1,5 @@
-import { Badge, type ChartConfig } from '@gears-frontx/ui-kit';
+import { Badge } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 import { StatKpiCard } from '@inbox-shared/blocks/StatCard';
 import type { DashboardKpiCard } from '@inbox-shared/api/dashboardTypes';
 import {

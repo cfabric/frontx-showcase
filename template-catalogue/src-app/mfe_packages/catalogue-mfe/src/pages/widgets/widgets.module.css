@@ -1,0 +1,552 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 72ch;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dashboardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.dashboardHead p {
+  margin: var(--space-1) 0 0;
+}
+
+/* The code sample's height limit, the same two declarations the catalogue's CodeSample block keeps: a long file scrolls inside the CodeBlock's own pre, which the kit CodeBlock caps no other way. */
+.handlerSample pre {
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.dashboard {
+  min-inline-size: 0;
+}
+
+.cell {
+  block-size: 100%;
+  min-block-size: 0;
+  container: widget-cell / inline-size;
+}
+
+.cellBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.loading {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.skeletonLine {
+  block-size: var(--space-4);
+  inline-size: 40%;
+}
+
+.skeletonBlock {
+  min-block-size: var(--space-8);
+}
+
+.failure {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.failure p {
+  margin: 0;
+}
+
+.empty {
+  flex: 1;
+  padding: 0;
+  border: 0;
+}
+
+.metric {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  flex: 1;
+  min-block-size: 0;
+  /* The sparkline takes only the room the number leaves; nothing draws past the card. */
+  overflow: hidden;
+}
+
+.metricHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.metricMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.spark {
+  min-block-size: 0;
+}
+
+/* A cell's description stays on one line (full text in its title), so a low cell keeps its room for the widget. */
+.cellDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.summaryRow dt,
+.summaryRow dd {
+  margin: 0;
+}
+
+.ranked {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rankedRow {
+  display: grid;
+  grid-template-columns: var(--space-4) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.rankedBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.rankedLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* In a narrow cell a long name wraps (anywhere, for a path without spaces) and the value keeps its width, so the line never runs past the cell. */
+.rankedName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.rankedValue {
+  flex-shrink: 0;
+}
+
+.rankedBar {
+  block-size: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--chart-5);
+}
+
+.progressList {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.progressRow {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pieTotal {
+  fill: var(--foreground);
+  font-size: var(--text-heading-2-size);
+  font-weight: 600;
+}
+
+.heatmap {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  container: heatmap / size;
+}
+
+.heatGrid {
+  display: grid;
+  gap: 2px;
+  align-items: center;
+}
+
+.heatLabel {
+  padding-inline-end: var(--space-2);
+  line-height: 7px;
+}
+
+.heatCell {
+  display: block;
+  min-inline-size: var(--space-2);
+  block-size: 7px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+.heatCell[data-level='1'] { background: color-mix(in srgb, var(--chart-5) 25%, var(--muted)); }
+.heatCell[data-level='2'] { background: color-mix(in srgb, var(--chart-5) 50%, var(--muted)); }
+/* Step 3 stops at 65%: a darker step leaves no kit text colour at 4.5:1 on it in the dark theme, where a value tile needs one. */
+.heatCell[data-level='3'] { background: color-mix(in srgb, var(--chart-5) 65%, var(--muted)); }
+.heatCell[data-level='4'] { background: var(--chart-5); }
+
+.heatLegend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.heatLegend .heatCell {
+  inline-size: var(--space-2);
+}
+
+.table {
+  min-inline-size: 0;
+  overflow: auto;
+}
+
+/* The widget's table fits its cell at every width instead of running past it: fixed columns, the text cells ending in an ellipsis, a tighter inline padding than the kit's full-page tables. */
+.table table {
+  table-layout: fixed;
+  inline-size: 100%;
+}
+
+.table th,
+.table td {
+  padding-inline: var(--space-2);
+}
+
+.table th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusColumn {
+  inline-size: 7rem;
+}
+
+.numberColumn {
+  inline-size: 5.5rem;
+}
+
+.table .cellText {
+  max-inline-size: 100%;
+}
+
+/* A link's text leaves room for the link's own new-tab arrow. */
+.table a .cellText {
+  max-inline-size: calc(100% - 1.25em);
+}
+
+.markdown {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.markdown p {
+  margin: 0;
+}
+
+.wrapLegend {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+/* A narrow cell (a small block on a phone) drops what does not fit: the pie legend, the comparison caption, and the header buttons the larger view also has. */
+@container widget-cell (max-width: 14rem) {
+  .wrapLegend,
+  .metricCaption,
+  .wideOnly {
+    display: none;
+  }
+}
+
+.cellActions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.dataDialog[data-size] {
+  inline-size: min(64rem, calc(100% - var(--space-8)));
+  max-inline-size: min(64rem, calc(100% - var(--space-8)));
+}
+
+.dataDialogFull[data-size] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  inline-size: calc(100% - var(--space-4));
+  max-inline-size: calc(100% - var(--space-4));
+  block-size: calc(100% - var(--space-4));
+  max-block-size: calc(100% - var(--space-4));
+}
+
+.dataHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dataActions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.dataBody {
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-block-size: 60vh;
+  overflow: auto;
+}
+
+.dataDialogFull .dataBody {
+  max-block-size: none;
+  align-self: start;
+  max-block-size: 100%;
+}
+
+.dataFooter {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+.dataGrid {
+  min-inline-size: 0;
+}
+
+/* With values in the cells a cell is tall enough for its number. */
+.heatValues {
+  gap: 3px;
+}
+
+/* Each tile is a size container of its own, so its value shows only where the tile is wide enough for it at the kit's label size (the smallest text the kit puts on a control); a narrower tile is a plain colour, its value in its title and its button's name. */
+.heatValues .heatCell {
+  display: grid;
+  place-items: center;
+  block-size: 1.25rem;
+  container-type: inline-size;
+  font-size: var(--text-label-size);
+  line-height: 1;
+}
+
+.heatValues .heatLabel {
+  line-height: 1.25rem;
+}
+
+.heatValue {
+  display: none;
+}
+
+@container (min-width: 1.5rem) {
+  .heatValue {
+    display: block;
+  }
+}
+
+/* The value colour is paired with its fill step: the foreground on the light steps, the card colour (white in light, deep navy in dark) on the full colour. Each pair clears 4.5:1 in both themes. */
+.heatValues .heatCell {
+  color: var(--foreground);
+}
+
+.heatValues .heatCell[data-level='4'] {
+  color: var(--card);
+}
+
+/* Values above the bars and the name at the end of a line: small chart text, the value muted. */
+.valueLabel {
+  fill: var(--muted-foreground);
+  font-size: var(--text-micro-size);
+}
+
+.lineLabel {
+  font-size: var(--text-micro-size);
+  font-weight: 600;
+  /* A halo in the card colour keeps the name readable where it crosses bars or grid lines. */
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* A chart whose marks open their data. */
+.clickable {
+  cursor: pointer;
+}
+
+.heatButton {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.heatButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* A goal on a progress bar: a thin mark across the bar at the goal, its name under the mark. */
+.goalBar {
+  position: relative;
+  padding-block-end: var(--space-4);
+}
+
+.goalMark {
+  position: absolute;
+  inset-block-start: -3px;
+  inline-size: 2px;
+  block-size: calc(100% - var(--space-4) + 6px);
+  translate: -50% 0;
+  border-radius: 1px;
+  background: var(--foreground);
+}
+
+.goalLabel {
+  position: absolute;
+  inset-block-end: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* One line per grid cell: a long value ends in an ellipsis instead of widening the table. */
+.cellText {
+  display: inline-block;
+  max-inline-size: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* The larger view: nearly the whole viewport, the widget or its data filling the body. */
+.expandDialog[data-size] {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+  inline-size: min(95vw, calc(100% - var(--space-4)));
+  max-inline-size: min(95vw, calc(100% - var(--space-4)));
+  block-size: 90vh;
+  max-block-size: 90vh;
+}
+
+.expandBody {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+/* The data table: the picked row (the mark the reader clicked) is highlighted; an opened row's fields sit under it on a quiet fill, names muted. */
+.dataGrid tr[data-picked] > td {
+  background: var(--selection-subtle);
+}
+
+.dataGrid tr[data-detail] > td {
+  background: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+
+/* The row number plugin numbers the detail rows too; their number is hidden, the row they belong to carries it. */
+.dataGrid tr[data-detail] > td:first-child {
+  color: transparent;
+}
+
+/* A field name longer than a narrow first column ends in an ellipsis (full name in its title) instead of running into the value. */
+.detailName {
+  display: block;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The widget types table: every column wraps inside the page width; below 48rem the table scrolls sideways instead of squeezing a column to a letter. */
+.typesTable {
+  table-layout: fixed;
+  inline-size: 100%;
+  min-inline-size: 48rem;
+}
+
+.typesTable th,
+.typesTable td {
+  block-size: auto;
+  padding-block: var(--space-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.typesTable th:first-child {
+  inline-size: 11rem;
+}
+
+/* Lists that outgrow their cell (a phone gives a small cell little width, so rows wrap) scroll inside the cell instead of running past its edge; the scroll box is a named, focusable region while it scrolls. */
+.cellScroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.cellScroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.summary,
+.ranked,
+.progressList,
+.markdown {
+  align-content: start;
+}
+
+/* Kept last so it wins over .heatLegend above: a low cell with a wrapped title has no room left for the legend under seven rows of tiles, so the legend goes and the tiles stay. */
+@container heatmap (max-height: 4.75rem) {
+  .heatLegend {
+    display: none;
+  }
+}

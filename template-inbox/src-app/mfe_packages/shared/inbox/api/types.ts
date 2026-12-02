@@ -2,7 +2,7 @@
  * Inbox domain - API response contracts.
  *
  * Every shape here crosses the mock boundary as JSON, so no field carries a
- * `Date`, a `Map`, or a method: the shell's `RestMockPlugin` short-circuits the request
+ * `Date`, a `Map`, or a method: the inbox's `RestMockPlugin` short-circuits the request
  * with the factory's return value verbatim, and a real backend behind the same
  * service would deliver these as parsed JSON.
  *

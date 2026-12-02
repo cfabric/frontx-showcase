@@ -191,7 +191,7 @@ describe('useCanAccess', () => {
     await waitFor(() => expect(result.current.allow).toBe(true));
     expect(result.current.isResolving).toBe(false);
 
-    // Change query - hook must immediately re-pessimize.
+    // Change query — hook must immediately re-pessimize.
     rerender(QUERY_WRITE);
 
     expect(result.current.allow).toBe(false);
@@ -252,7 +252,7 @@ describe('useCanAccess', () => {
     await waitFor(() => expect(result.current.allow).toBe(true));
     const firstCallCount = canAccess.mock.calls.length;
 
-    // Same logical content, different key order - key stays stable.
+    // Same logical content, different key order — key stays stable.
     rerender(queryB);
 
     expect(canAccess.mock.calls.length).toBe(firstCallCount);
@@ -270,7 +270,7 @@ describe('useCanAccess', () => {
     const app = buildApp(provider);
     // A host that rebuilds its app object around the runtime it already has:
     // same `auth` reference, new app reference. Building a second app from the
-    // same provider would NOT reproduce this - `auth()` constructs a fresh
+    // same provider would NOT reproduce this — `auth()` constructs a fresh
     // runtime object per call, so two builds hand the hook two runtimes and a
     // re-check is then correct.
     const rebuiltApp = { ...app };
@@ -363,7 +363,7 @@ describe('useCanAccess', () => {
     await act(async () => { resolveRecord1('allow'); });
     await waitFor(() => expect(result.current.allow).toBe(true));
 
-    // Different record.id - must re-pessimize.
+    // Different record.id — must re-pessimize.
     rerender(queryB);
 
     expect(result.current.allow).toBe(false);

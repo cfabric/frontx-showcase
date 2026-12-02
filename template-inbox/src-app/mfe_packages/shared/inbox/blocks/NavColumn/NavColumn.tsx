@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-react';
 import {
   Badge,
   Button,
+  Heading,
   Item,
   ItemActions,
   ItemContent,
@@ -14,7 +15,6 @@ import {
   SheetContent,
   SheetTitle,
 } from '@gears-frontx/ui-kit';
-import { Heading } from '@gears-frontx/kit-candidates';
 import { usePortalContainer } from '../../lifecycle/screenContext';
 import { cx } from '../../ui/cx';
 import type { SidebarToggle } from '../../ui/useSidebarToggle';
@@ -57,25 +57,24 @@ function NavRows({ items, selectedId, onSelect }: Pick<NavColumnProps, 'items' |
         {items.map((item) => {
           const selected = item.id === selectedId;
           return (
-            // The kit's ItemGroup is a list; each row is a button, which cannot be the list item itself, so a box that lays nothing out carries the role.
-            <div key={item.id} role="listitem" className={styles.listItem}>
-              <Item
-                size="sm"
-                className={cx(styles.row, selected && styles.rowSelected)}
-                variant={selected ? 'muted' : 'default'}
-                render={
-                  <button type="button" onClick={() => onSelect(item.id)} aria-current={selected ? 'true' : undefined} />
-                }
-              >
-                {item.icon === undefined ? null : <ItemMedia variant="icon">{item.icon}</ItemMedia>}
-                <ItemContent>
-                  <ItemTitle>{item.label}</ItemTitle>
-                </ItemContent>
-                <ItemActions>
-                  <Badge variant="secondary">{item.count}</Badge>
-                </ItemActions>
-              </Item>
-            </div>
+            // The kit's ItemGroup is a list; each row is a button, which the kit wraps in a list item box of its own.
+            <Item
+              key={item.id}
+              size="sm"
+              className={cx(styles.row, selected && styles.rowSelected)}
+              variant={selected ? 'muted' : 'default'}
+              render={
+                <button type="button" onClick={() => onSelect(item.id)} aria-current={selected ? 'true' : undefined} />
+              }
+            >
+              {item.icon === undefined ? null : <ItemMedia variant="icon">{item.icon}</ItemMedia>}
+              <ItemContent>
+                <ItemTitle>{item.label}</ItemTitle>
+              </ItemContent>
+              <ItemActions>
+                <Badge variant="secondary">{item.count}</Badge>
+              </ItemActions>
+            </Item>
           );
         })}
       </ItemGroup>
@@ -150,7 +149,7 @@ export function NavColumn({
       hidden={hidden}
     >
       <div className={styles.header}>
-        <Heading size="heading-2" render={<span />} className={styles.title}>
+        <Heading typography="heading-2" render={<span />} className={styles.title}>
           {title}
         </Heading>
         {actions ? (

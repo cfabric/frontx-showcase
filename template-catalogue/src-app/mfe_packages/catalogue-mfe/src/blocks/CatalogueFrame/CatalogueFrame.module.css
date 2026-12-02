@@ -12,6 +12,11 @@
   flex: 1;
 }
 
+/* The page while the side panel is not drawn: it spans the whole grid instead of auto-placing into the panel's 224px column. Once the panel exists the page takes the second column as before. */
+.layout > :only-child {
+  grid-column: 1 / -1;
+}
+
 .content {
   display: grid;
   /* One column no wider than the frame: an auto column would grow to the widest example's min-content and widen the page on a phone. */

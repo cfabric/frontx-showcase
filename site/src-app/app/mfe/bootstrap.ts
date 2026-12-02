@@ -1,66 +1,63 @@
 /**
  * MFE Bootstrap
  *
- * Registers MFE domains, extensions, and handlers with the FrontX app.
+ * Registers the domains the host implements and the extensions of the MFE
+ * manifests with the FrontX app.
  *
  * MFE manifest configs are fetched at runtime from `generated-mfe-manifests.json`
- * under the build's base, resolved against the document (`manifestsUrl`), so a
- * build made with a relative base reads its own copy wherever it is mounted. The
- * file is a public asset produced by `scripts/generate-mfe-manifests.ts` before
- * each `vite dev` / `vite build`; the JSON shape is identical to what the future
- * backend API will return so the transport swap is a one-line URL change here.
+ * in the shell's own folder (`manifestsUrl`), a public asset produced by
+ * `scripts/generate-mfe-manifests.ts` before each `vite dev` / `vite build`. The
+ * JSON shape is identical to what the future backend API will return so the
+ * transport swap is a one-line URL change here.
  *
- * A `publicPath` in the file may be relative (the production layout writes
- * `mfe/<package>/`); the MFE handler resolves it against the document, which
- * sits in the same folder as the file.
+ * A screen's `publicPath` in the file may be relative: the production layout
+ * (`scripts/layout-dist.ts`) writes `mfe/<package>/`. The MFE handler resolves
+ * it against the document, which the shell is served as from its own folder,
+ * the folder the file sits in. The entries are registered exactly as the file
+ * carries them, so every runtime that registers them from the same file (a
+ * nested app's own bootstrap included) registers the same content.
+ *
+ * From the same file the bootstrap also keeps, for the site's own shell code,
+ * each screen extension's declared route (the registry hands extensions out
+ * without it, and the header links every screen by its canonical address) and
+ * each screen's stylesheet addresses (the screen domain's mount handler starts
+ * their download when the mount starts, `screenStyles.ts`).
  */
 
-import {
-  ExtensionDomainImplementation,
-  ExtensionDomainImplementationFactory,
-  ExclusiveMountStrategy,
-  OptionalMountStrategy,
-  ActionHandler,
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_ACTION_UNMOUNT_EXT,
-  FRONTX_SHARED_PROPERTY_THEME,
-  FRONTX_SHARED_PROPERTY_LANGUAGE,
-  screenDomain,
-  sidebarDomain,
-  popupDomain,
-  overlayDomain,
-} from '@gears-frontx/react';
+import { FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '../../../src/index';
+import type { JSONSchema } from '@gears-frontx/gts-plugin';
+import type { FrontXApp } from '@gears-frontx/react';
 import type {
-  FrontXApp,
   Extension,
   ExtensionDomain,
   MfManifest,
   MfeEntryMF,
-  JSONSchema,
   MfeRegistry,
-  ContainerHooks,
-  DomainContext,
-  ActionPayload,
-  MountStrategy,
-} from '@gears-frontx/react';
-import {
-  CHROME_ACTION_SCHEMAS,
-  CHROME_SET_MENU_COLLAPSED,
-  CHROME_SET_THEME,
-} from './chrome-actions';
-import { screenLoadFailure } from './screenLoadFailure';
+} from '@gears-frontx/react/mfe';
+import { menuLabels, type LabelDictionaryManifest } from './menuLabels';
 
 const MFE_MANIFESTS_FILE = 'generated-mfe-manifests.json';
 
 /**
- * Where the manifest aggregate is served: under the build's base, resolved against the document. The dev server's base is `/`; a production build with the relative base `./` resolves to the folder the document is served from, the root of an origin or any sub-path.
- * @param base - the build's base (`import.meta.env.BASE_URL`)
- * @param documentUrl - the address the document resolves relative references against
+ * Where the manifest aggregate is served: in the shell's own folder.
+ *
+ * A build with a relative base (`./`, the production build) resolves it
+ * against this module's own address rather than the document's: the document
+ * can sit at any address the hosting answers with `index.html`, while every
+ * built module lives in the shell's `assets/` folder (`build.assetsDir` in
+ * vite.config.ts), one level below the aggregate. An absolute base (the dev
+ * server's `/`) is used as it is.
+ *
+ * @param base - The build's base (`import.meta.env.BASE_URL`)
+ * @param moduleUrl - The address of the module asking (`import.meta.url`)
  */
 // @cpt-algo:cpt-site-algo-production-build-layout-resolve-addresses:p2
-export function manifestsUrl(base: string = import.meta.env.BASE_URL, documentUrl: string = document.baseURI): string {
+export function manifestsUrl(base: string, moduleUrl: string): string {
   // @cpt-begin:cpt-site-algo-production-build-layout-resolve-addresses:p2:inst-aggregate-address
-  return new URL(`${base.endsWith('/') ? base : `${base}/`}${MFE_MANIFESTS_FILE}`, documentUrl).href;
+  if (base === '' || base.startsWith('.')) {
+    return new URL(`../${MFE_MANIFESTS_FILE}`, moduleUrl).href;
+  }
+  return new URL(`${base.endsWith('/') ? base : `${base}/`}${MFE_MANIFESTS_FILE}`, moduleUrl).href;
   // @cpt-end:cpt-site-algo-production-build-layout-resolve-addresses:p2:inst-aggregate-address
 }
 
@@ -82,273 +79,179 @@ interface MfeManifestConfig {
   entries: MfeEntryMF[];
   extensions?: Extension[];
   schemas?: JSONSchema[];
+  labelDictionaries?: LabelDictionaryManifest[];
 }
 
-// ─── Domain implementation building blocks ───────────────────────────────────
-//
-// The redesigned domain model owns mount semantics inside the domain
-// implementation. Each domain registered with the registry pairs an
-// `ExtensionDomain` declaration with an `ExtensionDomainImplementationFactory`
-// whose `build(ctx)` constructs an `ExtensionDomainImplementation`. The
-// implementation captures the per-domain mounter and a `ContainerHooks`
-// inside its chosen `MountStrategy` and registers per-action-type handlers
-// that delegate to the strategy.
+/** The two stylesheet lists of one screen, resolved: `sync` is preloaded, `async` is prefetched. */
+export type ScreenStylesheetUrls = { sync: string[]; async: string[] };
 
-class HostContainerHooks implements ContainerHooks {
-  private readonly elements = new Map<string, HTMLElement>();
+/**
+ * The MFE handler's stylesheet base, built the way `@gears-frontx/mfes` builds its own (`MfeHandlerMF.resolvePublicPath` with `AssetBaseUrl.directory`, 0.7.1): `publicPath` (the empty string naming the document's directory) resolved against the document, as a directory whose pathname ends with a slash and that carries no query or hash, so a path joined under it names the exact address the loader later puts in its `link[rel="stylesheet"]` (`injectRemoteStylesheets`, `new URL(path, base)`).
+ * @param publicPath - the manifest's `metaData.publicPath`, relative or absolute
+ * @param documentUrl - the address the document resolves relative references against
+ */
+// @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+export function directoryBase(publicPath: string, documentUrl: string = document.baseURI): string {
+  const resolved = new URL(publicPath === '' ? './' : publicPath, documentUrl);
+  if (!resolved.pathname.endsWith('/')) resolved.pathname += '/';
+  resolved.search = '';
+  resolved.hash = '';
+  return resolved.href;
+}
+// @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 
-  create(extensionId: string): Element {
-    const el = document.createElement('div');
-    el.dataset.extensionId = extensionId;
-    el.style.height = '100%';
-    this.elements.set(extensionId, el);
-    return el;
+/**
+ * The stylesheet addresses of every screen extension, read from the fetched manifest aggregate: for each extension, the paths of its entry's `exposeAssets.css.sync` and `exposeAssets.css.async`, resolved against the `publicPath` of the manifest the entry names (`entry.manifest`, the registered manifest's id, which the loader resolves the same way), itself resolved against the document: the same construction for both lists, because both name files under the package's `assets/`. Built once after the aggregate arrives and read by the screen mount handler (`screenDomain.ts`), which starts the download of a screen's stylesheets when its mount starts instead of after its JavaScript: the sync list is preloaded, because the screen needs those files to paint its first render, and the async list is prefetched, because the loader puts both lists of a screen's stylesheets into its shadow root at mount and the reveal waits for all of them (`whenStylesReady`), while a preload of the async files would compete with the screen's JavaScript for bandwidth on a slow network. An extension with no entry or no CSS in either list collects nothing.
+ * @param manifests - the fetched manifest aggregate
+ * @param documentUrl - the address the document resolves relative references against
+ */
+export function screenStylesheetUrls(
+  manifests: readonly MfeManifestConfig[],
+  documentUrl: string = document.baseURI,
+): Map<string, ScreenStylesheetUrls> {
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  const publicPaths = new Map<string, string>();
+  const entries = new Map<string, MfeEntryMF>();
+  // The aggregate is read before the bootstrap disables a malformed package, so every list and item is checked here.
+  const listOf = <T,>(items: unknown): T[] => (Array.isArray(items) ? items.filter((item): item is T => typeof item === 'object' && item !== null) : []);
+  // The registry keeps the first package that claims an id, so the stylesheet maps keep the first package's record too.
+  for (const config of listOf<MfeManifestConfig>(manifests)) {
+    const publicPath = config.manifest?.metaData?.publicPath;
+    if (typeof config.manifest?.id === 'string' && typeof publicPath === 'string' && !publicPaths.has(config.manifest.id)) publicPaths.set(config.manifest.id, publicPath);
+    for (const entry of listOf<MfeEntryMF>(config.entries)) if (!entries.has(entry.id)) entries.set(entry.id, entry);
   }
-
-  destroy(extensionId: string, container?: Element): void {
-    if (!container || this.elements.get(extensionId) === container) {
-      this.elements.delete(extensionId);
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  const urls = new Map<string, ScreenStylesheetUrls>();
+  for (const config of listOf<MfeManifestConfig>(manifests)) {
+    for (const extension of listOf<Extension>(config.extensions)) {
+      const entry = entries.get(extension.entry);
+      const publicPath = entry ? publicPaths.get(entry.manifest) : undefined;
+      if (entry === undefined || publicPath === undefined) continue;
+      const base = directoryBase(publicPath, documentUrl);
+      const resolve = (paths: readonly string[]) => paths.map((path) => new URL(path, base).href);
+      const sync = resolve([...entry.exposeAssets?.css?.sync ?? []]);
+      const async = resolve([...entry.exposeAssets?.css?.async ?? []]);
+      if (sync.length === 0 && async.length === 0) continue;
+      urls.set(extension.id, { sync, async });
     }
   }
+  return urls;
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
 }
 
-// The two readers below state, to TypeScript, an invariant the type system
-// already enforces at runtime: `chrome-actions.ts` closes each chrome payload
-// around a single required field of a declared type, and the mediator validates
-// an action against that schema before it resolves any handler for it. So a
-// handler never sees a payload missing its field, and neither reader is a
-// refusal path a caller can trigger - reaching a throw means the schema and the
-// handler disagree about the payload, which is a defect in one of the two.
+/** The stylesheet addresses the screen mount handler hints at mount, set once the aggregate has been read. */
+let screenStylesheets: ReadonlyMap<string, ScreenStylesheetUrls> = new Map();
 
-function readThemeId(payload: Record<string, unknown> | undefined): string {
-  const themeId = payload?.themeId;
-  if (typeof themeId !== 'string') {
-    throw new Error(
-      '[MFE Bootstrap] set_theme payload has no string themeId; the action schema should have refused this action before it reached the handler',
-    );
-  }
-  return themeId;
+/** A screen's stylesheet addresses, once the aggregate has been read; `undefined` for a screen with none or before that. */
+export function screenStylesheetsOf(extensionId: string): ScreenStylesheetUrls | undefined {
+  return screenStylesheets.get(extensionId);
 }
 
-function readCollapsed(payload: Record<string, unknown> | undefined): boolean {
-  const collapsed = payload?.collapsed;
-  if (typeof collapsed !== 'boolean') {
-    throw new Error(
-      '[MFE Bootstrap] set_menu_collapsed payload has no boolean collapsed; the action schema should have refused this action before it reached the handler',
-    );
-  }
-  return collapsed;
-}
+/** Every extension's declared `route` in the aggregate, by extension id; the registry hands extensions out without it. */
+let declaredRoutes: ReadonlyMap<string, string> = new Map();
 
-class ScreenDomainImpl extends ExtensionDomainImplementation {
-  private readonly strategy: ExclusiveMountStrategy;
-
-  constructor(
-    ctx: DomainContext,
-    hooks: ContainerHooks,
-    registry: MfeRegistry,
-    domainId: string,
-    app: FrontXApp,
-  ) {
-    super();
-    this.strategy = new ExclusiveMountStrategy(ctx.mounter, hooks, registry, domainId);
-    // The injected framework router's own settled-action report path (the
-    // mount execution algorithm of the FrontX extension domain governance
-    // feature) reflects this mount into the URL once the strategy settles -
-    // no domain-implementation call is needed for it.
-    // A failed mount is reported for the screen container's error state and still fails the action.
-    // @cpt-dod:cpt-site-dod-production-build-layout-failure-report:p2
-    // @cpt-algo:cpt-site-algo-production-build-layout-report-mount-failure:p2
-    ctx.registerHandler(
-      FRONTX_ACTION_MOUNT_EXT,
-      ActionHandler.fromFunction(async (_t, p) => {
-        try {
-          // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
-          await this.strategy.mount(p as ActionPayload);
-          // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-try-mount
-        } catch (error) {
-          // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
-          const subject = p?.subject;
-          const history = p?.history;
-          screenLoadFailure.report(typeof subject === 'string' ? subject : undefined, history === 'replace' || history === 'none' ? history : 'push');
-          throw error;
-          // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-catch-report
-        }
-        // @cpt-begin:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
-        screenLoadFailure.clear();
-        // @cpt-end:cpt-site-algo-production-build-layout-report-mount-failure:p2:inst-clear-on-success
-      }),
-    );
-    // The host chrome a mounted screen may drive. The one thing neither the
-    // action schema nor the domain declaration can decide is whether THIS host
-    // runs the plugin the action needs - `themes` and `layout` are both opt-in
-    // - so each handler resolves rather than throws when it does not: chrome is
-    // decoration around a screen, and a request the shell cannot honour should
-    // leave the screen running instead of failing its chain.
-    ctx.registerHandler(
-      CHROME_SET_THEME,
-      ActionHandler.fromFunction((_t, p) => {
-        if (typeof app.actions.changeTheme !== 'function') {
-          console.warn('[MFE Bootstrap] set_theme ignored: no themes plugin on this host');
-        } else {
-          app.actions.changeTheme({ themeId: readThemeId(p) });
-        }
-        return Promise.resolve();
-      }),
-    );
-    ctx.registerHandler(
-      CHROME_SET_MENU_COLLAPSED,
-      ActionHandler.fromFunction((_t, p) => {
-        if (typeof app.actions.toggleMenuCollapsed !== 'function') {
-          console.warn('[MFE Bootstrap] set_menu_collapsed ignored: no layout plugin on this host');
-        } else {
-          app.actions.toggleMenuCollapsed({ collapsed: readCollapsed(p) });
-        }
-        return Promise.resolve();
-      }),
-    );
-  }
-
-  protected getMountStrategies(): MountStrategy[] {
-    return [this.strategy];
-  }
-}
-
-class OptionalDomainImpl extends ExtensionDomainImplementation {
-  private readonly strategy: OptionalMountStrategy;
-
-  constructor(ctx: DomainContext, hooks: ContainerHooks, registry: MfeRegistry, domainId: string) {
-    super();
-    this.strategy = new OptionalMountStrategy(ctx.mounter, hooks, registry, domainId);
-    ctx.registerHandler(
-      FRONTX_ACTION_MOUNT_EXT,
-      ActionHandler.fromFunction(async (_t, p) => {
-        await this.strategy.mount(p as ActionPayload);
-      }),
-    );
-    ctx.registerHandler(
-      FRONTX_ACTION_UNMOUNT_EXT,
-      ActionHandler.fromFunction(async (_t, p) => {
-        await this.strategy.unmount!(p as ActionPayload);
-      }),
-    );
-  }
-
-  protected getMountStrategies(): MountStrategy[] {
-    return [this.strategy];
-  }
-}
-
-class ScreenDomainFactory extends ExtensionDomainImplementationFactory {
-  constructor(
-    private readonly registry: MfeRegistry,
-    private readonly app: FrontXApp,
-  ) { super(); }
-  build(ctx: DomainContext): ScreenDomainImpl {
-    return new ScreenDomainImpl(ctx, new HostContainerHooks(), this.registry, screenDomain.id, this.app);
-  }
-}
-
-class OptionalDomainFactory extends ExtensionDomainImplementationFactory {
-  constructor(
-    private readonly registry: MfeRegistry,
-    private readonly domainId: string,
-  ) { super(); }
-  build(ctx: DomainContext): OptionalDomainImpl {
-    return new OptionalDomainImpl(ctx, new HostContainerHooks(), this.registry, this.domainId);
-  }
+/** The route an extension declares in the manifest aggregate, once it has been read: what the site's navigation links a screen by. */
+export function declaredRouteOf(extensionId: string): string | undefined {
+  return declaredRoutes.get(extensionId);
 }
 
 /**
- * Scoped schema registration: only register schemas whose $id matches an action ID
- * declared by at least one entry in this package. Action schemas are validated
- * against declared entry actions; non-action schemas (derived ExtensionDomain
- * and Extension type schemas owned by parent MFEs) are registered separately
- * via `registerNonActionSchemas` because they have no action ID counterpart.
+ * The declared route of every extension in the aggregate, by extension id.
+ * @param manifests - the fetched manifest aggregate
  */
-function collectDeclaredActionIds(entries: MfeEntryMF[]): Set<string> {
-  const declaredActionIds = new Set<string>();
-  for (const entry of entries) {
-    for (const actionId of entry.actions) declaredActionIds.add(actionId);
-    for (const actionId of entry.domainActions) declaredActionIds.add(actionId);
-  }
-  return declaredActionIds;
-}
-
-const GTS_SCHEMA_ID_PREFIX = 'gts://';
-
-/** A schema's `$id` is its type id behind the `gts://` prefix, so it is an action schema exactly when that type id is a declared action id. */
-function isDeclaredActionSchema(schemaId: string, declaredActionIds: ReadonlySet<string>): boolean {
-  return schemaId.startsWith(GTS_SCHEMA_ID_PREFIX) && declaredActionIds.has(schemaId.slice(GTS_SCHEMA_ID_PREFIX.length));
-}
-
-function registerScopedSchemas(
-  registry: MfeRegistry,
-  schemas: JSONSchema[],
-  declaredActionIds: Set<string>,
-): void {
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
-  for (const schema of schemas) {
-    const schemaId = schema.$id;
-    if (!schemaId) continue;
-    if (isDeclaredActionSchema(schemaId, declaredActionIds)) {
-      registry.typeSystem.registerSchema(schema);
+export function extensionRoutes(manifests: readonly MfeManifestConfig[]): Map<string, string> {
+  const routes = new Map<string, string>();
+  for (const config of Array.isArray(manifests) ? manifests : []) {
+    const extensions: unknown = config?.extensions;
+    if (!Array.isArray(extensions)) continue;
+    for (const extension of extensions as Array<{ id?: unknown; route?: unknown } | null>) {
+      if (typeof extension?.id === 'string' && typeof extension.route === 'string') routes.set(extension.id, extension.route);
     }
   }
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
+  return routes;
 }
 
 /**
- * Register schemas that are not action schemas. Derived `ExtensionDomain` and
- * `Extension` type schemas declared by a parent MFE (e.g., demo-mfe's widgets
- * domain derived schema) must be registered before any leaf MFE's extension
- * instance is validated against the chain - per the schema registration
- * rule of the FrontX MFE registry feature (parent registers schemas before
- * entries / extensions). The action-id-match filter
- * in `registerScopedSchemas` does not apply to these schemas because their
- * `$id` is a domain or extension type ID, not an action ID.
- *
- * `gtsPlugin.registerSchema` accepts a schema registered twice, so
- * registering all non-action schemas across all packages in a first pass
- * is safe and keeps the schema chain available before any leaf-MFE extension
- * registration.
+ * What one bootstrap run knows while it walks the packages: which packages
+ * and extensions it disabled, which package registered each entry and
+ * domain, and which ids belong to a disabled package.
  */
-function registerNonActionSchemas(
-  registry: MfeRegistry,
-  schemas: JSONSchema[],
-  declaredActionIds: Set<string>,
-): void {
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
-  for (const schema of schemas) {
-    const schemaId = schema.$id;
-    if (!schemaId) continue;
-    if (!isDeclaredActionSchema(schemaId, declaredActionIds)) {
-      registry.typeSystem.registerSchema(schema);
-    }
-  }
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
+interface BootstrapRun {
+  /** Ids of the packages and extensions the run disabled, in order. */
+  readonly disabled: string[];
+  /** Entry or domain id of a disabled package, to that package's manifest id. */
+  readonly disabledOwners: Map<string, string>;
+  /** Entry or domain id to the manifest id of the package that registered it first. */
+  readonly registeredBy: Map<string, string>;
 }
 
 /**
- * First pass over every package: register all non-action schemas on the gts
- * singleton so leaf-MFE extension validation later in the second pass can chain
- * through derived schemas declared by parent MFEs (regardless of iteration
- * order in `generated-mfe-manifests.json`).
+ * First pass over every package: register every schema with an `$id` it
+ * ships (its action types, and any derived `ExtensionDomain` or `Extension`
+ * type a parent MFE declares) before any instance. A domain or entry names
+ * action types and an extension chains through derived types by GTS type
+ * reference, which the store requires to exist, so registering every
+ * package's schemas first keeps the walk independent of the order of
+ * `generated-mfe-manifests.json`.
+ * `registerSchema` resolves no reference and keeps the first definition of an
+ * id, so the order within this pass does not matter.
  */
-function registerAllNonActionSchemas(
+function registerAllSchemas(
   registry: MfeRegistry,
   manifests: readonly MfeManifestConfig[],
-): void {
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
-  for (const config of manifests) {
-    if (!config.schemas) continue;
-    registerNonActionSchemas(
-      registry,
-      config.schemas,
-      collectDeclaredActionIds(config.entries),
-    );
+  run: BootstrapRun,
+): MfeManifestConfig[] {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
+  return manifests.filter((config) =>
+    disablingOnFailure(registry, config, run, () => {
+      for (const schema of config.schemas ?? []) {
+        if (schema.$id) registry.typeSystem.registerSchema(schema);
+      }
+    }),
+  );
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
+}
+
+/**
+ * Runs one package's registration step. A step that throws disables that
+ * package alone: the failure is reported and the walk goes on with every other
+ * package, so one rejected manifest or entry never stops the shell or another
+ * microfrontend (`cpt-frontx-adr-mfe-asset-discovery`).
+ *
+ * @returns true when the step completed
+ */
+function disablingOnFailure(
+  registry: MfeRegistry,
+  config: MfeManifestConfig,
+  run: BootstrapRun,
+  step: () => void,
+): boolean {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
+  try {
+    step();
+    return true;
+  } catch (error) {
+    const packageId = config?.manifest?.id ?? 'unknown';
+    console.error(`[MFE Bootstrap] Disabling the MFE package '${packageId}':`, error);
+    run.disabled.push(packageId);
+    // What the package declared stays unusable for every later extension,
+    // except an id that belongs to someone else: a host domain, or an entry
+    // or domain another package registered. A package that registers the id
+    // after this one failed takes it over (`claim`), so the manifests' order
+    // never decides whether its extensions run.
+    const declared = [config?.entries, config?.domains]
+      .flatMap((items): unknown[] => (Array.isArray(items) ? items : []))
+      .map((item) => (item as { id?: unknown } | null)?.id)
+      .filter((id): id is string => typeof id === 'string');
+    for (const id of declared) {
+      const owner = run.registeredBy.get(id);
+      if (hostOwnsDomain(registry, id) || (owner !== undefined && owner !== packageId)) continue;
+      run.disabledOwners.set(id, packageId);
+    }
+    return false;
   }
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
 }
 
 /**
@@ -357,32 +260,50 @@ function registerAllNonActionSchemas(
  * extensions. Foreign-domain extensions (those whose target domain is owned by
  * a different runtime, like the widgets domain owned by demo-mfe's child
  * FrontX app) MUST NOT be registered on the host registry; they reach their
- * owning runtime through a content-addressed dispatcher (per Phase 2.6 -
- * the content-addressed discovery of the FrontX framework composition
- * feature).
+ * owning runtime through a content-addressed dispatcher: that runtime reads
+ * the same manifests and registers the extensions whose `domain` is the GTS
+ * instance ID of a domain it owns.
  */
 function hostOwnsDomain(registry: MfeRegistry, domainId: string): boolean {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   return registry.getDomain(domainId) !== undefined;
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
 }
 
-async function registerMfePackage(
+/**
+ * Registers one package's manifest, domains and entries, after every
+ * package's schemas and before any package's extensions. Runs for every
+ * package before any extension is
+ * registered, because an extension's `domain` and `entry` are GTS instance
+ * references the store requires to exist, and a package's extension may name
+ * a domain another package declares (widgets-fixture-a's widgets target the
+ * widgets domain demo-mfe declares), whatever order the manifests come in.
+ */
+function registerMfePackageEntities(
   registry: MfeRegistry,
   config: MfeManifestConfig,
-): Promise<void> {
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-action-schemas
-  if (config.schemas) {
-    registerScopedSchemas(registry, config.schemas, collectDeclaredActionIds(config.entries));
+  run: BootstrapRun,
+): void {
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
+  const packageId = config.manifest.id;
+  // The extensions pass iterates this list later, outside the guard of a
+  // package's own step, so a value that is not a list disables the package here.
+  if (config.extensions != null && !Array.isArray(config.extensions)) {
+    throw new TypeError(`the extensions of the MFE package '${packageId}' are not a list`);
   }
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-action-schemas
+  const claim = (id: string): void => {
+    if (!run.registeredBy.has(id)) run.registeredBy.set(id, packageId);
+    run.disabledOwners.delete(id);
+  };
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   // register() validates each instance against its schema and throws on
-  // failure - invalid manifests/entries fail startup loudly rather than
-  // persisting broken state into the registry. The aggregator script inlines
-  // the resolved MfManifest object into each entry's `manifest` field so the
-  // host registers entries opaquely - no spread/override needed here.
+  // failure; the caller disables the package whose instance threw. Each entry names its manifest by
+  // id, so the manifest is registered first and entries are registered opaquely -
+  // no spread/override needed here.
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
   registry.typeSystem.register(config.manifest);
-  // Registration order: schemas → manifest → domains → entries → extensions.
+  // Registration order: every package's schemas, then manifest -> domains ->
+  // entries per package, then every package's extensions (`bootstrapMFE`).
   // Domains MUST be registered before any extension references them so the
   // content-addressed dispatcher can resolve target-domain ownership at the
   // GTS runtime store. Domain registration is opaque - the aggregator passes
@@ -390,64 +311,107 @@ async function registerMfePackage(
   for (const domain of config.domains ?? []) {
     console.info(`[MFE Bootstrap] Registering domain ${domain.id}`);
     registry.typeSystem.register(domain);
+    claim(domain.id);
   }
   for (const entry of config.entries) {
     registry.typeSystem.register(entry);
+    claim(entry.id);
   }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
+}
+
+/** Registers one package's extensions, after every package's entities. */
+async function registerMfePackageExtensions(
+  registry: MfeRegistry,
+  config: MfeManifestConfig,
+  run: BootstrapRun,
+): Promise<void> {
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   for (const extension of config.extensions ?? []) {
-    // Only extensions whose target domain is owned by this host registry are
-    // registered here. Extensions targeting a domain owned by another FrontX
-    // app (e.g., widgets-fixture-a's two widget extensions target the widgets
-    // domain owned by demo-mfe's child app) are dispatched to the owning
-    // runtime by that runtime's own bootstrap.
-    if (!hostOwnsDomain(registry, extension.domain)) {
-      // This host doesn't own the target domain, so it must not admit/mount
-      // this extension - but the declaration still has to be on the type
-      // system: `x-gts-ref` admission validation for an action originating
-      // here (e.g. Hello World's ping dispatched at the shell's own registry,
-      // escalating down to widget-a two hops away) checks referenced entities
-      // against the store before the action ever reaches cross-hop routing.
-      // Every `GtsPlugin` copy of the realm shares that store, so the
-      // declaration registered here is the one every runtime of the page
-      // sees; an isolated `GtsPlugin` keeps a private store and does not
-      // share it. Registering opaquely here (no `registerExtension`/mounting)
-      // admits nothing for mounting.
-      registry.typeSystem.register(extension);
-      continue;
+    const extensionId = extension?.id ?? 'unknown';
+    try {
+      // An extension of an enabled package may still name an entry or a
+      // domain a disabled package declared: what a disabled package
+      // registered before it failed is not available to any other package.
+      const owner = run.disabledOwners.get(extension.entry) ?? run.disabledOwners.get(extension.domain);
+      if (owner !== undefined) {
+        const what = run.disabledOwners.has(extension.entry)
+          ? `entry '${extension.entry}'`
+          : `domain '${extension.domain}'`;
+        throw new Error(`its ${what} belongs to the disabled MFE package '${owner}'`);
+      }
+      await registerMfePackageExtension(registry, extension);
+    } catch (error) {
+      console.error(`[MFE Bootstrap] Disabling the extension '${extensionId}':`, error);
+      run.disabled.push(extensionId);
     }
-    await registry.registerExtension(extension);
-    // The extension's own entry address, if it declares a route, is
-    // supplied automatically at mount through the injected router's occupant
-    // value (ADR 0036) - no shared-property broadcast to keep in step with
-    // registration.
   }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
 }
+
+/** Registers one extension of a package; a rejection propagates to the caller. */
+async function registerMfePackageExtension(registry: MfeRegistry, extension: Extension): Promise<void> {
+  // Only extensions whose target domain is owned by this host registry are
+  // registered here. Extensions targeting a domain owned by another FrontX
+  // app (e.g., widgets-fixture-a's two widget extensions target the widgets
+  // domain owned by demo-mfe's child app) are dispatched to the owning
+  // runtime by that runtime's own bootstrap.
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
+  if (!hostOwnsDomain(registry, extension.domain)) {
+    // This host doesn't own the target domain, so it must not admit/mount
+    // this extension - but it still needs the declaration present on its
+    // own type system: a registry's type system is not
+    // guaranteed to share the realm store (an isolated `GtsPlugin` does
+    // not), and `x-gts-instance-ref` admission validation for an
+    // action originating here (e.g. Hello World's ping dispatched at the
+    // shell's own registry, escalating down to widget-a two hops away)
+    // checks referenced entities against THIS store, before the action
+    // ever reaches cross-hop routing. Registering opaquely here (no
+    // `registerExtension`/mounting) mirrors the widgets-host's own
+    // registration of foreign-domain entities in
+    // `bootstrapWidgetsRuntime`.
+    registry.typeSystem.register(extension);
+    return;
+  }
+  await registry.registerExtension(extension);
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
+  // The extension's own entry address, if it declares a route, is
+  // supplied automatically at mount through the router's occupant value -
+  // no shared-property broadcast to keep in step with registration.
+}
+
+/**
+ * Registers one extension domain this host implements, together with the
+ * types its declaration names, on `app`'s registry.
+ */
+export type DomainRegistration = (app: FrontXApp) => void;
 
 /**
  * Bootstrap MFE system for the host application.
  *
- * Registers the chrome action schemas on the registry's type system first,
- * then synchronously registers the four well-known domains (screen, sidebar,
- * popup, overlay) - the injected framework router (`app.mfeRouter`) admits
- * each one automatically through the runtime's router port (the FrontX ADR
- * on the extension routing port); no shell-owned routing wiring is built
- * here. It then broadcasts the initial shared properties
- * (theme, language) and asynchronously registers the extensions declared in
- * `generated-mfe-manifests.json`.
+ * Runs each of `domains` first, so every domain the host implements is
+ * registered before the manifest walk decides, per extension, whether this
+ * host admits it (`hostOwnsDomain`). The registry admits an extension only
+ * when its domain is already registered, so a domain registered after the
+ * walk admits none of the extensions the manifests declare for it. A package
+ * or an extension the registry or the type system rejects, one whose domain
+ * is unknown included, is disabled alone and the walk goes on; a failure of
+ * one microfrontend never reaches the shell. The registry
+ * admits each routed domain to the router of `@gears-frontx/routing` that
+ * the framework injects into it, and starts and stops the domain when its
+ * root attaches and detaches; this function builds no routing wiring. It then
+ * broadcasts the initial shared properties (theme, language) and
+ * asynchronously registers the extensions declared in
+ * `generated-mfe-manifests.json`, logging one summary of the ids it disabled.
  *
- * Mount/unmount lifecycle is not driven here: `ExtensionDomainSlot` itself
- * starts/stops a routed domain's own URL observer from its own attach/detach
- * (ADR 0036, D10/D11) - this function builds no routing wiring at all.
+ * Mount/unmount lifecycle is not driven here.
  *
  * @param app - FrontX application instance
+ * @param domains - The registrations of the domains this host implements
  */
 // @cpt-flow:cpt-site-flow-production-build-layout-load-screens:p2
 // @cpt-dod:cpt-site-dod-production-build-layout-mount-independent-bootstrap:p2
-export async function bootstrapMFE(app: FrontXApp): Promise<void> {
+export async function bootstrapMFE(app: FrontXApp, domains: readonly DomainRegistration[]): Promise<void> {
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-no-registry
   const registry = app.mfeRegistry;
   if (!registry) {
@@ -455,28 +419,10 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
   }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-no-registry
 
-  // The chrome action schemas must be on the type system before any action
-  // carrying one of these types can be dispatched, and `registerDomain` is the
-  // first thing a mounted screen can act against.
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
-  for (const schema of CHROME_ACTION_SCHEMAS) {
-    registry.typeSystem.registerSchema(schema);
-  }
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-chrome-schemas
-
-  // The shipped `screenDomain` is spread rather than edited: the framework
-  // declaration stays the default every template gets, and this shell opts
-  // itself into the two chrome actions its handlers above answer. The
-  // declaration's `extensionsActions` is deliberately untouched - listing them
-  // there would make them mandatory for every screen extension in the repo.
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
-  registry.registerDomain(
-    { ...screenDomain, actions: [...screenDomain.actions, CHROME_SET_THEME, CHROME_SET_MENU_COLLAPSED] },
-    new ScreenDomainFactory(registry, app),
-  );
-  registry.registerDomain(sidebarDomain, new OptionalDomainFactory(registry, sidebarDomain.id));
-  registry.registerDomain(popupDomain, new OptionalDomainFactory(registry, popupDomain.id));
-  registry.registerDomain(overlayDomain, new OptionalDomainFactory(registry, overlayDomain.id));
+  for (const registerDomain of domains) {
+    registerDomain(app);
+  }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-domains
 
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-broadcast-properties
@@ -487,11 +433,17 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-broadcast-properties
 
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-resolve-aggregate-url
-  const aggregateUrl = manifestsUrl();
+  const aggregateUrl = manifestsUrl(import.meta.env.BASE_URL, import.meta.url);
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-resolve-aggregate-url
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-fetch-aggregate
   console.info(`[MFE Bootstrap] Fetching MFE manifests from ${aggregateUrl}`);
-  const response = await fetch(aggregateUrl);
+  // The aggregate declares the extensions the shell registers at startup:
+  // it is on the critical path to their mounts. It also keeps its name across
+  // builds while the chunks it names carry a content hash, so a copy the
+  // browser stored from an earlier build names files a later build has
+  // removed: `no-cache` makes the browser check its copy with the server on
+  // every start, whatever caching headers the host sends.
+  const response = await fetch(aggregateUrl, { cache: 'no-cache', priority: 'high' });
   if (!response.ok) {
     throw new Error(
       `[MFE Bootstrap] Failed to load MFE manifests from ${aggregateUrl}: ${response.status} ${response.statusText}`,
@@ -499,6 +451,12 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
   }
   const manifests = (await response.json()) as MfeManifestConfig[];
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-fetch-aggregate
+
+  // The stylesheet addresses of every screen and the declared routes, read once from the aggregate.
+  // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  screenStylesheets = screenStylesheetUrls(manifests);
+  // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
+  declaredRoutes = extensionRoutes(manifests);
 
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-empty
   if (manifests.length === 0) {
@@ -508,15 +466,34 @@ export async function bootstrapMFE(app: FrontXApp): Promise<void> {
     return;
   }
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-if-empty
-  // First pass: register every package's non-action schemas (derived
-  // ExtensionDomain / Extension type schemas) so leaf-MFE extension validation
-  // in the second pass can chain through them regardless of manifest order.
-  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
-  registerAllNonActionSchemas(registry, manifests);
-  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-non-action-schemas
+  // Three passes, each over every package, so no reference to a type,
+  // manifest, domain or entry depends on manifest order: schemas, then
+  // manifests, domains and entries, then extensions. Extensions are checked
+  // one by one, so one whose type references another extension needs it
+  // earlier. A lifecycle hook's action `target` is checked at registration
+  // too, so it must be the hooked instance itself or one registered earlier:
+  // a domain's hook can target no declared extension, since every domain
+  // registers first.
+  // A package whose schemas, manifest, domains or entries the type system
+  // rejects is disabled alone and takes no part in the later passes.
   // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
-  for (const config of manifests) {
-    await registerMfePackage(registry, config);
+  const run: BootstrapRun = { disabled: [], disabledOwners: new Map(), registeredBy: new Map() };
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
+  const withSchemas = registerAllSchemas(registry, manifests, run);
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-schemas-first
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
+  const enabled = withSchemas.filter((config) =>
+    disablingOnFailure(registry, config, run, () => registerMfePackageEntities(registry, config, run)),
+  );
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-declarations
+  // @cpt-begin:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
+  for (const config of enabled) {
+    await registerMfePackageExtensions(registry, config, run);
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-extensions
   // @cpt-end:cpt-site-flow-production-build-layout-load-screens:p2:inst-register-packages
+  if (run.disabled.length > 0) {
+    console.warn(`[MFE Bootstrap] Disabled ${run.disabled.length}: ${run.disabled.join(', ')}`);
+  }
+  menuLabels.configure(enabled, aggregateUrl, registry.typeSystem);
 }

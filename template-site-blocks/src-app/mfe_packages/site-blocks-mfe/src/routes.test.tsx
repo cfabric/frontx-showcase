@@ -1,8 +1,6 @@
 import './test-support/jsdomBrowserApis';
 import { render, screen } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { showcaseEntries } from '@gears-frontx/site-blocks/showcase';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,8 +8,9 @@ import en from './screens/blocks/i18n/en.json';
 import { blocksRouteTree } from './routes';
 import { findBlock } from './screens/blocks/BlocksPages';
 import { ScreenFrame } from './shared/ScreenFrame';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from './shellContract';
 
-/** Renders the route tree at a path, over the page address (the standalone mode of the screen's router). */
+/** Renders the route tree at a path, over the page address (the screen's router with no occupant value, as in a test, reads the pathname). */
 function renderBlocksAt(pathname: string) {
   window.history.replaceState(null, '', pathname);
   const { bridge } = createMfeBridgeFixture({
@@ -21,7 +20,7 @@ function renderBlocksAt(pathname: string) {
   });
   return render(
     <ScreenFrame bridge={bridge}>
-      <EngineProvider routeTree={blocksRouteTree} history={adaptProviderHistory(resolveNavigationHistory(), undefined)} />
+      <ExtensionRouter routeTree={blocksRouteTree} />
     </ScreenFrame>
   );
 }

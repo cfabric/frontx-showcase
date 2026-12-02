@@ -20,9 +20,9 @@ A collection of related pages: small whole-card links in a grid that fits as man
 
 | Role | Part |
 |------|------|
-| Card that navigates | kit-candidates `Card` with `render={link}`, kit `CardHeader` and `CardContent` |
-| Title | kit-candidates `CardTitle` rendered as `h3` |
-| Eyebrow | kit-candidates `Text` (`label`, muted) |
+| Card that navigates | kit `Card` with `render={link}`, kit `CardHeader` and `CardContent` |
+| Title | kit `CardTitle` rendered as `h3` |
+| Eyebrow | kit `Text` (`label`, muted) |
 | Sentence | kit `CardDescription` |
 
 ## Layout

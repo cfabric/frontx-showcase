@@ -108,10 +108,9 @@ describe('checkTemplateShape', () => {
     expect(checkTemplateShape(nested).join('\n')).toMatch(/claims src-app\/verify_packages\/tool-check\/src\/; only/);
   });
 
-  it('accepts the brand, kit candidate and block templates: non-screen packages under src-app/verify_packages/, one beside a screen package', () => {
+  it('accepts the brand and block templates: non-screen packages under src-app/verify_packages/, one beside a screen package', () => {
     const planned = {
       'site-brand': ['src-app/verify_packages/site-brand/'],
-      'kit-candidates': ['src-app/verify_packages/kit-candidates/'],
       'site-blocks': ['src-app/verify_packages/site-blocks/', 'src-app/mfe_packages/site-blocks-mfe/'],
     };
     const dirs = Object.entries(planned).map(([name, packages]) => {

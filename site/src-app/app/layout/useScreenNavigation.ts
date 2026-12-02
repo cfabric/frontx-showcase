@@ -1,15 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  useFrontX,
-  useDomainExtensions,
-  useMountedExtensions,
-  FRONTX_ACTION_MOUNT_EXT,
-  FRONTX_SCREEN_DOMAIN,
-  screenDomain,
-  type Extension,
-  type ScreenExtension,
-} from '@gears-frontx/react';
-import { bootstrapOnce } from '@/app/mfe/bootstrapOnce';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useFrontX } from '@gears-frontx/react';
+import { useDomainExtensions, type Extension } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN, screenDomain, type ScreenExtension } from '../../../src/index';
+import { bootstrapSettled } from '@/app/mfe/bootstrapOnce';
+import { declaredRouteOf } from '@/app/mfe/bootstrap';
+import { screenState } from '@/app/mfe/screenState';
 import { NAV_GROUP_NAMES } from './navGroups';
 import { buildNavigation, type NavEntry } from './navigation';
 
@@ -21,7 +17,7 @@ export interface ScreenNavigation {
 }
 
 /**
- * Registration validated the extension against the screen schema, which requires a route and a presentation block; the registry still types what it returns as the base `Extension`, so this narrows it by what the schema guarantees instead of asserting it.
+ * Registration validated the extension against the screen schema, which requires a route and a presentation block; the registry hands extensions out without their `route` and types them as the base `Extension`, so the route is joined back from the manifest aggregate (`declaredRouteOf`) and this narrows the result by what the schema guarantees instead of asserting it.
  */
 // @cpt-algo:cpt-site-algo-shell-layout-navigation-read-screens:p1
 function isScreenExtension(extension: Extension): extension is ScreenExtension {
@@ -38,7 +34,7 @@ export function useScreenNavigation(): ScreenNavigation {
   const app = useFrontX();
   const { mfeRegistry } = app;
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-read-registry
-  const mountedId = useMountedExtensions(FRONTX_SCREEN_DOMAIN)[0]?.id;
+  const mountedId = useSyncExternalStore(screenState.subscribe, screenState.getSnapshot);
   const registered = useDomainExtensions(FRONTX_SCREEN_DOMAIN);
   // @cpt-end:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-read-registry
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-track-bootstrap
@@ -46,7 +42,8 @@ export function useScreenNavigation(): ScreenNavigation {
 
   useEffect(() => {
     let cancelled = false;
-    bootstrapOnce(app).then(
+    // The screen container starts the bootstrap with the domains it implements; the navigation only waits for it.
+    bootstrapSettled().then(
       () => {
         if (!cancelled) setBootstrap('settled');
       },
@@ -69,7 +66,8 @@ export function useScreenNavigation(): ScreenNavigation {
     if (bootstrap === 'failed' || !mfeRegistry) return [];
     // @cpt-end:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-if-not-ready
     // @cpt-begin:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-return-navigation
-    return buildNavigation(registered.filter(isScreenExtension), domainKey, mountedId, NAV_GROUP_NAMES);
+    const withRoutes = registered.map((extension): Extension => ({ ...extension, route: declaredRouteOf(extension.id) }) as Extension);
+    return buildNavigation(withRoutes.filter(isScreenExtension), domainKey, mountedId, NAV_GROUP_NAMES);
     // @cpt-end:cpt-site-algo-shell-layout-navigation-read-screens:p1:inst-return-navigation
   }, [registered, domainKey, mountedId, bootstrap, mfeRegistry]);
 

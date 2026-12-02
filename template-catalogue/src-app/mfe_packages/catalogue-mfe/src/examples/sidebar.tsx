@@ -1,4 +1,10 @@
 import {
+  Card,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
   Separator,
   Sidebar,
   SidebarContent,
@@ -41,7 +47,7 @@ import {
   UsersIcon,
 } from 'lucide-react';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 
 import { Section } from '../shared';
 
@@ -64,6 +70,11 @@ function ShellFrame({ height, children }: { height: string; children: ReactNode 
       style={{
         contain: 'layout paint',
         height,
+        // A frame is a grid item of its Section, so it carries an automatic
+        // content-based minimum; without min-width:0 it would refuse to
+        // shrink under that minimum instead of taking the card's width.
+        // contain's paint clipping keeps the demo inside the frame.
+        minWidth: 0,
         border: 'var(--border-width) solid var(--border)',
         borderRadius: 'var(--radius-xl)',
       }}
@@ -508,6 +519,52 @@ function RowAnatomy() {
   );
 }
 
+const PANEL_FILES = [
+  { path: 'src/app/main.tsx', note: 'Entry point' },
+  { path: 'src/app/routes.ts', note: 'Route table' },
+  { path: 'src/screens/inbox.tsx', note: 'Inbox screen' },
+  { path: 'package.json', note: 'Scripts and dependencies' },
+];
+
+/* A file explorer: a contained, non-collapsible sidebar inside a panel
+ * Card, with the shown file marked aria-current="true". */
+function PanelExplorer() {
+  const [shown, setShown] = useState(PANEL_FILES[0]?.path ?? '');
+  return (
+    <Card variant="panel" style={{ height: '22rem' }}>
+      <SidebarProvider contained style={{ '--sidebar-width': '14rem' } as CSSProperties}>
+        <Sidebar collapsible="none">
+          <SidebarContent style={{ padding: 'var(--space-3)' }}>
+            <ItemGroup>
+              {PANEL_FILES.map((file) => (
+                <Item
+                  key={file.path}
+                  size="sm"
+                  render={
+                    <button
+                      type="button"
+                      aria-current={file.path === shown ? 'true' : undefined}
+                      onClick={() => setShown(file.path)}
+                    />
+                  }
+                >
+                  <ItemContent>
+                    <ItemTitle>{file.path}</ItemTitle>
+                    <ItemDescription>{file.note}</ItemDescription>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset render={<div />}>
+          <div style={{ padding: 'var(--space-6)' }}>{shown}</div>
+        </SidebarInset>
+      </SidebarProvider>
+    </Card>
+  );
+}
+
 export default function SidebarExample() {
   return (
     <>
@@ -527,7 +584,7 @@ export default function SidebarExample() {
       </Section>
 
       <Section title="Collapsible modes">
-        <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-3)' }}>
           <ModeShell collapsible="offcanvas" title='collapsible="offcanvas" - slides fully out' />
           <ModeShell collapsible="icon" title='collapsible="icon" - shrinks to a 48px rail' />
           <ModeShell
@@ -540,7 +597,7 @@ export default function SidebarExample() {
       </Section>
 
       <Section title="Variants">
-        <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-3)' }}>
           <VariantShell variant="sidebar" />
           <VariantShell variant="floating" />
           <VariantShell variant="inset" />
@@ -549,6 +606,10 @@ export default function SidebarExample() {
 
       <Section title="Menu row anatomy">
         <RowAnatomy />
+      </Section>
+
+      <Section title="Inside a container">
+        <PanelExplorer />
       </Section>
     </>
   );

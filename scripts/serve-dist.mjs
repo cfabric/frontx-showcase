@@ -20,8 +20,8 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
 };
-// Exported so the tests hold it to the Caddyfile's.
-export const HASHED = /^\/(?:mfe\/[^/]+\/)?assets\//;
+// Exported so the tests hold it to the Caddyfile's. Every file under an `assets/` folder (the host's and each remote's) carries a content hash in its name, and so does every file a build writes under a `shared/` folder (the host's and each remote's); for `shared/` the file's own name must carry a run of 16 or more hex characters, so a shared file that keeps its name across builds stays `no-cache`.
+export const HASHED = /^\/(?:mfe\/[^/]+\/)?(?:assets\/|shared\/(?:[^/]+\/)*[^/]*[0-9a-f]{16}[^/]*$)/;
 
 /** Content types of the files a build writes; anything else is served as bytes. */
 const TYPES = {

@@ -16,7 +16,7 @@ The head of a demo screen.
 
 ## Parts and layout
 
-A flex column, gap `--space-2`. Title: kit candidate `Heading` on the heading-1 role rendered as `h1`. Description: kit candidate `Text`, muted.
+A flex column, gap `--space-2`. Title: kit `Heading` on the heading-1 role rendered as `h1`. Description: kit `Text`, muted.
 
 ## Replaces
 

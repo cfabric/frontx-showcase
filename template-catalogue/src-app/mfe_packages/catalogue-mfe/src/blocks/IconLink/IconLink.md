@@ -4,7 +4,7 @@ A link of the catalogue's meta size with an icon before or after its text: the w
 
 ## When to use
 
-Wherever a catalogue page links with an icon; plain text links inside a sentence use kit-candidate `Link` directly.
+Wherever a catalogue page links with an icon; plain text links inside a sentence use kit `Link` directly.
 
 ## Props
 
@@ -17,7 +17,7 @@ Wherever a catalogue page links with an icon; plain text links inside a sentence
 
 ## Parts and roles
 
-Kit-candidate `Link` inside `Text` in the `meta` role, so the link takes the 12px meta size; the colour, the underline on hover and the focus ring are the `Link`'s own.
+Kit `Link` inside `Text` in the `meta` role, so the link takes the 12px meta size; the colour, the underline on hover and the focus ring are the `Link`'s own.
 
 ## Reproduces
 

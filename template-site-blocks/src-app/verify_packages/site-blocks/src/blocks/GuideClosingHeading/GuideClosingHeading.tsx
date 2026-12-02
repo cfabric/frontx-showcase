@@ -1,5 +1,4 @@
-import { Separator } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Separator, Heading, Text } from '@gears-frontx/ui-kit';
 
 import styles from './GuideClosingHeading.module.css';
 
@@ -25,7 +24,7 @@ export function GuideClosingHeading({ id, title, lead }: GuideClosingHeadingProp
       {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-guide-closing-heading:p1:inst-rule */}
       <div className={styles.heading}>
         {/* @cpt-begin:cpt-template-site-blocks-algo-docs-blocks-guide-closing-heading:p1:inst-heading */}
-        <Heading id={id} size="display" tabIndex={-1} className={styles.title}>
+        <Heading id={id} typography="display" tabIndex={-1} className={styles.title}>
           {title}
         </Heading>
         {/* @cpt-end:cpt-template-site-blocks-algo-docs-blocks-guide-closing-heading:p1:inst-heading */}

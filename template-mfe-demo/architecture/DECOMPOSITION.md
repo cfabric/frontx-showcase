@@ -212,7 +212,7 @@ How the site composes the template, deep-links into its screens, lays out the pr
   - The data loading screen: query states with retry, the profile card with trimmed, null-safe values, the optimistic edit with rollback and reload.
   - The shared state screen: the theme name and seven swatches captioned with their token pairs, painted with the palette the screen's kit scope and the document's overrides give.
   - The screen hooks: live shared property value, translations with English fallback and latest-load-wins, and the shadow host's direction.
-  - Each screen's composition of blocks, kit components and kit candidates, with no stylesheet; its translation files; accessible names, landmarks and announced loading states.
+  - Each screen's composition of blocks, kit components, with no stylesheet; its translation files; accessible names, landmarks and announced loading states.
 
 - **Out of scope**:
   - The nested widgets page (nested widgets feature).

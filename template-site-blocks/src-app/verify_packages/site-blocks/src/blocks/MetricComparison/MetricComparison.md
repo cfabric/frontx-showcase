@@ -24,7 +24,7 @@ The block carries no figure of its own: every word on a card is a prop. The site
 
 ## Kit parts
 
-- Frame: `SectionFrame`. Card: kit candidate `Card`; title kit candidate `CardTitle` (`h3`); unit and benefit kit candidate `Text` (meta, muted); explanation kit candidate `Text` (muted) under a kit `Separator`; a kit `Separator` across the band's bottom edge.
+- Frame: `SectionFrame`. Card: kit `Card`; title kit `CardTitle` (`h3`); unit and benefit kit `Text` (meta, muted); explanation kit `Text` (muted) under a kit `Separator`; a kit `Separator` across the band's bottom edge.
 
 ## Layout
 

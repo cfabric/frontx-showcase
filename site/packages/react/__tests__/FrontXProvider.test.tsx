@@ -1,5 +1,5 @@
 /**
- * Integration tests for FrontXProvider - QueryClient wiring and MFE root sharing.
+ * Integration tests for FrontXProvider — QueryClient wiring and MFE root sharing.
  *
  * Covers:
  *   - FrontXProvider: reads the app-owned QueryClient from queryCache()/queryCacheShared()
@@ -16,7 +16,7 @@ import React from 'react';
 import { act, render, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientContext } from '@tanstack/react-query';
 import type { MockState } from '@gears-frontx/framework';
-import type { MfeContextValue } from '@gears-frontx/react';
+import type { MfeContextValue } from '@gears-frontx/react/mfe';
 import {
   loadFreshHelpers,
   ownedApps,
@@ -272,7 +272,7 @@ describe('FrontXProvider reuses a shared QueryClient across MFE roots', () => {
     const queryFnAlpha = vi.fn(() => Promise.resolve('data-from-alpha'));
     const queryFnBeta = vi.fn(() => Promise.resolve('data-from-beta'));
 
-    // Both descriptors share the same key - cache hit expected on second render.
+    // Both descriptors share the same key — cache hit expected on second render.
     const descriptorAlpha = makeQueryDescriptor(['shared-key'], queryFnAlpha);
     const descriptorBeta = makeQueryDescriptor(['shared-key'], queryFnBeta);
 
@@ -291,7 +291,7 @@ describe('FrontXProvider reuses a shared QueryClient across MFE roots', () => {
     const mfe1Value = makeContextValue('mfe-alpha');
     const mfe2Value = makeContextValue('mfe-beta');
 
-    // MFE alpha fetches first - populates the shared cache.
+    // MFE alpha fetches first — populates the shared cache.
     const { result: result1 } = renderHook(
       () => useApiQuery<string>(descriptorAlpha),
       { wrapper: makeMfeWrapper(mfe1Value) }
@@ -301,14 +301,14 @@ describe('FrontXProvider reuses a shared QueryClient across MFE roots', () => {
     expect(result1.current.data).toBe('data-from-alpha');
     expect(queryFnAlpha).toHaveBeenCalledOnce();
 
-    // MFE beta uses the same key - gets the cached result from alpha.
+    // MFE beta uses the same key — gets the cached result from alpha.
     const { result: result2 } = renderHook(
       () => useApiQuery<string>(descriptorBeta),
       { wrapper: makeMfeWrapper(mfe2Value) }
     );
 
     await waitFor(() => expect(result2.current.data).toBeDefined());
-    // Both MFEs see the same data - cache is shared.
+    // Both MFEs see the same data — cache is shared.
     expect(result2.current.data).toBe('data-from-alpha');
     // Beta's queryFn was NOT called because the cache was already populated.
     expect(queryFnBeta).not.toHaveBeenCalled();

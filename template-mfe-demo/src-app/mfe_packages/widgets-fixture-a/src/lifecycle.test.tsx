@@ -1,13 +1,13 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 
 /** Records `createRoot(container)` calls: each container gets its own Root. */
 const createRootSpy = vi.fn();
 const rootRenderSpy = vi.fn();
 const rootUnmountSpy = vi.fn();
-/** Whether the host has adopted this runtime's link: the navigation facade refuses until it has (the real router returns a fresh refusing facade while no occupant value exists). */
+/** Whether the host has adopted this runtime's link: the navigation facade refuses until it has (the real `navigation()` throws while no occupant value exists). */
 let linkAdopted = false;
-/** Counts `app.mfeRouter.navigation()` resolutions. */
+/** Counts `navigation()` resolutions (routing-tanstack). */
 const navigationResolveSpy = vi.fn();
 /** Counts `ThemeAwareReactLifecycle` constructions: one per mounted container. */
 const themeAwareConstructSpy = vi.fn();
@@ -34,31 +34,20 @@ let navigationLocation = { pathname: '/', search: '' };
  * `navigation.replace(...)`), and it is real, user-facing behaviour
  * this suite's render-fidelity trade-off must not also hide.
  */
+const facade = {
+  navigate: vi.fn(),
+  replace: (path: string) => {
+    if (navigationReplaceThrows) {
+      const err = navigationReplaceThrows;
+      navigationReplaceThrows = null;
+      throw err;
+    }
+    navigationReplaceSpy(path);
+  },
+  location: () => navigationLocation,
+};
+
 vi.mock('@gears-frontx/react', () => {
-  const fakeFrameworkRouter = {
-    navigation: () => {
-      navigationResolveSpy();
-      if (!linkAdopted) {
-        const refuse = (): never => {
-          throw new Error('navigation refused: no occupant value');
-        };
-        return { navigate: refuse, replace: refuse, location: refuse };
-      }
-      return facade;
-    },
-  };
-  const facade = {
-      navigate: vi.fn(),
-      replace: (path: string) => {
-        if (navigationReplaceThrows) {
-          const err = navigationReplaceThrows;
-          navigationReplaceThrows = null;
-          throw err;
-        }
-        navigationReplaceSpy(path);
-      },
-      location: () => navigationLocation,
-  };
   // Opaque - `ExtensionRouter` is faked below (returns `null`), so nothing
   // ever reads this registry's own shape.
   const fakeMfeRegistry = {};
@@ -70,50 +59,68 @@ vi.mock('@gears-frontx/react', () => {
         get mfeRegistry() {
           return fakeMfeRegistry;
         },
-        mfeRouter: fakeFrameworkRouter,
       };
     },
   };
   return {
-    ActionHandler: class ActionHandler {
-      static {
-        void 0;
-      }
-    },
-    ThemeAwareReactLifecycle: class ThemeAwareReactLifecycle {
-      constructor(private readonly app: { mfeRegistry: unknown }) {
-        themeAwareConstructSpy();
-      }
-      mount(container: Element | ShadowRoot): void {
-        void this.app.mfeRegistry;
-        createRootSpy(container);
-        rootRenderSpy();
-      }
-      async unmount(): Promise<void> {
-        rootUnmountSpy();
-      }
-    },
     createFrontX: () => {
       createFrontXSpy();
       return fakeAppBuilder;
     },
-    microfrontends: () => ({}),
     effects: () => ({}),
     queryCacheShared: () => ({}),
     mock: () => ({}),
-    gtsPlugin: {},
-    ExtensionRouter: () => null,
-    FRONTX_ACTION_MOUNT_EXT: 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~',
-    FRONTX_SCREEN_DOMAIN: 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1',
   };
 });
+
+vi.mock('@gears-frontx/react/mfe', () => ({
+  ActionHandler: class ActionHandler {
+    static {
+      void 0;
+    }
+  },
+  ThemeAwareReactLifecycle: class ThemeAwareReactLifecycle {
+    constructor(private readonly app: { mfeRegistry: unknown }) {
+      themeAwareConstructSpy();
+    }
+    mount(container: Element | ShadowRoot): void {
+      void this.app.mfeRegistry;
+      createRootSpy(container);
+      rootRenderSpy();
+    }
+    async unmount(): Promise<void> {
+      rootUnmountSpy();
+    }
+  },
+  microfrontends: () => ({}),
+}));
+
+vi.mock('@gears-frontx/gts-plugin', () => ({
+  gtsPlugin: {},
+  FRONTX_ACTION_MOUNT_EXT: 'gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~',
+}));
 
 vi.mock('@gears-frontx/routing-tanstack', () => ({
   createRootRoute: (opts: unknown) => ({ ...(opts as object), addChildren: (children: unknown) => ({ ...(opts as object), children }) }),
   createRoute: (opts: unknown) => opts,
   Outlet: () => null,
   useSearch: () => ({}),
+  ExtensionRouter: () => null,
+  // The real `navigation()` reads the occupant value the host supplies at mount and refuses without one.
+  navigation: () => {
+    navigationResolveSpy();
+    if (!linkAdopted) {
+      const refuse = (): never => {
+        throw new Error('navigation refused: no occupant value');
+      };
+      return { navigate: refuse, replace: refuse, location: refuse };
+    }
+    return facade;
+  },
 }));
+
+// The route tree is never rendered here (ExtensionRouter is faked), so the kit its pages import is replaced by an empty module: loading the whole kit only to leave it unused made the first import of the lifecycle outlast the test timeout.
+vi.mock('@gears-frontx/ui-kit', () => ({}));
 
 const PING = 'gts.frontx.mfes.comm.action.v1~frontx.widgets.test.widget_ping.v1~';
 const ALPHA = 'gts.frontx.mfes.ext.extension.v1~frontx.widgets.fixture_a.widget_alpha.v1';

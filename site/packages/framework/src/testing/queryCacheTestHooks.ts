@@ -6,7 +6,7 @@
  * These wrap internal `Symbol.for()` slots so tests can assert lifecycle
  * invariants (shared QueryClient identity, retainer counts, broadcast targets,
  * deferred-join resolver/activator) without duplicating opaque symbol keys at
- * the test boundary. Runtime shape remains internal - tests should read here
+ * the test boundary. Runtime shape remains internal — tests should read here
  * instead of calling `Symbol.for('frontx:query-cache:…')` directly.
  *
  * Exposed only through `@gears-frontx/framework/testing`. Not re-exported from

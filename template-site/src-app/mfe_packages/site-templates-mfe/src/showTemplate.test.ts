@@ -1,30 +1,44 @@
-import { describe, expect, it } from 'vitest';
-import type { FrontXApp } from '@gears-frontx/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SHOW_TEMPLATE_ACTION } from '@site-shared/navigation/siteScreens';
 import { showTemplateHandler } from './showTemplate';
 
-/** An app whose navigation facade records the paths it is moved to. */
-function recordingApp(withRouter = true) {
-  const replaced: string[] = [];
-  const navigation = { navigate: () => undefined, replace: (path: string) => void replaced.push(path), location: () => ({ pathname: '/', search: '' }) };
-  const app = { mfeRouter: withRouter ? { navigation: () => navigation } : undefined } as unknown as FrontXApp;
-  return { app, replaced };
-}
+const { replaced, ownSubroute } = vi.hoisted(() => ({ replaced: [] as string[], ownSubroute: { present: true } }));
+
+// routing-tanstack's navigation facade, recording the paths it is moved to; without an own subroute a move throws, as the real facade's does outside a host.
+vi.mock('@gears-frontx/routing-tanstack', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@gears-frontx/routing-tanstack')>();
+  return {
+    ...actual,
+    navigation: () => ({
+      navigate: () => undefined,
+      replace: (path: string) => {
+        if (!ownSubroute.present) throw new Error('no own subroute');
+        replaced.push(path);
+      },
+      location: () => ({ pathname: '/', search: '' }),
+    }),
+  };
+});
+
+afterEach(() => {
+  replaced.length = 0;
+  ownSubroute.present = true;
+});
 
 describe('the show_template handler', () => {
   it("replaces the templates screen's own entry with the named template's page", async () => {
-    const { app, replaced } = recordingApp();
-    await showTemplateHandler(app).handleAction(SHOW_TEMPLATE_ACTION, { template: 'template-shell' });
+    await showTemplateHandler().handleAction(SHOW_TEMPLATE_ACTION, { template: 'template-shell' });
     expect(replaced).toEqual(['/template-shell']);
   });
 
   it('refuses a payload without a string template by rejecting, and moves nowhere', async () => {
-    const { app, replaced } = recordingApp();
-    await expect(showTemplateHandler(app).handleAction(SHOW_TEMPLATE_ACTION, { guide: 'template-shell' })).rejects.toThrow(/no string template/);
+    await expect(showTemplateHandler().handleAction(SHOW_TEMPLATE_ACTION, { guide: 'template-shell' })).rejects.toThrow(/no string template/);
     expect(replaced).toEqual([]);
   });
 
-  it('refuses to act in an app built without a router, by rejecting', async () => {
-    await expect(showTemplateHandler(recordingApp(false).app).handleAction(SHOW_TEMPLATE_ACTION, { template: 'template-shell' })).rejects.toThrow(/without microfrontends/);
+  it('refuses to act in a runtime without its own subroute, by rejecting', async () => {
+    ownSubroute.present = false;
+    await expect(showTemplateHandler().handleAction(SHOW_TEMPLATE_ACTION, { template: 'template-shell' })).rejects.toThrow(/no own subroute/);
+    expect(replaced).toEqual([]);
   });
 });

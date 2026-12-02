@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildDocsVersions, buildLibsData, buildTemplatesOutline, DOCS_OUTPUT, inventoryTemplateDir, LIBS_OUTPUT, MAX_KEY_FILE_BYTES, parseSourceSpec, plainDashes, readKeyFiles, runSiteData, screenTargets, stringifyGenerated, TEMPLATES_GUIDE, TEMPLATES_OUTPUT } from './site-data.mjs';
+import { SCREEN_ONLY_ECOSYSTEM } from './policy-pins.mjs';
 
 const SHA = '3b6cddb2a700ae76bc5e1991204e127de566d597';
 const SHELL_SPEC = `github:acme/templates//template-shell@${SHA}`;
@@ -65,20 +66,23 @@ function makeRepo() {
     '@gears-frontx/cli@0.3.0': { gitHead: RELEASE },
     '@gears-frontx/ui-kit@0.4.0': { gitHead: RELEASE },
     '@gears-frontx/routing@0.3.0': { gitHead: RELEASE },
-    '@gears-frontx/routing-tanstack@0.3.0': { gitHead: RELEASE },
+    '@gears-frontx/routing-tanstack@0.4.3': { gitHead: RELEASE },
     '@gears-frontx/mfes@0.3.1': { gitHead: PATCH },
   };
-  const deps = { '@gears-frontx/ui-kit': '0.4.0', '@gears-frontx/mfes': '0.3.1', '@gears-frontx/routing': '0.3.0', '@gears-frontx/routing-tanstack': '0.3.0' };
+  // The ecosystem packages only a screen uses: not dependencies of the site application, carried by its lock file and its node_modules instead. The fixture pins the policy's own table, so the two stay visibly in step.
+  const screenOnly = { '@gears-frontx/routing-tanstack': '0.4.3', '@gears-frontx/vite-plugin-mfe-gts': '0.1.0-alpha.2' };
+  expect(screenOnly).toEqual(SCREEN_ONLY_ECOSYSTEM);
+  const deps = { '@gears-frontx/ui-kit': '0.4.0', '@gears-frontx/mfes': '0.3.1', '@gears-frontx/routing': '0.3.0' };
   write('site/package.json', { name: 'shell', dependencies: { ...deps, '@gears-frontx/demo-mfe': '1.0.0', lodash: '1' } });
   write('site/package-lock.json', {
     packages: {
-      ...Object.fromEntries(Object.entries(deps).map(([name, version]) => [`node_modules/${name}`, locked(name, version)])),
+      ...Object.fromEntries([...Object.entries(deps), ...Object.entries(screenOnly)].map(([name, version]) => [`node_modules/${name}`, locked(name, version)])),
       'node_modules/@gears-frontx/demo-mfe': { link: true, resolved: 'src-app/mfe_packages/demo-mfe' },
       'node_modules/@gears-frontx/react': { link: true, resolved: 'packages/react' },
       'packages/react': { version: '0.2.0-alpha.10' },
     },
   });
-  for (const [name, version] of Object.entries(deps)) write(`site/node_modules/${name}/package.json`, { name, version, description: `The ${name.split('/')[1]} package.` });
+  for (const [name, version] of Object.entries({ ...deps, ...screenOnly })) write(`site/node_modules/${name}/package.json`, { name, version, description: `The ${name.split('/')[1]} package.` });
   write('site/packages/react/package.json', { name: '@gears-frontx/react', version: '0.2.0-alpha.10', description: `React bindings for ${'Gears'} FrontX.` });
   write('package.json', { name: 'repo', packageManager: 'npm@10.9.4', devDependencies: { '@gears-frontx/cli': '0.3.0' } });
   write('package-lock.json', { packages: { 'node_modules/@gears-frontx/cli': locked('@gears-frontx/cli', '0.3.0') } });
@@ -230,7 +234,7 @@ describe('the libs data', () => {
     expect(buildLibsData(root, registry).libraries).toEqual([
       { package: '@gears-frontx/mfes', version: '0.3.1', description: 'The mfes package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${PATCH}`, sourceCommit: 'ec7cf98' },
       { package: '@gears-frontx/routing', version: '0.3.0', description: 'The routing package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${RELEASE}`, sourceCommit: '00f71b2' },
-      { package: '@gears-frontx/routing-tanstack', version: '0.3.0', description: 'The routing-tanstack package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${RELEASE}`, sourceCommit: '00f71b2' },
+      { package: '@gears-frontx/routing-tanstack', version: '0.4.3', description: 'The routing-tanstack package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${RELEASE}`, sourceCommit: '00f71b2' },
       { package: '@gears-frontx/ui-kit', version: '0.4.0', description: 'The ui-kit package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${RELEASE}`, sourceCommit: '00f71b2' },
     ]);
   });
@@ -241,7 +245,7 @@ describe('the libs data', () => {
     expect(libs.vars).toEqual({
       mfesVersion: '0.3.1',
       routingVersion: '0.3.0',
-      routingTanstackVersion: '0.3.0',
+      routingTanstackVersion: '0.4.3',
       uiKitVersion: '0.4.0',
       reactVersion: '0.2.0-alpha.10',
       routingBlobUrl: `https://github.com/constructorfabric/gears-frontx/blob/${RELEASE}`,
@@ -282,6 +286,27 @@ describe('the libs data', () => {
     const { '@gears-frontx/mfes': _mfes, ...rest } = site.dependencies;
     write('site/package.json', { ...site, dependencies: rest });
     expect(() => buildLibsData(root, registry)).toThrow(/@gears-frontx\/mfes is not a dependency of the site's application/);
+  });
+
+  it('lists a library only the screens use at the version the lock file resolves, though the site application does not depend on it', () => {
+    const site = JSON.parse(readFileSync(path.join(root, 'site/package.json'), 'utf8'));
+    expect(site.dependencies['@gears-frontx/routing-tanstack']).toBeUndefined();
+    expect(buildLibsData(root, registry).libraries).toContainEqual({ package: '@gears-frontx/routing-tanstack', version: '0.4.3', description: 'The routing-tanstack package.', sourceUrl: `https://github.com/constructorfabric/gears-frontx/tree/${RELEASE}`, sourceCommit: '00f71b2' });
+  });
+
+  it('refuses a screen-only library the lock file does not resolve at the pin table\'s version', () => {
+    const lock = JSON.parse(readFileSync(path.join(root, 'site/package-lock.json'), 'utf8'));
+    write('site/package-lock.json', { packages: { ...lock.packages, 'node_modules/@gears-frontx/routing-tanstack': locked('@gears-frontx/routing-tanstack', '0.4.2') } });
+    expect(() => buildLibsData(root, registry)).toThrow('@gears-frontx/routing-tanstack: site/package-lock.json resolves 0.4.2, the screen-only pin of scripts/policy-pins.mjs is 0.4.3');
+    write('site/package-lock.json', { packages: { ...lock.packages, 'node_modules/@gears-frontx/routing-tanstack': undefined } });
+    expect(() => buildLibsData(root, registry)).toThrow('@gears-frontx/routing-tanstack: site/package-lock.json resolves nothing, the screen-only pin of scripts/policy-pins.mjs is 0.4.3');
+  });
+
+  it('leaves the screens\' build plugin out of the libraries, though the lock file resolves and installs it', () => {
+    const lock = JSON.parse(readFileSync(path.join(root, 'site/package-lock.json'), 'utf8'));
+    expect(lock.packages['node_modules/@gears-frontx/vite-plugin-mfe-gts'].version).toBe('0.1.0-alpha.2');
+    const names = buildLibsData(root, registry).libraries.map((entry) => entry.package);
+    expect(names).not.toContain('@gears-frontx/vite-plugin-mfe-gts');
   });
 });
 

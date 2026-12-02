@@ -1,14 +1,14 @@
 import { render, screen } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@site-shared/shellContract';
+import { router } from '@gears-frontx/routing';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import en from './screens/home/i18n/en.json';
 import { homeRouteTree } from './routes';
 import { ScreenFrame } from './shared/ScreenFrame';
 
-/** Renders the route tree at a page address, as a standalone mount reads it. */
+/** Renders the route tree at a page address, as a standalone mount reads it: no entry address, so the router reads the whole page path. */
 function renderAt(pathname: string) {
   window.history.replaceState(null, '', pathname);
   const { bridge } = createMfeBridgeFixture({
@@ -16,10 +16,9 @@ function renderAt(pathname: string) {
     extensionId: 'ext.home',
     initialProperties: { [FRONTX_SHARED_PROPERTY_LANGUAGE]: 'en' },
   });
-  const history = adaptProviderHistory(resolveNavigationHistory(), undefined);
   return render(
     <ScreenFrame bridge={bridge} languages={['en']}>
-      <EngineProvider routeTree={homeRouteTree} history={history} />
+      <ExtensionRouter routeTree={homeRouteTree} />
     </ScreenFrame>
   );
 }
@@ -28,10 +27,13 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')));
   // The router restores scroll on navigation; jsdom does not implement scrolling.
   vi.stubGlobal('scrollTo', vi.fn());
+  // Outside a host the runtime has no occupant value, and the router refuses to name an entry address; a standalone mount has none.
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   window.history.replaceState(null, '', '/');
 });
 

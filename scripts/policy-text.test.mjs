@@ -1,9 +1,11 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
 import { checkText, inDashScope, inScope, runPolicyText } from './policy-text.mjs';
+import { APPLIED_TEMPLATES } from './shell-changes.mjs';
 
 const EM = '\u2014';
 const EN = '\u2013';
@@ -113,10 +115,69 @@ describe('runPolicyText', () => {
     expect(checked).toBe(2);
   });
 
-  it('refuses a long dash in a Studio file and in an applied file the site left as it ships, where the other rules do not look', () => {
+  it('refuses a long dash in a Studio file and in a site file no template applied, where the other rules do not look', () => {
     write('.cf-studio/c.md', `studio-owned ${EM}\nexported from Figma\n`);
     write('site/src-app/app/d.ts', `// applied by the shell ${EN}\n// the ACV workspace\n`);
     const { errors } = runPolicyText(root);
     expect(errors).toEqual(['.cf-studio/c.md:1: an em dash (U+2014); use "-"', 'site/src-app/app/d.ts:1: an en dash (U+2013); use "-"']);
+  });
+  describe('applied template files, by provenance and the shell change ledger', () => {
+    const SHELL = '@gears-frontx/frontx-template-shell';
+    beforeEach(() => {
+      write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: SHELL, sourceSpec: 'github:o/r//template-shell@abc' }]));
+      // The CLI inventory is git-ignored in the repository, as here.
+      write('.gitignore', 'ignored/\n.frontx-inventory/\n');
+      write(`.frontx-inventory/${SHELL}/frontx-template.json`, JSON.stringify({ ownershipBoundaries: { exclusiveSubtrees: ['src-app/app/'] } }));
+    });
+
+    it('leaves out an applied file the ledger does not list as changed, long dashes and all', () => {
+      write(`.frontx-inventory/${SHELL}/src-app/app/api/index.ts`, `// as the template ships it ${EM} exported from Figma\n`);
+      write('site/src-app/app/api/index.ts', `// as the template ships it ${EM} exported from Figma\n`);
+      const { errors, applied } = runPolicyText(root);
+      expect(errors).toEqual([]);
+      expect(applied).toBe(1);
+    });
+
+    it('keeps every rule on an applied file the site changed in substance', () => {
+      // Any file SHELL_CHANGES.changed lists under the claimed subtree.
+      const changed = APPLIED_TEMPLATES.find((template) => template.identity === SHELL)?.changes.changed.find((file) => file.startsWith('src-app/app/') && !file.endsWith('/'));
+      if (changed === undefined) throw new Error('SHELL_CHANGES.changed lists no file under src-app/app/');
+      write(`.frontx-inventory/${SHELL}/${changed}`, 'template\n');
+      write(`site/${changed}`, `site ${EM} exported from Figma\n`);
+      const { errors, applied } = runPolicyText(root);
+      expect(errors).toEqual([`site/${changed}:1: an em dash (U+2014); use "-"`, `site/${changed}:1: a vendor name; describe the design source neutrally`]);
+      expect(applied).toBe(0);
+    });
+
+    /** Runs a copy of the policy-text entry in the temporary repository. */
+    const runEntry = () => {
+      const scripts = path.dirname(fileURLToPath(import.meta.url));
+      mkdirSync(path.join(root, 'scripts'));
+      for (const file of ['policy-text.mjs', 'shell-changes.mjs', 'entry-point.mjs']) copyFileSync(path.join(scripts, file), path.join(root, 'scripts', file));
+      return spawnSync(process.execPath, [path.join(root, 'scripts', 'policy-text.mjs')], { cwd: root, encoding: 'utf8' });
+    };
+
+    it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
+      rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
+      const run = runEntry();
+      expect(run.status).toBe(1);
+      expect(run.stdout).toBe('');
+      expect(run.stderr).toBe(`policy:text: ${SHELL} is not in .frontx-inventory; run npm run site:data first, which installs the applied templates\n`);
+    });
+
+    it('stops with one line when a recorded template has no ledger entry, naming no command', () => {
+      write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: '@x/unknown', sourceSpec: 'github:o/r//x@abc' }]));
+      const run = runEntry();
+      expect(run.status).toBe(1);
+      expect(run.stderr).toBe('policy:text: site/.frontx/provenance.json records @x/unknown, which has no entry in APPLIED_TEMPLATES in scripts/shell-changes.mjs; no command adds one, its ledger is written there by hand\n');
+    });
+
+    it('does not swallow another error: a broken provenance file ends the run with its stack trace', () => {
+      write('site/.frontx/provenance.json', '{ not json');
+      const run = runEntry();
+      expect(run.status).toBe(1);
+      expect(run.stderr).not.toMatch(/^policy:text:/);
+      expect(run.stderr).toMatch(/SyntaxError[\s\S]*\n\s+at /);
+    });
   });
 });

@@ -6,8 +6,8 @@ import versions from '../data/versions.generated.json';
 import type { GetVersionsResponse } from './types';
 
 // @cpt-flow:cpt-template-site-flow-data-services-answer-query:p1
+// @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 export const docsMockMap: MockMap = {
-  // @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
   'GET /api/site-docs/versions': (): GetVersionsResponse => ({ vars: versions.vars }),
-  // @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
+// @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 };

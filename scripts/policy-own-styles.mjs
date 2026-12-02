@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Styling policy of architecture/DESIGN.md section 4.2.2 for the code the site owns, everything under the templates and the applied template files the site changed or added (scripts/shell-changes.mjs): CSS Modules on ui-kit tokens only. It refuses a Tailwind import (any form, any `tailwindcss` subpath) or directive, a Tailwind or PostCSS config file, `@apply`, and a class name given as a string literal in a component or passed to a class name helper (cx, cn, clsx, classnames, twMerge) instead of a CSS Module class. It also holds the three-layer rule (scripts/style-rules.mjs): compositions carry no CSS, block and shell chrome stylesheets are layout on tokens apart from the rows of their exemptions ledgers, a ledger row stays current, and a colour literal stands only in the brand. Files copied from the kit's own demo keep their markup, inline styles and string class names, and are exempt by path.
+// Styling policy of architecture/DESIGN.md section 4.2.2 for the code the site owns, everything under the templates and the applied template files the site changed or added (scripts/shell-changes.mjs): CSS Modules on ui-kit tokens only. It refuses a Tailwind import (any form, any `tailwindcss` subpath) or directive, a Tailwind or PostCSS config file, `@apply`, and a class name given as a string literal in a component or passed to a class name helper (cx, cn, clsx, classnames, twMerge) instead of a CSS Module class. It also holds the three-layer rule (scripts/style-rules.mjs): compositions carry no CSS, block and shell chrome stylesheets are layout on tokens apart from the rows of their exemptions ledgers, a ledger row stays current, and a colour literal stands only in the brand. The catalogue's example sources (its examples, foundation pages and shared helper, written in the style of the kit's former demo) keep that markup, inline styles and string class names, and are exempt by path, as are the shell build plugin's test fixtures, whose stylesheets and the modules importing them are the input its tests build.
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -9,11 +9,12 @@ import { isEntryPoint } from './entry-point.mjs';
 import { ownedAppliedFiles } from './shell-changes.mjs';
 import { BLOCK_SCOPES, CHROME_SCOPE, LAYOUT_TOKENS_FILE, checkColourLiterals, checkComposition, checkLayoutTokens, checkLedgerRows, checkRuledStylesheet, classifyFile, customPropertiesRead, layoutTokenNames, normalizeLedger } from './style-rules.mjs';
 
-/** Files and folders copied from the kits' demos, relative to the repository root (a trailing `/` exempts a folder). */
+/** The catalogue's example sources and the shell build plugin's test fixtures, relative to the repository root (a trailing `/` exempts a folder). */
 export const EXEMPT_PATHS = [
   'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/examples/',
   'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/pages/',
   'template-catalogue/src-app/mfe_packages/catalogue-mfe/src/shared.tsx',
+  'site/__tests__/build/fixtures/',
 ];
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css']);
@@ -85,7 +86,7 @@ export function helperClassStrings(text) {
 }
 
 /**
- * Whether a repository-relative path is a copied demo file.
+ * Whether a repository-relative path is one of the catalogue's example sources or a file of the shell build plugin's test fixtures.
  * @param {string} relativePath - with `/` separators
  */
 // @cpt-algo:cpt-site-algo-repository-policies-check-styles:p3
@@ -214,7 +215,7 @@ export function checkLayers(relativePath, text, context) {
   // @cpt-end:cpt-site-algo-repository-policies-check-layers:p3:inst-classify
   // @cpt-begin:cpt-site-algo-repository-policies-check-layers:p3:inst-if-composition
   if (kind === 'composition') {
-    if (ext === '.css') errors.push(`${relativePath}: a stylesheet outside a block, a kit candidate, the brand or the shell chrome; a composition carries no CSS`);
+    if (ext === '.css') errors.push(`${relativePath}: a stylesheet outside a block, the brand or the shell chrome; a composition carries no CSS`);
     else if (/^\.[cm]?[jt]sx?$/.test(ext)) errors.push(...checkComposition(relativePath, text));
   }
   // @cpt-end:cpt-site-algo-repository-policies-check-layers:p3:inst-if-composition
@@ -262,8 +263,14 @@ export function runPolicyOwnStyles(root) {
   for (const relativePath of ownedAppliedFiles()) {
     const file = path.join(root, relativePath);
     if (!fs.existsSync(file) || !SOURCE_EXTENSIONS.has(path.posix.extname(relativePath))) continue;
-    checked += 1;
     const text = fs.readFileSync(file, 'utf8');
+    if (isExempt(relativePath)) {
+      // Exempt from the class name and layer rules, not from the Tailwind ban that holds in the whole shell build: the build walk below skips owned files.
+      exempt += 1;
+      errors.push(...checkTailwindWiring(relativePath, text));
+      continue;
+    }
+    checked += 1;
     errors.push(...checkFile(relativePath, text), ...checkLayers(relativePath, text, context));
   }
   // @cpt-end:cpt-site-algo-repository-policies-check-styles:p3:inst-check-owned-shell
@@ -327,6 +334,6 @@ if (isEntryPoint(import.meta.url)) {
   }
   // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-if-findings
   // @cpt-begin:cpt-site-flow-repository-policies-run-policy:p3:inst-report-checked
-  console.log(`policy:own-styles: ${checked} files use CSS Modules only and keep the layer rules (${exempt} copied demo files exempt by path)`);
+  console.log(`policy:own-styles: ${checked} files use CSS Modules only and keep the layer rules (${exempt} files exempt by path: the catalogue's example sources and the build plugin's test fixtures)`);
   // @cpt-end:cpt-site-flow-repository-policies-run-policy:p3:inst-report-checked
 }

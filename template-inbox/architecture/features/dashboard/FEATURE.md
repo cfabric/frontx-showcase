@@ -31,7 +31,7 @@
 
 ### 1.1 Overview
 
-The dashboard screen is the package `inbox-dashboard-mfe`: the overview service and its seed, and one scrollable pane of six rows: KPI cards with sparklines; the resolved-per-day chart, the new-contacts card and the summary card; the records-created chart and the top agents; the team workload strip; the stage funnel and conversion by source; and the recent activity table, whose people are contacts the package lists. The screen and its cards import no stylesheet: they draw through the blocks of `shared/inbox/blocks/` (the page pane, the card board and its row arrangements, the stat card arrangements, the data table section), kit components and the kit candidates.
+The dashboard screen is the package `inbox-dashboard-mfe`: the overview service and its seed, and one scrollable pane of six rows: KPI cards with sparklines; the resolved-per-day chart, the new-contacts card and the summary card; the records-created chart and the top agents; the team workload strip; the stage funnel and conversion by source; and the recent activity table, whose people are contacts the package lists. The screen and its cards import no stylesheet: they draw through the blocks of `shared/inbox/blocks/` (the page pane, the card board and its row arrangements, the stat card arrangements, the data table section), kit components.
 
 ### 1.2 Purpose
 

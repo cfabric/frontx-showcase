@@ -20,8 +20,8 @@ A template that follows the leading ones: one full-width whole-card link, the fi
 
 | Role | Part |
 |------|------|
-| Card that navigates | kit-candidates `Card` with `render={link}` |
-| Title | kit-candidates `CardTitle` rendered as `h2` |
+| Card that navigates | kit `Card` with `render={link}` |
+| Title | kit `CardTitle` rendered as `h2` |
 | Sentence | kit `CardDescription` |
 | Figure | brand art in a decorative slot (200x160; 96x77 under 640px) |
 

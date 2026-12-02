@@ -5,8 +5,9 @@
  */
 
 import React from 'react';
-import { closeTopPopup, useAppDispatch, useAppSelector, useTranslation, type PopupSliceState } from '@gears-frontx/react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@gears-frontx/ui-kit';
+import { useAppDispatch, useAppSelector, useTranslation } from '@gears-frontx/react';
+import { closeTopPopup, type PopupSliceState } from './state';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@gears-frontx/ui-kit/dialog';
 import { layoutKey } from './i18n';
 import styles from './Popup.module.css';
 

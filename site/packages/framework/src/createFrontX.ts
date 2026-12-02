@@ -80,7 +80,7 @@ function cleanupSkippedDuplicatePlugin(plugin: FrontXPlugin): void {
 
 /**
  * One app per runtime: this module copy is one runtime's framework. The state
- * is module-level on purpose and has no reset - `destroy()` does not free it,
+ * is module-level on purpose and has no reset — `destroy()` does not free it,
  * because a destroyed app's slot is still this runtime's app. Tests that need
  * a fresh guard load a fresh module copy (`vi.resetModules()` + dynamic import).
  */

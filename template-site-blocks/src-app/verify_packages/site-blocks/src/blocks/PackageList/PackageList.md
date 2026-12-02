@@ -18,10 +18,10 @@ The packages a reader installs one by one: cards two to a row, each the package 
 | Role | Part |
 |------|------|
 | Card | kit `Card` (32px spacing; 24px under 760px) |
-| Package name | kit-candidates `Text` (`label`, muted) rendered as `code` |
-| Title | kit-candidates `CardTitle` rendered as `h2` |
+| Package name | kit `Text` (`label`, muted) rendered as `code` |
+| Title | kit `CardTitle` rendered as `h2` |
 | Sentence | kit `CardDescription` |
-| Install command | kit-candidates `CodeBlock` with `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockCopyButton` |
+| Install command | kit `CodeBlock` with `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton` and `CodeBlockContent` (a named scroll region) |
 | Actions | kit `CardFooter`, wrapping row |
 | Figure | optional brand art in a decorative slot (112x90; 96x77 under 760px); no slot or reserved space when absent |
 

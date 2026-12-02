@@ -23,20 +23,28 @@
  * ```
  */
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-follow-language
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '../shellContract';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-follow-language
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 interface TranslationJsonModule {
   default: Record<string, string>;
 }
 type LanguageModuleImporter = () => Promise<TranslationJsonModule>;
 type LanguageModuleMap = Record<string, LanguageModuleImporter>;
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-return-translations
 interface UseScreenTranslationsReturn {
   t: (key: string) => string;
   loading: boolean;
 }
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-return-translations
 
 // @cpt-dod:cpt-template-calendar-demo-dod-calendar-placeholder-content:p1
 // @cpt-algo:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1
@@ -67,18 +75,28 @@ async function importTranslations(languageModules: LanguageModuleMap, language: 
  * @param bridge - ChildMfeBridge instance
  * @returns Object with `t(key)` function and `loading` state
  */
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
 export function useScreenTranslations(
   languageModules: LanguageModuleMap,
   bridge: ChildMfeBridge
 ): UseScreenTranslationsReturn {
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-import-set
+  // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
   const [translations, setTranslations] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
   // The language and module map of the latest load, to skip a repeated broadcast or a re-run with the same inputs.
+  // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
   const currentLanguageRef = useRef<string | null>(null);
   const lastLoadedModulesRef = useRef<LanguageModuleMap | null>(null);
+  // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
   // The number of the latest load; only that load may apply its result, and only while the screen is mounted.
+  // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
   const requestRef = useRef(0);
+  // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-numbered-load
+  // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-track-mounted
   const mountedRef = useRef(false);
+  // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-track-mounted
 
   // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-screen-translations:p1:inst-track-mounted
   useEffect(() => {

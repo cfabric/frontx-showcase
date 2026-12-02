@@ -1,8 +1,8 @@
 import React, { createElement, useCallback, useRef } from 'react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
-import { FRONTX_ACTION_MOUNT_EXT, FRONTX_SCREEN_DOMAIN, FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '@gears-frontx/react';
-import { Button, Card, CardContent, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle, Text } from '@gears-frontx/kit-candidates';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { FRONTX_ACTION_MOUNT_EXT } from '@gears-frontx/gts-plugin';
+import { FRONTX_SCREEN_DOMAIN, FRONTX_SHARED_PROPERTY_THEME, FRONTX_SHARED_PROPERTY_LANGUAGE } from '../../shellContract';
+import { Button, Card, CardContent, CardFooter, CardHeader, CardTitle, Text } from '@gears-frontx/ui-kit';
 import { useScreenTranslations } from '../../shared/useScreenTranslations';
 import { useBridgeProperty } from '../../shared/useBridgeProperty';
 import { useHostDirection } from '../../shared/useHostDirection';
@@ -47,8 +47,8 @@ const languageModules = import.meta.glob('./i18n/*.json') as Record<
  * - MFE-local i18n with dynamic translation loading
  * - Cross-screen navigation via actions chains
  *
- * Built from the package's blocks, @gears-frontx/ui-kit components and the
- * kit candidates; the screen itself carries no stylesheet. Runs inside
+ * Built from the package's blocks and @gears-frontx/ui-kit components; the
+ * screen itself carries no stylesheet. Runs inside
  * Shadow DOM with isolated styles.
  */
 export const HelloWorldScreen: React.FC<HelloWorldScreenProps> = ({ bridge }) => {

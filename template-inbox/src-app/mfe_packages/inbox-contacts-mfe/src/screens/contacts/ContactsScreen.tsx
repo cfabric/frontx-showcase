@@ -8,8 +8,10 @@ import {
   EmptyHeader,
   EmptyMedia,
   Input,
+  EmptyTitle,
+  Heading,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { EmptyTitle, Heading, Text } from '@gears-frontx/kit-candidates';
 import { useApiQuery, useAppSelector } from '@gears-frontx/react';
 import { getInboxApi } from '@inbox-shared/api/registry';
 import { PagePane, PagePaneBody, PagePaneHeader } from '@inbox-shared/blocks/PagePane';
@@ -153,12 +155,12 @@ export function ContactsScreen({ openContactId, t }: ContactsScreenProps) {
           }
           heading={
             // Behind a contact page the directory is hidden and the contact's name is the page's h1; the title stays text so the markup holds one h1.
-            <Heading size="heading-2" render={showingDirectory ? <ScreenHeading /> : <span />}>
+            <Heading typography="heading-2" render={showingDirectory ? <ScreenHeading /> : <span />}>
               {t('all_contacts')}
             </Heading>
           }
           subheading={
-            <Text variant="meta" tone="muted" render={<span />}>
+            <Text typography="meta" tone="muted" render={<span />}>
               {t('people_count', { count: visibleContacts.length })}
             </Text>
           }

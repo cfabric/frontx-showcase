@@ -18,7 +18,7 @@
 
 ## 1. Overview
 
-The template-site DESIGN is decomposed into eight features along its eight components: the two parts of the shared folder `shared/site/` that carry behaviour of their own (site navigation, content model), the two concerns every package repeats (the screen package frame and, in the three data packages, the data services) and the four screens (home, templates, docs, libraries). Each feature owns exactly one component, so the boundary of a feature is the boundary its component has in the DESIGN. The look of every page comes from outside the template: the blocks of template-site-blocks, the kit candidates of template-kit-candidates, the brand of template-site-brand and the UI kit, reached as named packages; the template itself carries no stylesheet.
+The template-site DESIGN is decomposed into eight features along its eight components: the two parts of the shared folder `shared/site/` that carry behaviour of their own (site navigation, content model), the two concerns every package repeats (the screen package frame and, in the three data packages, the data services) and the four screens (home, templates, docs, libraries). Each feature owns exactly one component, so the boundary of a feature is the boundary its component has in the DESIGN. The look of every page comes from outside the template: the blocks of template-site-blocks, the brand of template-site-brand and the UI kit, reached as named packages; the template itself carries no stylesheet.
 
 The cut differs from the starting list of the adoption plan in two places, both forced by the DESIGN's component model: the screen frame (the theme helpers in `shared/site/theme/`, each package's `src/shared/`, its lifecycle, its build and the template overlay) and the data services (each content package's `src/api/` and app setup) are DESIGN components of their own, repeated byte-identical or in the same form across the packages. Giving each its own feature lets one FEATURE specify the repeated behaviour once and place the same markers in every copy, instead of four screen FEATUREs specifying it four times.
 
@@ -150,7 +150,7 @@ Priorities: `p1` for the foundation features the screens build on, `p2` for the 
 
 - [x] `p1` - **ID**: `cpt-template-site-feature-content-model`
 
-- **Purpose**: Let the home, templates, docs and libraries pages exist once, as outlines of content-only entries with their strings and data, checked when the module loads and rendered as a page here, from blocks, kit candidates and kit parts with no styling of their own, and as a plain-text twin by the metadata tooling, so that the screen and the twin can never diverge.
+- **Purpose**: Let the home, templates, docs and libraries pages exist once, as outlines of content-only entries with their strings and data, checked when the module loads and rendered as a page here, from blocks and kit parts with no styling of their own, and as a plain-text twin by the metadata tooling, so that the screen and the twin can never diverge.
 
 - **Depends On**: `cpt-template-site-feature-site-links` (links render with the site link)
 
@@ -168,7 +168,7 @@ Priorities: `p1` for the foundation features the screens build on, `p2` for the 
   - Writing the twins (template-site-meta's metadata tooling, see its [DESIGN](../../template-site-meta/architecture/DESIGN.md))
   - The outlines of each screen and their strings (the screen features)
   - Data access (data services) and links to other screens (site navigation)
-  - Styling (the blocks, kit candidates and brand of their own templates)
+  - Styling (the blocks and brand of their own templates)
 
 - **Requirements Covered**:
 
@@ -199,7 +199,7 @@ Priorities: `p1` for the foundation features the screens build on, `p2` for the 
 
 - **API**:
   - The outline format (`src/content/outline.json`, `src/content/outline.generated.json`) the metadata tooling also reads
-  - The named packages it renders with: `@gears-frontx/site-blocks/<Block>`, `@gears-frontx/kit-candidates`, `@gears-frontx/site-brand`
+  - The named packages it renders with: `@gears-frontx/site-blocks/<Block>`, `@gears-frontx/site-brand`
   - Plain-text twin paths `/<token>/<route>.md` and `/<token>/index.md`
 
 - **Sequences**:
@@ -224,7 +224,7 @@ Priorities: `p1` for the foundation features the screens build on, `p2` for the 
   - Mapping the host theme id to the kit's light or dark scope; language and direction on the frame and the shadow host; the languages a screen ships; translation loading that ignores stale loads; the bridge context for route components
   - Each lifecycle: styles, rendering the route tree through `ExtensionRouter`, registering the show action handler in `mount()` for a screen that declares one (docs, templates), and the error when the app was built without the microfrontends plugin
   - The home package's app setup
-  - Package form and build: package manifest with exact FrontX pins and the exact versions of `@gears-frontx/site-blocks`, `@gears-frontx/kit-candidates` and `@gears-frontx/site-brand`, TypeScript and Vite configuration that externalizes the shared set (routing included) and aliases only the template's own shared folder, the development page
+  - Package form and build: package manifest with exact FrontX pins and the exact versions of `@gears-frontx/site-blocks` and `@gears-frontx/site-brand`, TypeScript and Vite configuration that externalizes the shared set (routing included) and aliases only the template's own shared folder, the development page
   - The template overlay: `frontx-template.json`, the template `README.md` and the AI bundle under `.frontx/ai/@gears-frontx/frontx-template-site/`
   - Code: `shared/site/theme/**`; per package `site-*-mfe`: `src/shared/**`, `src/lifecycle.tsx`, `src/vite-env.d.ts`, `package.json`, `tsconfig.json`, `index.html`, `vite.config.ts`, `vitest.config.ts`, `README.md`; plus `site-home-mfe/src/init.ts`, and at the template root `frontx-template.json`, `README.md`, `.frontx/**`
 
@@ -511,7 +511,7 @@ cpt-template-site-feature-data-services          (foundation)
 **Dependency Rationale**:
 
 - `cpt-template-site-feature-site-links` and `cpt-template-site-feature-data-services` depend on nothing in the template: the DESIGN's dependency rules make navigation a leaf of the shared folder, and the data services stand on FrontX and template-shell only. They can be developed in parallel.
-- `cpt-template-site-feature-content-model` requires `cpt-template-site-feature-site-links`: the renderer draws links with the site link; its blocks, kit candidates and brand art come from the named packages of other templates.
+- `cpt-template-site-feature-content-model` requires `cpt-template-site-feature-site-links`: the renderer draws links with the site link; its blocks and brand art come from the named packages of other templates.
 - `cpt-template-site-feature-screen-frame` requires `cpt-template-site-feature-site-links` (the docs and templates lifecycles register their show action handler) and `cpt-template-site-feature-data-services` (a content package's lifecycle renders over the app its setup creates).
 - `cpt-template-site-feature-home-screen` requires `cpt-template-site-feature-screen-frame`, `cpt-template-site-feature-content-model` and `cpt-template-site-feature-site-links`; it reads no site data.
 - `cpt-template-site-feature-templates-screen`, `cpt-template-site-feature-docs-screen` and `cpt-template-site-feature-libraries-screen` each require `cpt-template-site-feature-content-model`, `cpt-template-site-feature-data-services` and `cpt-template-site-feature-screen-frame`; the four screens are independent of each other and can be developed in parallel.

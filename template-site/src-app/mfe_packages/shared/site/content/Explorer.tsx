@@ -1,9 +1,10 @@
+// @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-map-files
 import { createElement, useMemo, type ReactElement } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { Badge, Card, CardContent, CardFooter, CardHeader } from '@gears-frontx/ui-kit';
-import { CardTitle, Link, Text } from '@gears-frontx/kit-candidates';
+import { Badge, Card, CardContent, CardFooter, CardHeader, CardTitle, Link, Text } from '@gears-frontx/ui-kit';
 import { FileExplorer, type FileExplorerLabels } from '@gears-frontx/site-blocks/FileExplorer';
 import { keyFileContent, type Explorer, type Href } from './outline';
+// @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-map-files
 
 /** Strings the explorer needs, from the screen's own strings. */
 export interface ExplorerChrome extends FileExplorerLabels {
@@ -22,12 +23,12 @@ export interface ExplorerProps {
 /**
  * Binds an outline's file-explorer entry to the FileExplorer block: the key files with their content decoded, the source line, and the Example tab that links the screens of this site the template contributes, each opened through the screen domain.
  */
+// @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-render-explorer
 export function KeyFilesExplorer({ entry, text, to, chrome }: ExplorerProps) {
   // @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-map-files
   // Decoding is per file and the list re-renders on every keystroke of the find box.
   const files = useMemo(() => entry.files.map((file) => ({ path: file.path, description: text(file.text), url: file.url, lines: file.lines, content: keyFileContent(file) })), [entry.files, text]);
   // @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-map-files
-  // @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-render-explorer
   const example = entry.example;
   return (
     <FileExplorer
@@ -84,17 +85,19 @@ export function KeyFilesExplorer({ entry, text, to, chrome }: ExplorerProps) {
                 ))}
               </div>
             </CardContent>
-            <CardFooter>
-              <Link render={to(example.open.href, 'explorer-open-example')}>
-                {text(example.open.label)}
-                <ArrowUpRight aria-hidden />
-              </Link>
-            </CardFooter>
+            {example.open ? (
+              <CardFooter>
+                <Link render={to(example.open.href, 'explorer-open-example')}>
+                  {text(example.open.label)}
+                  <ArrowUpRight aria-hidden />
+                </Link>
+              </CardFooter>
+            ) : undefined}
           </Card>
         ) : undefined
       }
       // @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-render-example
     />
   );
-  // @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-render-explorer
 }
+// @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-render-explorer

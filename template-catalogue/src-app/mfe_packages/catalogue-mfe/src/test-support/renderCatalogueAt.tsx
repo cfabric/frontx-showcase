@@ -1,13 +1,12 @@
 import { render } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
-import { resolveNavigationHistory } from '@gears-frontx/routing';
-import { adaptProviderHistory, EngineProvider } from '@gears-frontx/routing-tanstack';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '../shellContract';
+import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import { catalogueRouteTree } from '../routes';
 import { ScreenFrame } from '../frame/ScreenFrame';
 import { CatalogueTextProvider } from '../screens/catalogue/CatalogueText';
 
-/** Renders the catalogue's route tree at a path, over the page address (the standalone mode of the screen's router); returns the render and the bridge's recorded action chains. */
+/** Renders the catalogue's route tree at a path, over the page address (the screen's router with no occupant value, as in a test, reads the pathname); returns the render and the bridge's recorded action chains. */
 export function renderCatalogueAt(pathname: string) {
   window.history.replaceState(null, '', pathname);
   const { bridge, executeActionsChain } = createMfeBridgeFixture({
@@ -18,7 +17,7 @@ export function renderCatalogueAt(pathname: string) {
   const rendered = render(
     <ScreenFrame bridge={bridge}>
       <CatalogueTextProvider>
-        <EngineProvider routeTree={catalogueRouteTree} history={adaptProviderHistory(resolveNavigationHistory(), undefined)} />
+        <ExtensionRouter routeTree={catalogueRouteTree} />
       </CatalogueTextProvider>
     </ScreenFrame>
   );

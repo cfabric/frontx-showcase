@@ -8,12 +8,14 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test-support/setup.ts'],
+    // An accessibility test renders a block's whole showcase fixture with the kit's components and runs axe over it; on a shared CI runner several of them pass the default five seconds while they take under three locally.
+    testTimeout: 30_000,
     execArgv: Number.parseInt(process.versions.node.split('.')[0] ?? '0', 10) >= 25 ? ['--no-experimental-webstorage'] : [],
     css: { include: [/.+/] },
     server: {
       deps: {
         // The kit's emitted chunks import their own stylesheets; inlined, those imports go through Vite's CSS pipeline instead of Node's loader, which has no `.css` handler.
-        inline: ['@gears-frontx/ui-kit', '@gears-frontx/kit-candidates', '@gears-frontx/site-brand'],
+        inline: ['@gears-frontx/ui-kit', '@gears-frontx/site-brand'],
       },
     },
   },

@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react';
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@gears-frontx/ui-kit';
-import { Heading, Text } from '@gears-frontx/kit-candidates';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Heading, Text } from '@gears-frontx/ui-kit';
 import type { AnchorRender } from '../anchor';
 import styles from './PageHeader.module.css';
 
@@ -43,7 +42,7 @@ export function PageHeader({ trail, back, title, aside, lead }: PageHeaderProps)
           <Breadcrumb aria-label={trail.label}>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink render={trail.rootRender}>{trail.root}</BreadcrumbLink>
+                <BreadcrumbLink render={trail.rootRender} className={styles.crumbLink}>{trail.root}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -59,7 +58,7 @@ export function PageHeader({ trail, back, title, aside, lead }: PageHeaderProps)
       {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-lay-out-slots */}
       <header className={styles.header}>
         {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}
-        <Heading size="display" render={createElement('h1')}>
+        <Heading typography="display" render={createElement('h1')}>
           {title}
         </Heading>
         {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-draw-text */}

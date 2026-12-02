@@ -389,8 +389,8 @@ The screen **MUST** look like the rest of the site in both theme variants, using
 |------------|-------------|-------------|
 | template-shell (applied in the project) | Host, screen domain and screen extension type, shared theme and language, build plugin, test harness | p1 |
 | template-mfe (applied in the project) | The screen package form this package follows | p1 |
-| `@gears-frontx/ui-kit` `0.4.0` | Components and the token stylesheet | p1 |
-| `@gears-frontx/routing` and `@gears-frontx/routing-tanstack` `0.3.0` | The screen's route tree and its router | p1 |
+| `@gears-frontx/ui-kit` `0.7.1` | Components and the token stylesheet | p1 |
+| `@gears-frontx/routing` `0.4.1` and `@gears-frontx/routing-tanstack` `0.4.3` | The screen's route tree and its router | p1 |
 | `@gears-frontx/react` (the shell's workspace version) | Lifecycle base, bridge, the screen's app | p1 |
 | The project's metadata pipeline (template-site-meta in the FrontX site) | Applies the declared metadata to the head and the generated files | p2 |
 | The calendar kit (not released) | The future content of the screen | p3 |

@@ -21,8 +21,8 @@ The opening of an inner page: an optional back link, the page title, the lead he
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h1`) on the display role, its role tokens set to the brand's page size (`--site-text-page-*`).
-- Lead and facts: kit candidate `Text` (muted, or the page ink when facts follow; facts on the meta role).
+- Title: kit `Heading` (`h1`) on the display role, its role tokens set to the brand's page size (`--site-text-page-*`).
+- Lead and facts: kit `Text` (muted, or the page ink when facts follow; facts on the meta role).
 
 ## Layout
 

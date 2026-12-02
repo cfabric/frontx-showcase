@@ -6,14 +6,29 @@ const state = (route, findings, theme = 'light', width = 1440) => ({ route, them
 describe('reasonFor', () => {
   it('names the checker false finding (G34) or the kit defect behind a known finding', () => {
     expect(reasonFor(state('/?screen=libs', []), { id: 'card-content-overflow', target: 'div._codeBlock_115nl_8._sizeDefault_115nl_76' })).toMatch(/^G34 false finding: .*CodeBlock/);
-    expect(reasonFor(state('/?screen=inbox-contacts', []), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Kit defect: .*DataTable/);
-    expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/TabsTrigger/);
+    expect(reasonFor(state('/?screen=inbox-contacts', []), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'small-control-text', target: 'button._orderLabel_o0d7f_1' })).toMatch(/^Design decision, .*DataGrid/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-table', [], 'light', 390), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable sort header/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/^Deferred to the contrast audit, .*TabsTrigger/);
     expect(reasonFor(state('/?screen=catalogue;route=components/field', []), { id: 'axe/label', target: 'div,#base-ui-_r_9_' })).toMatch(/^Kit example defect: .*field example/);
+    expect(reasonFor(state('/?screen=inbox-chat', []), { id: 'card-missing-padding', target: 'div._bubbleContent_1l4il_38' })).toMatch(/^G34 false finding: .*Bubble/);
   });
 
   it('names nothing for a finding no rule knows: it is a defect to fix, not a baseline entry', () => {
     expect(reasonFor(state('/?screen=home', []), { id: 'axe/color-contrast', target: 'p._lead_abcde_3' })).toBeUndefined();
     expect(reasonFor(state('/?screen=home', []), { id: 'card-content-overflow', target: 'div._card_136no_6._sizeDefault_136no_82' })).toBeUndefined();
+  });
+
+  it('carries a catalogue example finding only on the component pages its rules name, and a card overflow only on the edge its rule names (the DataGrid pager overflow at the left edge is fixed in ui-kit 0.5.1, so no rule carries it)', () => {
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'axe/landmark-unique', target: 'nav._dataGridPagination_o0d7f_1' })).toMatch(/^Kit defect: .*DataGrid's pager/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/tabs', []), { id: 'card-missing-padding', target: 'div._panel_' })).toMatch(/^G34 false finding: .*tabs example/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'axe/landmark-unique', target: 'div,nav' })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/heading', []), { id: 'card-missing-padding', target: 'div._panel_' })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 800px" })).toMatch(/^G34 false finding: .*DataGrid/);
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 45px" })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=components/data-grid', []), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's top edge by 5px" })).toBeUndefined();
+    expect(reasonFor(state('/?screen=catalogue;route=foundations/grid', [], 'light', 390), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's right edge by 940px" })).toMatch(/^G34 false finding: .*GridStage frame/);
+    expect(reasonFor(state('/?screen=catalogue;route=foundations/grid', [], 'light', 390), { id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail: "content overflows the card's left edge by 10px" })).toBeUndefined();
   });
 });
 
@@ -93,6 +108,20 @@ describe('uncarriedFindings', () => {
     expect(uncarriedFindings(carried, report)).toEqual([
       { route: '/?screen=catalogue;route=components/select', theme: 'light', width: 1440, id: 'axe/color-contrast', target: 'div,#base-ui-_r_2i_' },
       { route: '/?screen=catalogue;route=components/select', theme: 'light', width: 1440, id: 'card-content-overflow', target: 'div._card_136no_6' },
+    ]);
+  });
+
+  it('does not let the carried right-edge overflow carry a left-edge overflow on the same target, which no rule names', () => {
+    const grid = '/?screen=catalogue;route=components/data-grid';
+    const finding = (detail) => ({ id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86', detail });
+    const right = finding("content overflows the card's right edge by 800px - wide content scrolls or wraps inside its container, never past a drawn edge");
+    const carried = { states: [state(grid, [{ ...right, reason: reasonFor(state(grid, []), right) }])] };
+    // The run words its detail with the long dashes the baseline stores with the short hyphen; the rules read past them.
+    const run = { states: [state(grid, [finding("content overflows the card's right edge by 800px \u2014 wide content scrolls or wraps inside its container, never past a drawn edge")])] };
+    expect(uncarriedFindings(carried, run)).toEqual([]);
+    const left = { states: [state(grid, [finding("content overflows the card's left edge by 45px \u2014 wide content scrolls or wraps inside its container, never past a drawn edge")])] };
+    expect(uncarriedFindings(carried, left)).toEqual([
+      { route: grid, theme: 'light', width: 1440, id: 'card-content-overflow', target: 'div._card_ce3zz_6._variantDefault_ce3zz_86' },
     ]);
   });
 });

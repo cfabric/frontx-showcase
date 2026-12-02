@@ -40,7 +40,7 @@
 
 template-site is the FrontX template that carries the FrontX site's own sections as four screen microfrontends: home (what FrontX is), templates (an index and a page per template), docs (getting started and a first change) and libraries (the FrontX packages and short technical summaries of routing, microfrontends and the screen domain). It is applied onto a project that already has template-shell applied, and its screens appear in the shell's menu with no further wiring.
 
-The template also carries what its screens share: a content model in which the home, templates, docs and libraries pages are written once and published both as pages and as plain text, and the links between screens. The look of the pages comes from the blocks of template-site-blocks, the kit candidates of template-kit-candidates, the brand of template-site-brand and the FrontX UI kit; the template carries no styling of its own.
+The template also carries what its screens share: a content model in which the home, templates, docs and libraries pages are written once and published both as pages and as plain text, and the links between screens. The look of the pages comes from the blocks of template-site-blocks, the brand of template-site-brand and the FrontX UI kit; the template carries no styling of its own.
 
 ### 1.2 Background / Problem Statement
 
@@ -56,7 +56,7 @@ Navigation between screens in a FrontX shell goes through the screen domain; a l
 - **No hand-copied facts**: every template description, version, source-spec and command parameter on a page comes from generated data. Target: zero facts that exist only as hand-written copies.
 - **Readable by agents and crawlers**: every templates, docs and libraries page has a plain-text twin linked from the page. Target: 100% of those pages.
 - **Navigation without reloads**: a link to another section opens it inside the running shell, while every link stays a real address. Target: every cross-screen link.
-- **Reusable in another project**: the template can be copied into any project with template-shell, template-site-brand, template-kit-candidates and template-site-blocks applied and runs there after an install. Target: no reference outside the template's own directories other than the named packages those templates deliver.
+- **Reusable in another project**: the template can be copied into any project with template-shell, template-site-brand and template-site-blocks applied and runs there after an install. Target: no reference outside the template's own directories other than the named packages those templates deliver.
 
 ### 1.4 Glossary
 
@@ -67,7 +67,7 @@ Navigation between screens in a FrontX shell goes through the screen domain; a l
 | canonical address | The one URL a page is published under, in the FrontX URL grammar (`/?screen=<token>[;route=<path>]`). |
 | outline | The typed, data-driven description of a page as an ordered list of entries, from which the page and its plain-text twin are both rendered. |
 | entry | One line of an outline, named after the block it renders or the kit part it renders directly, carrying content only. |
-| block | A section-level component of template-site-blocks, built from kit components, kit candidates and brand art, with content-only props. |
+| block | A section-level component of template-site-blocks, built from kit components and brand art, with content-only props. |
 | plain-text twin | The Markdown rendering of an outline page, published next to the site at a fixed path. |
 | site data | The generated files that hold the facts the pages show: the templates outline, the docs version data and the libraries data. |
 | host | The application template-shell provides: it registers the screens, owns the address and the menu, and mounts screens into its screen domain. |
@@ -127,7 +127,7 @@ Navigation between screens in a FrontX shell goes through the screen domain; a l
 
 ### 3.1 Module-Specific Environment Constraints
 
-- The template runs only inside a project with template-shell, template-site-brand, template-kit-candidates and template-site-blocks applied: the host, its screen domain, its build plugin for MFE packages and its mock plugin for API services come from template-shell, and the brand, the kit candidates and the blocks from the other three as named packages.
+- The template runs only inside a project with template-shell, template-site-brand and template-site-blocks applied: the host, its screen domain, its build plugin for MFE packages and its mock plugin for API services come from template-shell, and the brand and the blocks from the other two as named packages.
 - The site is static: the screens have no backend, and their data ships inside the packages.
 - The FrontX ecosystem packages and the UI kit are released versions from the npm registry, and template-shell's own packages (the React bindings and the framework, state, i18n and auth packages) are the applied shell's workspace sources; every one is pinned exactly, at the same version the project's application installs.
 
@@ -331,11 +331,11 @@ The screens **MUST** read their data through the FrontX data layer as a request 
 
 - [x] `p1` - **ID**: `cpt-template-site-nfr-styling`
 
-Every screen **MUST** be composed from FrontX UI kit components first; where the kit has no piece, a block of template-site-blocks or a kit candidate **MUST** fill it, and the template's pages and renderer **MUST NOT** carry styling of their own. No utility CSS framework may be used.
+Every screen **MUST** be composed from FrontX UI kit components first; where the kit has no piece, a block of template-site-blocks **MUST** fill it, and the template's pages and renderer **MUST NOT** carry styling of their own. No utility CSS framework may be used.
 
 **Threshold**: zero findings of the hosting repository's own-styles check over the template; no page file with its own stylesheet.
 
-**Rationale**: One visual language across the shell and every screen; every missing primitive is a recorded kit candidate.
+**Rationale**: One visual language across the shell and every screen; every missing primitive is a recorded kit gap.
 
 #### Semantic, accessible pages
 
@@ -353,7 +353,7 @@ Every page **MUST** have exactly one top-level heading, headed sections and link
 
 The template **MUST** reference nothing outside its own directories except the named packages of the templates it requires, and its packages **MUST** pin every FrontX package exactly at the versions the project's application installs and those named packages at the versions their templates deliver.
 
-**Threshold**: a copy of the template's directories into a project with template-shell, template-site-brand, template-kit-candidates and template-site-blocks applied installs and builds with no other file from the source repository.
+**Threshold**: a copy of the template's directories into a project with template-shell, template-site-brand and template-site-blocks applied installs and builds with no other file from the source repository.
 
 **Rationale**: A template is an overlay that moves; a hidden reference breaks it where it lands.
 
@@ -541,7 +541,7 @@ Every declared page description **MUST** be between 50 and 160 characters.
 **Actor**: `cpt-template-site-actor-template-consumer`
 
 **Preconditions**:
-- The project has template-shell, template-site-brand, template-kit-candidates and template-site-blocks applied.
+- The project has template-shell, template-site-brand and template-site-blocks applied.
 
 **Main Flow**:
 1. The consumer copies the template's package directories, its shared folder and its AI bundle into the project.

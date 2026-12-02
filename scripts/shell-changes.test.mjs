@@ -1,9 +1,10 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { adapt, APPLIED_TEMPLATES, compareChanges, diffShell, ownedAppliedFiles } from './shell-changes.mjs';
+import { APPLIED_TEMPLATES, appliedUnchangedFiles, compareChanges, diffShell, ownedAppliedFiles } from './shell-changes.mjs';
 
 const EM = '\u2014';
 const EN = '\u2013';
@@ -37,30 +38,15 @@ describe('diffShell', () => {
       changed: ['src-app/app/main.tsx'],
       added: ['src-app/app/layout/Header.tsx'],
       removed: ['tailwind.config.ts'],
-      adapted: [],
-      unadapted: [],
     });
   });
 
-  it('tells an applied file that differs by the adaptations only from a changed one, and finds one that still lacks them', () => {
-    write('shell/src-app/app/adapted.md', `a ${EM} b, 4${EN}8 px`);
-    write('site/src-app/app/adapted.md', 'a - b, 4-8 px');
-    write('shell/src-app/app/unadapted.md', `kept ${EM} as shipped`);
-    write('site/src-app/app/unadapted.md', `kept ${EM} as shipped`);
-    write('shell/src-app/app/edited.md', `a ${EM} b`);
-    write('site/src-app/app/edited.md', 'a - b, and more');
-    const result = diffShell(path.join(root, 'site'), path.join(root, 'shell'));
-    expect(result.adapted).toEqual(['src-app/app/adapted.md']);
-    expect(result.unadapted).toEqual(['src-app/app/unadapted.md']);
-    expect(result.changed).toEqual(['src-app/app/edited.md', 'src-app/app/main.tsx']);
-  });
-});
-
-describe('adapt', () => {
-  it('turns both long dashes into a hyphen and leaves a binary file as it is', () => {
-    expect(adapt(Buffer.from(`a ${EM} b ${EN} c`)).toString()).toBe('a - b - c');
-    const binary = Buffer.from([0, 1, ...Buffer.from(EM)]);
-    expect(adapt(binary).equals(binary)).toBe(true);
+  it('counts a file that differs from the template by its long dashes only as changed: an applied file keeps the template bytes', () => {
+    write('shell/src-app/app/dashes.md', `a ${EM} b, 4${EN}8 px`);
+    write('site/src-app/app/dashes.md', 'a - b, 4-8 px');
+    write('shell/src-app/app/kept.md', `kept ${EM} as shipped`);
+    write('site/src-app/app/kept.md', `kept ${EM} as shipped`);
+    expect(diffShell(path.join(root, 'site'), path.join(root, 'shell')).changed).toEqual(['src-app/app/dashes.md', 'src-app/app/main.tsx']);
   });
 });
 
@@ -85,12 +71,11 @@ describe('compareChanges', () => {
     ]);
   });
 
-  it('covers every file below a recorded folder entry, names an empty one and refuses an unadapted file', () => {
-    const actual = { changed: [], added: [], removed: ['src-app/mfe_packages/demo-mfe/a.ts', 'src-app/mfe_packages/demo-mfe/b/c.ts'], adapted: [], unadapted: ['DESIGN.md'] };
+  it('covers every file below a recorded folder entry and names an empty one', () => {
+    const actual = { changed: [], added: [], removed: ['src-app/mfe_packages/demo-mfe/a.ts', 'src-app/mfe_packages/demo-mfe/b/c.ts'] };
     const template = { name: 'template-mfe', ledger: 'MFE_CHANGES' };
     expect(compareChanges(actual, { changed: [], added: [], removed: ['src-app/mfe_packages/demo-mfe/', 'src-app/mfe_packages/_blank-mfe/'] }, template)).toEqual([
       'MFE_CHANGES.removed records site/src-app/mfe_packages/_blank-mfe/, which is not removed against template-mfe',
-      'site/DESIGN.md keeps text of template-mfe the adaptations change (long dashes become "-"); run npm run shell:changes -- --adapt',
     ]);
   });
 });
@@ -100,5 +85,65 @@ describe('ownedAppliedFiles', () => {
     const owned = ownedAppliedFiles();
     expect(owned).toContain('site/src-app/app/layout/navigation.ts');
     for (const { changes } of APPLIED_TEMPLATES) for (const file of changes.removed) expect(owned).not.toContain(`site/${file}`);
+  });
+});
+
+describe('appliedUnchangedFiles', () => {
+  const SHELL = '@gears-frontx/frontx-template-shell';
+  const inventory = (file) => `.frontx-inventory/${SHELL}/${file}`;
+  const provenance = (identity = SHELL) => write('site/.frontx/provenance.json', JSON.stringify([{ templateIdentity: identity, sourceSpec: 'github:o/r//template-shell@abc' }]));
+
+  // Any file SHELL_CHANGES.changed lists under the claimed subtree.
+  const changed = APPLIED_TEMPLATES.find((template) => template.identity === SHELL)?.changes.changed.find((file) => file.startsWith('src-app/app/') && !file.endsWith('/'));
+
+  beforeEach(() => {
+    if (changed === undefined) throw new Error('SHELL_CHANGES.changed lists no file under src-app/app/');
+    write(inventory('frontx-template.json'), JSON.stringify({ ownershipBoundaries: { exclusiveSubtrees: ['src-app/app/'] } }));
+    write(inventory('src-app/app/keep.ts'), `same ${EM}`);
+    write('site/src-app/app/keep.ts', `same ${EM}`);
+    write(inventory(changed), 'template');
+    write(`site/${changed}`, 'site');
+    write('site/src-app/app/site-own.ts', 'the site adds this');
+  });
+
+  it('names the files a recorded template applied that its ledger does not list as changed, never a listed or an added one', () => {
+    provenance();
+    // The listed file is on both sides, so only the ledger leaves it out; site-own.ts is not in the template.
+    const applied = appliedUnchangedFiles(root);
+    expect(applied.has(`site/${changed}`)).toBe(false);
+    expect([...applied]).toEqual(['site/src-app/app/keep.ts']);
+  });
+
+  it('is empty without a provenance file, and refuses a template with no ledger or missing from the inventory', () => {
+    expect(appliedUnchangedFiles(root).size).toBe(0);
+    provenance('@gears-frontx/frontx-template-other');
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_MISSING', message: expect.stringContaining('records @gears-frontx/frontx-template-other, which has no entry in APPLIED_TEMPLATES') }));
+    provenance();
+    rmSync(path.join(root, '.frontx-inventory'), { recursive: true, force: true });
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_INVENTORY_MISSING', message: expect.stringContaining('not in .frontx-inventory; run npm run site:data first') }));
+  });
+
+  it('refuses a provenance file that is not a list of records, or a record without a templateIdentity, with a setup error', () => {
+    write('site/.frontx/provenance.json', JSON.stringify({ templateIdentity: SHELL }));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('must hold a list of the applied templates') }));
+    write('site/.frontx/provenance.json', JSON.stringify([{}]));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+    // A record that is not an object at all, null included, is refused the same way.
+    write('site/.frontx/provenance.json', JSON.stringify([null]));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+    write('site/.frontx/provenance.json', JSON.stringify(['x']));
+    expect(() => appliedUnchangedFiles(root)).toThrow(expect.objectContaining({ code: 'FRONTX_LEDGER_INVALID', message: expect.stringContaining('templateIdentity') }));
+  });
+});
+
+describe('shell:changes --check', () => {
+  it('stops with one line naming npm run site:data when the CLI inventory is missing', () => {
+    const scripts = path.dirname(fileURLToPath(import.meta.url));
+    mkdirSync(path.join(root, 'scripts'));
+    for (const file of ['shell-changes.mjs', 'entry-point.mjs']) copyFileSync(path.join(scripts, file), path.join(root, 'scripts', file));
+    const run = spawnSync(process.execPath, [path.join(root, 'scripts', 'shell-changes.mjs'), '--check'], { cwd: root, encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stdout).toBe('');
+    expect(run.stderr).toBe(`shell:changes: ${APPLIED_TEMPLATES.map((template) => template.name).join(', ')} not in .frontx-inventory; run npm run site:data first, which installs the applied templates\n`);
   });
 });

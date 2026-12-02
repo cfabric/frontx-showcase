@@ -16,7 +16,7 @@ For a file or a command the visitor reads and copies whole.
 
 ## Parts and roles
 
-The kit-candidate `CodeBlock` family (`CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockCopyButton`): long lines scroll in the focusable `pre` region, the copy is announced through the block's status region. The height limit waits for a CodeBlock height option (row of `styles-exemptions.json`).
+The kit `CodeBlock` family (`CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockCopyButton`): long lines scroll in the focusable `pre` region, the copy is announced through the block's status region. The height limit waits for a CodeBlock height option (row of `styles-exemptions.json`).
 
 ## Reproduces
 

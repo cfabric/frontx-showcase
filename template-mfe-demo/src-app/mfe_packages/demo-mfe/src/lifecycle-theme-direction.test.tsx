@@ -1,20 +1,16 @@
 import type React from 'react';
 import { act, render, waitFor, within } from '@testing-library/react';
-import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '@gears-frontx/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from './shellContract';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { router } from '@gears-frontx/routing';
 import { createMfeBridgeFixture } from '@frontx-test-utils/createMfeBridgeFixture';
 import './test-support/stubScroll';
 
-// The framework's router needs the composed page; here each entry's real route tree is rendered over the page address with routing-tanstack itself. The profile query and mutation need the app's query cache, which a bare render does not have.
+// Each entry's real route tree renders through the real <ExtensionRouter>; with no entry address (the standalone case) it reads the page address (the spy in beforeEach). The profile query and mutation need the app's query cache, which a bare render does not have.
 vi.mock('@gears-frontx/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@gears-frontx/react')>();
-  const routingTanstack = await vi.importActual<typeof import('@gears-frontx/routing-tanstack')>('@gears-frontx/routing-tanstack');
-  const routing = await vi.importActual<typeof import('@gears-frontx/routing')>('@gears-frontx/routing');
   return {
     ...actual,
-    ExtensionRouter: ({ routeTree }: { routeTree: import('@gears-frontx/routing-tanstack').AnyRoute }) => (
-      <routingTanstack.EngineProvider routeTree={routeTree} history={routingTanstack.adaptProviderHistory(routing.resolveNavigationHistory(), undefined)} />
-    ),
     useApiQuery: () => ({
       data: { user: { id: 'u-1', email: 'ada@example.com', firstName: 'Ada', lastName: 'Lovelace', role: 'admin', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z' } },
       isLoading: false,
@@ -48,7 +44,12 @@ class InertObserver {
 globalThis.IntersectionObserver ??= InertObserver as unknown as typeof IntersectionObserver;
 globalThis.ResizeObserver ??= InertObserver as unknown as typeof ResizeObserver;
 
+beforeEach(() => {
+  vi.spyOn(router, 'ownEntryAddress').mockReturnValue(undefined);
+});
+
 afterEach(() => {
+  vi.restoreAllMocks();
   document.body.replaceChildren();
   window.history.replaceState(null, '', '/');
 });

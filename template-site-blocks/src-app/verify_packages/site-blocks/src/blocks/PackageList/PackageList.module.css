@@ -1,4 +1,4 @@
-/* Package cards two to a row, the cards of a row equal in height; one column under 760px. Frame, colours and type come from the kit Card, the code block and the type candidates. */
+/* Package cards two to a row, the cards of a row equal in height; one column under 760px. Frame, colours and type come from the kit Card, CodeBlock and Text. */
 .grid {
   --package-list-gap: var(--space-6);
   --package-list-pad: var(--space-8);

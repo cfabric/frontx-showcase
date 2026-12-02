@@ -28,11 +28,11 @@ One numbered step of a guide: a rule above, the number marker apart from the tit
 | --- | --- |
 | Rule above | ui-kit `Separator` |
 | Number marker | ui-kit `Badge` (`accent`), hidden from assistive technology |
-| Title, lead | kit candidates `Heading` (`heading-1`, an `h2`), `Text` (muted) |
-| Command | kit candidates `CodeBlock` (`wrap`: long lines wrap instead of scrolling), `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockCopyButton` |
-| Files | ui-kit `ItemGroup` and `Item` (`outline`, one `listitem` each), `ItemMedia`, `ItemTitle`, `ItemDescription`; kit candidates `Text` (`mono`) for the path |
-| Note | ui-kit `Card` (`sm`) with kit candidates `CardTitle` as an `h3` |
-| Expected result | kit candidates `Text` (`meta`, muted) and `VisuallyHidden` |
+| Title, lead | kit `Heading` (`heading-1`, an `h2`), `Text` (muted) |
+| Command | kit `CodeBlock`, `CodeBlockHeader`, `CodeBlockTitle`, `CodeBlockActions`, `CodeBlockCopyButton`, `CodeBlockContent` (`wrap`: long lines wrap instead of scrolling, and the block is no tab stop) |
+| Files | ui-kit `ItemGroup` and `Item` (`outline`, one `listitem` each), `ItemMedia`, `ItemTitle`, `ItemDescription`; kit `Text` (`mono`) for the path |
+| Note | ui-kit `Card` (`sm`) with kit `CardTitle` as an `h3` |
+| Expected result | kit `Text` (`meta`, muted) and `VisuallyHidden` |
 
 ## States
 

@@ -19,14 +19,14 @@ The commands of the get-started and first-change pages were run in a clean direc
 
 ## Data
 
-`src/api/DocsApiService.ts` serves the version data (the CLI, the template source-specs and the toolchain) through `@gears-frontx/api` (`RestProtocol` with the package's mock plugin, which `init.ts` switches on by default because the site has no backend): `getVersions` answers `GET /api/site-docs/versions`.
+`src/api/DocsApiService.ts` serves the version data (the CLI, the template source-specs and the toolchain) through `@gears-frontx/api` (`RestProtocol` with the package's own REST mock plugin, `src/api/RestMockPlugin.ts` as template-mfe ships it, which `init.ts` switches on by default because the site has no backend): `getVersions` answers `GET /api/site-docs/versions`.
 
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `mfe.json` | Manifest, entry and the screen extension with its `route` token, menu entry and `seo` block for every route |
-| `src/init.ts` | The package's FrontX app: `microfrontends()` for the screen's own router, `mock()` on by default, the API service registered |
+| `src/init.ts` | The package's FrontX app: `microfrontends()` for the registry the host links to this runtime, `mock()` on by default, the API service registered |
 | `src/lifecycle.tsx` | Kit tokens anchored on the shadow host; the route tree rendered through `<ExtensionRouter>` |
 | `src/routes.tsx` | The route tree: one route per outline page and a not-found page |
 | `src/screens/docs/` | The docs layout (tab bar, outline page), the not-found page, their CSS Modules and `i18n/en.json` |

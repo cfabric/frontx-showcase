@@ -1,7 +1,6 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { buttonVariants } from '@gears-frontx/ui-kit';
-import { Heading, Link } from '@gears-frontx/kit-candidates';
+import { buttonVariants, Heading, Link } from '@gears-frontx/ui-kit';
 
 import styles from './ClosingCta.module.css';
 
@@ -57,7 +56,7 @@ export function ClosingCta({ id, title, actions, visual }: ClosingCtaProps) {
     <section className={styles.band} aria-labelledby={id}>
       <div className={styles.layout}>
         {/* @cpt-begin:cpt-template-site-blocks-algo-section-blocks-closing-cta:p1:inst-title */}
-        <Heading id={id} size="display" className={styles.title}>
+        <Heading id={id} typography="display" className={styles.title}>
           {title}
         </Heading>
         {/* @cpt-end:cpt-template-site-blocks-algo-section-blocks-closing-cta:p1:inst-title */}

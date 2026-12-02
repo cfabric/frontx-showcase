@@ -1,5 +1,4 @@
-import { Card, CardContent } from '@gears-frontx/ui-kit';
-import { Link, Text } from '@gears-frontx/kit-candidates';
+import { Card, CardContent, Link, Text } from '@gears-frontx/ui-kit';
 
 import { GuideStep } from './GuideStep';
 

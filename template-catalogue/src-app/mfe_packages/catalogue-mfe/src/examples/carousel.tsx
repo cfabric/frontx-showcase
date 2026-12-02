@@ -9,8 +9,8 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselApi,
 } from '@gears-frontx/ui-kit';
+import type { CarouselApi } from '@gears-frontx/ui-kit';
 
 import { Section } from '../shared';
 
@@ -33,14 +33,35 @@ const SLIDE_CARD_WRAP_STYLE: CSSProperties = {
   padding: 'var(--space-1)',
 };
 
-function Slides() {
+// A vertical carousel scrolls inside CarouselContent, so the block size goes
+// there, as upstream's vertical demo sets it on CarouselContent: the viewport
+// around it has no height of its own, and a height on the Carousel root only
+// clips the root while the slides run on over the sections below. A square
+// slide is taller than that height, so in a vertical carousel each slide
+// fills its slot instead and no card is cut off at the viewport's edge.
+const SLIDE_FILL_WRAP_STYLE: CSSProperties = {
+  ...SLIDE_CARD_WRAP_STYLE,
+  boxSizing: 'border-box',
+  height: '100%',
+};
+
+const SLIDE_FILL_NUMBER_STYLE: CSSProperties = {
+  ...SLIDE_NUMBER_STYLE,
+  aspectRatio: undefined,
+  flex: 1,
+};
+
+function Slides({ height }: { height?: CSSProperties['height'] }) {
+  const fill = height !== undefined;
   return (
-    <CarouselContent>
+    <CarouselContent style={fill ? { height } : undefined}>
       {Array.from({ length: 5 }, (_, index) => (
         <CarouselItem key={index}>
-          <div style={SLIDE_CARD_WRAP_STYLE}>
-            <Card>
-              <CardContent style={SLIDE_NUMBER_STYLE}>{index + 1}</CardContent>
+          <div style={fill ? SLIDE_FILL_WRAP_STYLE : SLIDE_CARD_WRAP_STYLE}>
+            <Card style={fill ? { height: '100%' } : undefined}>
+              <CardContent style={fill ? SLIDE_FILL_NUMBER_STYLE : SLIDE_NUMBER_STYLE}>
+                {index + 1}
+              </CardContent>
             </Card>
           </div>
         </CarouselItem>
@@ -65,7 +86,7 @@ function ApiDemo() {
   }, [api]);
 
   return (
-    <div style={{ maxWidth: 320, marginInline: 'auto' }}>
+    <div style={{ width: '100%', maxWidth: 320, marginInline: 'auto' }}>
       <Carousel setApi={setApi}>
         <Slides />
         <CarouselPrevious />
@@ -104,8 +125,9 @@ export default function CarouselExample() {
         </Carousel>
       </Section>
       <Section title="Orientation">
-        <Carousel orientation="vertical" style={{ maxWidth: 320, height: 300, marginInline: 'auto' }}>
-          <Slides />
+        {/* The kit sets the vertical previous and next buttons 3rem outside the root; the same block margin keeps them inside this section. */}
+        <Carousel orientation="vertical" style={{ maxWidth: 320, marginInline: 'auto', marginBlock: '3rem' }}>
+          <Slides height={300} />
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>

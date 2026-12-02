@@ -5,7 +5,7 @@ import { getDashboardApi } from '../../api/registerDashboardApi';
 import type { Translate } from '@inbox-shared/i18n/translate';
 import { firstPaintOf, LoadErrorPane, LoadingPane } from '@inbox-shared/ui/QueryStates';
 import { ScreenHeading } from '@inbox-shared/ui/ScreenHeading';
-import { Heading } from '@gears-frontx/kit-candidates';
+import { Heading } from '@gears-frontx/ui-kit';
 import { PagePane, PagePaneHeader } from '@inbox-shared/blocks/PagePane';
 import { CardBoard, CardRowNarrowWide, CardRowTrio, CardRowWideNarrow } from '@inbox-shared/blocks/CardGrid';
 import { ActivityTable } from './ActivityTable';
@@ -66,7 +66,7 @@ export function DashboardScreen({ t }: DashboardScreenProps) {
 
   return (
     <PagePane>
-      <PagePaneHeader heading={<Heading size="heading-2" render={<ScreenHeading />}>{t('dashboard')}</Heading>} />
+      <PagePaneHeader heading={<Heading typography="heading-2" render={<ScreenHeading />}>{t('dashboard')}</Heading>} />
       <CardBoard>
         {/* @cpt-begin:cpt-template-inbox-flow-dashboard-view-overview:p1:inst-render-kpis */}
         <KpiRow kpis={data.kpis} contactsByStage={data.contactsByStage} t={t} />

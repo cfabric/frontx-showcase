@@ -6,8 +6,8 @@ import libraries from '../data/libraries.generated.json';
 import type { GetLibrariesResponse } from './types';
 
 // @cpt-flow:cpt-template-site-flow-data-services-answer-query:p1
+// @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 export const libsMockMap: MockMap = {
-  // @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
   'GET /api/site-libs/libraries': (): GetLibrariesResponse => ({ vars: libraries.vars, libraries: libraries.libraries, shellPackages: libraries.shellPackages }),
-  // @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
+// @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 };

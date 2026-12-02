@@ -15,8 +15,7 @@ const BLOCKS = 'template-site-blocks/src-app/verify_packages/site-blocks/src/blo
 const SCREEN = 'template-site/src-app/mfe_packages/site-docs-mfe/src/screens/docs/DocsScreen.tsx';
 
 describe('classifyFile', () => {
-  it('names the class of every styled file: kit candidate, brand, layout tokens, block, frame, shell chrome, composition', () => {
-    expect(classifyFile('template-kit-candidates/src-app/verify_packages/kit-candidates/src/components/text/Text.module.css').kind).toBe('kit-candidate');
+  it('names the class of every styled file: brand, layout tokens, block, frame, shell chrome, composition', () => {
     expect(classifyFile('template-site-brand/src-app/verify_packages/site-brand/src/art/HeroArt.module.css').kind).toBe('brand');
     expect(classifyFile('template-site-blocks/src-app/verify_packages/site-blocks/src/layout.css').kind).toBe('layout-tokens');
     expect(classifyFile(`${BLOCKS}/Facts/Facts.module.css`)).toMatchObject({ kind: 'block', ledger: 'template-site-blocks/src-app/verify_packages/site-blocks/styles-exemptions.json', key: 'src/blocks/Facts/Facts.module.css' });
@@ -202,10 +201,9 @@ describe('checkComposition', () => {
 });
 
 describe('checkColourLiterals', () => {
-  it('refuses a hex colour in a block, a composition and a kit candidate', () => {
+  it('refuses a hex colour in a block and a composition', () => {
     expect(checkColourLiterals(`${BLOCKS}/A/A.module.css`, '.a { background: #eef4ff; }')).toEqual([`${BLOCKS}/A/A.module.css:1: colour literal #eef4ff; a colour comes from a brand or kit token`]);
     expect(checkColourLiterals(SCREEN, "const ink = '#0f172a';")).toHaveLength(1);
-    expect(checkColourLiterals('template-kit-candidates/src-app/verify_packages/kit-candidates/src/components/text/Text.module.css', '.t { color: #fff; }')).toHaveLength(1);
   });
 
   it('accepts brand.json and its generated files, the art palettes, mask stops, id selectors, numbers and comments', () => {

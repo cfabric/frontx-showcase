@@ -1,6 +1,7 @@
+// @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
 import { createElement, Fragment, type ReactElement, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Layers, Terminal } from 'lucide-react';
-import type { ChildMfeBridge } from '@gears-frontx/react';
+import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import {
   Alert,
   AlertAction,
@@ -20,8 +21,16 @@ import {
   Item,
   ItemMedia,
   ItemTitle,
+  AlertTitle,
+  CardTitle,
+  CodeBlock,
+  CodeBlockActions, CodeBlockContent, CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  Heading,
+  Link,
+  Text,
 } from '@gears-frontx/ui-kit';
-import { AlertTitle, CardTitle, CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, Heading, Link, Text } from '@gears-frontx/kit-candidates';
 import { ActionRow } from '@gears-frontx/site-blocks/ActionRow';
 import { AgentTask } from '@gears-frontx/site-blocks/AgentTask';
 import { ArchitectureMap } from '@gears-frontx/site-blocks/ArchitectureMap';
@@ -57,6 +66,7 @@ import { KeyFilesExplorer, type ExplorerChrome } from './Explorer';
 import { documentHref, taskTwinPath } from './twins';
 import { wrapCommands } from './wrapCommand';
 import { pageAnchors, resolveText, type Code, type Entry, type Href, type Link as OutlineLink, type Page, type Text as OutlineText } from './outline';
+// @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
 
 /** Strings the renderer itself needs, from the screen's own strings. */
 export interface OutlineChrome extends ExplorerChrome {
@@ -84,8 +94,8 @@ export interface OutlinePageProps {
   screen?: string;
   /** Renders the entries whose data the outline itself does not hold (`package-list`). */
   renderData?: (entry: Entry) => ReactNode;
-  /** The picture of a card, from the card's target. */
-  cardArt?: (target: Href) => ReactNode;
+  /** The picture of a card, from the card's target and the slot that asks: the large figure of a path card (`picture`), or the small sign beside a start path's text (`icon`). */
+  cardArt?: (target: Href, slot: 'picture' | 'icon') => ReactNode;
   /** The live kit samples of a kit showcase, by the sample key a tile names. */
   samples?: (sample: string) => ReactNode;
   /** The logo images of a logo strip, by the file name a logo entry gives; a logo whose image the screen does not supply is left out. */
@@ -94,8 +104,10 @@ export interface OutlinePageProps {
   rail?: boolean;
 }
 
+// @cpt-begin:cpt-template-site-algo-content-model-arrange-entries:p1:inst-plain-page
 /** The entries that may open a page above its columns, across the whole width. */
 const LEADING: readonly Entry['type'][] = ['path-cards', 'start-paths', 'links'];
+// @cpt-end:cpt-template-site-algo-content-model-arrange-entries:p1:inst-plain-page
 
 // @cpt-algo:cpt-template-site-algo-content-model-arrange-entries:p2
 /**
@@ -130,10 +142,10 @@ export function arrangeEntries<E extends Entry>(entries: readonly E[]): { frame:
 // @cpt-dod:cpt-template-site-dod-content-model-page-renderer:p1
 // @cpt-dod:cpt-template-site-dod-content-model-twin-links:p2
 /**
- * One page of an outline, composed from the blocks of `@gears-frontx/site-blocks`, the kit candidates and `@gears-frontx/ui-kit`: each entry type renders the block it is named after, or a kit part directly, in the frame the page's shape asks for. Steps are numbered in order. The renderer holds no styling of its own.
+ * One page of an outline, composed from the blocks of `@gears-frontx/site-blocks` and `@gears-frontx/ui-kit`: each entry type renders the block it is named after, or a kit part directly, in the frame the page's shape asks for. Steps are numbered in order. The renderer holds no styling of its own.
  */
+// @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
 export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHref, screen, renderData, cardArt, samples, logos, rail = true }: OutlinePageProps) {
-  // @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
   const text = (value: OutlineText) => resolveText(value, translate, vars);
   const optional = (value: OutlineText | undefined) => (value === undefined ? undefined : text(value));
   // @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-bind-text
@@ -156,6 +168,8 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
   const isExternal = (target: Href) => 'url' in target;
   /** The element a block or kit part renders a link as: the site link with its destination and no children. */
   const to = (target: Href, testId?: string): ReactElement => <SiteLink to={href(target)} bridge={bridge} data-testid={testId} />;
+  // A map node whose screen the site does not publish has no link: it keeps its place as plain text.
+  const nodeLink = (target: Href | undefined): ReactElement => (target ? to(target) : <span />);
   /** A text link with its arrow: out of the site for an external address, along the page otherwise. */
   const textLink = (item: OutlineLink, testId?: string) => (
     <Link key={item.label} render={to(item.href, testId)}>
@@ -185,8 +199,10 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
     </Link>
   ) : undefined;
   // @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-twin-link
+  // @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
   const cards = (items: Extract<Entry, { type: 'path-cards' }>['items']) =>
-    items.map((item) => ({ figure: cardArt?.(item.href), eyebrow: optional(item.eyebrow), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href) }));
+    items.map((item) => ({ figure: cardArt?.(item.href, 'picture'), eyebrow: optional(item.eyebrow), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href) }));
+  // @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
 
   // @cpt-begin:cpt-template-site-flow-content-model-read-content-page:p1:inst-render-entries
   const renderEntry = (entry: Entry, key: number): ReactNode => {
@@ -219,7 +235,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
                       <CardDescription>{text(entry.result.text)}</CardDescription>
                     </CardHeader>
                   </Card>
-                  <Text variant="meta" tone="muted" render={createElement('figcaption')}>
+                  <Text typography="meta" tone="muted" render={createElement('figcaption')}>
                     {text(entry.result.caption)}
                   </Text>
                 </figure>
@@ -240,7 +256,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
           <StartPaths
             key={key}
             label={chrome?.startPaths ?? text(page.title)}
-            items={entry.items.map((item) => ({ icon: cardArt?.(item.href), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href), current: item.current }))}
+            items={entry.items.map((item) => ({ icon: cardArt?.(item.href, 'icon'), title: text(item.title), text: optional(item.text) ?? '', link: to(item.href), current: item.current }))}
           />
         );
       case 'template-pair': {
@@ -306,13 +322,13 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
         return <Text key={key}>{text(entry.text)}</Text>;
       case 'fineprint':
         return (
-          <Text key={key} variant="meta" tone="muted">
+          <Text key={key} typography="meta" tone="muted">
             {text(entry.text)}
           </Text>
         );
       case 'status':
         return (
-          <Text key={key} variant="label" tone="muted">
+          <Text key={key} typography="label" tone="muted">
             {text(entry.text)}
           </Text>
         );
@@ -326,12 +342,18 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
         return <ActionRow key={key}>{entry.items.map((item) => buttonLink(item, item.primary ? 'default' : 'outline'))}</ActionRow>;
       case 'code': {
         const title = text(entry.code.title);
+        const code = entry.code.lines.map(text).join('\n');
         return (
-          <CodeBlock key={key} code={entry.code.lines.map(text).join('\n')} label={title}>
+          <CodeBlock key={key}>
             <CodeBlockHeader>
               <CodeBlockTitle>{title}</CodeBlockTitle>
-              <CodeBlockCopyButton {...copyLabels} />
+              <CodeBlockActions>
+                <CodeBlockCopyButton value={code} {...copyLabels} />
+              </CodeBlockActions>
             </CodeBlockHeader>
+            <CodeBlockContent role="region" aria-label={title}>
+              {code}
+            </CodeBlockContent>
           </CodeBlock>
         );
       }
@@ -353,7 +375,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
       case 'list':
         return (
           <section key={key} aria-labelledby={entry.id}>
-            <Heading id={entry.id} size="heading-2" render={createElement('h2')} tabIndex={-1}>
+            <Heading id={entry.id} typography="heading-2" render={createElement('h2')} tabIndex={-1}>
               {text(entry.title)}
             </Heading>
             <ItemGroup>
@@ -417,10 +439,10 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
             lead={text(entry.lead)}
             map={architectureArt({
               label: text(map.label),
-              kit: { title: text(map.kit.title), note: optional(map.kit.note), link: to(map.kit.href) },
-              rules: { title: text(map.rules.title), note: optional(map.rules.note), link: to(map.rules.href) },
-              shell: { title: text(map.shell.title), link: to(map.shell.href), templates: { label: text(map.shell.templates.label), link: to(map.shell.templates.href) } },
-              screens: map.screens.map((node) => ({ title: text(node.title), hint: text(node.hint), link: to(node.href) })),
+              kit: { title: text(map.kit.title), note: optional(map.kit.note), link: nodeLink(map.kit.href) },
+              rules: { title: text(map.rules.title), note: optional(map.rules.note), link: nodeLink(map.rules.href) },
+              shell: { title: text(map.shell.title), link: nodeLink(map.shell.href), templates: { label: text(map.shell.templates.label), link: to(map.shell.templates.href) } },
+              screens: map.screens.map((node) => ({ title: text(node.title), hint: text(node.hint), link: nodeLink(node.href) })),
               wires: { kit: text(map.wires.kit), rules: text(map.wires.rules) },
             })}
           />
@@ -541,5 +563,5 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
       {render(arranged.main)}
     </DocsFrame>
   );
-  // @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-return-frame
 }
+// @cpt-end:cpt-template-site-flow-content-model-read-content-page:p1:inst-return-frame

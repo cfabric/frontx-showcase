@@ -20,13 +20,15 @@ The frame every landing-page section shares: a full-bleed band whose content is 
 | `label` | `string?` | A short label above the title |
 | `note` | `string?` | A small line above the lead that says what the body is |
 | `lead` | `string?` | The lead beside the title |
-| `action` | `ReactNode?` | A link under the lead, such as a kit candidate `Link` |
+| `action` | `ReactNode?` | A link under the lead, such as a kit `Link` |
 | `children` | `ReactNode` | The section body |
 
 ## Kit parts
 
-- Title: kit candidate `Heading` (`h2`) on the display role, its role tokens set to the brand's section size (`--site-text-section-*`).
-- Label, note, lead: kit candidate `Text` (meta role; muted tone).
+- Title: kit `Heading` (`h2`) on the display role, its role tokens set to the brand's section size (`--site-text-section-*`).
+- Label: kit `Text` on the meta role, no muted tone; it names the section above the title.
+- Note: kit `Text` on the meta role with the muted tone; a small line above the lead that says what the body is.
+- Lead: kit `Text` with the muted tone and no meta role; the lead beside the title.
 
 ## Layout
 

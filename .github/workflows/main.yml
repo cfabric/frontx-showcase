@@ -19,7 +19,7 @@ jobs:
       matrix:
         node-version: [24.14.x, 25.x]
     env:
-      # The production origin is not decided yet (architecture/DESIGN.md section 4.11); CI builds against a local preview origin.
+      # CI builds against the local preview origin; the production build for https://frontx.cfabric.org is the one pages.yml deploys.
       SITE_ORIGIN: http://localhost:4173
     steps:
     - name: Checkout code
@@ -49,12 +49,12 @@ jobs:
     - name: Validate templates
       run: npm run templates:validate
 
-    # The catalogue's demo files are generated from the gears-frontx commit the pinned ui-kit release was published from; the check regenerates them and fails on a hand edit or a stale pin (network access to raw.githubusercontent.com).
-    - name: Check the generated catalogue
-      run: npm run catalogue:check
-
     - name: Compose and install the site
       run: npm run setup
+
+    # The catalogue owns its examples; the check reads the installed ui-kit and fails on a component the kit exports without a catalogue page, an example whose component the kit dropped, or an example import outside the kit, React, the kit's own dependencies and the catalogue's helpers.
+    - name: Check the catalogue covers the kit
+      run: npm run catalogue:coverage
 
     - name: Check pins
       run: npm run policy:pins
@@ -90,12 +90,12 @@ jobs:
     - name: Smoke-test the dev run
       run: npm run dev:smoke
 
-  # The design-defect gate: template-design-guardrails' runner (axe-core and the layout rules) over every page of the built seo-manifest.json, every block showcase route and the not-found screen, at 1440 and 390 pixels in the light theme, against npm run dev. Only a finding scripts/design-verify-baseline.json does not carry fails; every carried finding names its reason (a G34 checker false finding or a kit defect with its GAPS row). The dark theme is not gated: only the dev Studio overlay restores a stored theme, and the production build always paints light.
+  # The design-defect gate: template-design-guardrails' runner (axe-core and the layout rules) over every page of every composed screen (the page map scripts/verify-ui.mjs builds from the composed sources, the unlisted screens included; seo-manifest.json leaves those out), every block showcase route and the not-found screen, at 1440 and 390 pixels in the light theme, against npm run dev. Only a finding scripts/design-verify-baseline.json does not carry fails; every carried finding names its reason (a G34 checker false finding or a kit defect with its GAPS row). The dark theme is not gated: only the dev Studio overlay restores a stored theme, and the production build always paints light.
   verify-ui:
     name: Verify UI
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       SITE_ORIGIN: http://localhost:4173
     steps:
@@ -124,9 +124,13 @@ jobs:
     - name: Compose and install the site
       run: npm run setup
 
-    # The routes come from the built seo-manifest.json.
+    # verify:ui takes its routes from the page map scripts/verify-ui.mjs builds from the composed sources, not from this build's seo-manifest.json, which leaves the unlisted screens out.
     - name: Build the site
       run: npm run build
+
+    # The built site's own screens must mount: the same headless browser the Verify UI step runs below opens every screen of the build's registry and fails on one that never renders or shows the shell's failure state.
+    - name: Check every screen mounts
+      run: npm run site:mount-check
 
     - name: Check the baseline's reasons
       run: npm run verify:ui:baseline -- check
@@ -205,7 +209,7 @@ jobs:
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site --min-coverage 73 --min-granularity 0.68
 
     - name: Coverage of template-catalogue
-      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-catalogue --min-coverage 50 --min-granularity 0.79
+      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-catalogue --min-coverage 60 --min-granularity 0.80
 
     - name: Coverage of template-inbox
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-inbox --min-coverage 43 --min-granularity 0.33
@@ -221,9 +225,6 @@ jobs:
 
     - name: Coverage of template-site-brand
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site-brand --min-coverage 63 --min-granularity 0.56
-
-    - name: Coverage of template-kit-candidates
-      run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-kit-candidates --min-coverage 46 --min-granularity 0.96
 
     - name: Coverage of template-site-blocks
       run: python3 .cf-studio/.core/skills/studio/scripts/studio.py spec-coverage --system template-site-blocks --min-coverage 56 --min-granularity 0.65

@@ -7,6 +7,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { findTemplateDirs, readTemplateManifest } from './template-discovery.mjs';
 import { isEntryPoint } from './entry-point.mjs';
+import { EXACT_VERSION, SCREEN_ONLY_ECOSYSTEM } from './policy-pins.mjs';
 
 export const TEMPLATES_PACKAGE = 'template-site/src-app/mfe_packages/site-templates-mfe';
 export const DOCS_PACKAGE = 'template-site/src-app/mfe_packages/site-docs-mfe';
@@ -33,9 +34,6 @@ export const ECOSYSTEM_REPOSITORY = 'https://github.com/constructorfabric/gears-
 
 /** Where the lock files must resolve an ecosystem package: the public registry the repository's `.npmrc` names. */
 const REGISTRY_TARBALL = 'https://registry.npmjs.org/';
-
-/** An exact version, as the ecosystem is pinned. */
-const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 // @cpt-algo:cpt-site-algo-site-data-registry-pin:p2
 /**
@@ -425,7 +423,7 @@ export function collectLibraries(root, registry = npmRegistry) {
     if (!fs.existsSync(file)) throw new Error(`${name} is not installed; run npm ci and npm run setup first`);
     return readJson(file);
   };
-  const libraries = Object.keys(sitePackage.dependencies ?? {})
+  const direct = Object.keys(sitePackage.dependencies ?? {})
     .filter(isLibraryName)
     .sort()
     .map((name) => {
@@ -441,7 +439,27 @@ export function collectLibraries(root, registry = npmRegistry) {
         sourceCommit: commit,
       };
     });
-    // @cpt-end:cpt-site-algo-site-data-libraries:p2:inst-libs-packages
+  // The ecosystem packages only a screen uses (the pin table in scripts/policy-pins.mjs): the site application does not depend on them, the lock file and the screens' install carry them instead. Of those, the runtime libraries the page lists are the ones the summaries are written from (LIBS_SUMMARY_PACKAGES) and any other library name; the screens' build tools are not libraries, so every `@gears-frontx/vite-plugin-*` package is left out.
+  const siteDependencies = new Set(Object.keys(sitePackage.dependencies ?? {}));
+  const screenOnly = Object.keys(SCREEN_ONLY_ECOSYSTEM)
+    .filter((name) => isLibraryName(name) && !name.startsWith('@gears-frontx/vite-plugin-') && !siteDependencies.has(name))
+    .sort()
+    .map((name) => {
+      const version = lock.packages?.[`node_modules/${name}`]?.version;
+      if (version !== SCREEN_ONLY_ECOSYSTEM[name]) throw new Error(`${name}: site/package-lock.json resolves ${version ?? 'nothing'}, the screen-only pin of scripts/policy-pins.mjs is ${SCREEN_ONLY_ECOSYSTEM[name]}`);
+      const meta = installedMeta(name);
+      if (meta.version !== version) throw new Error(`${name}: installed ${meta.version}, the lock file resolves ${version}`);
+      const commit = publishedCommit(registry, name, version);
+      return {
+        package: name,
+        version,
+        description: cleanDescription(meta.description ?? ''),
+        sourceUrl: `${ECOSYSTEM_REPOSITORY}/tree/${commit}`,
+        sourceCommit: commit,
+      };
+    });
+  const libraries = [...direct, ...screenOnly].sort((a, b) => a.package.localeCompare(b.package));
+  // @cpt-end:cpt-site-algo-site-data-libraries:p2:inst-libs-packages
   // @cpt-begin:cpt-site-algo-site-data-libraries:p2:inst-libs-shell-packages
   // The shell template's workspace packages are installed with template-shell itself: they are not on the registry at these versions, so the page names them without an install command.
   const shellPackages = Object.entries(lock.packages ?? {})

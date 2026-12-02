@@ -21,8 +21,8 @@ Ways in, explained: kit cards two to a row, each a title, a sentence and its lin
 | Role | Part |
 |------|------|
 | Panel | kit `Card` (32px spacing; 24px under 760px) |
-| Label | kit-candidates `Text` (`label`, muted) rendered as `code` |
-| Title | kit-candidates `CardTitle` rendered as `h3` |
+| Label | kit `Text` (`label`, muted) rendered as `code` |
+| Title | kit `CardTitle` rendered as `h3` |
 | Sentence | kit `CardDescription` |
 | Actions | kit `CardFooter`, one per line |
 

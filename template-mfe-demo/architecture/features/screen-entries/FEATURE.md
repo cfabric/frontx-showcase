@@ -92,7 +92,7 @@ User-facing interactions that start with an actor (human or external system) and
 1. [x] - `p1` - Shell host loads the entry's exposed module and mounts its default export, one lifecycle singleton per entry - `inst-export-entry`
 2. [x] - `p1` - The lifecycle is bound to the package app and extends the kit-themed lifecycle base - `inst-choose-base`
 3. [x] - `p1` - On every mount, the lifecycle keeps one kit token node in the shadow root (algorithm Kit Token Node) - `inst-kit-tokens`
-4. [x] - `p1` - The lifecycle renders the entry's route tree through the extension router over the package app's registry, inside the provider that hands the mounted bridge to route components - `inst-render-route-tree`
+4. [x] - `p1` - The lifecycle renders the entry's route tree through the extension router, which reads the entry address the host assigned at mount, inside the provider that hands the mounted bridge to route components - `inst-render-route-tree`
 5. [x] - `p1` - **IF** the entry is the data loading screen - `inst-if-data-loading`
    1. [x] - `p1` - Render the screen first through the base mount, so it is visible before any action arrives - `inst-render-first`
    2. [x] - `p1` - Register the refresh profile action handler on the bridge before `mount()` returns - `inst-register-handler`
@@ -162,7 +162,7 @@ Internal system functions and procedures that do not interact with actors direct
 
 **Input**: The content a screen hands a block (texts, rows, actions, children) and its behaviour props (the shell's theme, a busy flag, a ref, a domain slot's registry and callback)
 
-**Output**: The section, laid out on the kit's tokens from kit components and kit candidates
+**Output**: The section, laid out on the kit's tokens from kit components
 
 **Steps**:
 1. [x] - `p2` - ScreenFrame: render the screen's column filling the host; with a theme, set the kit's scope from it (algorithm Theme Scope), whose kit rule paints the frame; with the busy flag, make it a status region announced as busy - `inst-screen-frame`
@@ -220,7 +220,7 @@ The system **MUST** keep exactly one style node of the kit's tokens, re-anchored
 
 - [x] `p2` - **ID**: `cpt-template-mfe-demo-dod-screen-entries-screen-blocks`
 
-The system **MUST** give the screens the ten blocks under `demo-mfe/src/blocks/`, each built from kit components and kit candidates, taking content and behaviour props only, laying its parts out on the kit's tokens with every other declaration recorded in the exemptions ledger, and each with a card, a showcase fixture and a test that runs axe on that fixture; the screens, the widgets host page and the not-found page **MUST** import no stylesheet.
+The system **MUST** give the screens the ten blocks under `demo-mfe/src/blocks/`, each built from kit components, taking content and behaviour props only, laying its parts out on the kit's tokens with every other declaration recorded in the exemptions ledger, and each with a card, a showcase fixture and a test that runs axe on that fixture; the screens, the widgets host page and the not-found page **MUST** import no stylesheet.
 
 **Implements**:
 - `cpt-template-mfe-demo-algo-screen-entries-screen-blocks`

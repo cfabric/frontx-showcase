@@ -12,8 +12,8 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GtsPlugin } from '@gears-frontx/gts-plugin';
-import { extensionScreenSchema, languageSchema, navGroupSchema, themeSchema } from '@gears-frontx/frontx-template-shell';
-import type { ExtensionDomain, Extension } from '@gears-frontx/react';
+import { extensionScreenSchema, languageSchema, navGroupSchema, themeSchema } from './shellContract';
+import type { ExtensionDomain, Extension } from '@gears-frontx/react/mfe';
 import { PROFILE_EXTENSION_ID, DEMO_ACTION_REFRESH_PROFILE, DEMOS_NAV_GROUP_ID } from './shared/extension-ids';
 import refreshProfileSchemaJson from '../mfe.json' with { type: 'json' };
 
@@ -34,6 +34,19 @@ const SCREEN_DOMAIN = {
 
 const PROFILE_ENTRY_ID =
   'gts.frontx.mfes.mfe.entry.v1~frontx.mfes.mfe.entry_mf.v1~frontx.demo.mfe.profile.v1';
+
+// gts-plugin 0.7.1 resolves x-gts-instance-ref targets at register time and validates every
+// instance against the built-in type schemas, so the manifest and entry stand-ins below carry
+// the schema-required fields (metaData, exposeAssets) before the screen extension registers.
+const PROFILE_ENTRY = {
+  id: PROFILE_ENTRY_ID,
+  requiredProperties: [],
+  actions: [],
+  domainActions: [],
+  manifest: refreshProfileSchemaJson.manifest.id,
+  exposedModule: './lifecycle-profile',
+  exposeAssets: { js: { sync: ['./lifecycle-profile'] }, css: { sync: [], async: [] } },
+};
 
 const PROFILE_EXTENSION = {
   id: PROFILE_EXTENSION_ID,
@@ -57,6 +70,13 @@ beforeAll(() => {
   gtsPlugin.register({ id: DEMOS_NAV_GROUP_ID, name: 'demos' });
   gtsPlugin.registerSchema(REFRESH_PROFILE_SCHEMA as never);
   gtsPlugin.register(SCREEN_DOMAIN);
+  // gts-plugin 0.7.1 resolves x-gts-instance-ref targets at register time: the screen names its
+  // entry and the entry names the manifest, so both must exist before the extension registers.
+  gtsPlugin.register({
+    ...refreshProfileSchemaJson.manifest,
+    metaData: { publicPath: new URL('.', refreshProfileSchemaJson.manifest.remoteEntry).href },
+  });
+  gtsPlugin.register(PROFILE_ENTRY);
   gtsPlugin.register(PROFILE_EXTENSION);
 });
 
