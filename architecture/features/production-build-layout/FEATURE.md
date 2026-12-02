@@ -23,6 +23,11 @@
   - [Find links to unlisted screens](#find-links-to-unlisted-screens)
   - [Check the indexing of a build](#check-the-indexing-of-a-build)
   - [List the screens' routes from the aggregate](#list-the-screens-routes-from-the-aggregate)
+  - [Take the base address](#take-the-base-address)
+  - [Load the runner's modules once](#load-the-runners-modules-once)
+  - [Keep the page's failure signals on the session](#keep-the-pages-failure-signals-on-the-session)
+  - [Launch the check's browser](#launch-the-checks-browser)
+  - [Check one route](#check-one-route)
   - [Decide one route's verdict](#decide-one-routes-verdict)
 - [4. States (CDSL)](#4-states-cdsl)
   - [No Lifecycle to Model](#no-lifecycle-to-model)
@@ -197,14 +202,20 @@ Temporary: remove once FrontX templates share the UI kit across MFEs and the bui
 - `--base` is given without an address: the command prints its usage and exits with a failure.
 
 **Steps**:
-1. [x] - `p2` - Take the base address: the one `--base` names, or `site/dist/` served by `cpt-site-flow-production-build-layout-serve-dist` on a free local port; **IF** the build is missing, fail naming `npm run build` - `inst-open-base`
-2. [x] - `p2` - Read the build's own aggregate and the shell's screen domain instance, and list one route per screen extension of the screen domain (`cpt-site-algo-production-build-layout-screen-routes`); **IF** the build registers no screen, fail - `inst-list-routes`
-3. [x] - `p2` - Launch headless Chrome the design-verify runner launches it; **IF** a page target of that browser cannot answer a command, relaunch it once without its own sandbox and say so - `inst-launch-browser`
-4. [x] - `p2` - Open each route in a fresh page of the browser, the error collector injected before anything loads - `inst-open-route`
-5. [x] - `p2` - Wait for the screen's content: probe the screen's container until it holds rendered content, the shell shows its load-failure text, or the wait runs out - `inst-wait-content`
-6. [x] - `p2` - Collect the page's signals: the thrown exceptions and the failed requests the session captures, the console errors, the final address (a mount failure that also rewrites the address stays visible), and the time the route took - `inst-collect-signals`
-7. [x] - `p2` - Decide the route's verdict (`cpt-site-algo-production-build-layout-route-verdict`) - `inst-decide-route`
-8. [x] - `p2` - Print one line per route and the summary `mount-check: <mounted>/<total> screen(s) mount`, write the records when `--json` names a file, and exit 1 while any route failed, 0 otherwise - `inst-print-exit`
+1. [x] - `p2` - Read the arguments: the base address `--base` names and the file `--json` names - `inst-read-args`
+2. [x] - `p2` - **IF** `--base` is given without an address, print the usage and exit with a failure - `inst-if-base-arg`
+3. [x] - `p2` - Check every screen of the built site: the steps below, each route in a fresh page of the browser - `inst-run-check`
+4. [x] - `p2` - Take the base address: the one `--base` names, or `site/dist/` served by `cpt-site-flow-production-build-layout-serve-dist` on a free local port (`cpt-site-algo-production-build-layout-open-base`); **IF** the build is missing, fail naming `npm run build` - `inst-open-base`
+5. [x] - `p2` - Read the build's own aggregate and the shell's screen domain instance, and list one route per screen extension of the screen domain (`cpt-site-algo-production-build-layout-screen-routes`); **IF** the build registers no screen, fail - `inst-list-routes`
+6. [x] - `p2` - Launch headless Chrome the design-verify runner launches it (`cpt-site-algo-production-build-layout-launch-chrome`); **IF** a page target of that browser cannot answer a command, relaunch it once without its own sandbox and say so - `inst-launch-browser`
+7. [x] - `p2` - Check each route in a fresh page of the browser (`cpt-site-algo-production-build-layout-check-route`) - `inst-check-route`
+8. [x] - `p2` - Decide each route's verdict (`cpt-site-algo-production-build-layout-route-verdict`) and count the failed ones - `inst-decide-route`
+9. [x] - `p2` - Print one line per route, a failed one with its reasons, and keep its record with its verdict and reasons - `inst-report-route`
+10. [x] - `p2` - **RETURN** the records and the number of failed routes - `inst-return-records`
+11. [x] - `p2` - Stop the browser once every route is checked - `inst-stop-browser`
+12. [x] - `p2` - Close the server the check started - `inst-close-server`
+13. [x] - `p2` - **IF** `--json` names a file, write the records to it - `inst-write-json`
+14. [x] - `p2` - Print the summary `mount-check: <mounted>/<total> screen(s) mount` and exit 1 while any route failed, 0 otherwise - `inst-print-exit`
 
 ## 3. Processes / Business Logic (CDSL)
 
@@ -317,8 +328,97 @@ The framework loader injects a screen's stylesheet links into its shadow root on
 **Steps**:
 1. [x] - `p2` - Walk the aggregate's package configs, taking an aggregate that is not a list as an empty one - `inst-walk-configs`
 2. [x] - `p2` - Keep the extensions of the screen domain only (the widgets of the demo fixtures live in another domain and mount no screen) - `inst-keep-screen-extensions`
-3. [x] - `p2` - Read the route token off the extension's declared route, a leading slash dropped; an extension without a token or an id mounts no route - `inst-read-token`
-4. [x] - `p2` - **RETURN** the routes, each with its token, its extension id and its `/?screen=<token>` address - `inst-return-routes`
+3. [x] - `p2` - Read the route token off the extension's declared route, a leading slash dropped; an extension without a token or an id mounts no route; keep the route with its token, its extension id and its `/?screen=<token>` address - `inst-read-token`
+4. [x] - `p2` - **RETURN** the routes - `inst-return-routes`
+
+### Take the base address
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-open-base`
+
+**Input**: The base address `--base` names, if any.
+
+**Output**: The base address of the checked site, with its trailing slash, and the way to close what the check started.
+
+**Steps**:
+1. [x] - `p2` - **IF** `--base` names an address, take it with a trailing slash added when it lacks one, and **RETURN** it with nothing to close - `inst-if-base-given`
+2. [x] - `p2` - **IF** `site/dist/` is missing its build, fail naming `npm run build` - `inst-if-missing-build`
+3. [x] - `p2` - Serve `site/dist/` with the repository's server on a free port of 127.0.0.1 - `inst-serve-dist`
+4. [x] - `p2` - Read the port the server took and **RETURN** `http://127.0.0.1:<port>/` with the server's close - `inst-return-base`
+
+### Load the runner's modules once
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-load-runner`
+
+**Input**: The computed file URLs of the design-verify runner's browser and protocol modules, held in variables so no static import leads the root type-check into the runner's files.
+
+**Output**: The runner's browser module, its protocol module, and the check's own session class built on the runner's, loaded once for the whole check.
+
+**Steps**:
+1. [x] - `p2` - **IF** the modules are already loaded, **RETURN** the remembered trio - `inst-check-cache`
+2. [x] - `p2` - Import the two modules over their computed file URLs and build the check's session class on the runner's (`cpt-site-algo-production-build-layout-mount-session`) - `inst-import-modules`
+3. [x] - `p2` - Remember the trio and **RETURN** it - `inst-cache-modules`
+
+### Keep the page's failure signals on the session
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-mount-session`
+
+**Input**: The runner's protocol module, imported over its computed file URL.
+
+**Output**: The check's session class: the runner's session that also keeps the page's thrown exceptions and the network's failed requests, which the runner's session leaves to the console log.
+
+**Steps**:
+1. [x] - `p2` - Build every session with two empty lists: the page's thrown exceptions and the failed requests - `inst-init-lists`
+2. [x] - `p2` - Keep the message handling a field of the session, and read every message as JSON - `inst-keep-handler`
+3. [x] - `p2` - **IF** the message reports a thrown exception, keep its first description - `inst-if-exception`
+4. [x] - `p2` - **IF** the message reports a failed network load, keep it with its error text and type - `inst-if-request-failed`
+5. [x] - `p2` - **IF** the message reports a response with a status of 400 or more, keep it with its status and address - `inst-if-bad-status`
+6. [x] - `p2` - **CATCH** a message that is not JSON: ignore it as the runner's session does; hand every message to the runner's handling - `inst-forward-message`
+
+### Launch the check's browser
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-launch-chrome`
+
+The check borrows the design-verify runner's way of finding and launching headless Chrome, which takes no extra arguments, and spawns Chrome itself when the fallback needs one more flag. Before the check starts it holds the browser to a probe: a fresh page target must answer a command, which a hardened CI or agent sandbox (an environment that cannot give Chrome its renderer sandbox) prevents.
+
+**Input**: The runner's browser and protocol modules.
+
+**Output**: The DevTools HTTP endpoint of a headless Chrome whose page targets answer a command, and the way to stop the browser.
+
+**Steps**:
+1. [x] - `p2` - Load the runner's modules once, find this machine's Chrome the runner's way, and launch it headless the runner launches it - `inst-find-chrome`
+2. [x] - `p2` - Make the browser's throwaway profile directory - `inst-new-profile`
+3. [x] - `p2` - Spawn headless Chrome the runner spawns it: a free DevTools port, the throwaway profile, the runner's own flags, the extra ones, and `about:blank`, its stderr piped - `inst-spawn-chrome`
+4. [x] - `p2` - Stop the browser: kill the child, a gone one included - `inst-stop-chrome`
+5. [x] - `p2` - Remove the throwaway profile, best effort - `inst-remove-profile`
+6. [x] - `p2` - **IF** Chrome announces no DevTools endpoint within 20s, stop it and fail with the stderr it printed - `inst-if-no-endpoint`
+7. [x] - `p2` - Read the stderr for the endpoint announcement; **IF** it comes, stop the timer and **RETURN** the endpoint with the browser's stop - `inst-read-endpoint`
+8. [x] - `p2` - **CATCH** a Chrome that could not be spawned: stop it and fail naming the executable - `inst-if-spawn-error`
+9. [x] - `p2` - **CATCH** a Chrome that exits before announcing the endpoint: stop it and fail with its exit code and stderr - `inst-if-early-exit`
+10. [x] - `p2` - Open a throwaway page target of the running browser with a short command timeout - `inst-new-target`
+11. [x] - `p2` - Connect to the target and enable its runtime: the target answers - `inst-probe-target`
+12. [x] - `p2` - **CATCH** a target that crashes on attach: the browser does not answer, and the session closes in every case - `inst-if-target-crashes`
+13. [x] - `p2` - **IF** a page target of the browser answers a command, **RETURN** it; **ELSE** stop it - `inst-if-target-answers`
+14. [x] - `p2` - Relaunch Chrome once without its own sandbox and say so, and **RETURN** it - `inst-relaunch-unsandboxed`
+
+### Check one route
+
+- [x] `p2` - **ID**: `cpt-site-algo-production-build-layout-check-route`
+
+**Input**: The browser's DevTools HTTP endpoint, the site's base address with its trailing slash, and one screen's route.
+
+**Output**: The route's record: whether it rendered, whether the shell showed its load-failure text, the page errors, the console errors, the failed requests, the final address, and the time the route took.
+
+**Steps**:
+1. [x] - `p2` - Load the runner's modules once (`cpt-site-algo-production-build-layout-load-runner`), time the route, and open the route's fresh page target with the check's own session (`cpt-site-algo-production-build-layout-mount-session`) - `inst-new-session`
+2. [x] - `p2` - Open the route: connect the session, inject the error collector before anything loads, watch the network, and navigate to the route's address - `inst-open-route`
+3. [x] - `p2` - Probe the screen's container; **IF** the probe itself failed, record it and stop waiting; keep the page errors the collector gathered since the last probe - `inst-probe-once`
+4. [x] - `p2` - **IF** the shell shows its load-failure text, record it and stop waiting - `inst-if-failure-text`
+5. [x] - `p2` - **IF** the container holds rendered content (an element of a host's shadow root that carries its own text or an element child, the mount machinery's own tags excluded), record it and stop waiting - `inst-if-rendered`
+6. [x] - `p2` - **IF** the wait ran out, stop; **ELSE** wait a probe interval and probe again - `inst-if-timed-out`
+7. [x] - `p2` - Read the final address and the collector's page errors off the page; a mount failure that also rewrites the address stays visible - `inst-collect-signals`
+8. [x] - `p2` - **CATCH** a check that itself failed: record it as a page error - `inst-record-failure`
+9. [x] - `p2` - In every case, deduplicate the page errors, keep the session's failed requests and console errors, time the route, and close the session - `inst-finalize-record`
+10. [x] - `p2` - **RETURN** the record - `inst-return-record`
 
 ### Decide one route's verdict
 
@@ -435,6 +535,11 @@ The system **MUST** check every screen of the built site by its `/?screen=<token
 - `cpt-site-flow-production-build-layout-screen-mounts`
 - `cpt-site-algo-production-build-layout-screen-routes`
 - `cpt-site-algo-production-build-layout-route-verdict`
+- `cpt-site-algo-production-build-layout-open-base`
+- `cpt-site-algo-production-build-layout-load-runner`
+- `cpt-site-algo-production-build-layout-mount-session`
+- `cpt-site-algo-production-build-layout-launch-chrome`
+- `cpt-site-algo-production-build-layout-check-route`
 
 **Touches**:
 - API: `node scripts/mount-check.mjs [--base <url>] [--json <file>]`

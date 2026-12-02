@@ -74,15 +74,22 @@ let runner;
  * Loads the two runner modules once, the first check that needs them. Their specifiers are the computed file URLs held above, so no static import ever leads the root type-check into the runner's files.
  * @returns {Promise<{ chrome: RunnerChromeModule, cdp: RunnerCdpModule, MountCdpSession: MountCdpSessionClass }>}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-load-runner:p2
 async function loadRunner() {
+  // @cpt-begin:cpt-site-algo-production-build-layout-load-runner:p2:inst-check-cache
   let loaded = runner;
   if (loaded === undefined) {
+  // @cpt-end:cpt-site-algo-production-build-layout-load-runner:p2:inst-check-cache
+  // @cpt-begin:cpt-site-algo-production-build-layout-load-runner:p2:inst-import-modules
     const chrome = /** @type {RunnerChromeModule} */ (await import(RUNNER_CHROME_URL));
     const cdp = /** @type {RunnerCdpModule} */ (await import(RUNNER_CDP_URL));
     loaded = { chrome, cdp, MountCdpSession: createMountSessionClass(cdp) };
+  // @cpt-end:cpt-site-algo-production-build-layout-load-runner:p2:inst-import-modules
+  // @cpt-begin:cpt-site-algo-production-build-layout-load-runner:p2:inst-cache-modules
     runner = loaded;
   }
   return loaded;
+  // @cpt-end:cpt-site-algo-production-build-layout-load-runner:p2:inst-cache-modules
 }
 
 /**
@@ -90,12 +97,14 @@ async function loadRunner() {
  * @param {RunnerCdpModule} runner - the runner's protocol module
  * @returns {MountCdpSessionClass}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-mount-session:p2
 function createMountSessionClass(runner) {
   return class MountCdpSession extends runner.CdpSession {
     /**
      * @param {string} wsUrl - the target's webSocketDebuggerUrl
      * @param {{ commandTimeoutMs?: number }} [options]
      */
+    // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-init-lists
     constructor(wsUrl, options = {}) {
       super(wsUrl, options);
       /** @type {string[]} */
@@ -103,24 +112,35 @@ function createMountSessionClass(runner) {
       /** @type {string[]} */
       this.failedRequests = [];
     }
+    // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-init-lists
 
     /** The runner's message handling with the two lists kept: a field, so it matches the session's property-shaped member. @param {string} data */
+    // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-keep-handler
     handleMessage = (data) => {
       try {
         const msg = JSON.parse(data);
+    // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-keep-handler
+        // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-exception
         if (msg.method === 'Runtime.exceptionThrown') {
           const details = msg.params?.exceptionDetails;
           this.pageErrors.push(String(details?.exception?.description ?? details?.text ?? 'an exception the page threw'));
+        // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-exception
+        // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-request-failed
         } else if (msg.method === 'Network.loadingFailed') {
           this.failedRequests.push(`${msg.params?.errorText ?? 'failed'} (${msg.params?.type ?? 'request'})`);
+        // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-request-failed
+        // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-bad-status
         } else if (msg.method === 'Network.responseReceived') {
           const status = msg.params?.response?.status ?? 0;
           if (status >= 400) this.failedRequests.push(`HTTP ${status} ${msg.params?.response?.url ?? ''}`);
+        // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-if-bad-status
+        // @cpt-begin:cpt-site-algo-production-build-layout-mount-session:p2:inst-forward-message
         }
       } catch {
         /* not JSON: the base class ignores it too */
       }
       super.handleMessage(data);
+      // @cpt-end:cpt-site-algo-production-build-layout-mount-session:p2:inst-forward-message
     };
   };
 }
@@ -144,8 +164,8 @@ export function screenRoutesFromAggregate(aggregate, domain) {
       // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-read-token
       const token = String(extension.route ?? '').replace(/^\//, '');
       if (token === '' || typeof extension.id !== 'string') continue;
-      // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-read-token
       routes.push({ token, id: extension.id, route: `/?screen=${token}` });
+      // @cpt-end:cpt-site-algo-production-build-layout-screen-routes:p2:inst-read-token
     }
   }
   // @cpt-begin:cpt-site-algo-production-build-layout-screen-routes:p2:inst-return-routes
@@ -239,21 +259,24 @@ const SCREEN_PROBE = `
  * @param {{ timeoutMs?: number }} [options]
  * @returns {Promise<{ route: string, address: string | undefined, rendered: boolean, failureTextShown: boolean, pageErrors: string[], consoleErrors: string[], failedRequests: string[], elapsedMs: number }>}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-check-route:p2
 async function checkRoute(endpoint, base, screen, options = {}) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-new-session
   const { cdp, MountCdpSession } = await loadRunner();
   const timeoutMs = options.timeoutMs ?? RENDER_TIMEOUT_MS;
   const started = Date.now();
   /** @type {{ route: string, address: string | undefined, rendered: boolean, failureTextShown: boolean, pageErrors: string[], consoleErrors: string[], failedRequests: string[], elapsedMs: number }} */
   const record = { route: screen.route, address: undefined, rendered: false, failureTextShown: false, pageErrors: [], consoleErrors: [], failedRequests: [], elapsedMs: 0 };
   const session = new MountCdpSession(await cdp.newTarget(endpoint));
+  // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-new-session
   try {
-    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-route
+    // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-open-route
     await session.connect();
     await session.send('Page.addScriptToEvaluateOnNewDocument', { source: ERROR_COLLECTOR });
     await session.send('Network.enable');
     await session.navigate(`${base}${screen.route.slice(1)}`);
-    // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-route
-    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-wait-content
+    // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-open-route
+    // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-probe-once
     for (;;) {
       const probe = await session.evaluate(SCREEN_PROBE);
       if (probe.error !== undefined) {
@@ -262,19 +285,25 @@ async function checkRoute(endpoint, base, screen, options = {}) {
       }
       const value = /** @type {{ mounted: boolean, failureText: boolean, pageErrors: string[] }} */ (probe.value ?? {});
       record.pageErrors.push(...(value.pageErrors ?? []));
+    // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-probe-once
+      // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-if-failure-text
       if (value.failureText) {
         record.failureTextShown = true;
         break;
       }
+      // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-if-failure-text
+      // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-if-rendered
       if (value.mounted) {
         record.rendered = true;
         break;
       }
+      // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-if-rendered
+      // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-if-timed-out
       if (Date.now() - started >= timeoutMs) break;
       await new Promise((resolve) => setTimeout(resolve, PROBE_INTERVAL_MS));
     }
-    // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-wait-content
-    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-collect-signals
+    // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-if-timed-out
+    // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-collect-signals
     const final = await session.evaluate('({ address: location.href, pageErrors: window.__mountCheck ? window.__mountCheck.pageErrors : [] })');
     if (final.error !== undefined) record.pageErrors.push(`the check's final read failed: ${final.error}`);
     else {
@@ -282,8 +311,12 @@ async function checkRoute(endpoint, base, screen, options = {}) {
       record.address = value.address;
       record.pageErrors.push(...(value.pageErrors ?? []));
     }
+    // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-collect-signals
+  // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-record-failure
   } catch (error) {
     record.pageErrors.push(`the check failed: ${errorText(error)}`);
+  // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-record-failure
+  // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-finalize-record
   } finally {
     record.pageErrors = unique(record.pageErrors);
     record.failedRequests = unique(session.failedRequests);
@@ -291,8 +324,10 @@ async function checkRoute(endpoint, base, screen, options = {}) {
     record.elapsedMs = Date.now() - started;
     session.close();
   }
-  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-collect-signals
+  // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-finalize-record
+  // @cpt-begin:cpt-site-algo-production-build-layout-check-route:p2:inst-return-record
   return record;
+  // @cpt-end:cpt-site-algo-production-build-layout-check-route:p2:inst-return-record
 }
 
 /**
@@ -300,13 +335,18 @@ async function checkRoute(endpoint, base, screen, options = {}) {
  * @param {string | undefined} baseArg
  * @returns {Promise<{ base: string, close: () => void }>}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-open-base:p2
 async function openBase(baseArg) {
-  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
+  // @cpt-begin:cpt-site-algo-production-build-layout-open-base:p2:inst-if-base-given
   if (baseArg !== undefined) {
     return { base: baseArg.endsWith('/') ? baseArg : `${baseArg}/`, close: () => {} };
   }
+  // @cpt-end:cpt-site-algo-production-build-layout-open-base:p2:inst-if-base-given
+  // @cpt-begin:cpt-site-algo-production-build-layout-open-base:p2:inst-if-missing-build
   const missing = missingBuild(DIST);
   if (missing) throw new Error(missing);
+  // @cpt-end:cpt-site-algo-production-build-layout-open-base:p2:inst-if-missing-build
+  // @cpt-begin:cpt-site-algo-production-build-layout-open-base:p2:inst-serve-dist
   const server = createServer(DIST);
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -315,10 +355,12 @@ async function openBase(baseArg) {
       resolve(undefined);
     });
   });
+  // @cpt-end:cpt-site-algo-production-build-layout-open-base:p2:inst-serve-dist
+  // @cpt-begin:cpt-site-algo-production-build-layout-open-base:p2:inst-return-base
   const port = /** @type {import('node:net').AddressInfo} */ (server.address()).port;
   const opened = { base: `http://127.0.0.1:${port}/`, close: () => server.close() };
-  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
   return opened;
+  // @cpt-end:cpt-site-algo-production-build-layout-open-base:p2:inst-return-base
 }
 
 /**
@@ -327,17 +369,23 @@ async function openBase(baseArg) {
  * @returns {Promise<boolean>}
  */
 async function targetAnswers(endpoint) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-new-target
   const { cdp } = await loadRunner();
   const session = new cdp.CdpSession(await cdp.newTarget(endpoint), { commandTimeoutMs: 5_000 });
   try {
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-new-target
+    // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-probe-target
     await session.connect();
     await session.send('Runtime.enable');
     return true;
+    // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-probe-target
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-target-crashes
   } catch {
     return false;
   } finally {
     session.close();
   }
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-target-crashes
 }
 
 /**
@@ -347,7 +395,10 @@ async function targetAnswers(endpoint) {
  * @returns {Promise<{ endpoint: string, stop: () => void }>}
  */
 function launchChromeWithArgs(execPath, extraArgs) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-new-profile
   const profileDir = mkdtempSync(path.join(os.tmpdir(), 'mount-check-chrome-'));
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-new-profile
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-spawn-chrome
   const child = spawn(
     execPath,
     [
@@ -362,18 +413,24 @@ function launchChromeWithArgs(execPath, extraArgs) {
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] },
   );
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-spawn-chrome
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-stop-chrome
   const stop = () => {
     try {
       child.kill();
     } catch {
       /* already gone */
     }
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-stop-chrome
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-remove-profile
     try {
       rmSync(profileDir, { recursive: true, force: true });
     } catch {
       /* best effort */
     }
   };
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-remove-profile
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-no-endpoint
   return new Promise((resolve, reject) => {
     let stderr = '';
     const timer = setTimeout(() => {
@@ -381,6 +438,8 @@ function launchChromeWithArgs(execPath, extraArgs) {
       reject(new Error(`Chrome did not announce a DevTools endpoint within 20s:\n${stderr}`));
     }, 20_000);
     timer.unref?.();
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-no-endpoint
+    // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-read-endpoint
     child.stderr.on('data', (chunk) => {
       stderr += String(chunk);
       const match = stderr.match(/DevTools listening on ws:\/\/([^:\s]+):(\d+)\//);
@@ -389,33 +448,43 @@ function launchChromeWithArgs(execPath, extraArgs) {
         resolve({ endpoint: `http://${match[1]}:${match[2]}`, stop });
       }
     });
+    // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-read-endpoint
+    // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-spawn-error
     child.on('error', (error) => {
       clearTimeout(timer);
       stop();
       reject(new Error(`failed to launch Chrome at ${execPath}: ${error.message}`));
     });
+    // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-spawn-error
+    // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-early-exit
     child.on('exit', (code) => {
       clearTimeout(timer);
       stop();
       reject(new Error(`Chrome exited before announcing DevTools (code ${code}):\n${stderr}`));
     });
   });
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-early-exit
 }
 
 /**
  * The browser the check runs in: headless Chrome found and launched the way the design-verify runner launches it. When a page target of that browser cannot answer a command, which a hardened environment's renderer sandbox causes, the check relaunches it once with `--no-sandbox` and says so.
  * @returns {Promise<{ endpoint: string, stop: () => void }>}
  */
+// @cpt-algo:cpt-site-algo-production-build-layout-launch-chrome:p2
 async function launchBrowser() {
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-find-chrome
   const { chrome } = await loadRunner();
-  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
   const execPath = chrome.findChrome();
   const running = await chrome.launchChrome(execPath);
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-find-chrome
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-target-answers
   if (await targetAnswers(running.endpoint)) return running;
   running.stop();
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-if-target-answers
+  // @cpt-begin:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-relaunch-unsandboxed
   console.log('mount-check: a page target of the browser crashes on attach; relaunching Chrome without its own sandbox');
   return launchChromeWithArgs(execPath, ['--no-sandbox']);
-  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
+  // @cpt-end:cpt-site-algo-production-build-layout-launch-chrome:p2:inst-relaunch-unsandboxed
 }
 
 /**
@@ -431,45 +500,67 @@ export async function mountCheck(options = {}) {
   const screens = screenRoutesFromAggregate(aggregate, domain);
   if (screens.length === 0) throw new Error('mount-check: the build registers no screen; run npm run build first');
   // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-list-routes
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
   const { base, close } = await openBase(options.base);
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-open-base
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
   const browser = launchBrowser();
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-launch-browser
   try {
     const { endpoint, stop } = await browser;
     try {
+      // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-check-route
       const records = [];
       let failed = 0;
       for (const screen of screens) {
         const record = await checkRoute(endpoint, base, screen, { timeoutMs: options.timeoutMs });
+      // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-check-route
         // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-decide-route
         const verdict = routeVerdict(record);
         if (!verdict.ok) failed += 1;
         // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-decide-route
+        // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-report-route
         console.log(`${verdict.ok ? 'ok  ' : 'fail'} ${screen.route}${verdict.ok ? '' : `: ${verdict.reasons.join('; ')}`}`);
         records.push({ ...record, ok: verdict.ok, reasons: verdict.reasons });
+        // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-report-route
       }
+      // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-return-records
       return { records, failed };
+      // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-return-records
+    // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-stop-browser
     } finally {
       stop();
     }
+    // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-stop-browser
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-close-server
   } finally {
     close();
   }
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-close-server
 }
 
 /** @returns {Promise<void>} */
 // @cpt-flow:cpt-site-flow-production-build-layout-screen-mounts:p2
 async function main() {
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-read-args
   const argv = process.argv.slice(2);
   const baseArg = argv.includes('--base') ? argv[argv.indexOf('--base') + 1] : undefined;
   const jsonArg = argv.includes('--json') ? argv[argv.indexOf('--json') + 1] : undefined;
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-read-args
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-if-base-arg
   if (argv.includes('--base') && baseArg === undefined) {
     console.error('usage: node scripts/mount-check.mjs [--base <url>] [--json <file>]');
     process.exitCode = 2;
     return;
   }
-  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-print-exit
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-if-base-arg
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-run-check
   const { records, failed } = await mountCheck({ base: baseArg });
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-run-check
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-write-json
   if (jsonArg !== undefined) fs.writeFileSync(jsonArg, `${JSON.stringify(records, null, 2)}\n`);
+  // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-write-json
+  // @cpt-begin:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-print-exit
   console.log(`mount-check: ${records.length - failed}/${records.length} screen(s) mount`);
   if (failed > 0) process.exitCode = 1;
   // @cpt-end:cpt-site-flow-production-build-layout-screen-mounts:p2:inst-print-exit
