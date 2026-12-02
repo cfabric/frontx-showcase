@@ -29,7 +29,7 @@ import { applyWaivers, waiverLines } from './waivers.mjs';
  *   needsReview?: Array<{id?: string, detail?: string, target?: string}>,
  *   waived?: Array<{id?: string, gate?: string, target?: string, waiver: {index: number, reason: string}}>,
  *   environmentError?: string, appliedTheme?: string | null, screenshot?: string, screenshotError?: string,
- *   consoleLines?: string[], mountRetries?: number}} StateResult
+ *   consoleLines?: string[], mountRetries?: number, settleMs?: number}} StateResult
  */
 
 /**

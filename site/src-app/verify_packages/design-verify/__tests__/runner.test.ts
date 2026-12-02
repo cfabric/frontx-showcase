@@ -696,18 +696,27 @@ describe('cli main: the page measured is the one asked for', () => {
    * address per load. With `mountsAfterReads`, the first that many reads of
    * the address still show what the router left (the bare base while the
    * screen mounts) and every later read shows `hrefWhenMounted`, the address
-   * the router writes back once the screen has mounted.
+   * the router writes back once the screen has mounted. With `signature`,
+   * each read of the page's settle signature (the runner polls it before it
+   * measures) answers `signature(poll, load)`; without one the page is
+   * already settled, so the tests below need no settle scripting.
    */
   function fakeTarget(options: {
     hrefAfterLoad: (asked: string, load: number) => string;
     theme?: string;
     mountsAfterReads?: number;
     hrefWhenMounted?: string;
+    signature?: (poll: number, load: number) => {
+      elements: number;
+      resources: number;
+      readyState: string;
+    };
   }) {
     const sent: SentCommand[] = [];
     let href = 'about:blank';
     let hrefReads = 0;
     let loads = 0;
+    let signaturePolls = 0;
     const theme = options.theme ?? 'light';
     const valueFor = (expression: string): unknown => {
       if (expression === 'location.href') {
@@ -716,6 +725,16 @@ describe('cli main: the page measured is the one asked for', () => {
           href = options.hrefWhenMounted ?? href;
         }
         return href;
+      }
+      if (expression.includes("performance.getEntriesByType('resource')")) {
+        signaturePolls += 1;
+        return (
+          options.signature?.(signaturePolls, loads) ?? {
+            elements: 1,
+            resources: 1,
+            readyState: 'complete',
+          }
+        );
       }
       if (expression.includes('localStorage.setItem')) return undefined;
       if (expression.includes('document.documentElement.getAttribute')) {
@@ -744,6 +763,7 @@ describe('cli main: the page measured is the one asked for', () => {
         if (String(msg.method).endsWith('.enable')) return reply({});
         if (msg.method === 'Page.navigate') {
           loads += 1;
+          signaturePolls = 0;
           href = options.hrefAfterLoad(String(msg.params.url), loads);
           // The checker's line, once the page has mounted.
           event({
@@ -940,6 +960,119 @@ describe('cli main: the page measured is the one asked for', () => {
     expect(state.mountRetries).toBe(0);
     expect(state).not.toHaveProperty('findings');
     expect(loadsAfterSeed(sent)).toEqual([askedUrl(route)]);
+  });
+
+  // The address naming the asked screen is not enough: the screen's content
+  // may still be arriving (lazy chunks, examples rendering), and a sweep
+  // taken then loses findings. The state is measured only once the page's
+  // signature (element count, resource count, readyState) has held still
+  // across four consecutive polls, and the wait it took is recorded.
+  it('measures a state only after the page signature has held still across four polls', async () => {
+    const route = '/?screen=orders';
+    let polls = 0;
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      // Two polls of a page that is still changing, then one that has
+      // stopped: the fourth identical poll is the first the run may measure
+      // on, so the sweep must see exactly six signature reads.
+      signature: (poll) => {
+        polls = poll;
+        return poll <= 2
+          ? { elements: 100 + poll, resources: 2, readyState: 'complete' }
+          : { elements: 103, resources: 2, readyState: 'complete' };
+      },
+    }, ['--settle-timeout-ms', '5000']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(polls).toBe(6);
+    const evaluates = sent.filter((c) => c.method === 'Runtime.evaluate');
+    const isSignatureRead = (expression: string) =>
+      expression.includes("performance.getEntriesByType('resource')");
+    const signatureReads = evaluates.filter((c) => isSignatureRead(String(c.params.expression)));
+    const sweep = evaluates.findIndex((c) => String(c.params.expression).includes('__frontxDesignDefects'));
+    expect(signatureReads.length).toBe(6);
+    expect(sweep).toBeGreaterThan(
+      evaluates.indexOf(signatureReads[signatureReads.length - 1] as (typeof evaluates)[number]),
+    );
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 0 });
+    expect(Number.isInteger(state.settleMs)).toBe(true);
+    // Four identical polls one 250 ms pause apart: at least three pauses.
+    expect(state.settleMs).toBeGreaterThanOrEqual(750);
+  });
+
+  // A page that is still arriving past the whole settle wait gets the
+  // requested address loaded again, like a screen the address never names,
+  // and is measured once the reload settled: the reload it needed is
+  // recorded on the state.
+  it('reloads when the page never settles on the first load, and measures the state then', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent, errors, logged } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      // Loads 1 and 2 (the boot one and the measured one) keep changing; from
+      // the reload on the page has stopped changing. Four polls 250 ms apart
+      // need about a second, so 1000 ms is still small while it lets the
+      // reload's settle finish.
+      signature: (poll, load) =>
+        load <= 2
+          ? { elements: 1000 + poll, resources: poll, readyState: 'complete' }
+          : { elements: 7, resources: 7, readyState: 'complete' },
+    }, ['--settle-timeout-ms', '1000']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(logged).toMatch(/the page did not settle at .* - loading the address again/);
+    // The measured load was made once more, to the same requested address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route)]);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [], mountRetries: 1 });
+    expect(Number.isInteger(state.settleMs)).toBe(true);
+  });
+
+  // A page that never stops changing, on any load: after the settle wait and
+  // the reloads the state is an environment failure carrying no findings -
+  // never a sweep of a page that was still arriving - and the error says how
+  // long it waited, what was still changing, and how many reloads it made.
+  it('fails a state whose page never settles after all reloads, and counts them', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+      signature: (poll, load) => ({
+        elements: 1000 + load * 10 + poll,
+        resources: poll,
+        readyState: 'complete',
+      }),
+    }, ['--settle-timeout-ms', '300']);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.environmentError).toMatch(
+      /^the page did not settle: asked \/\?screen=orders, \d+ elements and \d+ resources still changing after 0\.3 s, 2 retries$/,
+    );
+    expect(state.mountRetries).toBe(2);
+    expect(state).not.toHaveProperty('findings');
+    // The measured load plus one reload per retry, of the same address.
+    expect(loadsAfterSeed(sent)).toEqual([askedUrl(route), askedUrl(route), askedUrl(route)]);
+  });
+
+  // --settle-timeout-ms 0 turns the wait off: no signature is read at all and
+  // the state is measured as soon as the address checks passed.
+  it('reads no page signature with --settle-timeout-ms 0 and measures at once', async () => {
+    const route = '/?screen=orders';
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: (asked) => asked,
+    }, ['--settle-timeout-ms', '0']);
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    expect(
+      sent.filter(
+        (c) =>
+          c.method === 'Runtime.evaluate' &&
+          c.params.expression?.includes("performance.getEntriesByType('resource')"),
+      ),
+    ).toHaveLength(0);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state).toMatchObject({ findings: [], mountRetries: 0, settleMs: 0 });
   });
 });
 

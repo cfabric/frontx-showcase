@@ -46,6 +46,7 @@ import {
   sweepState,
 } from './report.mjs';
 import { appliedThemeExpression, themeSeedExpression } from './theme.mjs';
+import { pageSignatureExpression, waitForPageSettled } from './settle.mjs';
 import { ContractError, designMdParser, isEntryPoint, projectRoot, readSkillJson } from './skill.mjs';
 import { CONTRAST_CHECK, contrastPairs, contrastState, ContrastInputError, probeExpression } from './contrast.mjs';
 import { coversRendered, loadWaivers, waiverReport, WaiverError } from './waivers.mjs';
@@ -303,6 +304,36 @@ export async function main(argv = process.argv.slice(2)) {
     fs.mkdirSync(config.outDir, { recursive: true });
     const menuMode = config.menus.length > 0;
     const bareAddressRoutes = new Set(config.bareAddressRoutes);
+    /**
+     * The reload-and-retry path both page-ready failures share: a screen the
+     * address never names (the mount wait) and a page that never stops
+     * changing (the settle wait) each load the requested address again - the
+     * theme seed is already stored, so the waits are all a fresh load makes -
+     * and make one more ready check, at most --mount-retries times.
+     *
+     * @param {() => Promise<{ready: boolean, reason: string}>} check one
+     *   ready check; `reason` is the wait the retry log line names. The mount
+     *   check loads the requested address itself (a fresh load makes all its
+     *   waits); the settle check only waits on the page it was given
+     * @param {() => Promise<void>} [loadAgain] what one retry loads before
+     *   the next check, when the check does not load it itself
+     * @returns {Promise<{ready: boolean, reason: string, retries: number}>}
+     *   the last check's outcome with the retries made
+     */
+    const reloadUntilReady = async (check, loadAgain) => {
+      let outcome = await check();
+      let retries = 0;
+      while (!outcome.ready && retries < config.mountRetries) {
+        retries += 1;
+        console.log(
+          `design-verify: ${outcome.reason} - loading the address again ` +
+            `(retry ${retries} of ${config.mountRetries})`,
+        );
+        if (loadAgain) await loadAgain();
+        outcome = await check();
+      }
+      return { ...outcome, retries };
+    };
     const states = [];
     let currentKey = '';
     // The reloads the page load of the current route/theme needed: a state on
@@ -314,11 +345,67 @@ export async function main(argv = process.argv.slice(2)) {
       const pageKey = JSON.stringify([route, theme]);
       /** @type {StateRecord} */
       const record = { route, theme, width, mountRetries: 0 };
+      // A Page.reload would ask for whatever address the page shows now, and
+      // the framework router rewrites that to the bare base while a screen
+      // mounts (it writes ?screen=<token> back only after the screen has
+      // mounted), so a reload could open another screen and its findings
+      // would be recorded under this route's name. The requested address is
+      // loaded again instead. The framework router rewrites the address to
+      // the bare base while a screen mounts and writes ?screen=<token> back
+      // only after the screen has mounted, so the address a load leaves can
+      // still be the bare one. A route listed in --bare-address-route expects
+      // the bare address (a screen the router never names back, the not-found
+      // one) and is measured as it lands.
+      const askedUrl = joinUrl(config.url, route);
+      const waitsForScreen =
+        !menuMode && screenOf(askedUrl) !== undefined && !bareAddressRoutes.has(route);
+      /**
+       * One page load of this state and the waits a fresh page load of it
+       * makes: the checker's console line, the verify-packages failure
+       * check, and the wait for the asked screen to appear in the address.
+       * These are the steps of the measured load (the first navigation in the
+       * page block below only boots the page for the theme seed); the retry
+       * of either ready wait - the mount one and the settle one - repeats
+       * them unchanged.
+       *
+       * @returns {Promise<{mounted: boolean, sweepLine: string | undefined,
+       *   failure?: string}>} `mounted` false: the address never named a
+       *   screen within --mount-timeout-ms - one of the two outcomes a reload
+       *   retries. `failure`: a verify-packages line, which is never retried
+       */
+      const loadPage = async () => {
+        const before = session.consoleLines.length;
+        await session.navigate(menuMode ? config.url : askedUrl);
+        const sweepLine = await session.waitForConsoleLine(
+          SWEEP_LINE,
+          before,
+          config.sweepTimeoutMs,
+        );
+        const failure = session.consoleLines
+          .slice(before)
+          .find((line) => VERIFY_PKG_FAILURE.test(line));
+        if (failure) return { mounted: true, sweepLine, failure };
+        if (!sweepLine) {
+          console.warn(
+            `design-verify: no [design-defects] line within ${config.sweepTimeoutMs}ms ` +
+              `at ${route} (${theme}) - attempting on-demand sweep anyway`,
+          );
+        }
+        if (!waitsForScreen) return { mounted: true, sweepLine };
+        const deadline = Date.now() + config.mountTimeoutMs;
+        for (;;) {
+          const poll = await session.evaluate('location.href');
+          if (typeof poll.value === 'string') record.finalUrl = poll.value;
+          if (screenOf(record.finalUrl) !== undefined) return { mounted: true, sweepLine };
+          if (Date.now() >= deadline) return { mounted: false, sweepLine };
+          await new Promise((r) => setTimeout(r, MOUNT_POLL_MS));
+        }
+      };
 
       // A route/theme change reloads the page; width changes reuse it.
       if (pageKey !== currentKey) {
         const beforeNav = session.consoleLines.length;
-        await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
+        await session.navigate(menuMode ? config.url : askedUrl);
         // The app restores its theme from localStorage at boot, so store it on
         // the app's origin and load the requested address again for it to take
         // effect (the checker re-sweeps). runner/theme.mjs says which keys and
@@ -330,93 +417,31 @@ export async function main(argv = process.argv.slice(2)) {
           states.push(record);
           continue;
         }
-        // A Page.reload would ask for whatever address the page shows now, and
-        // the framework router rewrites that to the bare base while a screen
-        // mounts (it writes ?screen=<token> back only after the screen has
-        // mounted), so the reload could open another screen and its findings
-        // would be recorded under this route's name. Load the address the
-        // first navigation used again, so the page that is measured is the one
-        // asked for. In menu mode that address is the base one, and the menu
-        // click below still follows this load - the same order a reload kept.
-        // The framework router rewrites the address to the bare base while a
-        // screen mounts and writes ?screen=<token> back only after the screen
-        // has mounted, so the address a load leaves can still be the bare
-        // one: sweeping then would measure an almost clean page under this
-        // route's name. A route listed in --bare-address-route expects the
-        // bare address (a screen the router never names back, the not-found
-        // one) and is measured as it lands.
-        const askedUrl = joinUrl(config.url, route);
-        const waitsForScreen =
-          !menuMode && screenOf(askedUrl) !== undefined && !bareAddressRoutes.has(route);
-        /**
-         * One page load of this state and the waits a fresh page load of it
-         * makes: the checker's console line, the verify-packages failure
-         * check, and the wait for the asked screen to appear in the address.
-         * These are the steps of the measured load (the first navigation
-         * above only boots the page for the theme seed); a retry repeats them
-         * unchanged.
-         *
-         * @returns {Promise<{mounted: boolean, sweepLine: string | undefined,
-         *   failure?: string}>} `mounted` false: the address never named a
-         *   screen within --mount-timeout-ms - the only outcome a reload
-         *   retries. `failure`: a verify-packages line, which is never
-         *   retried
-         */
-        const loadPage = async () => {
-          const before = session.consoleLines.length;
-          await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
-          const sweepLine = await session.waitForConsoleLine(
-            SWEEP_LINE,
-            before,
-            config.sweepTimeoutMs,
-          );
-          const failure = session.consoleLines
-            .slice(before)
-            .find((line) => VERIFY_PKG_FAILURE.test(line));
-          if (failure) return { mounted: true, sweepLine, failure };
-          if (!sweepLine) {
-            console.warn(
-              `design-verify: no [design-defects] line within ${config.sweepTimeoutMs}ms ` +
-                `at ${route} (${theme}) - attempting on-demand sweep anyway`,
-            );
-          }
-          if (!waitsForScreen) return { mounted: true, sweepLine };
-          const deadline = Date.now() + config.mountTimeoutMs;
-          for (;;) {
-            const poll = await session.evaluate('location.href');
-            if (typeof poll.value === 'string') record.finalUrl = poll.value;
-            if (screenOf(record.finalUrl) !== undefined) return { mounted: true, sweepLine };
-            if (Date.now() >= deadline) return { mounted: false, sweepLine };
-            await new Promise((r) => setTimeout(r, MOUNT_POLL_MS));
-          }
-        };
         // A slow machine can leave the address bare past the whole wait on a
         // screen that did mount, and the run would go red on that one miss:
         // load the requested address again (the theme seed is already stored,
         // so the waits are all a fresh load makes) and wait again, at most
-        // --mount-retries times.
-        let load = await loadPage();
-        let mountRetries = 0;
-        while (!load.mounted && mountRetries < config.mountRetries) {
-          mountRetries += 1;
-          console.log(
-            `design-verify: the screen did not mount at ${route} (${theme}) within ` +
-              `${config.mountTimeoutMs}ms - loading the address again ` +
-              `(retry ${mountRetries} of ${config.mountRetries})`,
-          );
-          load = await loadPage();
-        }
-        record.mountRetries = mountRetries;
-        pageMountRetries = mountRetries;
+        // --mount-retries times. The same reload-and-retry path the settle
+        // wait below takes when the page never stops changing.
+        const load = await reloadUntilReady(async () => {
+          const loaded = await loadPage();
+          return {
+            ...loaded,
+            ready: loaded.mounted,
+            reason: `the screen did not mount at ${route} (${theme}) within ${config.mountTimeoutMs}ms`,
+          };
+        });
+        record.mountRetries = load.retries;
+        pageMountRetries = load.retries;
         if (load.failure) {
           record.environmentError = load.failure;
           states.push(record);
           continue;
         }
-        if (!load.mounted) {
+        if (!load.ready) {
           record.environmentError =
             `the screen did not mount: asked ${route}, the page shows ${record.finalUrl} ` +
-            `after ${config.mountTimeoutMs / 1000} s, ${mountRetries} retries`;
+            `after ${config.mountTimeoutMs / 1000} s, ${load.retries} retries`;
           states.push(record);
           continue stateLoop;
         }
@@ -471,7 +496,7 @@ export async function main(argv = process.argv.slice(2)) {
       // would be recorded under this route's name.
       const shown = await session.evaluate('location.href');
       if (typeof shown.value === 'string') record.finalUrl = shown.value;
-      const askedScreen = screenOf(joinUrl(config.url, route));
+      const askedScreen = screenOf(askedUrl);
       const shownScreen = screenOf(record.finalUrl);
       if (
         !menuMode &&
@@ -483,6 +508,49 @@ export async function main(argv = process.argv.slice(2)) {
           `measured another screen: asked ${route}, the page shows ${record.finalUrl}`;
         states.push(record);
         continue;
+      }
+      // The address naming the asked screen is not enough: the screen's
+      // content may still be arriving (lazy chunks, examples rendering), and
+      // a sweep taken then loses findings or measures the shell's toast
+      // region instead of the screen's own. runner/settle.mjs reads the
+      // page's own numbers until they hold still, for every route (the
+      // not-found one settles too) and in menu mode as well. A page that
+      // never settles is loaded again through the same reload-and-retry path
+      // the mount wait uses - on a reused page that reload must set the width
+      // again, which loadPage and the reload below order like the loop
+      // always did, page first, then the width - and only then fails the
+      // state.
+      const settled = await reloadUntilReady(async () => {
+        const wait = await waitForPageSettled(
+          () => session.evaluate(pageSignatureExpression()),
+          config.settleTimeoutMs,
+        );
+        record.settleMs = wait.ms;
+        return {
+          ready: wait.settled,
+          reason: `the page did not settle at ${route} (${theme}) within ${config.settleTimeoutMs}ms`,
+          elements: wait.last?.elements ?? 0,
+          resources: wait.last?.resources ?? 0,
+        };
+      }, async () => {
+        await loadPage();
+        await session.setWidth(width);
+        await new Promise((r) => setTimeout(r, config.settleMs));
+      });
+      if (settled.retries > 0) {
+        // The page this state measured on, and the further widths of the same
+        // route/theme after it, is a load that was made again: they all carry
+        // the new count.
+        record.mountRetries += settled.retries;
+        pageMountRetries = record.mountRetries;
+      }
+      if (!settled.ready) {
+        record.environmentError =
+          `the page did not settle: asked ${route}, ${settled.elements} elements and ` +
+          `${settled.resources} resources still changing after ${config.settleTimeoutMs / 1000} s, ` +
+          `${settled.retries} retries`;
+        states.push(record);
+        continue stateLoop;
       }
       const before = session.consoleLines.length;
       const applied = await session.evaluate(appliedThemeExpression(config.themeKey));
@@ -567,10 +635,12 @@ export async function main(argv = process.argv.slice(2)) {
 /**
  * One measured state of the matrix. `mountRetries` is how many times the page
  * load this state measured (or reuses) had to load the requested address
- * again before the asked screen appeared in the address: 0 when the first
- * load was enough.
+ * again before it was ready to measure: the asked screen named in the address,
+ * and the page stopped changing (`settleMs`, how long that wait took, integer
+ * ms; 0 when --settle-timeout-ms turned the wait off). 0 when the first load
+ * was enough.
  *
- * @typedef {{route: string, theme: string, width: number, mountRetries?: number,
+ * @typedef {{route: string, theme: string, width: number, mountRetries?: number, settleMs?: number,
  *   findings?: Array<{id?: string, detail?: string, target?: string}>,
  *   needsReview?: Array<{id?: string, detail?: string, target?: string}>,
  *   environmentError?: string, appliedTheme?: string | null, finalUrl?: string, screenshot?: string,

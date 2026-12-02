@@ -178,7 +178,12 @@ export const GUARDRAILS_CHANGES = {
     // The shipped-shell-layout test accepts the declarations the site's own exemption registry lists for its chrome (the brand lockup's literal sizes among them), and nothing else.
     'src-app/verify_packages/design-verify/__tests__/static.test.ts',
   ],
-  added: [],
+  added: [
+    // The runner's wait for a page to stop changing before it measures a
+    // state: the page signature expression, the poll constants and the wait
+    // itself, next to the runner's other page expressions.
+    'src-app/verify_packages/design-verify/runner/settle.mjs',
+  ],
   removed: [],
 };
 

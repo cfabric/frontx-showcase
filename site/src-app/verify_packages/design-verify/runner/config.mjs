@@ -33,6 +33,11 @@ export const DEFAULTS = Object.freeze({
   // the requested address is loaded again this many times before the state
   // fails: one slow mount on a CI runner must not turn the whole run red.
   mountRetries: 2,
+  // The address naming the asked screen is not enough: the screen's content
+  // may still be arriving (lazy chunks, examples rendering). runner/settle.mjs
+  // holds how long a page may take to stop changing before a state is
+  // measured.
+  settleTimeoutMs: 15_000,
   settleMs: 700,
   screenshots: false,
   failOnFindings: false,
@@ -57,6 +62,7 @@ const VALUE_FLAGS = new Set([
   '--sweep-timeout-ms',
   '--mount-timeout-ms',
   '--mount-retries',
+  '--settle-timeout-ms',
   '--settle-ms',
   '--baseline',
   '--waivers',
@@ -173,6 +179,7 @@ export function parseArgs(argv) {
       case '--server-timeout-ms':
       case '--sweep-timeout-ms':
       case '--mount-timeout-ms':
+      case '--settle-timeout-ms':
       case '--mount-retries':
       case '--settle-ms': {
         const ms = parseWholeInteger(value);
@@ -181,6 +188,7 @@ export function parseArgs(argv) {
         } else if (flag === '--server-timeout-ms') config.serverTimeoutMs = ms;
         else if (flag === '--sweep-timeout-ms') config.sweepTimeoutMs = ms;
         else if (flag === '--mount-timeout-ms') config.mountTimeoutMs = ms;
+        else if (flag === '--settle-timeout-ms') config.settleTimeoutMs = ms;
         else if (flag === '--mount-retries') config.mountRetries = ms;
         else config.settleMs = ms;
         break;
@@ -268,6 +276,18 @@ Usage: node runner/cli.mjs [flags]
                             how many reloads its load needed, and the summary
                             names the routes that needed one
   --settle-ms <ms>          Settle delay after a resize (default ${DEFAULTS.settleMs})
+  --settle-timeout-ms <ms>  Max wait for the page to stop changing before a
+                            state is measured: the element count over the
+                            document including open shadow roots and the
+                            finished resource count must hold still across
+                            four polls 250 ms apart with readyState complete
+                            (default ${DEFAULTS.settleTimeoutMs}; 0 turns the wait off).
+                            The address naming the asked screen is not
+                            enough: the screen's content may still be
+                            arriving. A page that never settles is loaded
+                            again and waited on once more, like a screen the
+                            address never names (--mount-retries), and then
+                            fails the state as an environment error
   --screenshots             Capture PNGs per state (default off during the fix
                             loop: findings.json is the evidence channel; pass
                             it on the closing full pass for the final visual
