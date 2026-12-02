@@ -31,7 +31,7 @@ apiRegistry.initialize();
 // microfrontends() gives the app its registry: KitThemedLifecycle's mount reads it first, so the registry is built inside the mount window and the host links it.
 const mfeApp = createFrontX()
   .use(effects())
-  // enabledByDefault - the demo has no backend, so its mocks answer in every build.
+  // enabledByDefault - the demo has no backend, so its mocks answer in every build; a template user with a real backend drops the option (mocks then stay on localhost only).
   .use(mock({ enabledByDefault: true }))
   // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on every mock toggle it hears).
   .use(queryCacheShared())

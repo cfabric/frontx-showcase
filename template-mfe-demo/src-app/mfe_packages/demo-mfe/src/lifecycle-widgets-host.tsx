@@ -60,7 +60,7 @@ export const widgetsHostApp = createFrontX()
     typeSystem: gtsPlugin,
     mfeHandlers: [new MfeHandlerMF(FRONTX_MFE_ENTRY_MF)],
   }))
-  // enabledByDefault - the demo has no backend, so its mocks answer in every build.
+  // enabledByDefault - no API service is registered here, but every runtime on the page must start in the same mock state: a mock toggle that changes it would clear the page's shared query cache (the framework's queryCache handler clears on a toggle that differs from the scope's state).
   .use(mock({ enabledByDefault: true }))
   // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on every mock toggle it hears).
   .use(queryCacheShared())
