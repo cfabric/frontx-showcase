@@ -79,7 +79,7 @@ Both flows start when the host mounts the `libs` screen at an address of the scr
 - The libraries data cannot be read: the page shows its error state.
 
 **Steps**:
-1. [x] - `p1` - When the module loads, parse the hand-written outline through the content model and build one route per outline page under a layout route the pages render in - `inst-build-routes`
+1. [x] - `p1` - When the module loads, take the module's imports (the content model's publishing wrapper, the bundled outline and the screen's pages) and parse the hand-written outline through the content model, then build one route per outline page under a layout route the pages render in - `inst-build-routes`
 2. [x] - `p1` - The page loads the screen's English strings for the host's language - `inst-load-strings`
 3. [x] - `p1` - API: GET `/api/site-libs/libraries` through the screen's libs service (the generated libraries data) - `inst-read-libraries`
 4. [x] - `p1` - **IF** the strings or the libraries data are still loading - `inst-if-loading`

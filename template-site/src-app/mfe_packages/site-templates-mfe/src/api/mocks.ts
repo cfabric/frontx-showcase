@@ -7,9 +7,9 @@ import outline from '../content/outline.generated.json';
 import type { GetCatalogueResponse } from './types';
 
 // @cpt-flow:cpt-template-site-flow-data-services-answer-query:p1
+// @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 export const templatesMockMap: MockMap = {
-  // @cpt-begin:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
   // The outline goes through the content model's parser, so the answer is a checked outline rather than whatever the file holds.
   'GET /api/site-templates/catalogue': (): GetCatalogueResponse => publishedOutline(outline),
-  // @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
+// @cpt-end:cpt-template-site-flow-data-services-answer-query:p1:inst-answer-from-bundle
 };

@@ -1,10 +1,12 @@
 // @cpt-algo:cpt-template-site-algo-content-model-wrap-command:p1
 // @cpt-dod:cpt-template-site-dod-content-model-page-renderer:p1
+// @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-word-breaks
 /** The widest command line a code block shows before it continues the command on the next line. */
 export const COMMAND_WIDTH = 76;
 
 /** The indent of a continuation line, so it reads as part of the command above it. */
 const CONTINUATION_INDENT = '  ';
+// @cpt-end:cpt-template-site-algo-content-model-wrap-command:p1:inst-word-breaks
 
 /** The positions of the spaces a shell would split words at: spaces inside quotes or after a backslash belong to a word. */
 // @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-word-breaks
@@ -32,12 +34,12 @@ function wordBreaks(line: string): number[] {
  * @param line - one command line
  * @param width - the widest line, continuation marker included
  */
+// @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-while-too-long
 export function wrapCommand(line: string, width: number = COMMAND_WIDTH): string[] {
   const lines: string[] = [];
   let rest = line;
   let prefix = '';
   // The marker ` \` takes two columns at the end of every line but the last.
-  // @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-while-too-long
   while (prefix.length + rest.length > width) {
     // @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-if-no-break
     const breaks = wordBreaks(rest).filter((at) => at > 0);
@@ -62,8 +64,8 @@ export function wrapCommand(line: string, width: number = COMMAND_WIDTH): string
 }
 
 /** Every line of a block of commands, each long one wrapped. @param lines - the commands, one per line */
+// @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-wrap-block
 export function wrapCommands(lines: readonly string[], width: number = COMMAND_WIDTH): string[] {
-  // @cpt-begin:cpt-template-site-algo-content-model-wrap-command:p1:inst-wrap-block
   return lines.flatMap((line) => wrapCommand(line, width));
-  // @cpt-end:cpt-template-site-algo-content-model-wrap-command:p1:inst-wrap-block
 }
+// @cpt-end:cpt-template-site-algo-content-model-wrap-command:p1:inst-wrap-block

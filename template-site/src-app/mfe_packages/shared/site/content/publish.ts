@@ -24,8 +24,8 @@ const GONE = Symbol('gone');
  * The publishing choices of the build: the two build variables read as JSON arrays of strings; an absent variable hides nothing.
  * @param env - the build variables (`import.meta.env` in a screen)
  */
+// @cpt-begin:cpt-template-site-algo-content-model-site-publishing:p1:inst-read-list
 export function sitePublishing(env: Readonly<Record<string, unknown>> | undefined): Publishing {
-  // @cpt-begin:cpt-template-site-algo-content-model-site-publishing:p1:inst-read-list
   const list = (name: string): string[] => {
     const raw = env?.[name];
     if (raw === undefined || raw === '') return [];
@@ -36,19 +36,19 @@ export function sitePublishing(env: Readonly<Record<string, unknown>> | undefine
   // @cpt-end:cpt-template-site-algo-content-model-site-publishing:p1:inst-read-list
   // @cpt-begin:cpt-template-site-algo-content-model-site-publishing:p1:inst-return-publishing
   return { hiddenScreens: list('VITE_SITE_HIDDEN_SCREENS'), hiddenEntries: list('VITE_SITE_HIDDEN_ENTRIES') };
-  // @cpt-end:cpt-template-site-algo-content-model-site-publishing:p1:inst-return-publishing
 }
+// @cpt-end:cpt-template-site-algo-content-model-site-publishing:p1:inst-return-publishing
 
 /**
  * Whether a screen is published.
  * @param publishing - the site's publishing choices
  * @param extension - the screen extension id
  */
+// @cpt-begin:cpt-template-site-algo-content-model-site-publishing:p1:inst-is-published
 export function isPublished(publishing: Publishing, extension: string): boolean {
-  // @cpt-begin:cpt-template-site-algo-content-model-site-publishing:p1:inst-is-published
   return !publishing.hiddenScreens.includes(extension);
-  // @cpt-end:cpt-template-site-algo-content-model-site-publishing:p1:inst-is-published
 }
+// @cpt-end:cpt-template-site-algo-content-model-site-publishing:p1:inst-is-published
 
 /**
  * One value of an outline with every link to a hidden screen taken out. A link target (`href`) that names a hidden screen takes out what holds it: a list item, a labelled link (`label` and `href`), or, on a node that is neither (a map node, the architecture map's screen nodes included, a source line), only the `href`, so the node stays as plain text. A list emptied that way goes as a whole. What goes from a list item takes the item with it; what goes from any other object is dropped from it, and that object stays.
@@ -87,8 +87,8 @@ function prune(value: unknown, element: boolean, screens: ReadonlySet<string>, k
  * @param value - the parsed outline JSON
  * @param publishing - the site's publishing choices
  */
+// @cpt-begin:cpt-template-site-algo-content-model-prune-outline:p1:inst-if-nothing-hidden
 export function pruneOutline(value: unknown, publishing: Publishing): unknown {
-  // @cpt-begin:cpt-template-site-algo-content-model-prune-outline:p1:inst-if-nothing-hidden
   if (!isObject(value) || !Array.isArray(value.pages) || (publishing.hiddenScreens.length === 0 && publishing.hiddenEntries.length === 0)) return value;
   // @cpt-end:cpt-template-site-algo-content-model-prune-outline:p1:inst-if-nothing-hidden
   // @cpt-begin:cpt-template-site-algo-content-model-prune-outline:p1:inst-foreach-page
@@ -110,5 +110,5 @@ export function pruneOutline(value: unknown, publishing: Publishing): unknown {
   // @cpt-end:cpt-template-site-algo-content-model-prune-outline:p1:inst-foreach-page
   // @cpt-begin:cpt-template-site-algo-content-model-prune-outline:p1:inst-return-pruned
   return { ...value, pages };
-  // @cpt-end:cpt-template-site-algo-content-model-prune-outline:p1:inst-return-pruned
 }
+// @cpt-end:cpt-template-site-algo-content-model-prune-outline:p1:inst-return-pruned

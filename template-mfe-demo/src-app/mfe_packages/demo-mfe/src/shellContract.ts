@@ -12,20 +12,28 @@ import type { JSONSchema } from '@gears-frontx/gts-plugin';
 import type { ExtensionDomain } from '@gears-frontx/react/mfe';
 
 /** Screen domain instance id. */
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain
 export const FRONTX_SCREEN_DOMAIN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain
 
 /** MfeEntryMF schema type id (Module Federation variant). */
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-nested-app:p1:inst-build-app
 export const FRONTX_MFE_ENTRY_MF = 'gts.frontx.mfes.mfe.entry.v1~frontx.mfes.mfe.entry_mf.v1~';
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-nested-app:p1:inst-build-app
 
 /** Screen extension type id (the derived type of the screen domain's extensions). */
+// @cpt-begin:cpt-template-mfe-demo-algo-package-declarations-mirror-identifiers:p1:inst-screen-ids
 export const FRONTX_SCREEN_EXTENSION_TYPE = 'gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~';
+// @cpt-end:cpt-template-mfe-demo-algo-package-declarations-mirror-identifiers:p1:inst-screen-ids
 
-/** Theme shared property type id. */
+/** Theme and language shared property type ids, read live through the bridge. */
+// @cpt-begin:cpt-template-mfe-demo-flow-mfe-mechanics-demo-explore-isolation:p1:inst-read-shared
 export const FRONTX_SHARED_PROPERTY_THEME = 'gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.theme.v1~';
 
-/** Language shared property type id. */
 export const FRONTX_SHARED_PROPERTY_LANGUAGE = 'gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.language.v1~';
+// @cpt-end:cpt-template-mfe-demo-flow-mfe-mechanics-demo-explore-isolation:p1:inst-read-shared
 
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
 export const themeSchema = {
   "$id": "gts://gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.theme.v1~",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -42,6 +50,9 @@ export const themeSchema = {
   }
 } as JSONSchema;
 
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
 export const languageCodeSchema = {
   "$id": "gts://gts.frontx.i18n.lang.code.v1~",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -86,6 +97,9 @@ export const languageCodeSchema = {
   ]
 } as JSONSchema;
 
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
 export const languageSchema = {
   "$id": "gts://gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.language.v1~",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -101,6 +115,9 @@ export const languageSchema = {
   }
 } as JSONSchema;
 
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
 export const extensionScreenSchema = {
   "$id": "gts://gts.frontx.mfes.ext.extension.v1~frontx.screensets.layout.screen.v1~",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -110,6 +127,9 @@ export const extensionScreenSchema = {
       "$ref": "gts://gts.frontx.mfes.ext.extension.v1~"
     }
   ],
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
   "properties": {
     "presentation": {
       "type": "object",
@@ -145,6 +165,9 @@ export const extensionScreenSchema = {
   ]
 } as JSONSchema;
 
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
 export const navGroupSchema = {
   "$id": "gts://gts.frontx.screensets.layout.nav_group.v1~",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -166,7 +189,10 @@ export const navGroupSchema = {
   ]
 } as JSONSchema;
 
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-shell-schemas
+
 /** The shell's screen domain declaration. */
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain
 export const screenDomain: ExtensionDomain = {
   "id": "gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1",
   "route": "screen",
@@ -174,6 +200,9 @@ export const screenDomain: ExtensionDomain = {
     "gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.theme.v1~",
     "gts.frontx.mfes.comm.shared_property.v1~frontx.mfes.comm.language.v1~"
   ],
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain
+
+// @cpt-begin:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain
   "actions": [
     "gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.load_ext.v1~",
     "gts.frontx.mfes.comm.action.v1~frontx.mfes.ext.mount_ext.v1~"
@@ -191,3 +220,5 @@ export const screenDomain: ExtensionDomain = {
     "gts.frontx.mfes.lifecycle.stage.v1~frontx.mfes.lifecycle.destroyed.v1"
   ]
 };
+
+// @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-bootstrap:p1:inst-register-screen-domain

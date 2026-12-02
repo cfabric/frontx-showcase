@@ -76,7 +76,7 @@ A screen in a shadow root receives no document-level tokens, theme or language; 
 - The runtime has no own entry address (no occupant value from the host): `ExtensionRouter` throws when it renders.
 
 **Steps**:
-1. [x] - `p1` - At module load, rewrite the kit's theme stylesheet for a shadow root (`cpt-template-site-algo-screen-frame-anchor-tokens`) and list the languages the screen ships from the paths of its locale files - `inst-prepare-module`
+1. [x] - `p1` - At module load, take the module's imports (the theme-aware base lifecycle, the framework's router, the kit's stylesheet, the shared theme helpers and the package's own app, routes and frame), define the screen's lifecycle on the package's app and export it as the Module Federation default, rewrite the kit's theme stylesheet for a shadow root (`cpt-template-site-algo-screen-frame-anchor-tokens`) and list the languages the screen ships from the paths of its locale files - `inst-prepare-module`
 2. [x] - `p1` - Run the theme-aware base mount with the container, the bridge and the mount context, which initializes the styles and renders the content - `inst-base-mount`
 3. [x] - `p1` - **IF** the shadow root already holds the marked token style node, replace its text - `inst-reuse-style-node`
 4. [x] - `p1` - **ELSE** append one style node marked `data-kit-theme` with the rewritten tokens - `inst-create-style-node`
@@ -176,7 +176,7 @@ A screen in a shadow root receives no document-level tokens, theme or language; 
 **Output**: The home package's FrontX app, built once when the entry first loads.
 
 **Steps**:
-1. [x] - `p2` - Start the app with the effects plugin - `inst-add-effects`
+1. [x] - `p2` - Take the setup's imports (the FrontX app factory and its plugins, the shared query cache and the GTS plugin) and start the app with the effects plugin - `inst-add-effects`
 2. [x] - `p2` - Join the host's shared query client - `inst-join-query-cache`
 3. [x] - `p2` - Add the microfrontends plugin with the GTS type system, which gives the app the registry the route tree is built from - `inst-add-microfrontends`
 4. [x] - `p2` - **RETURN** the built app - `inst-build-app`

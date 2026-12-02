@@ -76,7 +76,7 @@ Both flows start when the host mounts the `home` screen at an address of the scr
 - The host refuses a link's show action (a page the target does not have): the target opens at its root.
 
 **Steps**:
-1. [x] - `p1` - The screen's route tree matches the screen root and renders the landing page with the screen's bridge - `inst-route-root`
+1. [x] - `p1` - The screen's route tree, taken together with the imports that give it the page and the bridge hook, matches the screen root and renders the landing page with the screen's bridge - `inst-route-root`
 2. [x] - `p1` - The page loads the screen's English strings for the host's language - `inst-load-strings`
 3. [x] - `p1` - **IF** the strings are still loading - `inst-if-loading`
    1. [x] - `p1` - **RETURN** the page loading state - `inst-return-loading`

@@ -7,4 +7,6 @@
  */
 
 /** Screen domain instance id. */
+// @cpt-begin:cpt-template-mfe-demo-flow-widget-fixtures-open-isolation:p2:inst-send-mount
 export const FRONTX_SCREEN_DOMAIN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
+// @cpt-end:cpt-template-mfe-demo-flow-widget-fixtures-open-isolation:p2:inst-send-mount

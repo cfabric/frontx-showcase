@@ -99,7 +99,7 @@ Internal system functions and procedures that do not interact with actors direct
 
 **Steps**:
 1. [x] - `p1` - Create a REST protocol with a 30 second timeout and the endpoint protocol over it, under the base address `/api/accounts` - `inst-create-protocol`
-2. [x] - `p1` - Register the shell's REST mock plugin with the accounts mock map and a 100 ms delay; the framework's mock toggle decides when it answers - `inst-register-mock`
+2. [x] - `p1` - Provide the package's own REST mock plugin (`src/api/RestMockPlugin.ts`, the copy each MFE carries since it imports no shell code) and register it with the accounts mock map and a 100 ms delay; the framework's mock toggle decides when it answers - `inst-register-mock`
 3. [x] - `p1` - Declare the current user query `GET /user/current` and the profile mutation `PUT /user/profile` with first name, last name and an optional department - `inst-declare-endpoints`
 4. [x] - `p1` - Type the user as the API returns it: identifier, email, names, role, language, optional avatar, timestamps and open extra fields such as the department - `inst-user-types`
 

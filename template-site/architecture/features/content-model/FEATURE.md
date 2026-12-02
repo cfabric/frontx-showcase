@@ -84,7 +84,7 @@ One source per content page lets the screen and its plain-text twin agree, and l
 - A placeholder the data cannot fill stays in the text, which the screen's outline test reports.
 
 **Steps**:
-1. [x] - `p1` - Bind text resolution to the screen's strings and data (`cpt-template-site-algo-content-model-resolve-text`) - `inst-bind-text`
+1. [x] - `p1` - Take the renderer's imports (the kit and site-blocks parts the entries render as, the brand art, the explorer, the twin paths and the command wrapper), then bind text resolution to the screen's strings and data (`cpt-template-site-algo-content-model-resolve-text`) - `inst-bind-text`
 2. [x] - `p1` - Collect the headings of the side panel (`cpt-template-site-algo-content-model-page-anchors`) - `inst-collect-anchors`
 3. [x] - `p1` - Number the steps in page order - `inst-number-steps`
 4. [x] - `p1` - Arrange the page (`cpt-template-site-algo-content-model-arrange-entries`) and show the side panel only when the page asks for it, it takes the docs frame and it has headings - `inst-arrange-page`

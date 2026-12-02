@@ -1,12 +1,28 @@
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import type React from 'react';
 import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
 import { ThemeAwareReactLifecycle } from '@gears-frontx/react/mfe';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import { ExtensionRouter } from '@gears-frontx/routing-tanstack';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 import kitThemeCss from '@gears-frontx/ui-kit/theme.css?inline';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
 import { mfeApp } from './init';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import { calendarRouteTree } from './routes';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 import { anchorKitThemeOnShadowHost } from './shared/anchorKitThemeOnShadowHost';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
+// @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 import { ScreenFrame } from './shared/ScreenFrame';
+// @cpt-end:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-render-frame
 
 // @cpt-dod:cpt-template-calendar-demo-dod-calendar-placeholder-screen-frame:p1
 // @cpt-flow:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1
@@ -16,8 +32,10 @@ import { ScreenFrame } from './shared/ScreenFrame';
 const kitThemeCssForShadowRoot = anchorKitThemeOnShadowHost(kitThemeCss);
 // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-rewrite-once
 
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-append-node
 /** Marks the style node that carries the kit's tokens in a shadow root. */
 const KIT_THEME_STYLE_ATTRIBUTE = 'data-kit-theme';
+// @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-kit-token-node:p1:inst-append-node
 
 // @cpt-begin:cpt-template-calendar-demo-flow-calendar-placeholder-open-screen:p1:inst-bind-app
 /**

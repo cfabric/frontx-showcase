@@ -100,12 +100,12 @@ export interface KeyFile {
 // @cpt-algo:cpt-template-site-algo-content-model-key-files:p2
 // @cpt-dod:cpt-template-site-dod-content-model-key-files:p2
 /** The text of a key file. @param file - the key file */
+// @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-decode-content
 export function keyFileContent(file: KeyFile): string {
-  // @cpt-begin:cpt-template-site-algo-content-model-key-files:p1:inst-decode-content
   const bytes = Uint8Array.from(atob(file.contentBase64), (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
-  // @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-decode-content
 }
+// @cpt-end:cpt-template-site-algo-content-model-key-files:p1:inst-decode-content
 
 // @cpt-begin:cpt-template-site-algo-content-model-parse-outline:p1:inst-check-types
 /** The key files of a template with an optional live example of it, shown as two tabs. */
@@ -274,9 +274,11 @@ export interface Outline {
 export class OutlineError extends Error {}
 // @cpt-end:cpt-template-site-algo-content-model-parse-outline:p1:inst-check-types
 
+// @cpt-begin:cpt-template-site-algo-content-model-parse-outline:p1:inst-check-types
 type Json = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+// @cpt-end:cpt-template-site-algo-content-model-parse-outline:p1:inst-check-types
 
 // @cpt-begin:cpt-template-site-algo-content-model-parse-outline:p1:inst-check-types
 function str(value: unknown, at: string): string {
@@ -722,19 +724,19 @@ export function outlineKeys(outline: Outline): string[] {
 // @cpt-algo:cpt-template-site-algo-content-model-page-anchors:p1
 // @cpt-dod:cpt-template-site-dod-content-model-page-renderer:p1
 /** The page of an outline at a route, if any. */
+// @cpt-begin:cpt-template-site-algo-content-model-page-anchors:p1:inst-page-at
 export function pageAt(outline: Outline, route: string): Page | undefined {
-  // @cpt-begin:cpt-template-site-algo-content-model-page-anchors:p1:inst-page-at
   return outline.pages.find((page) => page.route === route);
-  // @cpt-end:cpt-template-site-algo-content-model-page-anchors:p1:inst-page-at
 }
+// @cpt-end:cpt-template-site-algo-content-model-page-anchors:p1:inst-page-at
 
 /** The headings of a page's side panel, in order: the numbered steps of a guide, or every titled entry of a page without steps. */
+// @cpt-begin:cpt-template-site-algo-content-model-page-anchors:p1:inst-numbered-steps
 export function pageAnchors(page: Page): { id: string; title: Text }[] {
-  // @cpt-begin:cpt-template-site-algo-content-model-page-anchors:p1:inst-numbered-steps
   const steps = page.entries.flatMap((item) => (item.type === 'step' ? [{ id: item.id, title: item.title }] : []));
   if (steps.length > 0) return steps;
   // @cpt-end:cpt-template-site-algo-content-model-page-anchors:p1:inst-numbered-steps
   // @cpt-begin:cpt-template-site-algo-content-model-page-anchors:p1:inst-section-headings
   return page.entries.flatMap((item) => (item.type === 'section-heading' || item.type === 'guide-closing-heading' || item.type === 'file-explorer' || item.type === 'troubleshooting' || item.type === 'list' ? [{ id: item.id, title: item.title }] : []));
-  // @cpt-end:cpt-template-site-algo-content-model-page-anchors:p1:inst-section-headings
 }
+// @cpt-end:cpt-template-site-algo-content-model-page-anchors:p1:inst-section-headings

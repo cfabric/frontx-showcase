@@ -27,7 +27,7 @@
 
 ### 1.1 Overview
 
-Everything the runtime and the shell learn about `demo-mfe`, `widgets-fixture-a` and `widgets-fixture-b` from their declarations: the three package manifests, the identifiers the code mirrors from them once, the template manifest that makes the template a self-contained overlay, and each package's build and test setup against the shell's shared dependencies at exact pins.
+Everything the runtime and the shell learn about `demo-mfe`, `widgets-fixture-a` and `widgets-fixture-b` from their declarations: the three package manifests, the identifiers the code mirrors from them once, the template manifest that makes the template a self-contained overlay, and each package's build and test setup, which externalizes the packages shared with the page in its `vite.config.ts` and pins its dependencies exactly.
 
 ### 1.2 Purpose
 

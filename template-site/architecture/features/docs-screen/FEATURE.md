@@ -77,7 +77,7 @@ Both flows start when the host mounts the `docs` screen at an address of the scr
 - The version data cannot be read: the page shows its error state instead of commands with unfilled versions.
 
 **Steps**:
-1. [x] - `p1` - When the module loads, parse the hand-written outline through the content model and build one route per outline page under a layout route the pages render in - `inst-build-routes`
+1. [x] - `p1` - When the module loads, take the module's imports (the content model's publishing wrapper, the bundled outline and the screen's pages) and parse the hand-written outline through the content model, then build one route per outline page under a layout route the pages render in - `inst-build-routes`
 2. [x] - `p1` - The page loads the screen's English strings for the host's language - `inst-load-strings`
 3. [x] - `p1` - API: GET `/api/site-docs/versions` through the screen's docs service (the generated version data) - `inst-read-versions`
 4. [x] - `p1` - **IF** the strings or the version data are still loading - `inst-if-loading`

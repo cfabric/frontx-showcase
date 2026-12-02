@@ -15,8 +15,8 @@ import type { ScreenTarget } from '../content/outline';
  * @param bridge - the calling screen's bridge
  * @param target - the screen extension to open and the optional action that shows a page of it
  */
+// @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-build-mount-action
 export function openScreen(bridge: ChildMfeBridge, target: ScreenTarget): void {
-  // @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-build-mount-action
   const mount = { type: FRONTX_ACTION_MOUNT_EXT, target: FRONTX_SCREEN_DOMAIN, payload: { subject: target.extension } };
   // @cpt-end:cpt-template-site-flow-site-links-open-other-screen:p1:inst-build-mount-action
   // @cpt-begin:cpt-template-site-flow-site-links-open-other-screen:p1:inst-dispatch-chain
@@ -29,6 +29,7 @@ export function openScreen(bridge: ChildMfeBridge, target: ScreenTarget): void {
 
 // @cpt-algo:cpt-template-site-algo-site-links-show-page:p1
 /** Moves this screen's own router to the page a typed show action names, through routing-tanstack's `navigation()` facade, replacing the entry `mount_ext` just wrote. */
+// @cpt-begin:cpt-template-site-algo-site-links-show-page:p1:inst-read-value
 export class ShowPageHandler extends ActionHandler {
   /**
    * @param property - the payload property that names the page
@@ -40,6 +41,7 @@ export class ShowPageHandler extends ActionHandler {
   ) {
     super();
   }
+// @cpt-end:cpt-template-site-algo-site-links-show-page:p1:inst-read-value
 
   async handleAction(actionTypeId: string, payload: JsonObject | undefined): Promise<void> {
     // @cpt-begin:cpt-template-site-algo-site-links-show-page:p1:inst-read-value
@@ -64,8 +66,8 @@ export class ShowPageHandler extends ActionHandler {
  * @param actionType - the show action type the screen's entry declares
  * @param handler - the screen's show page handler
  */
+// @cpt-begin:cpt-template-site-algo-site-links-show-page:p1:inst-register-handler
 export function registerShowPageHandler(bridge: ChildMfeBridge, actionType: string, handler: ShowPageHandler): void {
-  // @cpt-begin:cpt-template-site-algo-site-links-show-page:p1:inst-register-handler
   bridge.registerActionHandler(actionType, handler);
   // @cpt-end:cpt-template-site-algo-site-links-show-page:p1:inst-register-handler
 }

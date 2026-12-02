@@ -1,9 +1,11 @@
+// @cpt-begin:cpt-template-site-flow-libraries-screen-read-page:p1:inst-build-routes
 import { createRootRoute, createRoute } from '@gears-frontx/routing-tanstack';
 import { publishedOutline } from '@site-shared/content/sitePublishing';
 import outlineJson from './content/outline.json';
 import { LibsLayout } from './screens/libs/LibsLayout';
 import { LibsPage } from './screens/libs/LibsPage';
 import { NotFound } from './screens/libs/NotFound';
+// @cpt-end:cpt-template-site-flow-libraries-screen-read-page:p1:inst-build-routes
 
 /** The libs pages, checked against the content model when the module loads. */
 // @cpt-begin:cpt-template-site-flow-libraries-screen-read-page:p1:inst-build-routes

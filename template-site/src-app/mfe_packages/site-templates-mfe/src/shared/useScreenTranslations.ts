@@ -27,25 +27,29 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
 import { FRONTX_SHARED_PROPERTY_LANGUAGE } from '@site-shared/shellContract';
 
+// @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
 interface TranslationJsonModule {
   default: Record<string, string>;
 }
 type LanguageModuleImporter = () => Promise<TranslationJsonModule>;
 type LanguageModuleMap = Record<string, LanguageModuleImporter>;
+// @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
 
+// @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
 interface UseScreenTranslationsReturn {
   t: (key: string) => string;
   loading: boolean;
 }
+// @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
 
 // @cpt-algo:cpt-template-site-algo-screen-frame-load-translations:p2
 // @cpt-dod:cpt-template-site-dod-screen-frame-theme-language:p2
 /**
  * The translations of a language, or of English when the language has no module; empty when neither loads.
  */
+// @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-import-language
 async function importTranslations(languageModules: LanguageModuleMap, language: string): Promise<Record<string, string>> {
   try {
-    // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-import-language
     const importer = languageModules[`./i18n/${language}.json`];
     if (importer) return (await importer()).default;
     // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-import-language
@@ -63,8 +67,9 @@ async function importTranslations(languageModules: LanguageModuleMap, language: 
     console.error(`[useScreenTranslations] Failed to load translations for ${language}:`, error);
     return {};
   }
-  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-catch-import
 }
+// @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-catch-import
+
 
 /**
  * Hook for loading MFE-local translations based on the current language from the bridge.
@@ -73,6 +78,7 @@ async function importTranslations(languageModules: LanguageModuleMap, language: 
  * @param bridge - ChildMfeBridge instance
  * @returns Object with `t(key)` function and `loading` state
  */
+// @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
 export function useScreenTranslations(
   languageModules: LanguageModuleMap,
   bridge: ChildMfeBridge
@@ -82,9 +88,14 @@ export function useScreenTranslations(
   // The language and module map of the latest load, to skip a repeated broadcast or a re-run with the same inputs.
   const currentLanguageRef = useRef<string | null>(null);
   const lastLoadedModulesRef = useRef<LanguageModuleMap | null>(null);
+  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
   // The number of the latest load; only that load may apply its result, and only while the screen is mounted.
+  // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
   const requestRef = useRef(0);
+  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
+  // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-track-mounted
   const mountedRef = useRef(false);
+  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-track-mounted
 
   // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-track-mounted
   useEffect(() => {
@@ -95,15 +106,14 @@ export function useScreenTranslations(
   }, []);
   // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-track-mounted
 
+  // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
   const loadTranslations = useCallback(
     async (language: string) => {
-      // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
       currentLanguageRef.current = language;
       lastLoadedModulesRef.current = languageModules;
       const request = ++requestRef.current;
       setLoading(true);
       const loaded = await importTranslations(languageModules, language);
-      // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
       // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-ignore-stale
       if (request !== requestRef.current || !mountedRef.current) return;
       // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-ignore-stale
@@ -114,9 +124,10 @@ export function useScreenTranslations(
     },
     [languageModules]
   );
+  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
 
+  // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-initial-load
   useEffect(() => {
-    // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-initial-load
     const initialProperty = bridge.getProperty(FRONTX_SHARED_PROPERTY_LANGUAGE);
     const lang = initialProperty && typeof initialProperty.value === 'string' ? initialProperty.value : 'en';
     if (lang !== currentLanguageRef.current || lastLoadedModulesRef.current !== languageModules) {
@@ -134,8 +145,8 @@ export function useScreenTranslations(
 
     // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-unsubscribe
     return unsubscribe;
-    // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-unsubscribe
   }, [bridge, languageModules, loadTranslations]);
+  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-unsubscribe
 
   // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-translate
   const t = useCallback(
@@ -153,5 +164,5 @@ export function useScreenTranslations(
 
   // @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
   return { t, loading };
-  // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
 }
+// @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations

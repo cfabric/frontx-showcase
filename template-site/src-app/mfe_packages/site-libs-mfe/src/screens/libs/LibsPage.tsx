@@ -1,3 +1,4 @@
+// @cpt-begin:cpt-template-site-flow-libraries-screen-read-page:p1:inst-render-page
 import { apiRegistry, useApiQuery } from '@gears-frontx/react';
 import { OutlinePage, type OutlineChrome } from '@site-shared/content/OutlinePage';
 import { PageError, PageLoading } from '@site-shared/content/PageStates';
@@ -12,6 +13,7 @@ import { useLibsTabs } from './LibsLayout';
 
 // Hoisted to module level: a new map per render would reload the translations on every render.
 const languageModules = import.meta.glob('./i18n/*.json') as Record<string, () => Promise<{ default: Record<string, string> }>>;
+// @cpt-end:cpt-template-site-flow-libraries-screen-read-page:p1:inst-render-page
 
 // @cpt-begin:cpt-template-site-flow-libraries-screen-read-page:p1:inst-render-page
 /** The screen's route token, the first segment of its twins' paths. */
@@ -20,8 +22,8 @@ const SCREEN = 'libs';
 
 /** The icon of a summary card, by the summary it opens. */
 // @cpt-algo:cpt-template-site-algo-libraries-screen-card-icon:p2
+// @cpt-begin:cpt-template-site-algo-libraries-screen-card-icon:p2:inst-no-route
 function cardIcon(target: Href) {
-  // @cpt-begin:cpt-template-site-algo-libraries-screen-card-icon:p2:inst-no-route
   if (!('route' in target) || target.route === undefined) return undefined;
   // @cpt-end:cpt-template-site-algo-libraries-screen-card-icon:p2:inst-no-route
   // @cpt-begin:cpt-template-site-algo-libraries-screen-card-icon:p2:inst-summary-icon
@@ -32,9 +34,11 @@ function cardIcon(target: Href) {
   // @cpt-end:cpt-template-site-algo-libraries-screen-card-icon:p2:inst-summary-icon
 }
 
+// @cpt-begin:cpt-template-site-flow-libraries-screen-read-page:p1:inst-load-strings
 export interface LibsPageProps {
   page: Page;
 }
+// @cpt-end:cpt-template-site-flow-libraries-screen-read-page:p1:inst-load-strings
 
 /** One libs page: the outline page with the tab bar, its texts filled from the libs data, and a link to its plain-text twin. */
 // @cpt-flow:cpt-template-site-flow-libraries-screen-read-page:p1
@@ -104,5 +108,5 @@ export function LibsPage({ page }: LibsPageProps) {
     />
   );
   // @cpt-end:cpt-template-site-state-libraries-screen-page:p2:inst-to-shown
-  // @cpt-end:cpt-template-site-flow-libraries-screen-read-page:p1:inst-render-page
 }
+// @cpt-end:cpt-template-site-flow-libraries-screen-read-page:p1:inst-render-page

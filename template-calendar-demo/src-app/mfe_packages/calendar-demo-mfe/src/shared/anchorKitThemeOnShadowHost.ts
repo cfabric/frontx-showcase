@@ -65,8 +65,8 @@ const ROOT_WITH_COMPOUND_TAIL =
  *
  * @param css - Stylesheet source, minified or not
  */
+// @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-anchor-root-selectors:p1:inst-strip-comments
 export function anchorKitThemeOnShadowHost(css: string): string {
-  // @cpt-begin:cpt-template-calendar-demo-algo-calendar-placeholder-anchor-root-selectors:p1:inst-strip-comments
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     // @cpt-end:cpt-template-calendar-demo-algo-calendar-placeholder-anchor-root-selectors:p1:inst-strip-comments

@@ -76,7 +76,7 @@ Both flows start when the host mounts the `templates` screen at an address of th
 - The outline cannot be read, or its answer has no page for the route: the page shows its error state.
 
 **Steps**:
-1. [x] - `p1` - When the module loads, parse the bundled generated outline through the content model and build one route per outline page, the index and one route per template, each rendering the templates page for its route - `inst-build-routes`
+1. [x] - `p1` - When the module loads, take the module's imports (the content model's publishing wrapper, the bundled generated outline and the screen's pages) and parse the bundled generated outline through the content model, then build one route per outline page, the index and one route per template, each rendering the templates page for its route - `inst-build-routes`
 2. [x] - `p1` - The page loads the screen's English strings for the host's language - `inst-load-strings`
 3. [x] - `p1` - API: GET `/api/site-templates/catalogue` through the screen's templates service (the generated outline) - `inst-read-outline`
 4. [x] - `p1` - **IF** the strings or the outline are still loading - `inst-if-loading`

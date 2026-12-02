@@ -131,7 +131,7 @@ The feature lets a screen lead to another screen, or to a page of it, the FrontX
 **Output**: The screen's own router replaced at the page's route; or a thrown error when the payload is not as the contract requires or the runtime has no own subroute.
 
 **Steps**:
-1. [x] - `p1` - Register the handler on the screen's bridge for the screen's show action type (`gts.frontx.mfes.comm.action.v1~frontx.site_docs.nav.show_guide.v1~` for docs, `gts.frontx.mfes.comm.action.v1~frontx.site_templates.nav.show_template.v1~` for templates); the lifecycle calls this from `mount()` before it returns, so the chain's next step finds the handler - `inst-register-handler`
+1. [x] - `p1` - Register the handler on the screen's bridge for the screen's show action type (`gts.frontx.mfes.comm.action.v1~frontx.site_docs.nav.show_guide.v1~` for docs, `gts.frontx.mfes.comm.action.v1~frontx.site_templates.nav.show_template.v1~` for templates); the handler each package builds (`showGuide.ts`, `showTemplate.ts`) holds the payload property that names the page and the rule from that page to the screen's own route; the lifecycle calls this from `mount()` before it returns, so the chain's next step finds the handler - `inst-register-handler`
 2. [x] - `p1` - **IF** the payload carries no string under the handler's property, throw, since the action schema and the handler disagree - `inst-read-value`
 3. [x] - `p1` - Replace the current entry through routing-tanstack's `navigation()` facade with the page's route (`/<guide>`, `/<template>`), resolving the facade per action; it throws when the runtime has no own subroute - `inst-replace-route`
 4. [x] - `p1` - **RETURN** a resolved promise - `inst-return-handled`
