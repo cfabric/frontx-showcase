@@ -913,7 +913,7 @@ describe('config', () => {
 
   it('runs --start-server from the flag, then npm invocation dir, then cwd', () => {
     // npm runs workspace scripts with cwd inside the package, where the app's
-    // dev script does not exist — INIT_CWD points back at the invocation dir.
+    // dev script does not exist - INIT_CWD points back at the invocation dir.
     expect(resolveServerCwd({ serverCwd: '/explicit' }, { INIT_CWD: '/root' }, '/pkg')).toBe('/explicit');
     expect(resolveServerCwd({ serverCwd: '' }, { INIT_CWD: '/root' }, '/pkg')).toBe('/root');
     expect(resolveServerCwd({ serverCwd: '' }, {}, '/pkg')).toBe('/pkg');
