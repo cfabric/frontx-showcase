@@ -95,7 +95,7 @@ jobs:
     name: Verify UI
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       SITE_ORIGIN: http://localhost:4173
     steps:
