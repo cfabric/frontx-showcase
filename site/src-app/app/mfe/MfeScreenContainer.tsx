@@ -52,7 +52,7 @@ export function SiteLoadFailed({ onRetry }: LoadFailedProps) {
   // @cpt-begin:cpt-site-flow-shell-layout-navigation-retry-failed-screen:p1:inst-render-error-state
   const { t } = useTranslation();
   return (
-    <Empty role="alert" className={styles.loadFailed}>
+    <Empty role="alert" className={styles.screenState}>
       <EmptyHeader>
         <EmptyTitle render={pageHeading}>{t(layoutKey('screens.loadFailed.title'))}</EmptyTitle>
         <EmptyDescription>{t(layoutKey('screens.loadFailed.description'))}</EmptyDescription>
@@ -490,7 +490,7 @@ export function MfeScreenContainer({ LoadFailed = SiteLoadFailed }: MfeScreenCon
         ) : null}
         {/* @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-not-found */}
         {unresolvedOnly && !retryFailed ? (
-          <Empty data-testid="screen-route-fallback" role="status">
+          <Empty data-testid="screen-route-fallback" role="status" className={styles.screenState}>
             <EmptyHeader>
               <EmptyTitle render={pageHeading}>{t(layoutKey('screens.unresolved'))}</EmptyTitle>
             </EmptyHeader>

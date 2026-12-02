@@ -23,8 +23,8 @@
   padding: var(--space-6);
 }
 
-/* The failed screen's error state: the kit Empty's own width is capped at 32rem, so the container's column layout pins the frame to the left edge; auto inline margins centre it in the content area and keep its width. */
-.loadFailed {
+/* A screen state standing in for a screen, failed or not found: the kit Empty's own width is capped at 32rem, so the container's column layout pins the frame to the left edge; auto inline margins centre it in the content area and keep its width. */
+.screenState {
   margin-inline: auto;
 }
 
