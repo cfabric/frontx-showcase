@@ -664,6 +664,161 @@ describe('cli main: inputs checked before any browser work', () => {
   });
 });
 
+// The page that is measured must be the one the run asked for. The framework
+// router rewrites the address to the bare base while a screen mounts and
+// writes ?screen=<token> back only after the screen has mounted, so a
+// Page.reload at that moment loads the base address and its screen, and the
+// run recorded another screen's findings under the route's name. These tests
+// drive main() against a scripted CDP target: a stubbed /json/new endpoint
+// that hands out a fake WebSocket whose page answers the runner's commands and
+// rewrites its address the way the router does, and the report main() writes.
+describe('cli main: the page measured is the one asked for', () => {
+  const BASE = 'http://127.0.0.1:5173/';
+  const dirs: string[] = [];
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** The address the runner asks for: the same join the first navigation uses. */
+  const askedUrl = (route: string) => `${BASE.replace(/\/$/, '')}/${route.replace(/^\//, '')}`;
+
+  type SentCommand = { id: number; method: string; params: { url?: string; expression?: string } };
+
+  /**
+   * A CDP target whose page behaves like the framework shell: after a
+   * navigation it announces the checker's console sweep line, and its address
+   * ends at whatever `hrefAfterLoad` says the router left there.
+   */
+  function fakeTarget(options: { hrefAfterLoad: (asked: string) => string; theme?: string }) {
+    const sent: SentCommand[] = [];
+    let href = 'about:blank';
+    const theme = options.theme ?? 'light';
+    const valueFor = (expression: string): unknown => {
+      if (expression === 'location.href') return href;
+      if (expression.includes('localStorage.setItem')) return undefined;
+      if (expression.includes('document.documentElement.getAttribute')) {
+        return { id: theme, attribute: theme, stored: theme };
+      }
+      if (expression.includes('__frontxDesignDefects')) return [];
+      if (expression.includes('shadowRoot')) return true;
+      if (expression.includes('.click()')) return 'clicked';
+      return undefined;
+    };
+    class FakeSocket {
+      onopen: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onclose: (() => void) | null = null;
+      onmessage: ((event: { data: string }) => void) | null = null;
+      constructor(public url: string) {
+        queueMicrotask(() => this.onopen?.());
+      }
+      send(data: string) {
+        const msg = JSON.parse(data);
+        sent.push(msg as SentCommand);
+        const reply = (result: unknown) =>
+          queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ id: msg.id, result }) }));
+        const event = (payload: unknown) =>
+          queueMicrotask(() => this.onmessage?.({ data: JSON.stringify(payload) }));
+        if (String(msg.method).endsWith('.enable')) return reply({});
+        if (msg.method === 'Page.navigate') {
+          href = options.hrefAfterLoad(String(msg.params.url));
+          // The checker's line, once the page has mounted.
+          event({
+            method: 'Runtime.consoleAPICalled',
+            params: { type: 'log', args: [{ value: '[design-defects] swept' }] },
+          });
+          return reply({ frameId: 'f' });
+        }
+        if (msg.method === 'Runtime.evaluate') {
+          return reply({ result: { value: valueFor(String(msg.params.expression)) } });
+        }
+        return reply({});
+      }
+      close() {}
+    }
+    return { sent, socket: FakeSocket as unknown as typeof WebSocket };
+  }
+
+  async function run(route: string, options: { hrefAfterLoad: (asked: string) => string }) {
+    const target = fakeTarget(options);
+    vi.stubGlobal('WebSocket', target.socket);
+    vi.stubGlobal(
+      'fetch',
+      (async () => ({
+        ok: true,
+        json: async () => ({ webSocketDebuggerUrl: 'ws://fake/target' }),
+      })) as unknown as typeof fetch,
+    );
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'design-verify-route-'));
+    dirs.push(out);
+    const errors: string[] = [];
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation((line: string) => errors.push(line));
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const code = await main([
+      '--url', BASE,
+      '--routes', route,
+      '--themes', 'light',
+      '--widths', '1440',
+      '--settle-ms', '0',
+      '--sweep-timeout-ms', '2000',
+      '--cdp-url', 'http://cdp.fake',
+      '--out', path.join(out, 'report'),
+    ]);
+    const report = JSON.parse(fs.readFileSync(path.join(out, 'report', 'findings.json'), 'utf8'));
+    return { code, report, sent: target.sent, errors: errors.join('\n'), logged: logSpy.mock.calls.flat().join('\n'), errorSpy };
+  }
+
+  // After the theme seed the requested address is loaded again, so the page
+  // that is measured is the one asked for even while the router still shows
+  // the bare base - never a Page.reload of whatever the page shows.
+  it('loads the requested route again after the theme seed and never sends Page.reload', async () => {
+    const route = '/?screen=orders';
+    const { code, sent, report, errors } = await run(route, { hrefAfterLoad: (asked) => asked });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    const seed = sent.findIndex(
+      (c) => c.method === 'Runtime.evaluate' && c.params.expression?.includes('localStorage.setItem'),
+    );
+    expect(seed).toBeGreaterThan(-1);
+    const loadsAfterSeed = sent
+      .filter((c, index) => index > seed && c.method === 'Page.navigate')
+      .map((c) => c.params.url);
+    expect(loadsAfterSeed).toEqual([askedUrl(route)]);
+    expect(sent.some((c) => c.method === 'Page.reload')).toBe(false);
+    expect(report.states[0]).toMatchObject({ route, theme: 'light', width: 1440, findings: [] });
+  });
+
+  // The sweep ran, but on another screen the router had opened: those findings
+  // would be recorded under this route's name, so the state is an environment
+  // failure that carries no findings, never a clean pass.
+  it('reports an environment error when the page shows another screen than the route asked for', async () => {
+    const route = '/?screen=orders';
+    const shown = `${BASE}?screen=home`;
+    const { code, report } = await run(route, { hrefAfterLoad: () => shown });
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(shown);
+    expect(state.environmentError).toBe(`measured another screen: asked ${route}, the page shows ${shown}`);
+    expect(state).not.toHaveProperty('findings');
+  });
+
+  // The framework clears the screen entry from the address for a screen that
+  // does not mount (the not-found route): a bare final address is not a
+  // failure by itself, and the state is measured normally.
+  it('measures a state whose final address has no screen entry normally', async () => {
+    const route = '/?screen=does-not-exist';
+    const { code, report } = await run(route, { hrefAfterLoad: () => BASE });
+    expect(code).toBe(0);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(BASE);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [] });
+  });
+});
+
 describe('config', () => {
   it('parses the full flag surface', () => {
     const { config, errors } = parseArgs([

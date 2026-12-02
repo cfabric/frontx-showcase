@@ -64,6 +64,15 @@ function joinUrl(base, route) {
   return `${base.replace(/\/$/, '')}/${route.replace(/^\//, '')}`;
 }
 
+/** The `screen` query value of an address, or undefined when it names no screen or is not a URL. */
+function screenOf(address) {
+  try {
+    return new URL(address).searchParams.get('screen') ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Menu-mode activation: click the sidebar item with this label, then wait
  * for a screen to actually mount (an open shadow root appearing). Shells
@@ -304,9 +313,9 @@ export async function main(argv = process.argv.slice(2)) {
         const beforeNav = session.consoleLines.length;
         await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
         // The app restores its theme from localStorage at boot, so store it on
-        // the app's origin and reload for it to take effect (the checker
-        // re-sweeps). runner/theme.mjs says which keys and how each state
-        // checks that the theme took.
+        // the app's origin and load the requested address again for it to take
+        // effect (the checker re-sweeps). runner/theme.mjs says which keys and
+        // how each state checks that the theme took.
         await session.waitForConsoleLine(SWEEP_LINE, beforeNav, config.sweepTimeoutMs);
         const set = await session.evaluate(themeSeedExpression(config.themeKey, theme));
         if (set.error) {
@@ -314,8 +323,16 @@ export async function main(argv = process.argv.slice(2)) {
           states.push(record);
           continue;
         }
+        // A Page.reload would ask for whatever address the page shows now, and
+        // the framework router rewrites that to the bare base while a screen
+        // mounts (it writes ?screen=<token> back only after the screen has
+        // mounted), so the reload could open another screen and its findings
+        // would be recorded under this route's name. Load the address the
+        // first navigation used again, so the page that is measured is the one
+        // asked for. In menu mode that address is the base one, and the menu
+        // click below still follows this load - the same order a reload kept.
         const beforeReload = session.consoleLines.length;
-        await session.send('Page.reload', { ignoreCache: false });
+        await session.navigate(menuMode ? config.url : joinUrl(config.url, route));
         const sweepLine = await session.waitForConsoleLine(
           SWEEP_LINE,
           beforeReload,
@@ -376,6 +393,26 @@ export async function main(argv = process.argv.slice(2)) {
 
       await session.setWidth(width);
       await new Promise((r) => setTimeout(r, config.settleMs));
+      // The address the measured page ended at. The framework clears the
+      // screen entry from the address for a screen that does not mount, so a
+      // bare final address is not a failure by itself; an address naming a
+      // DIFFERENT screen than the route asked for is, since those findings
+      // would be recorded under this route's name.
+      const shown = await session.evaluate('location.href');
+      if (typeof shown.value === 'string') record.finalUrl = shown.value;
+      const askedScreen = screenOf(joinUrl(config.url, route));
+      const shownScreen = screenOf(record.finalUrl);
+      if (
+        !menuMode &&
+        askedScreen !== undefined &&
+        shownScreen !== undefined &&
+        askedScreen !== shownScreen
+      ) {
+        record.environmentError =
+          `measured another screen: asked ${route}, the page shows ${record.finalUrl}`;
+        states.push(record);
+        continue;
+      }
       const before = session.consoleLines.length;
       const applied = await session.evaluate(appliedThemeExpression(config.themeKey));
       const sweep = await session.evaluate('window.__frontxDesignDefects()', {
@@ -460,8 +497,8 @@ export async function main(argv = process.argv.slice(2)) {
  * @typedef {{route: string, theme: string, width: number,
  *   findings?: Array<{id?: string, detail?: string, target?: string}>,
  *   needsReview?: Array<{id?: string, detail?: string, target?: string}>,
- *   environmentError?: string, appliedTheme?: string | null, screenshot?: string, screenshotError?: string,
- *   consoleLines?: string[]}} StateRecord
+ *   environmentError?: string, appliedTheme?: string | null, finalUrl?: string, screenshot?: string,
+ *   screenshotError?: string, consoleLines?: string[]}} StateRecord
  */
 
 if (isEntryPoint(import.meta.url)) {
