@@ -113,17 +113,11 @@ export default defineConfig({
     // and mint their own instances. Packages that are not runtime code
     // packages, uninstalled declarations) never join the shared set on
     // their own; `exclude` stays the escape hatch for JavaScript that is
-    // not browser code:
-    //  - `esbuild` is a non-optional peer for the library build - a Node
-    //    build tool, never browser code; bundling it into a unit fails on
-    //    its Node builtins.
-    //  - `tailwindcss-animate` is a Tailwind plugin `tailwind.config.ts`
-    //    loads at build time, and `tailwindcss` (which it imports) the
-    //    Node CSS compiler - neither is browser code, and minting either
-    //    fails on Node builtins. Excluded together: excluding a package a
-    //    still-shared package imports is rejected.
+    // not browser code: `esbuild` is a non-optional peer for the library
+    // build - a Node build tool, never browser code; bundling it into a
+    // unit fails on its Node builtins.
     vitePluginShell({
-      exclude: ['esbuild', 'tailwindcss-animate', 'tailwindcss'],
+      exclude: ['esbuild'],
     }),
   ],
   resolve: {
