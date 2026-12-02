@@ -52,12 +52,20 @@ expect "cache of /$asset" "$(header "/$asset" cache-control)" 'public, max-age=3
 expect 'missing file cache' "$(header /assets/missing.js cache-control)" 'no-store'
 # The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json. Entry scripts and shared unit names carry a content hash, so both are immutable. The extracts below all come from the first remote's own record, from its publicPath to the next remote's, so the folder and the two files cannot come from different remotes.
 aggregate="$(curl -fsS "$base/generated-mfe-manifests.json" | tr -d ' \n')"
-record="${aggregate#*'"publicPath":"mfe/'}"
-if [ "$record" = "$aggregate" ]; then
-  remote=''
-else
-  remote="mfe/${record%%'"'*}"
-  record="${record%%'"publicPath"'*}"
+# The aggregate is whitespace-free, so splitting it before every "publicPath":" in awk puts each remote's record on its own line; the first one under mfe/ is the first remote's record.
+record="$(printf '%s' "$aggregate" | awk '
+  BEGIN { head = "\"publicPath\":\"mfe/" }
+  {
+    gsub(/"publicPath":"/, "\n&")
+    n = split($0, line, "\n")
+    for (i = 1; i <= n; i++)
+      if (index(line[i], head) == 1) { print line[i]; exit }
+  }
+')"
+remote=''
+if [ -n "$record" ]; then
+  remote="${record#'"publicPath":"'}"
+  remote="${remote%%'"'*}"
 fi
 found 'remote in the aggregate' "$remote"
 chunk="$(printf '%s' "$record" | grep -o '"js":{"sync":\["assets/[^"]*\.js"' | head -n 1 | cut -d'"' -f6)"
