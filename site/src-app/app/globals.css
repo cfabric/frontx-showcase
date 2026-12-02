@@ -255,9 +255,9 @@ video {
 }
 
 /*
- * The kit's link keeps a trailing icon inline after its text with a zero-specificity rule (:where(.link > svg) in the kit's own stylesheet), which the block-level media reset above out-ranks inside every screen's shadow root this sheet is adopted into: the arrow dropped onto its own line under the link's text. An anchor's icon stays inline; every other icon keeps the reset.
+ * The kit's link keeps a trailing icon inline after its text with a zero-specificity rule (:where(.link > svg) in the kit's own stylesheet), which the block-level media reset above out-ranks inside every screen's shadow root this sheet is adopted into: the arrow dropped onto its own line under the link's text. Only the arrow the link paints as its direct child stays inline (this rule wins the reset by source order, not specificity); every other icon keeps the reset.
  */
-a svg {
+:where(a) > svg {
   display: inline-block;
 }
 
