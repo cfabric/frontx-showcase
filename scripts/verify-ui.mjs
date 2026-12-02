@@ -68,6 +68,8 @@ export function runnerArgs({ root, routes, extra, baseline = true }) {
     '--server-cwd', path.join(root, 'site'),
     '--server-timeout-ms', SERVER_TIMEOUT_MS,
     '--routes', routes.join(','),
+    // The not-found screen is no screen the router writes back into the address: the runner must not wait for it to mount.
+    '--bare-address-route', NOT_FOUND_ROUTE,
     '--widths', '1440,390',
     '--themes', 'light',
     '--out', path.join(root, REPORT_DIR),

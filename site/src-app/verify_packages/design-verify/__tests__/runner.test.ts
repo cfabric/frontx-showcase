@@ -690,14 +690,30 @@ describe('cli main: the page measured is the one asked for', () => {
   /**
    * A CDP target whose page behaves like the framework shell: after a
    * navigation it announces the checker's console sweep line, and its address
-   * ends at whatever `hrefAfterLoad` says the router left there.
+   * ends at whatever `hrefAfterLoad` says the router left there. With
+   * `mountsAfterReads`, the first that many reads of the address still show
+   * what the router left (the bare base while the screen mounts) and every
+   * later read shows `hrefWhenMounted`, the address the router writes back
+   * once the screen has mounted.
    */
-  function fakeTarget(options: { hrefAfterLoad: (asked: string) => string; theme?: string }) {
+  function fakeTarget(options: {
+    hrefAfterLoad: (asked: string) => string;
+    theme?: string;
+    mountsAfterReads?: number;
+    hrefWhenMounted?: string;
+  }) {
     const sent: SentCommand[] = [];
     let href = 'about:blank';
+    let hrefReads = 0;
     const theme = options.theme ?? 'light';
     const valueFor = (expression: string): unknown => {
-      if (expression === 'location.href') return href;
+      if (expression === 'location.href') {
+        hrefReads += 1;
+        if (options.mountsAfterReads !== undefined && hrefReads > options.mountsAfterReads) {
+          href = options.hrefWhenMounted ?? href;
+        }
+        return href;
+      }
       if (expression.includes('localStorage.setItem')) return undefined;
       if (expression.includes('document.documentElement.getAttribute')) {
         return { id: theme, attribute: theme, stored: theme };
@@ -742,7 +758,7 @@ describe('cli main: the page measured is the one asked for', () => {
     return { sent, socket: FakeSocket as unknown as typeof WebSocket };
   }
 
-  async function run(route: string, options: { hrefAfterLoad: (asked: string) => string }) {
+  async function run(route: string, options: { hrefAfterLoad: (asked: string) => string }, extraArgs: string[] = []) {
     const target = fakeTarget(options);
     vi.stubGlobal('WebSocket', target.socket);
     vi.stubGlobal(
@@ -766,6 +782,7 @@ describe('cli main: the page measured is the one asked for', () => {
       '--sweep-timeout-ms', '2000',
       '--cdp-url', 'http://cdp.fake',
       '--out', path.join(out, 'report'),
+      ...extraArgs,
     ]);
     const report = JSON.parse(fs.readFileSync(path.join(out, 'report', 'findings.json'), 'utf8'));
     return { code, report, sent: target.sent, errors: errors.join('\n'), logged: logSpy.mock.calls.flat().join('\n'), errorSpy };
@@ -806,16 +823,56 @@ describe('cli main: the page measured is the one asked for', () => {
   });
 
   // The framework clears the screen entry from the address for a screen that
-  // does not mount (the not-found route): a bare final address is not a
-  // failure by itself, and the state is measured normally.
-  it('measures a state whose final address has no screen entry normally', async () => {
+  // does not mount (the not-found route): such a route is listed in
+  // --bare-address-route, no wait for a screen in the address is made for it
+  // (one address read, the measurement's own), and its bare final address is
+  // accepted - the state is measured normally.
+  it('measures a --bare-address-route with a bare final address normally, without the wait', async () => {
     const route = '/?screen=does-not-exist';
-    const { code, report } = await run(route, { hrefAfterLoad: () => BASE });
+    const { code, report, sent } = await run(route, { hrefAfterLoad: () => BASE }, ['--bare-address-route', route]);
     expect(code).toBe(0);
+    const reads = sent.filter((c) => c.method === 'Runtime.evaluate' && c.params.expression === 'location.href');
+    expect(reads).toHaveLength(1);
     const state = report.states.find((s: { route: string }) => s.route === route);
     expect(state.finalUrl).toBe(BASE);
     expect(state.environmentError).toBeUndefined();
     expect(state).toMatchObject({ findings: [] });
+  });
+
+  // The router writes ?screen=<token> back only after the screen has mounted
+  // (up to seconds on a slow machine), so the address right after the load can
+  // still be the bare base: the run waits for the asked screen to appear in
+  // the address and measures the state then, instead of sweeping an almost
+  // clean page under the route's name.
+  it('waits for the asked screen to appear in the address and measures the state then', async () => {
+    const route = '/?screen=orders';
+    const mounted = askedUrl(route);
+    const { code, report, sent, errors } = await run(route, {
+      hrefAfterLoad: () => BASE,
+      mountsAfterReads: 2,
+      hrefWhenMounted: mounted,
+    });
+    expect(errors).toBe('');
+    expect(code).toBe(0);
+    // It polled the address more than once before the screen was named there.
+    const reads = sent.filter((c) => c.method === 'Runtime.evaluate' && c.params.expression === 'location.href');
+    expect(reads.length).toBeGreaterThan(1);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(mounted);
+    expect(state.environmentError).toBeUndefined();
+    expect(state).toMatchObject({ findings: [] });
+  });
+
+  // A screen the address never names (it never mounted) is an environment
+  // failure carrying no findings, never a clean pass of an almost clean page.
+  it('fails a state whose screen never appears in the address as an environment error, without findings', async () => {
+    const route = '/?screen=orders';
+    const { code, report } = await run(route, { hrefAfterLoad: () => BASE }, ['--mount-timeout-ms', '300']);
+    expect(code).toBe(2);
+    const state = report.states.find((s: { route: string }) => s.route === route);
+    expect(state.finalUrl).toBe(BASE);
+    expect(state.environmentError).toBe(`the screen did not mount: asked ${route}, the page shows ${BASE} after 0.3 s`);
+    expect(state).not.toHaveProperty('findings');
   });
 });
 
@@ -880,6 +937,14 @@ describe('config', () => {
 
   it('applies defaults and rejects unknown flags and bad values', () => {
     expect(parseArgs([]).config.failOnFindings).toBe(false);
+    // No route expects a bare final address unless one is listed.
+    expect(parseArgs([]).config.bareAddressRoutes).toEqual([]);
+    expect(
+      parseArgs(['--bare-address-route', '/?screen=does-not-exist', '--bare-address-route', ' /a , /b ']).config
+        .bareAddressRoutes,
+    ).toEqual(['/?screen=does-not-exist', '/a', '/b']);
+    expect(parseArgs(['--mount-timeout-ms', '500']).config.mountTimeoutMs).toBe(500);
+    expect(parseArgs(['--mount-timeout-ms', '1e3']).errors[0]).toMatch(/non-negative integer/);
     // Screenshots are opt-in: findings.json is the evidence channel.
     expect(parseArgs([]).config.screenshots).toBe(false);
     expect(parseArgs(['--screenshots']).config.screenshots).toBe(true);

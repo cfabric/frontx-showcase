@@ -55,6 +55,7 @@ describe('runnerArgs', () => {
       '--server-cwd', path.join('/r', 'site'),
       '--server-timeout-ms', '900000',
       '--routes', '/?screen=home,/?screen=docs',
+      '--bare-address-route', NOT_FOUND_ROUTE,
       '--widths', '1440,390',
       '--themes', 'light',
       '--out', path.join('/r', 'design-verify-report'),

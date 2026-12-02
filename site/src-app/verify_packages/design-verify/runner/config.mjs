@@ -12,6 +12,9 @@ export const DEFAULTS = Object.freeze({
   url: 'http://localhost:5173/',
   routes: ['/'],
   menus: [],
+  // Routes a bare final address is expected for: a screen the router never
+  // writes back into the address (the not-found one) mounts nothing to name.
+  bareAddressRoutes: [],
   // APP-005's desktop, tablet and phone widths, then LAY-002's 320 px floor.
   widths: [1440, 768, 390, 320],
   themes: ['light', 'dark'],
@@ -23,6 +26,9 @@ export const DEFAULTS = Object.freeze({
   serverCwd: '',
   serverTimeoutMs: 120_000,
   sweepTimeoutMs: 20_000,
+  // The framework router writes ?screen=<token> back only after the screen
+  // has mounted; a slow machine may need seconds for it.
+  mountTimeoutMs: 10_000,
   settleMs: 700,
   screenshots: false,
   failOnFindings: false,
@@ -32,8 +38,10 @@ export const DEFAULTS = Object.freeze({
 });
 
 const LIST_FLAGS = new Set(['--routes', '--menu', '--widths', '--themes']);
+const REPEATABLE_FLAGS = new Set(['--bare-address-route']);
 const VALUE_FLAGS = new Set([
   ...LIST_FLAGS,
+  ...REPEATABLE_FLAGS,
   '--url',
   '--theme-key',
   '--out',
@@ -43,6 +51,7 @@ const VALUE_FLAGS = new Set([
   '--server-cwd',
   '--server-timeout-ms',
   '--sweep-timeout-ms',
+  '--mount-timeout-ms',
   '--settle-ms',
   '--baseline',
   '--waivers',
@@ -94,6 +103,16 @@ export function parseArgs(argv) {
         break;
       case '--menu':
         config.menus = value.split(',').map((m) => m.trim()).filter(Boolean);
+        break;
+      case '--bare-address-route':
+        // Repeatable: every occurrence lists one more route whose bare final
+        // address the run accepts without waiting for a screen in it. A fresh
+        // array each time: the spread over DEFAULTS shares its one list, which
+        // a push would grow for every later parse.
+        config.bareAddressRoutes = [
+          ...config.bareAddressRoutes,
+          ...value.split(',').map((r) => r.trim()).filter(Boolean),
+        ];
         break;
       case '--widths': {
         const widths = value.split(',').map((w) => parseWholeInteger(w));
@@ -148,12 +167,14 @@ export function parseArgs(argv) {
         break;
       case '--server-timeout-ms':
       case '--sweep-timeout-ms':
+      case '--mount-timeout-ms':
       case '--settle-ms': {
         const ms = parseWholeInteger(value);
         if (ms === null || ms < 0) {
           errors.push(`${flag} must be a non-negative integer, got: ${value}`);
         } else if (flag === '--server-timeout-ms') config.serverTimeoutMs = ms;
         else if (flag === '--sweep-timeout-ms') config.sweepTimeoutMs = ms;
+        else if (flag === '--mount-timeout-ms') config.mountTimeoutMs = ms;
         else config.settleMs = ms;
         break;
       }
@@ -179,6 +200,13 @@ Usage: node runner/cli.mjs [flags]
                             route sweep would measure nothing. Replaces
                             --routes when given; screenshots are named by the
                             label
+  --bare-address-route <route>  A route whose screen the router never writes
+                            back into the address (the not-found screen, for
+                            example): no wait for the asked screen to appear
+                            in the address is made for it, and the bare final
+                            address it ends at is accepted. Repeatable; every
+                            other route that names a screen is measured only
+                            once its ?screen=<token> is back in the address
   --widths 1440,390         Viewport widths in CSS px (default ${DEFAULTS.widths.join(',')})
   --themes light,dark       Theme ids to exercise (default ${DEFAULTS.themes.join(',')})
   --theme-key <key>         localStorage key the app restores its theme from,
@@ -218,6 +246,10 @@ Usage: node runner/cli.mjs [flags]
                             then the current directory)
   --server-timeout-ms <ms>  Max wait for the app URL (default ${DEFAULTS.serverTimeoutMs})
   --sweep-timeout-ms <ms>   Max wait for the checker's console line (default ${DEFAULTS.sweepTimeoutMs})
+  --mount-timeout-ms <ms>   Max wait for the asked screen to appear in the
+                            address after a page load (default ${DEFAULTS.mountTimeoutMs}); a
+                            screen the address never names fails the state as
+                            an environment error
   --settle-ms <ms>          Settle delay after a resize (default ${DEFAULTS.settleMs})
   --screenshots             Capture PNGs per state (default off during the fix
                             loop: findings.json is the evidence channel; pass

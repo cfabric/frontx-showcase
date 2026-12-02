@@ -58,6 +58,8 @@ const CHROME_LAUNCH_TIMEOUT_MS = 20_000;
 /** The exit code a shell reports for a death by each signal the run stops on. */
 const SIGNAL_EXIT_CODES = { SIGHUP: 129, SIGINT: 130, SIGTERM: 143 };
 const VERIFY_PKG_FAILURE = /\[verify-packages\].*(none installed|failed to load)/;
+/** The pause between two looks at the address while a screen mounts. */
+const MOUNT_POLL_MS = 250;
 
 /** @param {string} base @param {string} route */
 function joinUrl(base, route) {
@@ -300,9 +302,10 @@ export async function main(argv = process.argv.slice(2)) {
 
     fs.mkdirSync(config.outDir, { recursive: true });
     const menuMode = config.menus.length > 0;
+    const bareAddressRoutes = new Set(config.bareAddressRoutes);
     const states = [];
     let currentKey = '';
-    for (const state of expandMatrix({ ...config, routes: menuMode ? config.menus : config.routes })) {
+    stateLoop: for (const state of expandMatrix({ ...config, routes: menuMode ? config.menus : config.routes })) {
       const { route, theme, width } = state;
       const pageKey = JSON.stringify([route, theme]);
       /** @type {StateRecord} */
@@ -351,6 +354,35 @@ export async function main(argv = process.argv.slice(2)) {
             `design-verify: no [design-defects] line within ${config.sweepTimeoutMs}ms ` +
               `at ${route} (${theme}) - attempting on-demand sweep anyway`,
           );
+        }
+        // The framework router rewrites the address to the bare base while a
+        // screen mounts and writes ?screen=<token> back only after the screen
+        // has mounted, so the address a load leaves can still be the bare one:
+        // sweeping then would measure an almost clean page under this route's
+        // name. Wait once per page load (this block runs only when the page
+        // reloaded; a reused page already names the screen and passes at once)
+        // for the asked screen to appear in the address. An address naming a
+        // screen already is not waited for, whichever screen it names: the
+        // asked one means the screen mounted, another one is failed below
+        // without waiting the rest of the time. A route listed in
+        // --bare-address-route expects the bare address (a screen the router
+        // never names back, the not-found one) and is measured as it lands.
+        const askedUrl = joinUrl(config.url, route);
+        if (!menuMode && screenOf(askedUrl) !== undefined && !bareAddressRoutes.has(route)) {
+          const deadline = Date.now() + config.mountTimeoutMs;
+          for (;;) {
+            const poll = await session.evaluate('location.href');
+            if (typeof poll.value === 'string') record.finalUrl = poll.value;
+            if (screenOf(record.finalUrl) !== undefined) break;
+            if (Date.now() >= deadline) {
+              record.environmentError =
+                `the screen did not mount: asked ${route}, the page shows ${record.finalUrl} ` +
+                `after ${config.mountTimeoutMs / 1000} s`;
+              states.push(record);
+              continue stateLoop;
+            }
+            await new Promise((r) => setTimeout(r, MOUNT_POLL_MS));
+          }
         }
         // Tokens are page-wide: probe the DESIGN.md pairs once per theme, on
         // the first page that theme loads.
