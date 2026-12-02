@@ -50,7 +50,7 @@ asset="$(curl -fsS "$base/" | grep -o 'assets/[^"]*\.js' | head -n 1)"
 found 'hashed host asset' "$asset"
 expect "cache of /$asset" "$(header "/$asset" cache-control)" 'public, max-age=31536000, immutable'
 expect 'missing file cache' "$(header /assets/missing.js cache-control)" 'no-store'
-# The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json.
+# The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json. Entry scripts and shared unit names carry a content hash, so both are immutable.
 aggregate="$(curl -fsS "$base/generated-mfe-manifests.json" | tr -d ' \n')"
 remote="$(printf '%s' "$aggregate" | grep -o '"publicPath":"mfe/[^/"]*/"' | head -n 1 | cut -d'"' -f4)"
 found 'remote in the aggregate' "$remote"
@@ -61,11 +61,12 @@ expect "cache of /${remote}${chunk}" "$(header "/${remote}${chunk}" cache-contro
 unit="$(printf '%s' "$aggregate" | grep -o '"location":"[^"]*\.js"' | head -n 1 | cut -d'"' -f4)"
 found "shared unit of $remote" "$unit"
 expect "status of /${remote}shared/${unit}" "$(status "/${remote}shared/${unit}")" '200'
-expect "cache of /${remote}shared/${unit}" "$(header "/${remote}shared/${unit}" cache-control)" 'no-cache'
-# The host's own shared units, which its import map names.
+expect "cache of /${remote}shared/${unit}" "$(header "/${remote}shared/${unit}" cache-control)" 'public, max-age=31536000, immutable'
+# The host's own shared units, which its import map names; their names carry a content hash too.
 host_unit="$(curl -fsS "$base/" | grep -o '\./shared/[^"]*\.js' | head -n 1 | cut -c3-)"
 found 'shared unit of the host' "$host_unit"
 expect "status of /$host_unit" "$(status "/$host_unit")" '200'
+expect "cache of /$host_unit" "$(header "/$host_unit" cache-control)" 'public, max-age=31536000, immutable'
 expect 'nosniff' "$(header / x-content-type-options)" 'nosniff'
 expect 'content security policy' "$(header / content-security-policy)" "base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
 expect 'document status' "$(status /)" '200'

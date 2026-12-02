@@ -112,7 +112,7 @@ Rollback:
 
 ## Deploy
 
-The site ships as one container image: `Dockerfile` builds `site/dist` on Node 24 with npm 10.9.4, and the image serves it with Caddy (`deploy/site/Caddyfile`) as a non-root user on port 8080, with a health check, compression, the security headers, the cache policy (hashed `assets/` files immutable, every other file revalidated) and the plain-text twins as `text/plain; charset=utf-8`. `SITE_ORIGIN` is a required build argument, baked into the sitemap, `robots.txt`, the canonical addresses and `llms.txt`, so an image serves one origin; the same image serves the site at the root or under a sub-path, since the proxy in front strips the prefix.
+The site ships as one container image: `Dockerfile` builds `site/dist` on Node 24 with npm 10.9.4, and the image serves it with Caddy (`deploy/site/Caddyfile`) as a non-root user on port 8080, with a health check, compression, the security headers, the cache policy (hashed `assets/` and `shared/` files immutable, every other file revalidated) and the plain-text twins as `text/plain; charset=utf-8`. `SITE_ORIGIN` is a required build argument, baked into the sitemap, `robots.txt`, the canonical addresses and `llms.txt`, so an image serves one origin; the same image serves the site at the root or under a sub-path, since the proxy in front strips the prefix.
 
 ```bash
 docker build --build-arg SITE_ORIGIN=http://localhost:8080 -t frontx-site:local .

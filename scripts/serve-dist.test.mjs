@@ -62,6 +62,9 @@ beforeAll(async () => {
   write('assets/index-abc123.js', SCRIPT);
   write('mfe/site-docs-mfe/assets/lifecycle-def456.js', SCRIPT);
   write('mfe/site-docs-mfe/remoteEntry.js', SCRIPT);
+  write('shared/react@19.2.4/index.0123456789abcdef0123456789abcdef.js', SCRIPT);
+  write('shared/readme.txt', 'shared');
+  write('mfe/site-docs-mfe/shared/dep.0123456789abcdef.js', SCRIPT);
   write('docs/index.html', '<!doctype html><title>docs</title>');
   write('docs/get-started.md', '# Get started\n');
   write('site.webmanifest', '{"name":"FrontX"}');
@@ -107,11 +110,14 @@ describe('serve-dist', () => {
     }
   });
 
-  it('caches hashed assets as immutable and revalidates every other file', async () => {
+  it('caches hashed assets and hashed shared units as immutable and revalidates every other file', async () => {
     const immutable = 'public, max-age=31536000, immutable';
     expect((await request('/assets/index-abc123.js')).headers['cache-control']).toBe(immutable);
     expect((await request('/mfe/site-docs-mfe/assets/lifecycle-def456.js')).headers['cache-control']).toBe(immutable);
+    expect((await request('/shared/react@19.2.4/index.0123456789abcdef0123456789abcdef.js')).headers['cache-control']).toBe(immutable);
+    expect((await request('/mfe/site-docs-mfe/shared/dep.0123456789abcdef.js')).headers['cache-control']).toBe(immutable);
     expect((await request('/mfe/site-docs-mfe/remoteEntry.js')).headers['cache-control']).toBe('no-cache');
+    expect((await request('/shared/readme.txt')).headers['cache-control']).toBe('no-cache');
     expect((await request('/')).headers['cache-control']).toBe('no-cache');
     expect((await request('/site.webmanifest')).headers['cache-control']).toBe('no-cache');
   });
@@ -139,7 +145,7 @@ describe('serve-dist', () => {
     for (const address of ['/bare', '/bare/']) expect((await request(address)).status, address).toBe(404);
   });
 
-  it("keeps the image's hashed-asset pattern", () => {
+  it("keeps the image's hashed-file pattern", () => {
     const caddyfile = readCaddyfile();
     const hashed = caddyfile.match(/^\s*@hashed path_regexp (\S+)$/m)?.[1];
     expect(hashed).toBeDefined();
@@ -250,6 +256,9 @@ describe('serve-dist', () => {
     const escaped = await request('/assets/..%2Fsite.webmanifest');
     expect(escaped.status).toBe(200);
     expect(escaped.headers['cache-control']).toBe('no-cache');
+    const sharedEscaped = await request('/shared/..%2Fsite.webmanifest');
+    expect(sharedEscaped.status).toBe(200);
+    expect(sharedEscaped.headers['cache-control']).toBe('no-cache');
     // Looks unhashed, names a hashed asset.
     for (const address of ['/docs/../assets/index-abc123.js', '/%61ssets/index-abc123.js']) {
       const res = await request(address);
@@ -295,7 +304,7 @@ describe('serve-dist', () => {
   });
 
   it('answers 404 as uncached plain text to a missing file and to a path that does not decode', async () => {
-    for (const address of ['/missing.js', '/%00', '/%E0%A4%A']) {
+    for (const address of ['/missing.js', '/shared/missing.js', '/%00', '/%E0%A4%A']) {
       const res = await request(address);
       expect(res.status, address).toBe(404);
       expect(res.headers['cache-control']).toBe('no-store');
