@@ -1,14 +1,9 @@
-# Same owners pattern as gears-frontx-templates main: a repository-wide default owner, and the template team on every template, the tooling and CI.
+# Same pattern as cfabric/website: org teams, not individual accounts.
+# The last matching line wins, so the default comes first and the admin-owned paths after it.
 
-*                          @GeraBart
+# Default: the FrontX site maintainers.
+*                              @cfabric/frontx-maintainers
 
-/template-site/            @gs-layer @itechmeat @tscbmstubp
-/template-catalogue/       @gs-layer @itechmeat @tscbmstubp
-/template-inbox/           @gs-layer @itechmeat @tscbmstubp
-/template-mfe-demo/        @gs-layer @itechmeat @tscbmstubp
-/template-calendar-demo/   @gs-layer @itechmeat @tscbmstubp
-/template-site-meta/       @gs-layer @itechmeat @tscbmstubp
-/site/                     @gs-layer @itechmeat @tscbmstubp
-/scripts/                  @gs-layer @itechmeat @tscbmstubp
-/assets/                   @gs-layer @itechmeat @tscbmstubp
-/.github/                  @gs-layer @itechmeat @tscbmstubp
+# CI/CD, the deploy workflows, the preview repository's workflow and this file: org admins.
+/.github/                      @cfabric/admins
+/.preview-repository/.github/  @cfabric/admins
