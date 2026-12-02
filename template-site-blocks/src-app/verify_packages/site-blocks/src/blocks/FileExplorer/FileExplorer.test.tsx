@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expectNoAxeViolations } from '../../test-support/axe';
 import { FileExplorer, filterFiles, splitPath, type FileExplorerProps } from './FileExplorer';
+import styles from './FileExplorer.module.css';
 
 const props: FileExplorerProps = {
   id: 'key-files',
@@ -93,6 +94,23 @@ describe('FileExplorer', () => {
     render(<FileExplorer {...props} scope={<a href="#repo">Full repository</a>} legal={<a href="#license">Apache-2.0</a>} />);
     expect(screen.getByRole('link', { name: 'Full repository' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Apache-2.0' })).toBeTruthy();
+  });
+
+  it('keeps a long folder path inside its row: the row text is the span the stylesheet lets wrap, and the kit label may shrink', () => {
+    render(
+      <FileExplorer
+        {...props}
+        files={[{ path: 'src-app/mfe_packages/site-docs-mfe/src/content/page.tsx', description: 'Docs entry', lines: 1, content: 'export {}; ' + 'x'.repeat(200) }]}
+      />,
+    );
+    const row = screen.getByRole('button', { name: /page\.tsx/ });
+    const folder = within(row).getByText('src-app/mfe_packages/site-docs-mfe/src/content');
+    // The markup the wrapping CSS relies on: the folder line sits in the fileText span the stylesheet wraps, inside the kit label the row lets shrink.
+    const text = folder.parentElement as HTMLElement;
+    expect(text.classList.contains(styles.fileText)).toBe(true);
+    expect(getComputedStyle(text).whiteSpace).toBe('normal');
+    expect(getComputedStyle(text).overflowWrap).toBe('anywhere');
+    expect(getComputedStyle(text.parentElement as HTMLElement).getPropertyValue('min-inline-size')).toBe('0');
   });
 
   it('has no axe violations', async () => {

@@ -61,7 +61,8 @@
 
 .file {
   justify-content: flex-start;
-  overflow: hidden;
+  /* A wrapped row grows past one line; the icon stays at its top-left, on the name's line, instead of floating between the lines as the kit's centring would put it. */
+  align-items: flex-start;
   inline-size: 100%;
   block-size: auto;
   min-block-size: var(--control-height-md);
@@ -69,12 +70,19 @@
   text-align: start;
 }
 
+/* The kit Button paints its label a flex item that keeps its content width and never shrinks, so the path would run past the card; letting the label (and the icon) shrink hands the row's width down to the text. */
+.file > * {
+  min-inline-size: 0;
+}
+
 .fileText {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-inline-size: 0;
-  overflow: hidden;
+  /* A path is read whole: the name and the folder line wrap inside the row (the kit Button inherits its own nowrap), and even an unbroken segment breaks rather than running past the card, so nothing is left to clip. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .scope {

@@ -891,6 +891,20 @@
       "gap": "none"
     },
     {
+      "file": "src/blocks/FileExplorer/FileExplorer.module.css",
+      "selector": ".fileText",
+      "property": "white-space",
+      "waitsFor": "kit defect: the kit Button paints its label white-space: nowrap, so the row's name and folder path cannot wrap; the block resets it on its own text span",
+      "gap": "none"
+    },
+    {
+      "file": "src/blocks/FileExplorer/FileExplorer.module.css",
+      "selector": ".fileText",
+      "property": "overflow-wrap",
+      "waitsFor": "Kit gap: no file tree row part; a long folder path breaks anywhere inside the row so no segment runs past the card",
+      "gap": "none"
+    },
+    {
       "file": "src/blocks/GetStartedSteps/GetStartedSteps.module.css",
       "selector": ".band",
       "property": "--site-section-pad-top",
