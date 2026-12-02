@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link, Text, type LinkProps } from '@gears-frontx/ui-kit';
+import { Link, Text } from '@gears-frontx/ui-kit';
+import type { LinkProps } from '@gears-frontx/ui-kit';
 import styles from './IconLink.module.css';
 
 // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props

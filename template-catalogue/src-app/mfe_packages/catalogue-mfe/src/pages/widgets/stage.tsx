@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Badge, Slider, Text, ToggleGroup, ToggleGroupItem, defaultGridConfig, type GridStep } from '@gears-frontx/ui-kit';
+import { Badge, Slider, Text, ToggleGroup, ToggleGroupItem, defaultGridConfig } from '@gears-frontx/ui-kit';
+import type { GridStep } from '@gears-frontx/ui-kit';
 
 import styles from '../grid-page.module.css';
 import type { DashboardConfig, DashboardParams, DataHandlers } from './contract';

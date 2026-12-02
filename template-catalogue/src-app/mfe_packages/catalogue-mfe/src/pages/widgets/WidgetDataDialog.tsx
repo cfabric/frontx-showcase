@@ -13,12 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
   Text,
-  type DataGridItem,
-  type DataGridLoadContext,
-  type DataGridTableColumn,
-  type DataGridTableTreePluginApi,
   useDataGridPluginContext,
 } from '@gears-frontx/ui-kit';
+import type { DataGridItem, DataGridLoadContext, DataGridTableColumn, DataGridTableTreePluginApi } from '@gears-frontx/ui-kit';
 
 import type { CartesianData, DashboardCell, GridData, MetricCardData, PieData, ProgressRow, RowsData } from './contract';
 import { cellValueOf, type PointFilter } from './widgets';

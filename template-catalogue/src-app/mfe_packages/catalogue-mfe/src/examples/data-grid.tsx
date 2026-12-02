@@ -13,11 +13,8 @@ import {
   EmptyMedia,
   EmptyTitle,
   useDataGrid,
-  type DataGridTextSearchFilterValue,
-  type DataGridLoadContext,
-  type DataGridLoadResult,
-  type DataGridTableColumn,
 } from '@gears-frontx/ui-kit';
+import type { DataGridTextSearchFilterValue, DataGridLoadContext, DataGridLoadResult, DataGridTableColumn } from '@gears-frontx/ui-kit';
 import { UsersIcon } from 'lucide-react';
 
 import { Section } from '../shared';

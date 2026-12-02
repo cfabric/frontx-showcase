@@ -9,8 +9,8 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-  type CarouselApi,
 } from '@gears-frontx/ui-kit';
+import type { CarouselApi } from '@gears-frontx/ui-kit';
 
 import { Section } from '../shared';
 

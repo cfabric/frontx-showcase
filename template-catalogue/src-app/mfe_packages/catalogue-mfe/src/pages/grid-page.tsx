@@ -19,9 +19,8 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   defaultGridConfig,
-  type GridItemProps,
-  type GridSizeClass,
 } from '@gears-frontx/ui-kit';
+import type { GridItemProps, GridSizeClass } from '@gears-frontx/ui-kit';
 
 import { Section } from '../shared';
 import { stepAt } from './grid-steps';

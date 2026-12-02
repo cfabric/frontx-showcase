@@ -38,8 +38,8 @@ import {
   TableRow,
   Text,
   VisuallyHidden,
-  type ChartConfig,
 } from '@gears-frontx/ui-kit';
+import type { ChartConfig } from '@gears-frontx/ui-kit';
 
 import type {
   CartesianData,
