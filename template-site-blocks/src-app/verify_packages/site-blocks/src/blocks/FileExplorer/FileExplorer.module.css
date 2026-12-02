@@ -70,11 +70,6 @@
   text-align: start;
 }
 
-/* The kit Button paints its label a flex item that keeps its content width and never shrinks, so the path would run past the card; letting the label (and the icon) shrink hands the row's width down to the text. */
-.file > * {
-  min-inline-size: 0;
-}
-
 .fileText {
   display: flex;
   flex-direction: column;
