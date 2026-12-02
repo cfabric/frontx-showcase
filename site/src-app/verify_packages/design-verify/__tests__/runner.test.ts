@@ -782,7 +782,7 @@ describe('cli main: the page measured is the one asked for', () => {
     return { sent, socket: FakeSocket as unknown as typeof WebSocket };
   }
 
-  async function run(route: string, options: { hrefAfterLoad: (asked: string) => string }, extraArgs: string[] = []) {
+  async function run(route: string, options: Parameters<typeof fakeTarget>[0], extraArgs: string[] = []) {
     const target = fakeTarget(options);
     vi.stubGlobal('WebSocket', target.socket);
     vi.stubGlobal(
