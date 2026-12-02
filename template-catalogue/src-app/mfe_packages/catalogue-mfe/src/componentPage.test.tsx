@@ -93,8 +93,8 @@ describe('navigation on a phone', () => {
     expect(groupLabels).toEqual([en.examples, en.components, en.foundations, ...FAMILIES.map((family) => en[`family.${family}` as keyof typeof en])]);
     fireEvent.change(select, { target: { value: '/components/button' } });
     expect(await within(await screen.findByTestId('catalogue-page')).findByRole('heading', { level: 1, name: 'Button' })).toBeTruthy();
-    // On a component page the select shows the Components section's own option, as the reference does.
-    expect(select).toHaveProperty('value', '/');
+    // The select shows the open page's own option: a component page names the component, as the panel marks the component's row.
+    expect(select).toHaveProperty('value', '/components/button');
     fireEvent.change(select, { target: { value: '/foundations/typography' } });
     expect(await within(await screen.findByTestId('catalogue-page')).findByRole('heading', { level: 1, name: en['label.typography'] })).toBeTruthy();
     expect(select).toHaveProperty('value', '/foundations/typography');

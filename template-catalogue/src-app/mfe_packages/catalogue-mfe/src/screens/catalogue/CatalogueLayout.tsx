@@ -82,7 +82,7 @@ function Sections() {
 }
 
 /**
- * One page of the panel. `sectionPage` marks a row that is a section's page in its own right (a foundation): its current row carries the fill, as the reference fills its Themes row. A component's current row only takes the ink colour, since its section's fill stays on All components.
+ * One page of the panel. `sectionPage` marks a row that is a section's page in its own right (a foundation): its current row carries the fill, as the reference fills its Themes row. A component's current row only takes the ink colour: the fill stays on a section's own row.
  */
 function PageRow({ entry, pathname, sectionPage = false, onCurrent }: { entry: CatalogueEntry; pathname: string; sectionPage?: boolean; onCurrent: (row: HTMLAnchorElement | null) => void }) {
   const { t } = useCatalogueText();
@@ -104,7 +104,7 @@ function PageRow({ entry, pathname, sectionPage = false, onCurrent }: { entry: C
 }
 
 /**
- * The navigation panel: Examples, Components (the index, kept current on every component page), Foundations; then every component under its family's label, and the kit's version at the end.
+ * The navigation panel: Examples, Components (the index, current on the index alone), Foundations; then every component under its family's label, and the kit's version at the end.
  */
 function Panel() {
   const { t } = useCatalogueText();
@@ -131,7 +131,7 @@ function Panel() {
           label={t('all_components')}
           render={<Link to="/" />}
           current={pathname === '/'}
-          sectionCurrent={sectionOf(pathname) === 'components'}
+          sectionCurrent={pathname === '/'}
           testId="nav-all-components"
         />
       </NavPanelGroup>
@@ -158,8 +158,8 @@ function PageSelect() {
   const { t } = useCatalogueText();
   const pathname = usePathname();
   const navigate = useNavigate();
-  // A component page shows the Components section's own option, as the reference's select does: the panel's fill stays on All components there too.
-  const value = sectionOf(pathname) === 'components' ? '/' : pathname;
+  // The open page's own option: a component page shows the component's name, as the panel marks the component's row.
+  const value = pathname;
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-select-page
   const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
     void navigate({ to: event.target.value });

@@ -117,13 +117,14 @@ describe('catalogueRouteTree', () => {
     }
   });
 
-  it('marks the current page in the navigation panel and keeps the section row current on a component page', async () => {
+  it('marks the open component alone in the navigation panel, and the section row on the index alone', async () => {
     renderCatalogueAt('/components/button');
     const nav = await screen.findByRole('navigation', { name: en.nav_label });
     const current = within(nav).getByRole('link', { current: 'page' });
     expect(current.textContent).toBe('Button');
     expect(current.getAttribute('href')).toBe('/components/button');
-    expect(within(nav).getByTestId('nav-all-components').hasAttribute('data-section-current')).toBe(true);
+    expect(within(nav).getByTestId('nav-all-components').hasAttribute('data-section-current')).toBe(false);
+    expect(within(nav).getByTestId('nav-all-components').getAttribute('aria-current')).toBeNull();
   });
 
   it.each([
