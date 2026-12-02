@@ -25,7 +25,7 @@
     "preview": "npm run preview --prefix site",
     "start": "node scripts/start.mjs",
     "type-check": "tsc --noEmit && npm run type-check --prefix site",
-    "lint": "eslint . --max-warnings 0 && npm run lint --prefix site && npm run policy:own-styles && npm run policy:text && npm run brand:check",
+    "lint": "eslint . --max-warnings 0 && npm run lint --prefix site && npm run policy:own-styles && npm run policy:text && npm run policy:kit-imports && npm run brand:check",
     "arch:deps": "npm run arch:deps --prefix site",
     "test:unit": "vitest --run && npm run test:unit --prefix site",
     "templates:validate": "node scripts/validate-templates.mjs",
@@ -37,7 +37,8 @@
     "policy:pins": "node scripts/policy-pins.mjs",
     "pins:set": "node scripts/pins-set.mjs",
     "policy:own-styles": "node scripts/policy-own-styles.mjs",
-    "policy:text": "node scripts/policy-text.mjs"
+    "policy:text": "node scripts/policy-text.mjs",
+    "policy:kit-imports": "node scripts/policy-kit-imports.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.27.0",

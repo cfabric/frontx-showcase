@@ -384,8 +384,9 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - `scripts/policy-pins.mjs`: every screen and non-screen package of every template pins the FrontX ecosystem at the site application's registry versions, the shell's workspace packages at the applied shell's versions, a package another template delivers at that package's own version and the shared toolchain at the shell's own versions, exactly.
   - `scripts/policy-own-styles.mjs` and `scripts/style-rules.mjs`: CSS Modules on the kit's tokens only, no Tailwind in any form, in every template and in the shell files the ledger lists, and the layer rules of DESIGN section 4.2.3: every file classified (brand, layout tokens, block, screen frame, shell chrome, test, composition), compositions without stylesheets, `style` props or foreign class names, block and chrome stylesheets layout-only except the rows of their exemptions ledgers, every ledger row current and reasoned, colour literals only where the brand keeps them; the catalogue's example sources and the shell build plugin's test fixtures (`site/__tests__/build/fixtures/`) are exempt by path from the class name and layer rules, the fixtures staying under the Tailwind ban.
   - `scripts/policy-text.mjs`: no long dash, design-tool vendor name, internal company domain or former product name in the files git records, less the applied template files the site has not changed, which keep their templates' bytes (DESIGN section 4.3.4).
+  - `scripts/policy-kit-imports.mjs`: no import in a bundled package's sources mixes a value and an inline `type` from `@gears-frontx/ui-kit`, the packages taken from the screens' `exclude` lists and their sources read where the templates deliver them.
   - The repository tests that hold rules across templates: `scripts/twin-paths.test.mjs` (the plain-text twin path rule's two copies give one answer), `scripts/mock-plugin-order.test.mjs`, `scripts/kit-theme-helpers.test.mjs` (every template's copy of template-mfe's kit theme helpers equals template-mfe's) and `scripts/site-languages.test.mjs` (the site's language list).
-  - Tests: `scripts/policy-pins.test.mjs`, `scripts/policy-own-styles.test.mjs`, `scripts/style-rules.test.mjs`, `scripts/policy-text.test.mjs`.
+  - Tests: `scripts/policy-pins.test.mjs`, `scripts/policy-own-styles.test.mjs`, `scripts/style-rules.test.mjs`, `scripts/policy-text.test.mjs`, `scripts/policy-kit-imports.test.mjs`.
 
 - **Out of scope**:
   - The template shape (template shape guard).
@@ -419,7 +420,8 @@ The root DESIGN has no database (section 3.7), so no feature covers a data entit
   - `npm run policy:pins`
   - `npm run policy:own-styles`
   - `npm run policy:text`
-  - `npm run lint` (runs the styling and text policies)
+  - `npm run policy:kit-imports`
+  - `npm run lint` (runs the styling, text and kit import policies)
 
 - **Sequences**:
   - None: the policies take part in no runtime or build sequence.
