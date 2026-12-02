@@ -4,8 +4,8 @@
   "baseUrl": "http://localhost:5173/",
   "themeKey": "frontx:theme",
   "summary": {
-    "states": 165,
-    "findings": 650
+    "states": 159,
+    "findings": 644
   },
   "states": [
     {
@@ -355,90 +355,6 @@
           "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
           "gate": "LAY-005",
           "reason": "G34 false finding: the KitShowcase tile is a kit Card with no padding of its own whose sample and link row pad themselves; the checker reads the kit Separator spanning the card as ink at its edge (the design draws the same tile)"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-mfe",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 11px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-design-guardrails",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 2px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-site-meta",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 57px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-site-brand",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 62px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-site-blocks",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 66px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
-        }
-      ]
-    },
-    {
-      "route": "/?screen=templates;route=template-calendar-demo",
-      "theme": "light",
-      "width": 390,
-      "findings": [
-        {
-          "id": "card-content-overflow",
-          "detail": "content overflows the card's right edge by 79px - wide content scrolls or wraps inside its container, never past a drawn edge",
-          "target": "div._card_ce3zz_6._variantDefault_ce3zz_86",
-          "gate": "LAY-002",
-          "reason": "G34 false finding: the kit Card holds a kit CodeBlock whose code scrolls horizontally; the checker counts the scroll region as the card's overflow"
         }
       ]
     },
