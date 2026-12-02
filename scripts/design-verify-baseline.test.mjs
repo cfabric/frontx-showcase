@@ -11,6 +11,7 @@ describe('reasonFor', () => {
     expect(reasonFor(state('/?screen=catalogue;route=components/data-table', [], 'light', 390), { id: 'small-control-text', target: 'span._sortButtonInner_c72nh_85' })).toMatch(/^Design decision, .*DataTable sort header/);
     expect(reasonFor(state('/?screen=catalogue;route=components/badge', []), { id: 'axe/color-contrast', target: 'div[data-theme="light"][dir="ltr"],#base-ui-_r_2_' })).toMatch(/^Deferred to the contrast audit, .*TabsTrigger/);
     expect(reasonFor(state('/?screen=catalogue;route=components/field', []), { id: 'axe/label', target: 'div,#base-ui-_r_9_' })).toMatch(/^Kit example defect: .*field example/);
+    expect(reasonFor(state('/?screen=inbox-chat', []), { id: 'card-missing-padding', target: 'div._bubbleContent_1l4il_38' })).toMatch(/^G34 false finding: .*Bubble/);
   });
 
   it('names nothing for a finding no rule knows: it is a defect to fix, not a baseline entry', () => {
