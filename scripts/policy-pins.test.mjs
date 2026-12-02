@@ -96,6 +96,22 @@ describe('expectedPins with packages the templates deliver', () => {
     expect(expectedPins(root).errors).toEqual(['site/package.json: dependencies.@gears-frontx/brand is "0.0.9"; the pin is "0.1.0-alpha.0" (template-brand/src-app/verify_packages/brand/package.json)']);
   });
 
+  it('holds a template package that claims a screen-only name to the policy table version, and accepts it at the table version', () => {
+    const [name, version] = Object.entries(SCREEN_ONLY_ECOSYSTEM)[0];
+    write('template-brand/src-app/verify_packages/screen-router/package.json', { name, version: '9.9.9' });
+    expect(expectedPins(root).errors).toEqual([`template-brand/src-app/verify_packages/screen-router/package.json: ${name} is "9.9.9"; the pin is "${version}" (scripts/policy-pins.mjs)`]);
+    write('template-brand/src-app/verify_packages/screen-router/package.json', { name, version });
+    const { errors, pins } = expectedPins(root);
+    expect(errors).toEqual([]);
+    expect(pins.get(name)).toEqual({ version, source: 'template-brand/src-app/verify_packages/screen-router/package.json' });
+  });
+
+  it('holds a shell workspace that claims a screen-only name to the policy table version', () => {
+    const [name, version] = Object.entries(SCREEN_ONLY_ECOSYSTEM)[0];
+    write('site/packages/screen-router/package.json', { name, version: '9.9.9' });
+    expect(expectedPins(root).errors).toEqual([`site/packages/screen-router/package.json: ${name} is "9.9.9"; the pin is "${version}" (scripts/policy-pins.mjs)`]);
+  });
+
   it('reports a delivered package that takes the name of the shell or of a shell workspace', () => {
     write('template-brand/src-app/verify_packages/react/package.json', { name: '@gears-frontx/react', version: '9.9.9' });
     write('template-brand/src-app/verify_packages/shell/package.json', { name: '@gears-frontx/frontx-template-shell', version: '9.9.9' });

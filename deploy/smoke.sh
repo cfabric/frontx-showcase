@@ -50,15 +50,21 @@ asset="$(curl -fsS "$base/" | grep -o 'assets/[^"]*\.js' | head -n 1)"
 found 'hashed host asset' "$asset"
 expect "cache of /$asset" "$(header "/$asset" cache-control)" 'public, max-age=31536000, immutable'
 expect 'missing file cache' "$(header /assets/missing.js cache-control)" 'no-store'
-# The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json. Entry scripts and shared unit names carry a content hash, so both are immutable.
+# The aggregate lists each remote's folder (its publicPath, mfe/<package>/) and the files the host's MFE handler loads from it: an entry's script under assets/, and the shared units under shared/ (sharedBase ./shared/). The handler never loads remoteEntry.js or mf-manifest.json. Entry scripts and shared unit names carry a content hash, so both are immutable. The extracts below all come from the first remote's own record, from its publicPath to the next remote's, so the folder and the two files cannot come from different remotes.
 aggregate="$(curl -fsS "$base/generated-mfe-manifests.json" | tr -d ' \n')"
-remote="$(printf '%s' "$aggregate" | grep -o '"publicPath":"mfe/[^/"]*/"' | head -n 1 | cut -d'"' -f4)"
+record="${aggregate#*'"publicPath":"mfe/'}"
+if [ "$record" = "$aggregate" ]; then
+  remote=''
+else
+  remote="mfe/${record%%'"'*}"
+  record="${record%%'"publicPath"'*}"
+fi
 found 'remote in the aggregate' "$remote"
-chunk="$(printf '%s' "$aggregate" | grep -o '"js":{"sync":\["assets/[^"]*\.js"' | head -n 1 | cut -d'"' -f6)"
+chunk="$(printf '%s' "$record" | grep -o '"js":{"sync":\["assets/[^"]*\.js"' | head -n 1 | cut -d'"' -f6)"
 found "entry script of $remote" "$chunk"
 expect "status of /${remote}${chunk}" "$(status "/${remote}${chunk}")" '200'
 expect "cache of /${remote}${chunk}" "$(header "/${remote}${chunk}" cache-control)" 'public, max-age=31536000, immutable'
-unit="$(printf '%s' "$aggregate" | grep -o '"location":"[^"]*\.js"' | head -n 1 | cut -d'"' -f4)"
+unit="$(printf '%s' "$record" | grep -o '"location":"[^"]*\.js"' | head -n 1 | cut -d'"' -f4)"
 found "shared unit of $remote" "$unit"
 expect "status of /${remote}shared/${unit}" "$(status "/${remote}shared/${unit}")" '200'
 expect "cache of /${remote}shared/${unit}" "$(header "/${remote}shared/${unit}" cache-control)" 'public, max-age=31536000, immutable'

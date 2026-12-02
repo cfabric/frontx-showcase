@@ -20,11 +20,9 @@ const OUTLINE = publishedOutline(outlineJson);
 const HOME = OUTLINE.pages[0];
 // @cpt-end:cpt-template-site-flow-home-screen-open-landing:p1:inst-read-outline
 
-// @cpt-begin:cpt-template-site-flow-home-screen-open-landing:p1:inst-load-strings
 export interface HomeScreenProps {
   bridge: ChildMfeBridge;
 }
-// @cpt-end:cpt-template-site-flow-home-screen-open-landing:p1:inst-load-strings
 
 /**
  * The site's home page, the FrontX landing: the home outline rendered by the outline renderer, entry by entry, each a home block (hero, groundwork, architecture map, first change, UI kit, comparison, logo strip, steps, closing band), with the kit showcase's live samples from the screen's sample registry and the logo strip's images from the screen's logo files. Every link to another screen opens it through the screen domain, and a link to a page of it sends that screen's show action.

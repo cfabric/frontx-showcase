@@ -1328,6 +1328,28 @@ describe('bootstrapMFE (host-app)', () => {
       expect([...urls.keys()]).toEqual([]);
     });
 
+    it('keeps the first package\'s stylesheets when two packages in the aggregate share an entry id, as the registry keeps the first registrant', async () => {
+      const { screenStylesheetUrls } = await import('./bootstrap');
+      const urls = screenStylesheetUrls(
+        [
+          {
+            manifest: { id: 'manifest.first', metaData: { publicPath: 'mfe/first-mfe/' } },
+            entries: [{ id: 'entry.shared', manifest: 'manifest.first', actions: [], domainActions: [], exposeAssets: { js: { sync: ['a.js'] }, css: { sync: ['first.css'], async: [] } } }],
+            extensions: [{ id: 'ext.first', domain: 'screen-domain', entry: 'entry.shared' }],
+          },
+          {
+            manifest: { id: 'manifest.second', metaData: { publicPath: 'mfe/second-mfe/' } },
+            entries: [{ id: 'entry.shared', manifest: 'manifest.second', actions: [], domainActions: [], exposeAssets: { js: { sync: ['b.js'] }, css: { sync: ['second.css'], async: [] } } }],
+            extensions: [{ id: 'ext.second', domain: 'screen-domain', entry: 'entry.shared' }],
+          },
+        ] as never,
+        'https://example.test/',
+      );
+      expect(urls.get('ext.first')).toEqual({ sync: [new URL('mfe/first-mfe/first.css', 'https://example.test/').href], async: [] });
+      // Second-writer behaviour for the second extension's own id is unchanged; the point is that the shared entry id resolves to the first package's record.
+      expect(urls.get('ext.second')).toEqual({ sync: [new URL('mfe/first-mfe/first.css', 'https://example.test/').href], async: [] });
+    });
+
     it('resolves a screen stylesheet against a relative public path the way the 0.7.1 MFE handler builds its own base, so the preload names the exact address the loader injects', async () => {
       const { directoryBase, screenStylesheetUrls } = await import('./bootstrap');
       // The handler resolves `publicPath` against document.baseURI (the empty string as './'), makes it a directory

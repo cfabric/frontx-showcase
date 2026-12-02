@@ -148,9 +148,8 @@ export const extensionScreenSchema = {
         },
         "group": {
           "type": "string",
-          "x-gts-instance-ref": "gts.frontx.screensets.layout.nav_group.v1~*",
           "pattern": "^gts\\.frontx\\.screensets\\.layout\\.nav_group\\.v1~.+",
-          "$comment": "Optional navigation group: the id of a nav group instance the host defines"
+          "$comment": "Optional navigation group: the id of a nav group instance the host defines (the host reads a group it does not define as no group)"
         }
       },
       "required": [

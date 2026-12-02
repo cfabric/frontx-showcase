@@ -114,10 +114,11 @@ export function screenStylesheetUrls(
   const entries = new Map<string, MfeEntryMF>();
   // The aggregate is read before the bootstrap disables a malformed package, so every list and item is checked here.
   const listOf = <T,>(items: unknown): T[] => (Array.isArray(items) ? items.filter((item): item is T => typeof item === 'object' && item !== null) : []);
+  // The registry keeps the first package that claims an id, so the stylesheet maps keep the first package's record too.
   for (const config of listOf<MfeManifestConfig>(manifests)) {
     const publicPath = config.manifest?.metaData?.publicPath;
-    if (typeof config.manifest?.id === 'string' && typeof publicPath === 'string') publicPaths.set(config.manifest.id, publicPath);
-    for (const entry of listOf<MfeEntryMF>(config.entries)) entries.set(entry.id, entry);
+    if (typeof config.manifest?.id === 'string' && typeof publicPath === 'string' && !publicPaths.has(config.manifest.id)) publicPaths.set(config.manifest.id, publicPath);
+    for (const entry of listOf<MfeEntryMF>(config.entries)) if (!entries.has(entry.id)) entries.set(entry.id, entry);
   }
   // @cpt-end:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses
   // @cpt-begin:cpt-site-algo-production-build-layout-screen-styles:p2:inst-collect-stylesheet-addresses

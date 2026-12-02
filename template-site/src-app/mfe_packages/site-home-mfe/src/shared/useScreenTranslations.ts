@@ -35,12 +35,10 @@ type LanguageModuleImporter = () => Promise<TranslationJsonModule>;
 type LanguageModuleMap = Record<string, LanguageModuleImporter>;
 // @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-start-load
 
-// @cpt-begin:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
 interface UseScreenTranslationsReturn {
   t: (key: string) => string;
   loading: boolean;
 }
-// @cpt-end:cpt-template-site-algo-screen-frame-load-translations:p1:inst-return-translations
 
 // @cpt-algo:cpt-template-site-algo-screen-frame-load-translations:p2
 // @cpt-dod:cpt-template-site-dod-screen-frame-theme-language:p2

@@ -73,11 +73,13 @@ export function expectedPins(root) {
     if (typeof spec === 'string' && EXACT_VERSION.test(spec)) pins.set(name, { version: spec, source: 'site/package.json' });
     else errors.push(`site/package.json: dependencies.${name} is "${spec}"; the ecosystem is pinned to an exact registry version`);
   }
-  // The packages only a screen uses are pinned by the policy's own table; a dependency of the site application on one of them must agree with it.
+  // The packages only a screen uses are pinned by the policy's own table; a dependency of the site application on one of them must agree with it, and so must a version a shell workspace or a delivered template package claims.
   for (const [name, version] of Object.entries(SCREEN_ONLY_ECOSYSTEM)) {
+    const claimed = workspacePins.get(name) ?? templatePins.get(name);
     const own = pins.get(name);
     if (own && own.version !== version) errors.push(`site/package.json: dependencies.${name} is "${own.version}"; the pin is "${version}" (scripts/policy-pins.mjs)`);
     else if (!own && !workspacePins.has(name) && !templatePins.has(name)) pins.set(name, { version, source: 'scripts/policy-pins.mjs' });
+    else if (!own && claimed && claimed.version !== version) errors.push(`${claimed.source}: ${name} is "${claimed.version}"; the pin is "${version}" (scripts/policy-pins.mjs)`);
   }
   // @cpt-end:cpt-site-algo-repository-policies-expected-pins:p3:inst-ecosystem-set
   // @cpt-begin:cpt-site-algo-repository-policies-expected-pins:p3:inst-shell-pins
