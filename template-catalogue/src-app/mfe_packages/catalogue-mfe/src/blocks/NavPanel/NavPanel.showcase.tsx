@@ -6,7 +6,7 @@ export default function NavPanelShowcase() {
   return (
     <NavPanel label="Catalogue">
       <NavPanelGroup id="showcase-components" title="Components">
-        <NavPanelRow icon={LayoutGridIcon} label="All components" href="#all" current />
+        <NavPanelRow icon={LayoutGridIcon} label="All components" href="#all" current sectionCurrent />
       </NavPanelGroup>
       <NavPanelGroup id="showcase-actions" title="Actions">
         <NavPanelRow icon={SquareIcon} label="Button" href="#button" />

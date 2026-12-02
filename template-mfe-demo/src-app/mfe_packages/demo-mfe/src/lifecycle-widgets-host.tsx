@@ -62,7 +62,7 @@ export const widgetsHostApp = createFrontX()
   }))
   // enabledByDefault - no API service is registered here, but every runtime on the page must start in the same mock state: a mock toggle that changes it would clear the page's shared query cache (the framework's queryCache handler clears on a toggle that differs from the scope's state).
   .use(mock({ enabledByDefault: true }))
-  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on every mock toggle it hears).
+  // mock() before queryCacheShared(): its initial mock toggle then passes before this runtime's shared cache listens, which would clear the whole page's query cache (a FrontX limitation: queryCacheShared() clears the page's shared cache on a mock toggle that differs from its scope's state).
   .use(queryCacheShared())
   .build();
   // @cpt-end:cpt-template-mfe-demo-algo-widgets-nested-domain-nested-app:p1:inst-build-app

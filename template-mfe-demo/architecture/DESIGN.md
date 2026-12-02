@@ -179,7 +179,7 @@ The nested app reads the shell's published manifests aggregate relative to the s
 
 - [x] `p1` - **ID**: `cpt-template-mfe-demo-constraint-mocks-before-shared-cache`
 
-Every app adds the mock plugin before it joins the host's shared query cache: the shared cache clears the page's whole cache on every mock toggle it hears, and the mock plugin announces its initial state with one, so the reverse order wipes the page's cached data the first time a package loads.
+Every app adds the mock plugin before it joins the host's shared query cache: the shared cache clears the page's whole cache on a mock toggle that differs from its own state, and the mock plugin announces its initial state with one, so the reverse order wipes the page's cached data the first time a package loads.
 
 ## 3. Technical Architecture
 
