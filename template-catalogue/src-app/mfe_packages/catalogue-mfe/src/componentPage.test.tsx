@@ -99,4 +99,11 @@ describe('navigation on a phone', () => {
     expect(await within(await screen.findByTestId('catalogue-page')).findByRole('heading', { level: 1, name: en['label.typography'] })).toBeTruthy();
     expect(select).toHaveProperty('value', '/foundations/typography');
   });
+
+  it('falls back to All components on a path with no option of its own', async () => {
+    phoneViewport();
+    renderCatalogueAt('/components/no-such');
+    const select = await screen.findByTestId('page-select');
+    expect(select).toHaveProperty('value', '/');
+  });
 });

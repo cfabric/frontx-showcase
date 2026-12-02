@@ -153,13 +153,18 @@ function Panel() {
   // @cpt-end:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-render-panel
 }
 
+/** The page paths the select offers: a path outside them (the not-found page) has no option of its own. */
+const SELECT_PATHS = new Set(
+  ['/', ...EXAMPLES.map((entry) => entry.path), ...FOUNDATIONS.map((entry) => entry.path), ...COMPONENTS.map((entry) => entry.path)],
+);
+
 /** On a narrow screen every page is one option of a native select under the tab bar: the 70 rows would push the page far below the fold. */
 function PageSelect() {
   const { t } = useCatalogueText();
   const pathname = usePathname();
   const navigate = useNavigate();
-  // The open page's own option: a component page shows the component's name, as the panel marks the component's row.
-  const value = pathname;
+  // The open page's own option: a component page shows the component's name, as the panel marks the component's row. A path outside the route tree falls back to All components, since a value with no option would leave the select's first one (an Examples page) showing.
+  const value = SELECT_PATHS.has(pathname) ? pathname : '/';
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-select-page
   const onChange = (event: ChangeEvent<HTMLSelectElement>) => {
     void navigate({ to: event.target.value });

@@ -199,7 +199,7 @@ Every kit component and foundation gets its own page at its own address inside o
 2. [x] - `p1` - Give the Examples section its tab: the bar lists the section among its own and the tab opens the section's first page - `inst-example-section`
 3. [x] - `p1` - **IF** the screen is narrower than the breakpoint, render the page select under the section bar; **ELSE** render the navigation panel beside the page - `inst-choose-panel-or-select`
 4. [x] - `p1` - In the panel, list the Examples section's pages, All components, the foundations, every component under its family's label in the fixed family order, and the installed kit version - `inst-render-panel`
-5. [x] - `p1` - Mark the current page's row; a foundation's row and the section rows take the fill, a component's row takes the current ink while All components keeps the fill - `inst-mark-current-row`
+5. [x] - `p1` - Mark the current page's row; a foundation's row and the section rows take the fill, a component's row takes the current ink, and All components keeps the fill only on the list page `/` (on a component page only that component's row is current) - `inst-mark-current-row`
 6. [x] - `p1` - When the current row changes, reveal the current row (Reveal the Current Row) - `inst-reveal-current-row`
 7. [x] - `p1` - Navigate to the page the visitor picks in the page select - `inst-select-page`
 8. [x] - `p1` - Offer the Examples section's pages as the page select's first option group, before the components, the foundations and the families, in the section bar's order - `inst-render-picker-examples`

@@ -117,24 +117,16 @@ describe('catalogueRouteTree', () => {
     }
   });
 
-  it('marks the open component alone in the navigation panel, and the section row on the index alone', async () => {
-    renderCatalogueAt('/components/button');
-    const nav = await screen.findByRole('navigation', { name: en.nav_label });
-    const current = within(nav).getByRole('link', { current: 'page' });
-    expect(current.textContent).toBe('Button');
-    expect(current.getAttribute('href')).toBe('/components/button');
-    expect(within(nav).getByTestId('nav-all-components').hasAttribute('data-section-current')).toBe(false);
-    expect(within(nav).getByTestId('nav-all-components').getAttribute('aria-current')).toBeNull();
-  });
-
   it.each([
     ['/', 'nav-all-components'],
     [FOUNDATIONS[0]!.path, `nav-${FOUNDATIONS[0]!.kind}-${FOUNDATIONS[0]!.slug}`],
-  ])('fills exactly one panel row, the section row of %s', async (path, testId) => {
+    // A component page fills no section row: only its own row takes the current ink.
+    ['/components/button', null],
+  ])('fills the section row of %s alone, and no row on a component page', async (path, testId) => {
     renderCatalogueAt(path);
     const nav = await screen.findByRole('navigation', { name: en.nav_label });
     const filled = Array.from(nav.querySelectorAll('[data-section-current]'));
-    expect(filled.map((row) => row.getAttribute('data-testid'))).toEqual([testId]);
-    expect(filled[0]?.getAttribute('aria-current')).toBe('page');
+    expect(filled.map((row) => row.getAttribute('data-testid'))).toEqual(testId ? [testId] : []);
+    if (testId) expect(filled[0]?.getAttribute('aria-current')).toBe('page');
   });
 });

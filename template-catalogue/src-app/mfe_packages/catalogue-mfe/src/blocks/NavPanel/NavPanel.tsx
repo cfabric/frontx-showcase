@@ -69,14 +69,14 @@ export interface NavPanelRowProps {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /** The row of the open page: `aria-current="page"` and the current ink. */
   current?: boolean;
-  /** The open section's own row: it carries the fill. */
+  /** The section's own row on its list page: it carries the fill. */
   sectionCurrent?: boolean;
   testId?: string;
   ref?: Ref<HTMLAnchorElement>;
 }
 // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-draw-block:p1:inst-take-content-props
 
-/** One row of the panel: an icon and a label, linking a page. The open section's row carries the fill; the open page's row the current ink. */
+/** One row of the panel: an icon and a label, linking a page. The section's row on its list page carries the fill; the open page's row the current ink. */
 export function NavPanelRow({ icon: Icon, label, href, render, onClick, current = false, sectionCurrent = false, testId, ref }: NavPanelRowProps) {
   // @cpt-begin:cpt-template-catalogue-flow-catalogue-screen-navigate:p1:inst-mark-current-row
   return (
