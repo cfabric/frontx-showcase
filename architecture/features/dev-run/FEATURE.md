@@ -79,7 +79,7 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 - A package fails to build or the aggregate cannot be generated: the run stops with the failure's message.
 - A remote's port is taken: its preview server stops with the port's name and the whole run stops with it.
 - `FRONTX_DEV_SKIP_MFE_BUILD=1` is set: `npm run dev` refuses with one line, since packages built earlier keep the links they were built with.
-- Something already answers on the host port (5173, or `FRONTX_VERIFY_HOST_PORT` when set): `npm run dev` refuses with one line, since the shell's plain `vite` would move to another port and leave the earlier server at the site's address. `npm run dev:smoke` checks the same port before it starts the run, so its behaviour is unchanged.
+- Something already answers on the host port (5173, or `FRONTX_VERIFY_HOST_PORT` when set): `npm run dev` refuses with one line before the long package builds. It also starts the host on exactly that port with `--strictPort`, which prevents the port fallback: a port taken after the check stops the run instead of moving the host to another port. `npm run dev:smoke` checks the same port before it starts the run, so its behaviour is unchanged.
 
 **Steps**:
 1. [x] - `p3` - Discover the composed packages and the port each declares; **IF** there is none, start the host only - `inst-discover`
