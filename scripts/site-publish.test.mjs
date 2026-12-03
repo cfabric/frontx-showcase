@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { buildScriptSteps, composedScreens, devHostRefusal, devRunRefusal, devSpawn, loadPublishing, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, runSiteDev, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
+import { buildScriptSteps, composedScreens, devHostPort, devHostRefusal, devRunEnv, devRunRefusal, devSpawn, loadPublishing, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, runSiteDev, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
 
 const SCREEN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
 const ext = (name) => `ext.${name}`;
@@ -483,22 +483,36 @@ describe('root commands that build or start the site from source', () => {
 
   it('refuses a development run while something answers on the host port, and starts it otherwise', async () => {
     const asked = [];
-    expect(await devHostRefusal({}, async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5173; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
+    expect(await devHostRefusal(devHostPort({}), async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5173; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
     expect(asked).toEqual([5173]);
-    expect(await devHostRefusal({}, async () => false)).toBeUndefined();
+    expect(await devHostRefusal(devHostPort({}), async () => false)).toBeUndefined();
   });
 
   it('probes the port FRONTX_VERIFY_HOST_PORT moves the host to, and refuses a value that is no port as dev:all does', async () => {
     const asked = [];
-    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '5199' }, async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5199; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
+    expect(await devHostRefusal(devHostPort({ FRONTX_VERIFY_HOST_PORT: '5199' }), async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5199; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
     expect(asked).toEqual([5199]);
-    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '5199' }, async (port) => (asked.push(port), false))).toBeUndefined();
+    expect(await devHostRefusal(devHostPort({ FRONTX_VERIFY_HOST_PORT: '5199' }), async (port) => (asked.push(port), false))).toBeUndefined();
     expect(asked).toEqual([5199, 5199]);
-    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '' }, async (port) => (asked.push(port), false))).toBeUndefined();
+    expect(await devHostRefusal(devHostPort({ FRONTX_VERIFY_HOST_PORT: '' }), async (port) => (asked.push(port), false))).toBeUndefined();
     expect(asked).toEqual([5199, 5199, 5173]);
     for (const raw of ['0', '65536', '0x1F90', ' 5199', '51.99']) {
-      expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: raw }, async () => { throw new Error('no probe for a value that is no port'); })).toBe(`site-publish: FRONTX_VERIFY_HOST_PORT expects a port between 1 and 65535, got "${raw}"`);
+      expect(await devHostRefusal(devHostPort({ FRONTX_VERIFY_HOST_PORT: raw }), async () => { throw new Error('no probe for a value that is no port'); })).toBe(`site-publish: FRONTX_VERIFY_HOST_PORT expects a port between 1 and 65535, got "${raw}"`);
     }
+  });
+
+  it('hands the development run the validated host port, so the host fails instead of moving to another port', () => {
+    const publishing = { hiddenScreens: ['ext.kit'], hiddenEntries: ['home-teams'] };
+    const run = (env) => {
+      const host = devHostPort(env);
+      if ('error' in host) throw new Error(host.error);
+      return devRunEnv(env, publishing, host);
+    };
+    expect(run({ PATH: '/bin' })).toEqual({ PATH: '/bin', VITE_SITE_HIDDEN_SCREENS: '["ext.kit"]', VITE_SITE_HIDDEN_ENTRIES: '["home-teams"]', FRONTX_VERIFY_HOST_PORT: '5173' });
+    expect(run({ FRONTX_VERIFY_HOST_PORT: '' }).FRONTX_VERIFY_HOST_PORT).toBe('5173');
+    expect(run({ FRONTX_VERIFY_HOST_PORT: '5199' })).toEqual({ VITE_SITE_HIDDEN_SCREENS: '["ext.kit"]', VITE_SITE_HIDDEN_ENTRIES: '["home-teams"]', FRONTX_VERIFY_HOST_PORT: '5199' });
+    expect(run({ FRONTX_VERIFY_HOST_PORT: '05199' }).FRONTX_VERIFY_HOST_PORT).toBe('05199');
+    expect(devHostPort({ FRONTX_VERIFY_HOST_PORT: 'not-a-port' })).toEqual({ error: 'FRONTX_VERIFY_HOST_PORT expects a port between 1 and 65535, got "not-a-port"' });
   });
 
   it('spawns the development run without a shell, and on Windows as one fixed command through a shell', () => {
