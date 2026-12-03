@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { NOT_FOUND_ROUTE, runnerArgs, verifyUiRoutes } from './verify-ui.mjs';
+import { NOT_FOUND_ROUTE, overrideRefusal, runEnv, runnerArgs, verifyUiRoutes } from './verify-ui.mjs';
+import { loadPublishing, publishingEnv } from './site-publish.mjs';
 
 describe('verifyUiRoutes', () => {
   let root;
@@ -36,13 +37,34 @@ describe('verifyUiRoutes', () => {
     expect(await verifyUiRoutes(root)).toEqual(['/?screen=home', '/?screen=demo', '/?screen=demo;route=week', '/?screen=blocks;route=hero', '/?screen=blocks;route=path-cards', NOT_FOUND_ROUTE]);
   });
 
-  it('keeps the pages of a screen the build leaves unlisted, since npm run dev links it', async () => {
+  it('keeps the pages of a screen the site leaves unlisted, since they still open by their address', async () => {
     assembled(['demo']);
     expect(await verifyUiRoutes(root)).toEqual(['/?screen=home', '/?screen=demo', '/?screen=demo;route=week', NOT_FOUND_ROUTE]);
   });
 
   it('fails with a hint when the site has not been assembled', async () => {
     await expect(verifyUiRoutes(root)).rejects.toThrow(/npm run setup/);
+  });
+
+  it('starts the run with the build variables of site.config.json, the ones the build and npm run dev pass', () => {
+    assembled(['demo']);
+    const env = runEnv(root, { PATH: '/bin', OTHER: 'kept' });
+    expect(env).toEqual({ PATH: '/bin', OTHER: 'kept', ...publishingEnv(loadPublishing(root).publishing) });
+    expect(env.VITE_SITE_HIDDEN_SCREENS).toBe('["ext.demo"]');
+    expect(env.VITE_SITE_HIDDEN_ENTRIES).toBe('[]');
+  });
+
+  it('refuses a run that would serve screen packages built earlier', () => {
+    assembled([]);
+    expect(() => runEnv(root, { FRONTX_DEV_SKIP_MFE_BUILD: '1' })).toThrow(/^verify:ui: FRONTX_DEV_SKIP_MFE_BUILD=1 would serve screen packages built earlier/);
+  });
+});
+
+describe('overrideRefusal', () => {
+  it('refuses a caller flag that replaces the server the gate starts, and takes every other flag', () => {
+    expect(overrideRefusal(['--themes', 'light,dark', '--start-server', ''])).toBe('verify:ui: --start-server is not taken: the gate checks the development run it starts itself with the choices of site.config.json; run the design-verify runner directly to check another server');
+    expect(overrideRefusal(['--server-cwd', '/elsewhere'])).toMatch(/^verify:ui: --server-cwd is not taken/);
+    expect(overrideRefusal(['--themes', 'light,dark', '--url', 'http://localhost:5174/'])).toBeUndefined();
   });
 });
 

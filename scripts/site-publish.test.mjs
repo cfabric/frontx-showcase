@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { buildScriptSteps, composedScreens, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
+import { buildScriptSteps, composedScreens, devHostRefusal, devRunRefusal, devSpawn, loadPublishing, publishingChoices, publishingEnv, resolvePublishing, runSiteBuild, runSiteDev, siteBuildSteps, unlistedFindings, withoutCode } from './site-publish.mjs';
 
 const SCREEN = 'gts.frontx.mfes.ext.domain.v1~frontx.screensets.layout.screen.v1';
 const ext = (name) => `ext.${name}`;
@@ -344,7 +344,7 @@ describe('the site build', () => {
       write('node_modules/vite/bin/vite.mjs', step('vite'));
       return () => readFileSync(marker, 'utf8').trim().split('\n');
     }
-    const env = () => ({ PATH: process.env.PATH, VITE_SITE_HIDDEN_SCREENS: '["kit"]' });
+    const env = () => ({ PATH: process.env.PATH, HOME: process.env.HOME, VITE_SITE_HIDDEN_SCREENS: '["kit"]' });
 
     it('runs every step in order in the site folder, with the build env and the site bins first on PATH', () => {
       const ran = markerSite();
@@ -395,5 +395,120 @@ describe('the site build', () => {
       // Without a PATH npm cannot be found, so the first step never starts.
       expect(runSiteBuild(site, {})).toBe(1);
     });
+  });
+});
+
+describe('root commands that build or start the site from source', () => {
+  const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const rootScripts = () => JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts;
+  /** A step that starts the site's development run or build from its own folder, around this script: the site's `dev`, `dev:all`, `build`, `build:mfes` or `build:clean` through `--prefix site`, `-C site` or `cd site`, or Vite itself. */
+  const BYPASS = [/\bnpm (?:--prefix[ =]site |-C site )?run (?:dev|dev:all|build|build:mfes|build:clean)\b[^&]*(?:--prefix[ =]site|-C site)\b/, /(?:--prefix[ =]site|-C site) run (?:dev|dev:all|build|build:mfes|build:clean)\b/, /\bcd site\b[^&]*&&\s*npm run (?:dev|dev:all|build|build:mfes|build:clean)\b/, /(?:^|&&)\s*(?:npx )?vite\b/];
+  const bypasses = (scripts) => Object.entries(scripts).filter(([, body]) => BYPASS.some((pattern) => pattern.test(body))).map(([name]) => name);
+  /** The root script files a root script runs (`node scripts/<file>`). */
+  const scriptFiles = (scripts) => [...new Set(Object.values(scripts).flatMap((body) => [...body.matchAll(/\bnode (scripts\/[\w.-]+\.mjs)\b/g)].map((match) => match[1])))];
+
+  it('finds a root script that builds or starts the site from source around site-publish', () => {
+    expect(bypasses({ dev: 'npm run dev:all --prefix site', b: 'npm --prefix site run build', c: 'cd site && npm run dev', v: 'vite', ok: 'npm run type-check --prefix site', publish: 'node scripts/site-publish.mjs dev' })).toEqual(['dev', 'b', 'c', 'v']);
+  });
+
+  it('builds and starts the development run through site-publish, and no root script builds or starts the site from source around it', () => {
+    const scripts = rootScripts();
+    expect(bypasses(scripts)).toEqual([]);
+    expect(scripts.dev).toBe('node scripts/site-publish.mjs dev');
+    expect(scripts.build.split(' && ')).toContain('node scripts/site-publish.mjs build');
+  });
+
+  it('builds or starts the site from source in every other root script only through the root build or development run, or with the variables of loadPublishing', () => {
+    const scripts = rootScripts();
+    const source = (file) => readFileSync(path.join(ROOT, file), 'utf8');
+    // npm start builds through the root build, dev:smoke runs the root development run.
+    expect(scripts.start).toBe('node scripts/start.mjs');
+    expect(source('scripts/start.mjs')).toMatch(/npmRun\('build', env\)/);
+    expect(scripts['dev:smoke']).toBe('node scripts/dev-smoke.mjs');
+    expect(source('scripts/dev-smoke.mjs')).toMatch(/spawn\(npm, \['run', 'dev'\], \{ cwd: root/);
+    // A root script file that starts the shell's development run or build in the site itself must take the variables from site-publish.
+    for (const file of scriptFiles(scripts).filter((name) => name !== 'scripts/site-publish.mjs')) {
+      // Its code, not its comments, which may name the shell's script.
+      const text = source(file).replace(/^\s*(?:\*|\/\/|\/\*\*).*$/gm, '');
+      if (/['"`](?:npm run )?dev:all['"`]|'run', 'build'|runSiteBuild/.test(text)) expect(`${file} ${/from '\.\/site-publish\.mjs'/.test(text) && /\bloadPublishing\b/.test(text) && /\bpublishingEnv\b/.test(text)}`).toBe(`${file} true`);
+    }
+  });
+
+  it('reads the build variables only where links are drawn, so no registration or address depends on them', () => {
+    const readers = [];
+    const scan = (dir) => {
+      for (const name of readdirSync(dir)) {
+        const file = path.join(dir, name);
+        if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue;
+        if (statSync(file).isDirectory()) scan(file);
+        else if (/\.(ts|tsx|mjs|js)$/.test(name) && !/\.test\./.test(name) && /VITE_SITE_HIDDEN_|sitePublishing\(import\.meta\.env\)/.test(readFileSync(file, 'utf8').replace(/^\s*(?:\*|\/\/).*$/gm, ''))) readers.push(path.relative(ROOT, file).split(path.sep).join('/'));
+      }
+    };
+    for (const dir of ['site/src-app/app', 'site/src', 'site/scripts', ...readdirSync(ROOT).filter((name) => name.startsWith('template-')).map((name) => `${name}/src-app`)]) scan(path.join(ROOT, dir));
+    // The header's menu (site.ts) and the screens' outlines (publish.ts, read through sitePublishing.ts) hide links; the aggregate, the bootstrap and the routes of a screen never read them.
+    expect(readers.sort()).toEqual([
+      'site/src-app/app/layout/site.ts',
+      'template-site/src-app/mfe_packages/shared/site/content/publish.ts',
+      'template-site/src-app/mfe_packages/shared/site/content/sitePublishing.ts',
+    ]);
+  });
+
+  describe('run for real', () => {
+    let root;
+    beforeEach(() => {
+      root = mkdtempSync(path.join(tmpdir(), 'site-run-'));
+    });
+    afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+    it('gives the development run and the build the same build variables from one config', () => {
+      const put = (file, content) => {
+        mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+        writeFileSync(path.join(root, file), typeof content === 'string' ? content : JSON.stringify(content));
+      };
+      put('site.config.json', { homeScreen: 'home', unlistedScreens: ['kit'], hiddenEntries: ['home-teams'] });
+      put('site/src/gts/instances/domains/screen.v1.json', { id: SCREEN, route: 'screen' });
+      for (const token of ['home', 'kit']) put(`site/src-app/mfe_packages/${token}-mfe/mfe.json`, { extensions: [{ id: ext(token), domain: SCREEN, route: `/${token}` }] });
+      const marker = path.join(root, 'marker.txt');
+      const record = (name) => `import fs from 'node:fs';\nfs.appendFileSync(${JSON.stringify(marker)}, ${JSON.stringify(name)} + ' ' + process.env.VITE_SITE_HIDDEN_SCREENS + ' ' + process.env.VITE_SITE_HIDDEN_ENTRIES + '\\n');\n`;
+      put('site/scripts/build.mjs', record('build'));
+      put('site/scripts/dev.mjs', record('dev'));
+      put('site/package.json', { scripts: { build: 'node scripts/build.mjs', 'dev:all': 'node scripts/dev.mjs' } });
+      const { siteDir, publishing } = loadPublishing(root);
+      const env = { PATH: process.env.PATH, HOME: process.env.HOME, ...publishingEnv(publishing) };
+      expect(runSiteBuild(siteDir, env)).toBe(0);
+      expect(runSiteDev(siteDir, env)).toBe(0);
+      expect(readFileSync(marker, 'utf8').trim().split('\n')).toEqual(['build ["ext.kit"] ["home-teams"]', 'dev ["ext.kit"] ["home-teams"]']);
+    });
+  });
+
+  it('refuses a development run while something answers on the host port, and starts it otherwise', async () => {
+    const asked = [];
+    expect(await devHostRefusal({}, async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5173; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
+    expect(asked).toEqual([5173]);
+    expect(await devHostRefusal({}, async () => false)).toBeUndefined();
+  });
+
+  it('probes the port FRONTX_VERIFY_HOST_PORT moves the host to, and refuses a value that is no port as dev:all does', async () => {
+    const asked = [];
+    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '5199' }, async (port) => (asked.push(port), true))).toBe('site-publish: something already answers on port 5199; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json');
+    expect(asked).toEqual([5199]);
+    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '5199' }, async (port) => (asked.push(port), false))).toBeUndefined();
+    expect(asked).toEqual([5199, 5199]);
+    expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: '' }, async (port) => (asked.push(port), false))).toBeUndefined();
+    expect(asked).toEqual([5199, 5199, 5173]);
+    for (const raw of ['0', '65536', '0x1F90', ' 5199', '51.99']) {
+      expect(await devHostRefusal({ FRONTX_VERIFY_HOST_PORT: raw }, async () => { throw new Error('no probe for a value that is no port'); })).toBe(`site-publish: FRONTX_VERIFY_HOST_PORT expects a port between 1 and 65535, got "${raw}"`);
+    }
+  });
+
+  it('spawns the development run without a shell, and on Windows as one fixed command through a shell', () => {
+    expect(devSpawn('darwin')).toEqual({ command: 'npm', args: ['run', 'dev:all'] });
+    expect(devSpawn('linux')).toEqual({ command: 'npm', args: ['run', 'dev:all'] });
+    expect(devSpawn('win32')).toEqual({ command: 'npm run dev:all', shell: true });
+  });
+
+  it('refuses a development run that would serve screen packages built earlier', () => {
+    expect(devRunRefusal({ FRONTX_DEV_SKIP_MFE_BUILD: '1' })).toBe('site-publish: FRONTX_DEV_SKIP_MFE_BUILD=1 would serve screen packages built earlier, whose links this run cannot change; unset it so the run builds them with the choices of site.config.json');
+    expect(devRunRefusal({})).toBeUndefined();
   });
 });
