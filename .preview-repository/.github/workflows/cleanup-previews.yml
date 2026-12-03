@@ -1,9 +1,9 @@
-name: Clean up old previews
+name: Clean up previews
 
-# Runs in the preview repository. Removes every pr-<N>/ whose last commit is older than the retention period: vars.PREVIEW_RETENTION_DAYS, 7 days by default, or the days a manual run names. frontx-showcase's "Preview remove" already removes a preview when its pull request closes; this catches what that missed and previews of pull requests left open without new builds. Every publish writes pr-<N>/.preview-build, so a re-run of a build also counts as a new build.
+# Runs in the preview repository, every hour and on demand. Removes each pr-<N>/ whose pull request in the source repository (vars.PREVIEW_SOURCE_REPOSITORY, cfabric/frontx-showcase by default) is closed, merged or not, and each one whose last commit is older than the retention period: vars.PREVIEW_RETENTION_DAYS, 7 days by default, or the days a manual run names. The source repository runs no workflow when a pull request closes: GitHub blocks pull_request_target in public repositories by default, and a pull_request run of a fork's pull request holds no secret. So a preview stays served for up to about an hour after its pull request closes. Every publish writes pr-<N>/.preview-build, so a re-run of a build also counts as a new build.
 on:
   schedule:
-    - cron: "17 3 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       retention_days:
@@ -12,7 +12,7 @@ on:
         default: ""
         type: string
 
-# contents: the removal commit. pages: the build request after it, since Pages starts no build for a commit pushed with this run's own token.
+# contents: the removal commit. pages: the build request after it, since Pages starts no build for a commit pushed with this run's own token. Reading the source repository's pull requests needs no permission here: it is public.
 permissions:
   contents: write
   pages: write
@@ -23,12 +23,13 @@ concurrency:
 
 jobs:
   cleanup:
-    name: Remove stale previews
+    name: Remove closed and stale previews
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       INPUT_DAYS: ${{ inputs.retention_days }}
       VARIABLE_DAYS: ${{ vars.PREVIEW_RETENTION_DAYS }}
+      SOURCE_REPOSITORY: ${{ vars.PREVIEW_SOURCE_REPOSITORY }}
     steps:
     # Full commit history, to date each preview, but no file contents and only the top-level files in the working tree.
     - name: Checkout the preview repository
@@ -41,26 +42,46 @@ jobs:
           !/*/
         sparse-checkout-cone-mode: false
 
-    - name: Remove the stale previews
+    # A preview whose pull request state cannot be read is kept, and the run fails at its end, so a wrong PREVIEW_SOURCE_REPOSITORY or a failing API shows instead of leaving previews served.
+    - name: Remove the previews of closed pull requests and the stale ones
       id: remove
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
         days="${INPUT_DAYS:-${VARIABLE_DAYS:-7}}"
         if ! printf '%s' "$days" | grep -Eq '^[1-9][0-9]*$'; then echo "::error::the retention must be a positive number of days, not '$days'"; exit 1; fi
+        source="${SOURCE_REPOSITORY:-cfabric/frontx-showcase}"
+        if ! printf '%s' "$source" | grep -Eq '^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$'; then echo "::error::PREVIEW_SOURCE_REPOSITORY must be owner/name, not '$source'"; exit 1; fi
         cutoff="$(date -u -d "$days days ago" +%s)"
-        echo "Removing previews last changed before $(date -u -d "@$cutoff" '+%Y-%m-%d %H:%M UTC') ($days days)"
+        echo "Removing the previews of closed pull requests of $source and the previews last changed before $(date -u -d "@$cutoff" '+%Y-%m-%d %H:%M UTC') ($days days)"
         git config user.name frontx-showcase-preview-bot
         git config user.email preview-bot@frontx-showcase.invalid
         removed=()
+        unread=()
         for dir in $(git ls-tree -d --name-only HEAD | grep -E '^pr-[1-9][0-9]*$' || true); do
+          number="${dir#pr-}"
           changed="$(git log -1 --format=%ct -- "$dir")"
+          reason=""
           if [ -n "$changed" ] && [ "$changed" -lt "$cutoff" ]; then
-            git rm -r -q --sparse "$dir"
-            removed+=("$dir")
+            reason="older than $days days"
+          elif state="$(gh api "repos/$source/pulls/$number" --jq .state 2>/dev/null)"; then
+            if [ "$state" = closed ]; then reason="$source#$number is closed"; fi
+          else
+            unread+=("$dir")
+            continue
           fi
+          if [ -z "$reason" ]; then continue; fi
+          git rm -r -q --sparse "$dir"
+          removed+=("$dir")
+          echo "$dir: $reason"
         done
-        if [ "${#removed[@]}" -eq 0 ]; then echo "No preview is older than $days days"; exit 0; fi
-        git commit -q -m "Remove previews older than $days days: ${removed[*]}"
+        if [ "${#unread[@]}" -gt 0 ]; then
+          echo "unread=${unread[*]}" >> "$GITHUB_OUTPUT"
+          echo "::warning::kept ${unread[*]}: the state of their pull requests in $source could not be read"
+        fi
+        if [ "${#removed[@]}" -eq 0 ]; then echo "No preview to remove"; exit 0; fi
+        git commit -q -m "Remove the previews of closed pull requests and previews older than $days days: ${removed[*]}"
         branch="$(git symbolic-ref --short HEAD)"
         for attempt in 1 2 3; do
           if git push origin "HEAD:$branch"; then echo "removed ${removed[*]}"; echo "removed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -77,3 +98,11 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         if ! gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent; then echo "::error::the Pages build request failed, so removed previews may still be served; re-run this run to request it again"; exit 1; fi
+
+    - name: Fail on the previews kept unchecked
+      if: steps.remove.outputs.unread != ''
+      env:
+        UNREAD: ${{ steps.remove.outputs.unread }}
+      run: |
+        echo "::error::kept $UNREAD: the state of their pull requests could not be read; check PREVIEW_SOURCE_REPOSITORY and re-run"
+        exit 1
