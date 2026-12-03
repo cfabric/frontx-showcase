@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// What the production build links (architecture/DESIGN.md section 4.15, "Unlisted screens and indexing"). `site.config.json` lists the screens nothing links (`unlistedScreens`, route tokens) and the outline entries it hides (`hiddenEntries`); without them every screen is listed. Every screen is built either way: an unlisted screen keeps its remote and its registration, and its pages open by their address with `noindex`. Composition stays whole, so `npm run dev`, the tests and the UI gate link every screen: only the production build takes the links out.
+// What the site links (architecture/DESIGN.md section 4.15, "Unlisted screens and indexing"). `site.config.json` lists the screens nothing links (`unlistedScreens`, route tokens) and the outline entries it hides (`hiddenEntries`); without them every screen is listed. Every screen is built either way: an unlisted screen keeps its remote and its registration, and its pages open by their address with `noindex`. Composition stays whole; every root command that builds or starts the site from source (`npm run build`, `npm run dev`, `npm start` when it rebuilds, through the build, `npm run verify:ui`) passes the same choices in the same build variables. Commands that serve an existing build (`npm run preview`, `npm start -- --no-build`, `START_SKIP_BUILD=1 npm start`, `npm run site:mount-check`) show whatever that build was made with.
 //   node scripts/site-publish.mjs build   runs the site build (the steps of the site's `npm run build`; a step that runs one TypeScript or Node script through npm, `npm run <name>` whose script is `npx tsx <file>`, `tsx <file>` or `node <file>`, runs as a direct child with its pre and post scripts, so no npm, npx or tsx process stays between this script and those steps) with the publishing choices in the build variables the screens and the shell read (VITE_SITE_HIDDEN_SCREENS, VITE_SITE_HIDDEN_ENTRIES)
+//   node scripts/site-publish.mjs dev     runs the shell's development run (`npm run dev:all` in the site) with the same build variables, set before its screen packages build; it refuses FRONTX_DEV_SKIP_MFE_BUILD=1, which would serve screen packages built earlier with choices it cannot change, and a host port (5173) something already answers on, where the shell's plain `vite` would move to another port and leave the earlier server answering
 //   node scripts/site-publish.mjs check   fails when the built site links an unlisted screen (an address of it in the document, the discovery files or the twins, a link in a listed screen's content), when an unlisted screen has no registration or a file its entry loads is not in dist/, or when the page map lacks a page it declares or lets one be indexed
 // The site build's last step (`layout:dist`, `site/scripts/layout-dist.ts`) lays out every remote under dist/mfe/<package>/, and template-site-meta keeps the unlisted screens in the page map, not indexable, and leaves them out of the discovery files and the twins.
 import { spawnSync } from 'node:child_process';
@@ -9,6 +10,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { HOST_PORT, portInUse } from './dev-smoke.mjs';
 import { isEntryPoint } from './entry-point.mjs';
 import { pruneOutline } from '../template-site/src-app/mfe_packages/shared/site/content/publish.ts';
 
@@ -104,6 +106,78 @@ export function resolvePublishing(config, screens) {
 export function publishingEnv(publishing) {
   // @cpt-begin:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
   return { VITE_SITE_HIDDEN_SCREENS: JSON.stringify(publishing.hiddenScreens), VITE_SITE_HIDDEN_ENTRIES: JSON.stringify(publishing.hiddenEntries) };
+  // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+}
+
+/** The variable with which the shell's `dev:all` serves the screen packages already on disk instead of building them (`site/scripts/dev-all.ts`). */
+export const SKIP_MFE_BUILD = 'FRONTX_DEV_SKIP_MFE_BUILD';
+
+/**
+ * Why a development run started from the repository root cannot serve the config's choices, or undefined when it can: screen packages built earlier keep the build variables they were built with, which the run's variables cannot change.
+ * @param {NodeJS.ProcessEnv} env - the environment the run would start with
+ * @returns {string | undefined}
+ */
+export function devRunRefusal(env) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+  return env[SKIP_MFE_BUILD] === '1' ? `site-publish: ${SKIP_MFE_BUILD}=1 would serve screen packages built earlier, whose links this run cannot change; unset it so the run builds them with the choices of site.config.json` : undefined;
+  // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+}
+
+/** The variable that moves the shell's host to another port (site/scripts/verify-preflight.ts). */
+const HOST_PORT_ENV = 'FRONTX_VERIFY_HOST_PORT';
+
+/**
+ * The port the shell's host will serve on: FRONTX_VERIFY_HOST_PORT when it is set, else 5173. The value is read as `resolveEnvHostPort` in site/scripts/verify-preflight.ts reads it for dev:all (a TypeScript module the root's plain node cannot import): unset or empty names no port; otherwise digits only, a safe integer from 1 to 65535, and any other value is the same error dev:all fails with.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {{ port: number } | { error: string }}
+ */
+function devHostPort(env) {
+  const raw = env[HOST_PORT_ENV];
+  if (typeof raw !== 'string' || raw === '') return { port: HOST_PORT };
+  const port = /^\d+$/.test(raw) ? Number(raw) : undefined;
+  return port !== undefined && Number.isSafeInteger(port) && port > 0 && port <= 65535 ? { port } : { error: `${HOST_PORT_ENV} expects a port between 1 and 65535, got "${raw}"` };
+}
+
+/**
+ * Why a development run started from the repository root cannot start its host, or undefined: the shell's `dev:all` starts plain `vite`, which moves to another port when the host port is taken, so the server already answering there, with whatever links it was started with, would stay the one at the site's address. The probed port is the one the host will use: FRONTX_VERIFY_HOST_PORT when it is set, else 5173.
+ * @param {NodeJS.ProcessEnv} env - the run's environment
+ * @param {(port: number) => Promise<boolean>} [inUse] - the port probe (`npm run dev:smoke`'s, which `npm run verify:ui` also uses)
+ * @returns {Promise<string | undefined>}
+ */
+export async function devHostRefusal(env, inUse = portInUse) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+  const host = devHostPort(env);
+  if ('error' in host) return `site-publish: ${host.error}`;
+  return (await inUse(host.port)) ? `site-publish: something already answers on port ${host.port}; stop it and run npm run dev again, so the site at that address is the one started with the choices of site.config.json` : undefined;
+  // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+}
+
+/**
+ * How the development run is spawned on a platform. Windows starts npm through `npm.cmd`, which Node 24 spawns only through a shell, and it deprecates passing an argument list together with a shell: there the run is one fixed command string with nothing interpolated into it. Every other platform spawns npm directly with its arguments.
+ * @param {NodeJS.Platform} platform
+ * @returns {{ command: string, args?: string[], shell?: boolean }}
+ */
+export function devSpawn(platform) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+  return platform === 'win32' ? { command: 'npm run dev:all', shell: true } : { command: 'npm', args: ['run', 'dev:all'] };
+  // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+}
+
+/**
+ * Runs the shell's development run, `npm run dev:all` in the site folder, with the given environment: its screen package builds, its manifest step and its host's Vite server inherit it, so the build variables reach every screen as they reach the production build.
+ * @param {string} siteDir
+ * @param {NodeJS.ProcessEnv} env - the run's environment, the build variables included
+ * @returns {number} the exit code: the run's, or 1 when a signal ended it or it could not start
+ */
+export function runSiteDev(siteDir, env) {
+  // @cpt-begin:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
+  const { command, args, shell } = devSpawn(process.platform);
+  const result = args === undefined ? spawnSync(command, { cwd: siteDir, stdio: 'inherit', env, shell }) : spawnSync(command, args, { cwd: siteDir, stdio: 'inherit', env });
+  if (result.error) {
+    console.error(`site-publish: could not start npm run dev:all: ${result.error.message}`);
+    return 1;
+  }
+  return result.status ?? 1;
   // @cpt-end:cpt-site-algo-production-build-layout-publishing:p2:inst-build-variables
 }
 
@@ -414,6 +488,17 @@ if (isEntryPoint(import.meta.url)) {
       console.log(`site-publish: building with ${publishing.unlisted.length} unlisted screen(s)${publishing.unlisted.length > 0 ? `: ${publishing.unlisted.join(', ')}` : ''}`);
       process.exitCode = runSiteBuild(siteDir, { ...process.env, ...publishingEnv(publishing) });
       // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+    } else if (command === 'dev') {
+      // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
+      const refusal = devRunRefusal(process.env) ?? (await devHostRefusal(process.env));
+      if (refusal !== undefined) {
+        console.error(refusal);
+        process.exitCode = 1;
+      } else {
+        console.log(`site-publish: starting the development run with ${publishing.unlisted.length} unlisted screen(s)${publishing.unlisted.length > 0 ? `: ${publishing.unlisted.join(', ')}` : ''}`);
+        process.exitCode = runSiteDev(siteDir, { ...process.env, ...publishingEnv(publishing) });
+      }
+      // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-build-site
     } else if (command === 'check') {
       // @cpt-begin:cpt-site-flow-production-build-layout-publish:p2:inst-check-site
       const findings = unlistedFindings(siteDir, composed, publishing);
@@ -422,7 +507,7 @@ if (isEntryPoint(import.meta.url)) {
       else console.log(`site-publish: nothing links the ${publishing.unlisted.length} unlisted screen(s), and each is laid out, registered and noindex`);
       // @cpt-end:cpt-site-flow-production-build-layout-publish:p2:inst-check-site
     } else {
-      console.error('usage: node scripts/site-publish.mjs build | check');
+      console.error('usage: node scripts/site-publish.mjs build | dev | check');
       process.exitCode = 2;
     }
   } catch (error) {
