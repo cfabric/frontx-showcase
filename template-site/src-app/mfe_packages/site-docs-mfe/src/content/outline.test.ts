@@ -50,6 +50,18 @@ describe('docs outline', () => {
     expect(() => parseOutline({ screen: 'docs', strings: 'x', pages: [{ route: '/', title: 'x', lead: 'x', blocks: [] }] })).toThrow(OutlineError);
   });
 
+  it("reads an agent task's defaultOpen as true or false, absent when not given, and refuses any other value naming the field", () => {
+    const task = (extra: Record<string, unknown>) => ({ screen: 'docs', strings: 'x', pages: [{ route: '/', title: 'x', lead: 'x', entries: [{ type: 'agent-task', id: 't', summary: 'x', code: { title: 'x', lines: ['x'] }, ...extra }] }] });
+    const openOf = (extra: Record<string, unknown>) => {
+      const [entry] = parseOutline(task(extra)).pages[0]?.entries ?? [];
+      return entry?.type === 'agent-task' ? entry.defaultOpen : 'not a task';
+    };
+    expect(openOf({ defaultOpen: true })).toBe(true);
+    expect(openOf({ defaultOpen: false })).toBe(false);
+    expect(openOf({})).toBeUndefined();
+    expect(() => parseOutline(task({ defaultOpen: 'yes' }))).toThrow(/pages\[0\]\.entries\[0\]\.defaultOpen: expected true or false/);
+  });
+
   it('reads a link to another screen as its extension id and an optional typed action, and refuses a screen named by its address token, a route beside an extension and a link with two targets', () => {
     const outlineWith = (href: unknown) => ({ screen: 'docs', strings: 'x', pages: [{ route: '/', title: 'x', lead: 'x', entries: [{ type: 'links', lead: 'x', items: [{ label: 'x', href }] }] }] });
     const linkOf = (href: unknown) => {

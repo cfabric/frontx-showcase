@@ -17,16 +17,18 @@ export interface AgentTaskProps {
   /** The copy button's labels for the task. */
   copyLabel: string;
   copiedLabel: string;
+  /** Whether the card starts open; closed when absent. */
+  defaultOpen?: boolean;
 }
 
 /*
- * A task to hand to a coding agent, closed until the reader opens it: a card whose summary line opens the lead, the task's text with Copy (long lines wrap, it is prose) and a link to its plain-text copy. The kit's Collapsible holds the behaviour, the kit's Card the frame; the chevron shows the state.
+ * A task to hand to a coding agent, closed until the reader opens it unless the caller starts it open: a card whose summary line opens the lead, the task's text with Copy (long lines wrap, it is prose) and a link to its plain-text copy. The kit's Collapsible holds the behaviour, the kit's Card the frame; the chevron shows the state.
  */
 // @cpt-dod:cpt-template-site-blocks-dod-docs-blocks-agent-task:p1
 // @cpt-flow:cpt-template-site-blocks-flow-docs-blocks-open-agent-task:p1
-export function AgentTask({ id, summary, lead, code, twin, copyLabel, copiedLabel }: AgentTaskProps) {
+export function AgentTask({ id, summary, lead, code, twin, copyLabel, copiedLabel, defaultOpen }: AgentTaskProps) {
   // @cpt-begin:cpt-template-site-blocks-flow-docs-blocks-open-agent-task:p1:inst-hold-state
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen === true);
   const Chevron = open ? ChevronDown : ChevronRight;
   // @cpt-end:cpt-template-site-blocks-flow-docs-blocks-open-agent-task:p1:inst-hold-state
   return (
