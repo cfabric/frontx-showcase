@@ -62,7 +62,7 @@ describe('verifyUiRoutes', () => {
 
 describe('overrideRefusal', () => {
   it('refuses a caller flag that replaces the server the gate starts, and takes every other flag', () => {
-    expect(overrideRefusal(['--themes', 'light,dark', '--start-server', ''])).toBe('verify:ui: --start-server is not taken: the gate checks the development run it starts itself with the choices of site.config.json; run the design-verify runner directly to check another server');
+    expect(overrideRefusal(['--themes', 'light,dark', '--start-server', ''])).toBe('verify:ui: --start-server is not taken: the gate sets the start command and working directory of its development run itself; run the design-verify runner directly to set them');
     expect(overrideRefusal(['--server-cwd', '/elsewhere'])).toMatch(/^verify:ui: --server-cwd is not taken/);
     expect(overrideRefusal(['--themes', 'light,dark', '--url', 'http://localhost:5174/'])).toBeUndefined();
   });
