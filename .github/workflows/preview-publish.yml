@@ -12,7 +12,7 @@ permissions:
   contents: read
   pull-requests: read
 
-# One group per pull request, so a newer pending run replaces only an older pending publish of the same pull request. The number is read from the artifact later, so the key is the head repository and branch, which name one open pull request into main. Overlapping pushes of other runs are handled by the 3 pull --rebase attempts. A publish of a pull request already closed when the open-state check below runs is not published; one that closes in the seconds between that check and the push can leave a preview, which cleanup-previews in the preview repository removes after the retention period.
+# One group per pull request, so a newer pending run replaces only an older pending publish of the same pull request. The number is read from the artifact later, so the key is the head repository and branch, which name one open pull request into main. Overlapping pushes of other runs are handled by the 3 pull --rebase attempts. A publish of a pull request already closed when the open-state check below runs is not published; one that closes in the seconds between that check and the push leaves a preview, which cleanup-previews in the preview repository removes within the hour, like the preview of every closed pull request.
 concurrency:
   group: preview-publish-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
@@ -140,7 +140,7 @@ jobs:
         echo "number=$number" >> "$GITHUB_OUTPUT"
         echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-    # A build that finishes after its pull request closed, or a publish run re-run by hand, would bring back the preview "Preview remove" took down. The pull request's head commit must also be the commit this run built: the number comes from the artifact, which the build could forge, and no other pull request's head is this run's commit, so a build cannot publish as another open pull request. A build overtaken by a newer push is not published either; the newer build publishes.
+    # A build that finishes after its pull request closed, or a publish run re-run by hand, would bring back the preview the preview repository's cleanup took down. The pull request's head commit must also be the commit this run built: the number comes from the artifact, which the build could forge, and no other pull request's head is this run's commit, so a build cannot publish as another open pull request. A build overtaken by a newer push is not published either; the newer build publishes.
     - name: Check the pull request is open
       if: steps.config.outputs.configured == 'true'
       id: state
@@ -240,7 +240,7 @@ jobs:
         set -euo pipefail
         marker='<!-- frontx-showcase-preview -->'
         url="https://$OWNER.github.io/$NAME/pr-$PR_NUMBER/"
-        body="$(printf '%s\n**Preview:** %s\n\nBuilt from %s. Pages may take a few minutes to serve a new build. Its pages are not indexed (an SVG or JSON file may be); it is removed when this pull request closes, or after %s days without a new build (a re-run of a build counts as one). The Markdown copies of the pages are not published in a preview.' "$marker" "$url" "$HEAD_SHA" "$RETENTION")"
+        body="$(printf '%s\n**Preview:** %s\n\nBuilt from %s. Pages may take a few minutes to serve a new build. Its pages are not indexed (an SVG or JSON file may be); it is removed within an hour after this pull request closes, or after %s days without a new build (a re-run of a build counts as one). The Markdown copies of the pages are not published in a preview.' "$marker" "$url" "$HEAD_SHA" "$RETENTION")"
         bot="${APP_SLUG}[bot]"
         existing="$(gh api --paginate "/repos/$REPOSITORY/issues/$PR_NUMBER/comments" --jq ".[] | select(.user.login == \"$bot\" and (.body | contains(\"$marker\"))) | .id" | sed -n 1p)"
         if [ -n "$existing" ]; then
