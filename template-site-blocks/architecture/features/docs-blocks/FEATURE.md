@@ -143,7 +143,7 @@ The docs, templates and libraries pages draw a small set of arrangements again a
 - None: the task is static content and opening it needs nothing outside the block.
 
 **Steps**:
-1. [x] - `p1` - Hold the open state, closed at start, and pick the chevron that shows it - `inst-hold-state`
+1. [x] - `p1` - Hold the open state, closed at start unless the caller starts it open, and pick the chevron that shows it - `inst-hold-state`
 2. [x] - `p1` - Render the card with the summary inside the kit Collapsible trigger, which reports the state as `aria-expanded` - `inst-summary`
 3. [x] - `p1` - **IF** open, render the lead, the task in a wrapped kit code block with its copy button, and the plain-text link the caller passes - `inst-open`
 
@@ -789,7 +789,7 @@ The system **MUST** render a guide's closing section as a ruled step without a n
 
 - [x] `p1` - **ID**: `cpt-template-site-blocks-dod-docs-blocks-agent-task`
 
-The system **MUST** render a task for a coding agent as a kit card that starts closed, opens from its summary through the kit Collapsible, and shows the lead, the task's wrapped text with Copy and the plain-text link; the card carries the id as its jump target.
+The system **MUST** render a task for a coding agent as a kit card that starts closed (or open when the caller asks), opens from its summary through the kit Collapsible, and shows the lead, the task's wrapped text with Copy and the plain-text link; the card carries the id as its jump target.
 
 **Implements**:
 - `cpt-template-site-blocks-flow-docs-blocks-open-agent-task`
@@ -852,7 +852,7 @@ The system **MUST** render a template's key files with the kit Tabs, a kit card 
 - [x] A guide step is a region named by its title alone; the number marker is hidden from assistive technology and sits outside the heading.
 - [x] A step's code is a region named by its title with a copy button; its files are list items with name, text and path; its expected result carries the hidden label before the text; a titled note has its own `h3`.
 - [x] An unnumbered step renders the title, lead and links with no marker.
-- [x] An agent task starts closed with `aria-expanded="false"`; activating the summary shows the lead, the task with Copy and the plain-text link, and sets `aria-expanded="true"`.
+- [x] An agent task starts closed with `aria-expanded="false"` (open with `defaultOpen`); activating the summary shows the lead, the task with Copy and the plain-text link, and sets `aria-expanded="true"`.
 - [x] A troubleshooting list starts with every row closed and keeps two rows open at once.
 - [x] The file explorer starts on the Files tab with the first file pressed and shown; choosing another file moves the pressed state and the viewer; the find box filters by path and shows the no-files text when nothing matches; the Example tab appears only with an example.
 - [x] Every block has no axe violations in its test, open states included.

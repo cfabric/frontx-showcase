@@ -9,6 +9,39 @@
       "lead": "t:overview.lead",
       "entries": [
         {
+          "type": "paragraph",
+          "text": "t:overview.prompt.lead"
+        },
+        {
+          "type": "links",
+          "lead": "t:overview.prompt.setup",
+          "items": [
+            {
+              "label": "t:overview.prompt.setupLink",
+              "href": {
+                "route": "/get-started"
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "t:overview.prompt.paste"
+        },
+        {
+          "type": "agent-task",
+          "id": "first-prompt",
+          "defaultOpen": true,
+          "summary": "t:overview.prompt.summary",
+          "twin": "t:overview.prompt.twin",
+          "code": {
+            "title": "t:overview.prompt.title",
+            "lines": [
+              "t:overview.prompt.text"
+            ]
+          }
+        },
+        {
           "type": "path-cards",
           "items": [
             {

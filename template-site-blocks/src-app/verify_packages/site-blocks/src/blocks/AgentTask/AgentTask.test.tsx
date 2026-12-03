@@ -34,6 +34,13 @@ describe('AgentTask', () => {
     expect(screen.getByRole('link', { name: 'Plain-text task' })).toBeTruthy();
   });
 
+  it('starts open with defaultOpen: the task with copy shows before any click', () => {
+    render(<AgentTask {...props} defaultOpen />);
+    expect(screen.getByRole('button', { name: 'Task for your coding agent' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Change the title of Blank Home.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeTruthy();
+  });
+
   it('carries the id as the jump target of the whole card', () => {
     const { container } = render(<AgentTask {...props} />);
     expect(container.querySelector('#agent-task')?.contains(screen.getByRole('button', { name: 'Task for your coding agent' }))).toBe(true);
