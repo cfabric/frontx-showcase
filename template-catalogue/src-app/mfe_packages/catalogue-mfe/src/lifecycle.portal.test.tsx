@@ -15,17 +15,23 @@ beforeAll(async () => {
   lifecycle = (await import('./lifecycle')).default;
 });
 
-// The router needs the shell's ready FrontX router. Here it stands in for a page and renders one kit overlay that passes no `container` of its own, the way the examples do.
+// The router needs the shell's ready FrontX router. Here it stands in for the screen and renders, the way the examples and the layout do, a kit overlay and the always-mounted Toaster, neither with a `container` of its own.
 vi.mock('@gears-frontx/routing-tanstack', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@gears-frontx/routing-tanstack')>();
   const kit = await import('@gears-frontx/ui-kit');
   return {
     ...actual,
     ExtensionRouter: () => (
-      <kit.Popover>
-        <kit.PopoverTrigger>Open popover</kit.PopoverTrigger>
-        <kit.PopoverContent>Popover body</kit.PopoverContent>
-      </kit.Popover>
+      <>
+        <kit.Popover>
+          <kit.PopoverTrigger>Open popover</kit.PopoverTrigger>
+          <kit.PopoverContent>
+            Popover body
+            <input aria-label="Popover field" />
+          </kit.PopoverContent>
+        </kit.Popover>
+        <kit.Toaster />
+      </>
     ),
   };
 });
@@ -100,11 +106,23 @@ describe('CatalogueLifecycle portal target', () => {
     expect(popup.closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark');
   });
 
-  it('closes the popup inside the shadow root on Escape', async () => {
+  it('keeps the popup open on a press inside it, and closes it on Escape', async () => {
     const root = shadowRootOnPage();
     mounted.push(root);
     await mount(root, bridgeFixture('light'));
     const popup = await openPopover(root);
+
+    // A popup on the document body counts a press on its own field as a press outside the screen and closes.
+    const field = popup.querySelector('input');
+    if (field === null) throw new Error('the popup field did not render');
+    await act(async () => {
+      fireEvent.pointerDown(field);
+      fireEvent.mouseDown(field);
+      fireEvent.pointerUp(field);
+      fireEvent.mouseUp(field);
+      fireEvent.click(field);
+    });
+    expect(popupIn(root)).not.toBeNull();
 
     await act(async () => {
       fireEvent.keyDown(popup, { key: 'Escape' });
@@ -116,12 +134,14 @@ describe('CatalogueLifecycle portal target', () => {
 
   it('leaves no popup behind on unmount and portals into the new shadow root after a mount into another one', async () => {
     const first = shadowRootOnPage();
+    mounted.push(first);
     await mount(first, bridgeFixture('light'));
     await openPopover(first);
 
     await act(async () => {
       await lifecycle.unmount(first);
     });
+    mounted.splice(mounted.indexOf(first), 1);
     expect(popupIn(first)).toBeNull();
     expect(popupIn(document)).toBeNull();
 
@@ -134,5 +154,21 @@ describe('CatalogueLifecycle portal target', () => {
     expect(popup.closest('[data-theme]')?.getAttribute('data-theme')).toBe('dark');
     expect(popupIn(first)).toBeNull();
     expect(popupIn(document)).toBeNull();
+  });
+
+  it('renders a toast of the always-mounted Toaster inside the frame', async () => {
+    const root = shadowRootOnPage();
+    mounted.push(root);
+    await mount(root, bridgeFixture('light'));
+
+    const kit = await import('@gears-frontx/ui-kit');
+    await act(async () => {
+      kit.toast.add({ title: 'Toast body' });
+    });
+
+    const toastIn = (node: ParentNode) => Array.from(node.querySelectorAll('*')).find((element) => element.children.length === 0 && element.textContent === 'Toast body') ?? null;
+    await waitFor(() => expect(toastIn(root)).not.toBeNull());
+    expect(root.querySelector('[data-testid="screen-root"]')?.contains(toastIn(root))).toBe(true);
+    expect(toastIn(document)).toBeNull();
   });
 });
