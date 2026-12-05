@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { ChildMfeBridge } from '@gears-frontx/react/mfe';
+import { PortalContainerProvider } from '@gears-frontx/ui-kit';
 import { FRONTX_SHARED_PROPERTY_LANGUAGE, FRONTX_SHARED_PROPERTY_THEME } from '../shellContract';
 import { kitThemeScopeFor } from './kitThemeScope';
 
@@ -52,26 +53,32 @@ export function directionFor(language: string): 'ltr' | 'rtl' {
 }
 
 /**
- * Everything the screen needs around its routes inside the shadow root: the kit's token scope from the shell's theme (`data-theme`, which also paints the kit's surface, text colour and font on the frame), the text direction from the shell's language (on the frame and on the shadow host), and the bridge for route components.
+ * Everything the screen needs around its routes inside the shadow root: the kit's token scope from the shell's theme (`data-theme`, which also paints the kit's surface, text colour and font on the frame), the text direction from the shell's language (on the frame and on the shadow host), the frame as the portal target of every kit overlay below it, and the bridge for route components.
+ *
+ * The kit delivers its styles into the shadow root, and an overlay with no target of its own portals its popup to the document body, outside it, where the popup renders unstyled. Naming the frame through the kit's `PortalContainerProvider` keeps every popup inside the shadow root and inside the frame's token scope and direction. The frame element is kept in state through a callback ref, so the always-mounted `Toaster` picks it up too; until the frame exists the provider holds an explicit `null`, and overlays wait for it instead of falling back to the body.
  */
 // @cpt-dod:cpt-template-catalogue-dod-catalogue-screen-host-theme-language:p1
 export function ScreenFrame({ bridge, children }: { bridge: ChildMfeBridge; children: ReactNode }) {
   const theme = useBridgeProperty(bridge, FRONTX_SHARED_PROPERTY_THEME, 'light');
   const language = useBridgeProperty(bridge, FRONTX_SHARED_PROPERTY_LANGUAGE, 'en');
-  const frameRef = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const dir = directionFor(language);
 
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-set-direction
   useEffect(() => {
-    const rootNode = frameRef.current?.getRootNode();
+    const rootNode = frame?.getRootNode();
     if (rootNode && 'host' in rootNode) (rootNode.host as HTMLElement).dir = dir;
-  }, [dir]);
+  }, [frame, dir]);
   // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-set-direction
 
   // @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-render-frame
   return (
-    <div ref={frameRef} data-theme={kitThemeScopeFor(theme)} dir={dir} data-testid="screen-root">
-      <BridgeContext.Provider value={bridge}>{children}</BridgeContext.Provider>
+    <div ref={setFrame} data-theme={kitThemeScopeFor(theme)} dir={dir} data-testid="screen-root">
+      {/* @cpt-begin:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-portal-target */}
+      <PortalContainerProvider value={frame}>
+        <BridgeContext.Provider value={bridge}>{children}</BridgeContext.Provider>
+      </PortalContainerProvider>
+      {/* @cpt-end:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-portal-target */}
     </div>
   );
   // @cpt-end:cpt-template-catalogue-algo-catalogue-screen-host-theme:p1:inst-render-frame
