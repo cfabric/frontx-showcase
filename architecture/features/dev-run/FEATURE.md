@@ -36,7 +36,7 @@
 
 ### 1.1 Overview
 
-`npm run dev` runs the shell's development script, which builds every composed screen and widget package, generates the manifest aggregate, then starts the host's development server and a preview server for every remote on its fixed port with a strict port. `npm run dev:smoke` starts that run the way a developer does, waits until the host and every remote entry the host's served manifests name answer, then stops every process it started; before it starts anything it fails when a tool the shell runs through `npx` is missing from the site's install or a development port is taken, and while the run starts it fails when npx begins a download. `npm run verify:ui` runs template-design-guardrails' design-defect checker over every page of every composed screen, the ones `unlistedScreens` names included, every block showcase route and the not-found screen at 1440 and 390 pixels against that run, and fails only on a finding the root baseline `scripts/design-verify-baseline.json` does not carry; every carried finding names its reason (a G34 checker false finding or a kit defect), which `npm run verify:ui:baseline` builds and checks.
+`npm run dev` runs the shell's development script through `scripts/site-publish.mjs dev`, which first resolves the links `site.config.json` chooses into the build variables the production build passes (`unlistedScreens`, `hiddenEntries`), so the development run, built from source, links exactly what the build links; the script builds every composed screen and widget package with those variables, generates the manifest aggregate, then starts the host's development server and a preview server for every remote on its fixed port with a strict port. `npm run dev:smoke` starts that run the way a developer does, waits until the host and every remote entry the host's served manifests name answer, then stops every process it started; before it starts anything it fails when a tool the shell runs through `npx` is missing from the site's install or a development port is taken, and while the run starts it fails when npx begins a download. `npm run verify:ui` runs template-design-guardrails' design-defect checker over every page of every composed screen, the ones `unlistedScreens` names included, every block showcase route and the not-found screen at 1440 and 390 pixels at the runner's URL, starting a development run from source with the same variables (a server started earlier keeps its own links: the design-verify runner itself refuses a host that already answers while it starts its own server), and fails only on a finding the root baseline `scripts/design-verify-baseline.json` does not carry; every carried finding names its reason (a G34 checker false finding or a kit defect), which `npm run verify:ui:baseline` builds and checks.
 
 ### 1.2 Purpose
 
@@ -60,7 +60,7 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 - **Design**: [DESIGN.md](../../DESIGN.md), section 3.2 (dev run component), section 4.3.4 (development run)
 - **Decomposition**: [DECOMPOSITION.md](../../DECOMPOSITION.md), entry 2.8
 - **Dependencies**: `cpt-site-feature-template-composition`, `cpt-site-feature-shell-layout-navigation`
-- **Code**: `scripts/dev-smoke.mjs`, `site/scripts/dev-all.ts`, `scripts/verify-ui.mjs`, `scripts/design-verify-baseline.mjs`
+- **Code**: `scripts/dev-smoke.mjs`, `site/scripts/dev-all.ts`, `scripts/verify-ui.mjs`, `scripts/design-verify-baseline.mjs`; the build variables come from `scripts/site-publish.mjs` (`cpt-site-feature-production-build-layout`)
 
 ## 2. Actor Flows (CDSL)
 
@@ -73,11 +73,13 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 **Use case**: `cpt-site-usecase-change-screen`
 
 **Success Scenarios**:
-- The developer runs `npm run dev`; every composed package is built, the aggregate is generated and the host answers at `http://localhost:5173/` with every remote previewed on the port its package declares.
+- The developer runs `npm run dev`; every composed package is built with the build variables of `site.config.json`, the aggregate is generated and the host answers at `http://localhost:5173/` with every remote previewed on the port its package declares, linking the screens the production build links.
 
 **Error Scenarios**:
 - A package fails to build or the aggregate cannot be generated: the run stops with the failure's message.
 - A remote's port is taken: its preview server stops with the port's name and the whole run stops with it.
+- `FRONTX_DEV_SKIP_MFE_BUILD=1` is set: `npm run dev` refuses with one line, since packages built earlier keep the links they were built with.
+- Something already answers on the host port (5173, or `FRONTX_VERIFY_HOST_PORT` when set): `npm run dev` refuses with one line before the long package builds. It also starts the host on exactly that port with `--strictPort`, which prevents the port fallback: a port taken after the check stops the run instead of moving the host to another port. `npm run dev:smoke` checks the same port before it starts the run, so its behaviour is unchanged.
 
 **Steps**:
 1. [x] - `p3` - Discover the composed packages and the port each declares; **IF** there is none, start the host only - `inst-discover`
@@ -126,12 +128,15 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 - The developer or CI runs `npm run verify:ui` after `npm run build`; the runner sweeps every route at both widths in the light theme and exits with success when every finding is one the baseline carries.
 
 **Error Scenarios**:
+- `FRONTX_DEV_SKIP_MFE_BUILD=1` is set: the command refuses with one line before the runner starts, since packages built earlier keep their own links.
+- Something already answers at the runner's URL: the design-verify runner itself refuses and starts nothing, since a server started earlier keeps its own links.
+- The caller passes `--start-server` or `--server-cwd`: the command refuses with one line, since either would override its start command or working directory.
 - The site has not been assembled (the routes come from the composed screens), or the baseline is missing: the command says what is missing and names the command that makes it (`npm run setup` for the site), and exits with an environment failure.
 - A finding the baseline does not carry: the runner reports it as new and exits with a failure. A finding whose only change is a generated React id (`_r_1n_`, the kit's `base-ui-_r_8_`: React numbers elements in render order, which differs between runs) is the baseline's finding, not a new one.
 
 **Steps**:
-1. [x] - `p3` - Collect the routes to verify; **IF** that fails, or the baseline is missing while the run uses it, print the reason and exit with an environment failure; **IF** only the routes were asked for, print them and exit - `inst-collect-routes`
-2. [x] - `p3` - Run the guardrails' runner in the site with the composed arguments - `inst-run-runner`
+1. [x] - `p3` - Refuse a caller flag that replaces the server the gate starts; collect the routes to verify and, unless only the routes were asked for, the run's environment with the build variables of `site.config.json`; **IF** that fails, or the baseline is missing while the run uses it, print the reason and exit with an environment failure; **IF** only the routes were asked for, print them and exit - `inst-collect-routes`
+2. [x] - `p3` - Run the guardrails' runner in the site with the composed arguments and that environment, which the development run it starts inherits - `inst-run-runner`
 3. [x] - `p3` - **IF** the run uses the baseline and the runner reports new findings, compare its report with the baseline reading generated React ids as any id (`cpt-site-algo-dev-run-verify-ui-baseline`); **IF** none is uncarried, exit with success; **ELSE** print each uncarried finding; exit with the runner's exit code - `inst-recheck`
 
 ### Build or check the baseline
@@ -180,7 +185,7 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 **Output**: The routes, in order and without repeats.
 
 **Steps**:
-1. [x] - `p3` - **IF** the site is not assembled, fail naming the setup command; **ELSE** build the page map of every composed screen with the site-meta generator, the screens `unlistedScreens` names included (`npm run dev` links them too), and read every page's address in menu order - `inst-read-pages`
+1. [x] - `p3` - **IF** the site is not assembled, fail naming the setup command; **ELSE** build the page map of every composed screen with the site-meta generator, the screens `unlistedScreens` names included (no link leads to them, and they open by their address), and read every page's address in menu order - `inst-read-pages`
 2. [x] - `p3` - **FOR EACH** block folder of template-site-blocks that holds a showcase fixture, in name order, add its showcase route (the folder name in kebab case) - `inst-showcase-routes`
 3. [x] - `p3` - **RETURN** the pages, the showcase routes and the not-found route - `inst-return-routes`
 
@@ -193,7 +198,7 @@ A page can also break in ways only a browser sees (contrast, a missing heading, 
 **Output**: The runner's arguments.
 
 **Steps**:
-1. [x] - `p3` - Take the gate's defaults: the local host URL, `npm run dev:all` started in the site unless the host already answers, waited for up to 15 minutes as `npm run dev:smoke` waits (a first start after a clean install outlasts the runner's 2-minute default), the routes, widths 1440 and 390, the light theme, the report folder - `inst-defaults`
+1. [x] - `p3` - Take the gate's defaults: the local host URL, `npm run dev:all` started in the site (the runner refuses a host that already answers), waited for up to 15 minutes as `npm run dev:smoke` waits (a first start after a clean install outlasts the runner's 2-minute default), the routes, widths 1440 and 390, the light theme, the report folder - `inst-defaults`
 2. [x] - `p3` - **IF** the run uses the baseline, add it and fail on new findings; **RETURN** the defaults followed by the caller's flags, which the runner lets win - `inst-gate`
 
 ### Give a finding its baseline reason
@@ -269,5 +274,6 @@ The system **MUST** sweep every page of the built manifest, every block showcase
 - [x] The smoke check names every tool missing from the site install, reads each package's port from its `mfe.json`, joins each served `publicPath` with its remote entry file and catches both npx download notices (`scripts/dev-smoke.test.mjs`).
 - [x] Every tool of the development path is in the site install and declared in `site/package.json`, so npx never downloads one (`scripts/dev-smoke.test.mjs`).
 - [x] A remote whose port is taken stops `npm run dev` with the port's name instead of moving to another port.
+- [x] `npm run dev` and `npm run verify:ui` start the site with the build variables `npm run build` passes, from one `site.config.json`, and no root script builds or starts the site from source around them (`scripts/site-publish.test.mjs`, `scripts/verify-ui.test.mjs`); both refuse `FRONTX_DEV_SKIP_MFE_BUILD=1`, `npm run dev` refuses a server that already answers on the host port (5173, or `FRONTX_VERIFY_HOST_PORT` when set), and `npm run verify:ui` refuses `--start-server` and `--server-cwd`.
 - [x] `npm run verify:ui` takes the pages of every composed screen, an unlisted one included, then every block showcase route in name order, then the not-found route, fails with a hint when the site is not assembled, runs the gate with the baseline and `--fail-on-findings` by default and lets the caller's flags win (`scripts/verify-ui.test.mjs`).
 - [x] `npm run verify:ui:baseline` gives a known finding its G34 or kit-defect reason, lists a finding no rule knows instead of carrying it, keeps only states with findings, writes the checker's details with the short hyphen, matches a run's findings to the baseline with generated React ids read as any id, and its check fails a finding without a reason, with a stale reason or with no rule (`scripts/design-verify-baseline.test.mjs`).

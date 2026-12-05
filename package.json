@@ -15,7 +15,7 @@
     "site:assemble": "node scripts/site-assemble.mjs",
     "site:data": "node scripts/site-data.mjs",
     "shell:changes": "node scripts/shell-changes.mjs",
-    "dev": "npm run dev:all --prefix site",
+    "dev": "node scripts/site-publish.mjs dev",
     "dev:smoke": "node scripts/dev-smoke.mjs",
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:ui:baseline": "node scripts/design-verify-baseline.mjs",
