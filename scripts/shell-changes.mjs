@@ -163,6 +163,16 @@ export const MFE_CHANGES = {
 /** The site's changes to template-design-guardrails' files. */
 export const GUARDRAILS_CHANGES = {
   changed: [
+    // The proposal skill as the templates' fix ships it: the page's top bar and
+    // its worked examples draw the new FrontX mark instead of the old dotted
+    // one, and the survey reads an app logo served from public/.
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/assets/proposals/account-settings/r1/proposal.html',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/assets/proposals/docs-redesign/r1/proposal.html',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/assets/proposals/invite-teammate/r1/proposal.html',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/assets/proposals/team-tasks/r1/proposal.html',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/assets/proposals/team-tasks/r2/proposal.html',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/scripts/survey-app.mjs',
+    '.frontx/ai/@gears-frontx/template-design-guardrails/skills/frontx-design-proposal/templates/proposal.html',
     // The runner reloaded the address the page showed, which the router has
     // rewritten to the bare base while a screen mounts, so another screen was
     // measured under the route's name; it loads the requested route again and
