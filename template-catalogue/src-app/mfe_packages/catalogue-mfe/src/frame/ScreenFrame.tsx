@@ -53,7 +53,7 @@ export function directionFor(language: string): 'ltr' | 'rtl' {
 }
 
 /**
- * Everything the screen needs around its routes inside the shadow root: the kit's token scope from the shell's theme (`data-theme`, which also paints the kit's surface, text colour and font on the frame), the text direction from the shell's language (on the frame and on the shadow host), the frame as the portal target of every kit overlay below it, and the bridge for route components.
+ * Everything the screen needs around its routes inside the shadow root: the kit's token scope from the shell's theme (`data-theme`, which also paints the kit's surface, text colour and font on the frame), the text direction from the shell's language (on the frame and on the shadow host), the frame as the portal target of every kit overlay below it without a target of its own, and the bridge for route components.
  *
  * The kit delivers its styles into the shadow root, and an overlay with no target of its own portals its popup to the document body, outside it, where the popup renders unstyled. Naming the frame through the kit's `PortalContainerProvider` keeps every popup inside the shadow root and inside the frame's token scope and direction. The frame element is kept in state through a callback ref, so the always-mounted `Toaster` picks it up too; until the frame exists the provider holds an explicit `null`, and overlays wait for it instead of falling back to the body.
  */
