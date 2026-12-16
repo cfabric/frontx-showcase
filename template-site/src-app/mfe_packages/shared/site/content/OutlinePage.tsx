@@ -310,6 +310,7 @@ export function OutlinePage({ page, translate, vars, bridge, chrome, nav, twinHr
                 </Link>
               ) : undefined
             }
+            defaultOpen={entry.defaultOpen}
             {...copyLabels}
           />
         );

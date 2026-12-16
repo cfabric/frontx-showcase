@@ -254,13 +254,14 @@ Every kit component and foundation gets its own page at its own address inside o
 
 **Input**: The bridge's theme and language shared properties.
 
-**Output**: The frame around every page, with the kit's token scope, the text direction and the bridge for route components.
+**Output**: The frame around every page, with the kit's token scope, the text direction, the portal target of the kit's overlays and the bridge for route components.
 
 **Steps**:
 1. [x] - `p1` - Read each shared property, with `light` and `en` while the host has broadcast no string value, and follow its changes; a new bridge is read again - `inst-read-property`
 2. [x] - `p1` - Map the host theme onto the kit's dark scope when it is one of the host's dark themes, else onto the light scope - `inst-map-theme`
 3. [x] - `p1` - Derive the text direction from the language's primary subtag (right-to-left for Arabic, Hebrew, Persian and Urdu) and set it on the shadow host - `inst-set-direction`
-4. [x] - `p1` - **RETURN** the frame element carrying the token scope and the direction, providing the bridge to the route components - `inst-render-frame`
+4. [x] - `p1` - Name the frame element as the portal target of every kit overlay below it without a target of its own, so a popup lands inside the shadow root, the token scope and the direction instead of on the document body - `inst-portal-target`
+5. [x] - `p1` - **RETURN** the frame element carrying the token scope and the direction, providing the bridge to the route components - `inst-render-frame`
 
 ### Anchor the Kit Tokens on the Shadow Host
 
@@ -440,7 +441,7 @@ The system **MUST** draw the frame and the pages with the package's blocks in `s
 
 - [x] `p1` - **ID**: `cpt-template-catalogue-dod-catalogue-screen-host-theme-language`
 
-The system **MUST** render every page in the kit's light or dark scope mapped from the host's theme, with the host language's text direction on the frame and the shadow host, following both while mounted, **MUST** show the screen's strings in the host's language with English as the fallback, and **MUST NOT** offer a theme switch or store a theme.
+The system **MUST** render every page in the kit's light or dark scope mapped from the host's theme, with the host language's text direction on the frame and the shadow host, following both while mounted, **MUST** render the popup of every kit overlay without a target of its own inside the frame, **MUST** show the screen's strings in the host's language with English as the fallback, and **MUST NOT** offer a theme switch or store a theme.
 
 **Implements**:
 - `cpt-template-catalogue-algo-catalogue-screen-host-theme`
@@ -480,6 +481,7 @@ The system **MUST** render each example, foundation and Examples page behind its
 - [x] Every component has one family and a description, every page a name, and every type definitions link names a file the installed kit ships (`src/catalog.test.ts`).
 - [x] The example source ships as a string module with no import-shaped text and reads back unchanged, non-ASCII text included (`src/exampleSource.test.ts`).
 - [x] The lifecycle is the theme-aware lifecycle exported as the default, anchors the tokens once however often it mounts, renders the route tree through the routing package's extension router, scopes the kit's tokens to the host's theme and follows the language's direction (`src/lifecycle.test.tsx`).
+- [x] A kit overlay's popup and a toast of the always-mounted Toaster render inside the frame, in its theme scope and not on the document body, a press inside the popup keeps it open, and a remount into another shadow root portals there (`src/lifecycle.portal.test.tsx`).
 - [x] The manifest declares metadata for exactly the routed pages, titled by their labels, unique, with descriptions of 50 to 160 characters (`src/manifest.test.ts`).
 - [x] Every block renders its showcase fixture with its roles and names and no axe violation (`src/blocks/<Block>/<Block>.test.tsx`); the screen's stylesheets live in its blocks, no composition imports one, every block declaration is layout or a ledger row with its kit gap, no ledger row outlives its declaration, and no text is set under 12px (`src/blocks/blocks-policy.test.ts`).
 - [x] The strings-loading placeholder fills the whole grid with the silhouette centred in it, and the placeholder a drawn frame shows keeps its plain silhouette (`src/blocks/PagePlaceholder/PagePlaceholder.test.tsx`); the page spans the grid only while the side panel is not drawn (layout, not visible to jsdom).

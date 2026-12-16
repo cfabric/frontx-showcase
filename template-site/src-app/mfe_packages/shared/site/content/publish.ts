@@ -1,5 +1,5 @@
 /**
- * What the site publishes: the screens a site leaves unlisted in its production build (built and open by their address, linked by no page) and the outline entries it hides, and the outline as a published page shows it. The production build passes both lists in the build variables `VITE_SITE_HIDDEN_SCREENS` (screen extension ids) and `VITE_SITE_HIDDEN_ENTRIES` (outline entry ids), each a JSON array; without them every screen and entry is shown, as in `npm run dev` and the tests.
+ * What the site publishes: the screens a site leaves unlisted in its production build (built and open by their address, linked by no page) and the outline entries it hides, and the outline as a published page shows it. The production build passes both lists in the build variables `VITE_SITE_HIDDEN_SCREENS` (screen extension ids) and `VITE_SITE_HIDDEN_ENTRIES` (outline entry ids), each a JSON array; unset variables mean the default, every screen and entry shown: so it is in a direct development run of the site package and in the unit tests, while the repository's root `npm run dev` and `npm run build` set both from `site.config.json`.
  *
  * template-site-meta's site-meta package prunes the outlines it renders as plain-text twins with the same rule (`src/publish.ts` there); `scripts/publish-prune.test.mjs` holds the two copies to the same results.
  */

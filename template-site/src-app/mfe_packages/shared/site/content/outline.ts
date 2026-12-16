@@ -192,7 +192,7 @@ export type Entry =
   | { type: 'cta-rule'; title: Text; text: Text; action: Link }
   | { type: 'facts'; title: Text; items: { label: Text; value: Text }[]; actions?: Link[] }
   | ({ type: 'file-explorer' } & Explorer)
-  | { type: 'agent-task'; id: string; summary: Text; lead?: Text; code: Code; twin?: Text }
+  | { type: 'agent-task'; id: string; summary: Text; lead?: Text; code: Code; twin?: Text; defaultOpen?: boolean }
   | { type: 'troubleshooting'; id: string; title: Text; items: { summary: Text; text: Text }[] }
   | { type: 'package-list' }
   | { type: 'paragraph'; text: Text }
@@ -499,7 +499,7 @@ function entry(value: unknown, at: string): Entry {
     case 'file-explorer':
       return { type: 'file-explorer', ...explorer(raw, at) };
     case 'agent-task':
-      return { type: 'agent-task', id: id(), summary: str(raw.summary, `${at}.summary`), lead: optStr(raw.lead, `${at}.lead`), code: code(raw.code, `${at}.code`), twin: optStr(raw.twin, `${at}.twin`) };
+      return { type: 'agent-task', id: id(), summary: str(raw.summary, `${at}.summary`), lead: optStr(raw.lead, `${at}.lead`), code: code(raw.code, `${at}.code`), twin: optStr(raw.twin, `${at}.twin`), defaultOpen: optBool(raw.defaultOpen, `${at}.defaultOpen`) };
     case 'troubleshooting':
       return {
         type: 'troubleshooting',

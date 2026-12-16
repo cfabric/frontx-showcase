@@ -52,7 +52,7 @@ export default function PortalContainerExample() {
         <HostedPopover />
       </Section>
 
-      <Section title="Without a provider">
+      <Section title="Under the screen's provider">
         <ContainerReading />
       </Section>
     </>

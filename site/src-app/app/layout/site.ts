@@ -16,7 +16,7 @@ export const INK_FOOTER_SCREENS: readonly string[] = siteConfig.inkFooterScreens
 /** The nav group names whose screens the header's menu does not list; the screens stay registered and reachable by address. The site hides none. */
 export const HEADER_HIDDEN_GROUPS: readonly string[] = siteConfig.headerHiddenGroups;
 
-/** The extension ids of the screens the production build leaves unlisted (`unlistedScreens` of `site.config.json`, resolved by `scripts/site-publish.mjs` into the build variable `VITE_SITE_HIDDEN_SCREENS`): the header's menu leaves them out, while they stay registered and open by their address. None in `npm run dev` and the tests, which do not set the variable. */
+/** The extension ids of the screens the production build leaves unlisted (`unlistedScreens` of `site.config.json`, resolved by `scripts/site-publish.mjs` into the build variable `VITE_SITE_HIDDEN_SCREENS`): the header's menu leaves them out, while they stay registered and open by their address. An unset variable means the default, every screen listed: so it is in a direct development run of the site package and in the unit tests, while the repository's root `npm run dev` and `npm run build` set it from `site.config.json`. */
 export const UNLISTED_SCREENS: readonly string[] = unlistedScreens(import.meta.env.VITE_SITE_HIDDEN_SCREENS);
 // @cpt-end:cpt-site-algo-shell-layout-navigation-site-choices:p1:inst-read-config
 

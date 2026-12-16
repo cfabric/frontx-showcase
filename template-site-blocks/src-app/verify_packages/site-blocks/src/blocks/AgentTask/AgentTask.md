@@ -17,6 +17,7 @@ A task to hand to a coding agent, closed until the reader opens it: a card whose
 | `code` | `{ title, code }`: the task's text, wrapped (it is prose) and copied whole |
 | `twin` | The link to the task's plain-text copy |
 | `copyLabel`, `copiedLabel` | The copy button's labels |
+| `defaultOpen` | `true` starts the card open; closed when absent |
 
 ## Roles to kit parts
 
@@ -30,7 +31,7 @@ A task to hand to a coding agent, closed until the reader opens it: a card whose
 
 ## States
 
-Closed (the summary only, `aria-expanded="false"`) and open (`aria-expanded="true"`, the body rendered). It starts closed.
+Closed (the summary only, `aria-expanded="false"`) and open (`aria-expanded="true"`, the body rendered). It starts closed, or open with `defaultOpen`.
 
 ## V2 section
 

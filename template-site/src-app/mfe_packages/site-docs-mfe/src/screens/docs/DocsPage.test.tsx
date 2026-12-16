@@ -120,6 +120,26 @@ describe('DocsPage', () => {
     expect(screen.getByTestId('task-twin').getAttribute('href')).toBe('./docs/first-change/agent-task.md');
   });
 
+  it('opens the overview with the first prompt: the intro, the two steps with a link to Run Shell + MFE, then the prompt open with Copy, all ahead of the path cards', async () => {
+    renderDocsAt('/');
+    const summary = await screen.findByRole('button', { name: en['overview.prompt.summary'] });
+    const intro = screen.getByText(en['overview.prompt.lead']);
+    const setup = screen.getByText(en['overview.prompt.setup'], { exact: false });
+    const setupLink = within(setup).getByRole('link', { name: en['overview.prompt.setupLink'] });
+    const paste = screen.getByText(en['overview.prompt.paste']);
+    const firstCard = screen.getByRole('heading', { level: 2, name: en['overview.card.getStarted.title'] });
+    // In page order: intro, setup step, paste step, the prompt card, then the path cards.
+    const order = [intro, setup, paste, summary, firstCard];
+    for (let index = 1; index < order.length; index += 1) expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(setupLink.getAttribute('href')).toBe('/get-started');
+    // Open at start: the prompt and Copy show before any click.
+    expect(summary.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText(en['overview.prompt.title'])).toBeTruthy();
+    const card = summary.closest('#first-prompt') as HTMLElement;
+    expect(card.querySelector('pre')?.textContent).toBe(en['overview.prompt.text']);
+    expect(within(card).getByRole('button', { name: 'Copy' })).toBeTruthy();
+  });
+
   it('marks the current page in the tab bar, which ends with the libraries screen', async () => {
     const { bridge } = renderDocsAt('/first-change');
     const tabs = await screen.findByRole('navigation', { name: en['tabs.label'] });
