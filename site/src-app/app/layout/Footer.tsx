@@ -1,7 +1,7 @@
 /**
  * Footer Component
  *
- * The site footer: the Constructor Fabric lockup without the badge, linking to the home screen, then the source repositories and the screens `site.config.json` names in `footerScreens` (route tokens, so the layout names no screen), in one row; the screens `inkFooterScreens` names get the ink variant, as V2's showcase footer. Rendered while the layout state keeps it visible (`app.actions.setFooterVisible`).
+ * The site footer: the Constructor Fabric lockup without the badge, its company half opening the parent site in a new tab and its product half linking to the home screen, then the source repositories and the screens `site.config.json` names in `footerScreens` (route tokens, so the layout names no screen), in one row; the screens `inkFooterScreens` names get the ink variant, as V2's showcase footer. Rendered while the layout state keeps it visible (`app.actions.setFooterVisible`).
  */
 
 import React from 'react';
