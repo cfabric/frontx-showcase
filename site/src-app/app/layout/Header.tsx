@@ -54,6 +54,7 @@ export const Header: React.FC<HeaderProps> = ({ entries, onOpen }) => {
         <BrandLockup
           href={home?.href ?? documentHref('/')}
           label={t(layoutKey('brandHome'))}
+          companyLabel={t(layoutKey('brandCompanySite'))}
           company={t(layoutKey('brandCompany'))}
           product={t(layoutKey('brand'))}
           badge={t(layoutKey('brandBadge'))}

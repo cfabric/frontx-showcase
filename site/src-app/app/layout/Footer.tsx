@@ -61,6 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ entries, onOpen }) => {
           compact
           href={home?.href ?? documentHref('/')}
           label={t(layoutKey('brandHome'))}
+          companyLabel={t(layoutKey('brandCompanySite'))}
           company={t(layoutKey('brandCompany'))}
           product={t(layoutKey('brand'))}
           onClick={(event) => {

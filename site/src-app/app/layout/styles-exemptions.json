@@ -87,14 +87,14 @@
     },
     {
       "file": "ui/BrandLockup.module.css",
-      "selector": ".frame .lockup",
+      "selector": ".frame .half",
       "property": "text-decoration-line",
       "waitsFor": "Kit gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
       "gap": "none"
     },
     {
       "file": "ui/BrandLockup.module.css",
-      "selector": ".frame .lockup:hover",
+      "selector": ".frame .half:hover",
       "property": "text-decoration-line",
       "waitsFor": "Kit gap: Link has no variant that keeps the inherited ink without an underline (the lockup is a brand mark, not a link in text)",
       "gap": "none"

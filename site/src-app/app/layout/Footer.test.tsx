@@ -26,8 +26,10 @@ describe('Footer', () => {
     mockFooterState = undefined;
     render(<Footer entries={entries} onOpen={vi.fn()} />);
     expect(screen.getByRole('contentinfo')).toBeTruthy();
-    const [brand, ...links] = screen.getAllByRole('link');
-    expect(brand.textContent).toBe('layout:brandCompany/layout:brand');
+    const [company, brand, ...links] = screen.getAllByRole('link');
+    expect(company.getAttribute('href')).toBe('https://constructorfabric.org/');
+    expect(company.textContent).toBe('layout:brandCompany');
+    expect(brand.textContent).toBe('layout:brand');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([...SOURCE_LINKS.map((link) => link.href), './?screen=docs']);
     expect(links[0].textContent).toBe(`layout:${SOURCE_LINKS[0].key}: layout:${SOURCE_LINKS[0].detailKey}`);
   });
@@ -57,7 +59,7 @@ describe('Footer', () => {
   it('keeps a source link in the same tab and passes axe', async () => {
     mockFooterState = undefined;
     const { container } = render(<Footer entries={entries} onOpen={vi.fn()} />);
-    const source = screen.getAllByRole('link')[1];
+    const source = screen.getAllByRole('link')[2];
     expect(source.getAttribute('target')).not.toBe('_blank');
     expect(source.getAttribute('rel')).toBe('noopener');
     const result = await axe.run(container, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, rules: { 'color-contrast': { enabled: false } } });
