@@ -1,7 +1,7 @@
 /**
  * Header Component
  *
- * The site header: the Constructor Fabric lockup linking to the home screen, the main navigation built from the registered screens (without the groups `site.config.json` names in `headerHiddenGroups` and, in the production build, without the screens it leaves unlisted), the source repository link and the language select (only while the site ships more than one language). It offers no theme choice: the site renders the light theme, its default (architecture/DESIGN.md section 4.3.4); theme stays a FrontX shared property every screen receives, set through the framework's theme registry.
+ * The site header: the Constructor Fabric lockup, its company half opening the parent site (https://constructorfabric.org/) in a new tab and its product half linking to the home screen, the main navigation built from the registered screens (without the groups `site.config.json` names in `headerHiddenGroups` and, in the production build, without the screens it leaves unlisted), the source repository link and the language select (only while the site ships more than one language). It offers no theme choice: the site renders the light theme, its default (architecture/DESIGN.md section 4.3.4); theme stays a FrontX shared property every screen receives, set through the framework's theme registry.
  */
 
 import React from 'react';
