@@ -51,7 +51,7 @@ export interface FooterLinkProps {
   children: ReactNode;
   /** Read out after the visible label, for a label that is short on screen ("GitHub"). */
   detail?: string;
-  /** A link off the site: marked with the Link's arrow; it opens in the same tab, as every link of the site does except the lockup's company half, which opens the parent site in a new tab. */
+  /** A link off the site: marked with the Link's arrow; it opens in the same tab, as every link of the shell's header and footer does except the lockup's company half, which opens the parent site in a new tab. */
   external?: boolean;
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }

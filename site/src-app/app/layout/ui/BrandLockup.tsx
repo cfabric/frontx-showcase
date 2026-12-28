@@ -5,14 +5,14 @@ import logoSrc from '@gears-frontx/site-brand/assets/constructor-weave.svg';
 import styles from './BrandLockup.module.css';
 
 /** The parent site: Constructor Fabric, the fabric FrontX is part of. The lockup's company half links to it. */
-export const PARENT_SITE_HREF = 'https://constructorfabric.org/';
+const PARENT_SITE_HREF = 'https://constructorfabric.org/';
 
 export interface BrandLockupProps {
   /** The home screen's address, the product half's link. */
   href: string;
   /** The product half's accessible name ("FrontX home"). */
   label: string;
-  /** The company half's accessible name ("Constructor Fabric site"). */
+  /** The company half's accessible name ("Constructor Fabric site (opens in a new tab)"). */
   companyLabel: string;
   /** The company name before the divider. */
   company: string;
@@ -26,7 +26,7 @@ export interface BrandLockupProps {
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-/** The Constructor Fabric lockup as a double logo, each half its own kit `Link`: the logo (the brand template's asset) and company name link to the parent site in a new tab, the one link of the site that leaves the same-tab rule (the owner's decision for the parent site); the divider stays between them, outside both; the product wordmark links to the home screen. An optional badge on the kit's Badge follows. The wordmark's size and ink are the brand's lockup values, recorded in the shell chrome's exemptions ledger. */
+/** The Constructor Fabric lockup as a double logo, each half its own kit `Link`: the logo (the brand template's asset) and company name link to the parent site in a new tab, the one link of the shell's header and footer that leaves the same-tab rule (the owner's decision for the parent site); the divider stays between them, outside both; the product wordmark links to the home screen. An optional badge on the kit's Badge follows. The wordmark's size and ink are the brand's lockup values, recorded in the shell chrome's exemptions ledger. */
 // @cpt-algo:cpt-site-algo-shell-layout-navigation-page-frame:p1
 export function BrandLockup({ href, label, companyLabel, company, product, badge, compact = false, onClick }: BrandLockupProps) {
   // @cpt-begin:cpt-site-algo-shell-layout-navigation-page-frame:p1:inst-header

@@ -26,7 +26,9 @@ describe('Footer', () => {
     mockFooterState = undefined;
     render(<Footer entries={entries} onOpen={vi.fn()} />);
     expect(screen.getByRole('contentinfo')).toBeTruthy();
-    const [company, brand, ...links] = screen.getAllByRole('link');
+    const [, brand, ...links] = screen.getAllByRole('link');
+    // Footer passes the company half its accessible name.
+    const company = screen.getByRole('link', { name: 'layout:brandCompanySite' });
     expect(company.getAttribute('href')).toBe('https://constructorfabric.org/');
     expect(company.textContent).toBe('layout:brandCompany');
     expect(brand.textContent).toBe('layout:brand');
@@ -59,7 +61,8 @@ describe('Footer', () => {
   it('keeps a source link in the same tab and passes axe', async () => {
     mockFooterState = undefined;
     const { container } = render(<Footer entries={entries} onOpen={vi.fn()} />);
-    const source = screen.getAllByRole('link')[2];
+    // The visible label and its read-out detail are separate text nodes, so the computed name joins them with a space.
+    const source = screen.getByRole('link', { name: `layout:${SOURCE_LINKS[0].key} : layout:${SOURCE_LINKS[0].detailKey}` });
     expect(source.getAttribute('target')).not.toBe('_blank');
     expect(source.getAttribute('rel')).toBe('noopener');
     const result = await axe.run(container, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, rules: { 'color-contrast': { enabled: false } } });
