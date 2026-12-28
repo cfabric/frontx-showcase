@@ -19,9 +19,10 @@
   letter-spacing: -0.55px;
 }
 
-/* Each half is a brand mark, not a link in running text: no underline at rest or on hover (the Link's inherit variant always underlines). */
+/* Each half is a brand mark, not a link in running text: no underline at rest or on hover (the Link's inherit variant always underlines). Each half stretches to the row's height with its content centred, so the product half's click target is as tall as the logo's, not its one line of text. */
 .frame .half {
   display: inline-flex;
+  align-self: stretch;
   align-items: center;
   gap: inherit;
   text-decoration-line: none;

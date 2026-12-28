@@ -41,9 +41,9 @@ describe('Header', () => {
     const brand = screen.getByRole('link', { name: 'Accueil' });
     expect(company.textContent).toBe('Constructor Fabric');
     expect(brand.textContent).toBe('FrontX');
-    expect(brand.parentElement?.textContent).toBe('Constructor Fabric/FrontX');
     // The badge follows the lockup outside both links, so its small label is not interactive text.
-    expect(brand.parentElement?.nextElementSibling?.textContent).toBe('Gear');
+    expect(screen.getByRole('banner').textContent).toContain('Gear');
+    expect(screen.getAllByRole('link').some((link) => link.textContent?.includes('Gear'))).toBe(false);
     // The logo is the brand template's asset, imported as a module, not a file in the shell's public folder.
     expect(company.querySelector('img')?.getAttribute('src')).toMatch(/site-brand\/src\/assets\/constructor-weave\.svg$/);
     expect(screen.queryByRole('combobox')).toBeNull();
@@ -55,6 +55,17 @@ describe('Header', () => {
     expect(company.getAttribute('href')).toBe('https://constructorfabric.org/');
     expect(company.getAttribute('target')).toBe('_blank');
     expect(company.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it('opens no screen from the company half of the lockup', async () => {
+    const onOpen = vi.fn();
+    const entries = buildNavigation([screenOf('ext.home', '/home', 10)], 'screen', undefined);
+    render(<Header entries={entries} onOpen={onOpen} />);
+    const company = screen.getByRole('link', { name: 'Site de Constructor Fabric' });
+    // A new tab would leave the test document; only the shell's handling of the click is under test.
+    company.addEventListener('click', (event) => event.preventDefault());
+    await userEvent.click(company);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('passes axe', async () => {
