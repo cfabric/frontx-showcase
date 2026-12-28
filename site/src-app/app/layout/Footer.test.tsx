@@ -26,7 +26,8 @@ describe('Footer', () => {
     mockFooterState = undefined;
     render(<Footer entries={entries} onOpen={vi.fn()} />);
     expect(screen.getByRole('contentinfo')).toBeTruthy();
-    const [, brand, ...links] = screen.getAllByRole('link');
+    const [, , ...links] = screen.getAllByRole('link');
+    const brand = screen.getByRole('link', { name: 'layout:brandHome' });
     // Footer passes the company half its accessible name.
     const company = screen.getByRole('link', { name: 'layout:brandCompanySite' });
     expect(company.getAttribute('href')).toBe('https://constructorfabric.org/');

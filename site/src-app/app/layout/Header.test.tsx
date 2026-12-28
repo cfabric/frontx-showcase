@@ -62,8 +62,6 @@ describe('Header', () => {
     const entries = buildNavigation([screenOf('ext.home', '/home', 10)], 'screen', undefined);
     render(<Header entries={entries} onOpen={onOpen} />);
     const company = screen.getByRole('link', { name: 'Site de Constructor Fabric' });
-    // A new tab would leave the test document; only the shell's handling of the click is under test.
-    company.addEventListener('click', (event) => event.preventDefault());
     await userEvent.click(company);
     expect(onOpen).not.toHaveBeenCalled();
   });
