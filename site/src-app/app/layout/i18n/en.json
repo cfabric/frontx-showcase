@@ -3,7 +3,8 @@
   "brandCompany": "Constructor Fabric",
   "brand": "FrontX",
   "brandBadge": "Gear",
-  "brandHome": "Constructor Fabric · FrontX home",
+  "brandHome": "FrontX home",
+  "brandCompanySite": "Constructor Fabric site",
   "nav": {
     "label": "Site sections",
     "groups": {

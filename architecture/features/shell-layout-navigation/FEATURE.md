@@ -79,7 +79,7 @@ The site needs one look across the shell and its screens, a navigation that foll
 **Use case**: `cpt-site-usecase-visit-page`
 
 **Success Scenarios**:
-- A plain click on a header entry, the brand lockup or a footer screen link mounts that screen in place; the framework router writes its canonical address and the document does not reload.
+- A plain click on a header entry, the product half of the brand lockup or a footer screen link mounts that screen in place; the framework router writes its canonical address and the document does not reload.
 
 **Error Scenarios**:
 - A modified or secondary click (new tab, new window, download) is left to the browser, which opens the link's document-relative address.
@@ -224,12 +224,12 @@ The site needs one look across the shell and its screens, a navigation that foll
 
 **Steps**:
 1. [x] - `p1` - Render a skip link first; on activation it moves focus to the main landmark without following the fragment, so no history entry is added and the address stays clean - `inst-skip-link`
-2. [x] - `p1` - Render the header: the lockup (the brand template's logo and the wordmark on the kit `Link`) linking to the home screen (or the bare document address while the home is unknown), the menu without the hidden groups and the unlisted screens, the source repository link on the kit `Link` and the language select - `inst-header`
+2. [x] - `p1` - Render the header: the lockup as two kit `Link`s, the brand template's logo and the company name opening the parent site (`https://constructorfabric.org/`) in a new tab and the product wordmark linking to the home screen (or the bare document address while the home is unknown), with the divider and the badge outside both links, the menu without the hidden groups and the unlisted screens, the source repository link on the kit `Link` and the language select - `inst-header`
 3. [x] - `p1` - **IF** the site offers fewer than two languages, render no language select - `inst-if-one-language`
 4. [x] - `p1` - Render the menu: an empty labelled navigation while the entries are unknown, else one real link per top-level screen and one disclosure group per group, the mounted screen marked current, a group named from the layout strings (`nav.groups.<name>`) or its name title-cased - `inst-menu`
 5. [x] - `p1` - Render the main landmark holding the screen domain's slot, with the right sidebar shown while the layout state keeps it visible - `inst-main`
 6. [x] - `p1` - **IF** the layout state hides the footer, render none - `inst-if-footer-hidden`
-7. [x] - `p1` - Render the footer: the compact lockup linking to the home screen, then a list on the kit `Text` meta role of kit `Link`s: the two source repositories, in the same tab, with their read-out names in `VisuallyHidden`, and the screens `footerScreens` names; the ink variant while a screen `inkFooterScreens` names is mounted - `inst-footer`
+7. [x] - `p1` - Render the footer: the compact lockup, its company half opening the parent site in a new tab and its product half linking to the home screen, then a list on the kit `Text` meta role of kit `Link`s: the two source repositories, in the same tab, with their read-out names in `VisuallyHidden`, and the screens `footerScreens` names; the ink variant while a screen `inkFooterScreens` names is mounted - `inst-footer`
 8. [x] - `p1` - **IF** every screen entry of the address fails to resolve and no screen is mounted, render the not-found state on the kit's empty-state parts, its message the page's level-one heading - `inst-not-found`
 9. [x] - `p1` - Render the top popup of the layout's popup stack as the kit's modal dialog named by its title or the layout's fallback name, closing the top popup on Escape or the backdrop, and the overlay while the layout state shows it - `inst-popup-overlay`
 

@@ -1,4 +1,4 @@
-/* The Constructor Fabric lockup: a frame holding the kit Link and the optional badge beside it. The wordmark's type is set on the link through the frame (the Link inherits its line's font otherwise), its ink on the frame (the Link's inherit variant takes it). The rules keep the design's order: its narrow-screen sizes are declared after the compact variant, so between 641 and 1100px the footer's compact lockup takes the header's 15px. Every declaration that is not layout is a row of ../styles-exemptions.json. */
+/* The Constructor Fabric lockup: a frame holding the lockup row and the optional badge beside it. The row holds two kit Links, the company half and the product half, with the divider between them; the wordmark's type is set on the row (each Link inherits its line's font), its ink on the frame (the Links' inherit variant takes it). The rules keep the design's order: its narrow-screen sizes are declared after the compact variant, so between 641 and 1100px the footer's compact lockup takes the header's 15px. Every declaration that is not layout is a row of ../styles-exemptions.json. */
 
 .frame {
   display: inline-flex;
@@ -8,7 +8,7 @@
   white-space: nowrap;
 }
 
-/* A brand mark, not a link in running text: the lockup's type, and no underline at rest or on hover (the Link's inherit variant always underlines). */
+/* The lockup row: the wordmark's type, which both halves inherit. */
 .frame .lockup {
   display: inline-flex;
   align-items: center;
@@ -17,10 +17,17 @@
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.55px;
+}
+
+/* Each half is a brand mark, not a link in running text: no underline at rest or on hover (the Link's inherit variant always underlines). */
+.frame .half {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
   text-decoration-line: none;
 }
 
-.frame .lockup:hover {
+.frame .half:hover {
   text-decoration-line: none;
 }
 

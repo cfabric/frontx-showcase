@@ -8,6 +8,7 @@ import { buildNavigation as buildNavigationWith, type NavigableScreen } from './
 const strings: Record<string, string> = {
   'layout:brandHome': 'Accueil',
   'layout:brandCompany': 'Constructor Fabric',
+  'layout:brandCompanySite': 'Site de Constructor Fabric',
   'layout:brand': 'FrontX',
   'layout:brandBadge': 'Gear',
   'layout:controls.language': 'Language',
@@ -35,13 +36,25 @@ const buildNavigation = (screens: readonly NavigableScreen[], domainKey: string,
 describe('Header', () => {
   it('leads with the Constructor Fabric lockup and offers no theme or language choice', () => {
     render(<Header entries={[]} onOpen={vi.fn()} />);
+    // A double logo: the company half and the product half are two links, the divider between them in neither.
+    const company = screen.getByRole('link', { name: 'Site de Constructor Fabric' });
     const brand = screen.getByRole('link', { name: 'Accueil' });
-    expect(brand.textContent).toBe('Constructor Fabric/FrontX');
-    // The badge follows the link outside it, so its small label is not interactive text.
-    expect(brand.nextElementSibling?.textContent).toBe('Gear');
+    expect(company.textContent).toBe('Constructor Fabric');
+    expect(brand.textContent).toBe('FrontX');
+    expect(brand.parentElement?.textContent).toBe('Constructor Fabric/FrontX');
+    // The badge follows the lockup outside both links, so its small label is not interactive text.
+    expect(brand.parentElement?.nextElementSibling?.textContent).toBe('Gear');
     // The logo is the brand template's asset, imported as a module, not a file in the shell's public folder.
-    expect(brand.querySelector('img')?.getAttribute('src')).toMatch(/site-brand\/src\/assets\/constructor-weave\.svg$/);
+    expect(company.querySelector('img')?.getAttribute('src')).toMatch(/site-brand\/src\/assets\/constructor-weave\.svg$/);
     expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('links the company half of the lockup to the Constructor Fabric site in a new tab', () => {
+    render(<Header entries={[]} onOpen={vi.fn()} />);
+    const company = screen.getByRole('link', { name: 'Site de Constructor Fabric' });
+    expect(company.getAttribute('href')).toBe('https://constructorfabric.org/');
+    expect(company.getAttribute('target')).toBe('_blank');
+    expect(company.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('passes axe', async () => {
